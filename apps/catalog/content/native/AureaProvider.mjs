@@ -25,7 +25,9 @@ function Amostra({trocar}) {
 
 // No navegador, as fontes do app são as faces do site — o `FONT_FAMILIES` do código, aqui.
 const Caixa = ({trocar, ...props}) => h(AureaProvider, {fontFamilies: FONTES_NO_NAVEGADOR, ...props}, h(Amostra, {trocar}));
-// O `theme={theme}` do código: o tema do app (aqui, o do site), que o provedor de dentro não herda.
+// O provedor de dentro que não repete nada: as fontes, a marca e o resto são os do provedor do site, que já o envolve.
+const Interno = (props) => h(AureaProvider, props, h(Amostra));
+// O `theme={theme}` do código: o tema do app (aqui, o do site). O de dentro já o herda; o exemplo o passa por clareza.
 function ComOTemaDoApp({filho, ...props}) {
   const {theme} = useAureaTheme();
   return filho ? h(AureaProvider, {theme, fontFamilies: FONTES_NO_NAVEGADOR, ...props}, filho) : h(Caixa, {theme, ...props});
@@ -46,14 +48,14 @@ export default {
     + "the pieces say on their own. React Native has no style cascade, so a piece outside the provider has no color "
     + "to read — and it throws instead of guessing.",
   api: {
-    children: "Your app. Put the provider once, at the root; a second one inside scopes the theme or the density to a part of the screen.",
+    children: "Your app. Put the provider once, at the root; a second one inside scopes the theme or the density to a part of the screen, and keeps everything it does not say.",
     theme: "Controlled theme: dark or light. When present it rules, and setTheme only asks, through onThemeChange.",
     density: "Controlled density: compact, comfortable or spacious. Same convention as theme.",
     brand: "The brand: ember or one of the eleven of the 1.0 palette (sun, honey, orange, magenta, violet, indigo, cobalt, cyan, turquoise, emerald, lime) — the same names as data-brand on the web. Without it, Aurea Gold. A brand changes color only.",
     defaultTheme: "The starting theme, uncontrolled. Without it (and without theme), the provider follows the device until someone calls setTheme.",
     defaultDensity: "The starting density, uncontrolled. comfortable by default.",
     fontFamilies: "The role → weight → family map that puts the text in Inter, the headings in Sora and the code in IBM Plex Mono: FONT_FAMILIES from @aurea-uds/fonts/native. Without it, every weight but Regular and Bold falls to the system font on the device.",
-    icons: "The icon registry that Icon and every piece with a glyph read — built with criarRegistroDeIcones from the icons the app uses, never all of them. A provider without icons keeps the one above.",
+    icons: "The icon registry that Icon and every piece with a glyph read — built with createIconRegistry from the icons the app uses, never all of them. A provider without icons keeps the one above.",
     direction: "Which way the text reads: ltr or rtl, the same prop as the web. Without it, the device setting (I18nManager.isRTL). The system already mirrors the layout; the provider mirrors the arrows that point one way — the NavList chevron and the submenu arrow — so they point the way the text reads. A provider inside another without direction keeps the outer one.",
     highContrast: "The high-contrast reading mode for the whole app, the web AppShell's highContrast: everything the system's increase-contrast setting does, plus darker supporting text, an outline on cards and buttons, and links always underlined. A provider inside another without it keeps the outer one.",
     textSize: "md (the default) or lg. lg is the large-text reading mode, the web AppShell's textSize: every type step from xs to 2xl goes up 2. Control heights stay: on native the medium control already has the touch target. A provider inside another without it keeps the outer one.",
@@ -65,11 +67,11 @@ export default {
     {
       title: "Usage",
       description: "Once, at the root. Below it, useAureaTheme() reads and changes the theme, and useAureaTokens() reads the resolved tokens.",
-      code: `import {AureaProvider, criarRegistroDeIcones} from "@aurea-uds/native";
+      code: `import {AureaProvider, createIconRegistry} from "@aurea-uds/native";
 import {FONT_FAMILIES} from "@aurea-uds/fonts/native";
 import Plus from "@aurea-uds/native/icons/plus";
 
-const ICONS = criarRegistroDeIcones({plus: Plus});
+const ICONS = createIconRegistry({plus: Plus});
 
 export default function App() {
   return (
@@ -81,13 +83,13 @@ export default function App() {
       // O provedor do código é o do site, que já envolve o exemplo: aqui sai o que está dentro dele.
       render: () => h("div", {style: {width: "min(22rem, 100%)"}}, h(Amostra)),
     },
-    cada({titulo: "Theme", descricao: "A provider inside another paints its part of the screen in its own theme. From the one above it keeps only the icon registry: the theme, the fonts and the sentences are its own, so pass them again.",
+    cada({titulo: "Theme", descricao: "A provider inside another paints its part of the screen in its own theme. Everything it does not say — the brand, the fonts, the sentences, the density, the icons — comes from the one above.",
       valores: ["dark", "light"], estilo: grade,
-      codigo: v => `<AureaProvider theme="${v}" fontFamilies={FONT_FAMILIES}>\n  <Card>…</Card>\n</AureaProvider>`,
-      peca: v => h(Caixa, {theme: v})}),
+      codigo: v => `<AureaProvider theme="${v}">\n  <Card>…</Card>\n</AureaProvider>`,
+      peca: v => h(Interno, {theme: v})}),
     cada({titulo: "Density", descricao: "compact tightens the card's padding and the control heights (a md button is 44 high), comfortable is the default (48), spacious opens them (52).",
       valores: ["compact", "comfortable", "spacious"], estilo: grade,
-      codigo: v => `<AureaProvider theme={theme} density="${v}" fontFamilies={FONT_FAMILIES}>\n  <Card>…</Card>\n</AureaProvider>`,
+      codigo: v => `<AureaProvider density="${v}">\n  <Card>…</Card>\n</AureaProvider>`,
       peca: v => h(ComOTemaDoApp, {density: v})}),
     cada({titulo: "Brand", descricao: "The same twelve brands as data-brand on the web. The brand changes the primary color and the roles built on it; type, radius, density and icons stay Aurea's. Without brand, Aurea Gold.",
       valores: ["ember", "sun", "honey", "orange", "magenta", "violet", "indigo", "cobalt", "cyan", "turquoise", "emerald", "lime"], estilo: grade,

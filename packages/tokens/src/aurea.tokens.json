@@ -1056,30 +1056,6 @@
         "hex": "#42d392"
       }
     },
-    "success-500": {
-      "$type": "color",
-      "$value": {
-        "colorSpace": "srgb",
-        "components": [
-          0.13333,
-          0.78431,
-          0.45882
-        ],
-        "hex": "#22c875"
-      }
-    },
-    "success-700": {
-      "$type": "color",
-      "$value": {
-        "colorSpace": "srgb",
-        "components": [
-          0.07843,
-          0.47843,
-          0.30196
-        ],
-        "hex": "#147a4d"
-      }
-    },
     "warning-400": {
       "$value": {
         "colorSpace": "oklch",
@@ -1091,28 +1067,6 @@
       },
       "$type": "color",
       "$description": "Aviso. NAO e mais alias de brand-yellow: ate 21/08/2026 resolvia para a mesma cor de --primary no tema escuro (dE=0.001), e duas intencoes indistinguiveis destroem a semantica. Deslocado para ambar (60 graus) por medicao; --brand-yellow segue intacto."
-    },
-    "warning-500": {
-      "$type": "color",
-      "$value": {
-        "colorSpace": "oklch",
-        "components": [
-          0.727,
-          0.149,
-          60
-        ]
-      }
-    },
-    "warning-800": {
-      "$type": "color",
-      "$value": {
-        "colorSpace": "oklch",
-        "components": [
-          0.443,
-          0.092,
-          61
-        ]
-      }
     },
     "danger-400": {
       "$type": "color",
@@ -1127,30 +1081,6 @@
         "hex": "#ff7180"
       }
     },
-    "danger-500": {
-      "$type": "color",
-      "$value": {
-        "colorSpace": "srgb",
-        "components": [
-          0.91373,
-          0.29412,
-          0.3451
-        ],
-        "hex": "#e94b58"
-      }
-    },
-    "danger-800": {
-      "$type": "color",
-      "$value": {
-        "colorSpace": "srgb",
-        "components": [
-          0.49804,
-          0.12549,
-          0.16078
-        ],
-        "hex": "#7f2029"
-      }
-    },
     "info-400": {
       "$type": "color",
       "$description": "The informational tone: running status, info badge and alert icons. Neutral news, not a problem.",
@@ -1162,118 +1092,6 @@
           1
         ],
         "hex": "#8ec5ff"
-      }
-    },
-    "info-500": {
-      "$type": "color",
-      "$value": {
-        "colorSpace": "srgb",
-        "components": [
-          0.16863,
-          0.49804,
-          1
-        ],
-        "hex": "#2b7fff"
-      }
-    },
-    "info-800": {
-      "$type": "color",
-      "$value": {
-        "colorSpace": "srgb",
-        "components": [
-          0.07843,
-          0.27843,
-          0.90196
-        ],
-        "hex": "#1447e6"
-      }
-    },
-    "oracle-50": {
-      "$type": "color",
-      "$value": {
-        "colorSpace": "oklch",
-        "components": [
-          0.96,
-          0.025,
-          251.813
-        ]
-      }
-    },
-    "oracle-100": {
-      "$type": "color",
-      "$value": {
-        "colorSpace": "oklch",
-        "components": [
-          0.9,
-          0.06,
-          251.813
-        ]
-      }
-    },
-    "oracle-200": {
-      "$type": "color",
-      "$value": {
-        "colorSpace": "oklch",
-        "components": [
-          0.85,
-          0.09,
-          251.813
-        ]
-      }
-    },
-    "oracle-300": {
-      "$type": "color",
-      "$description": "Reserved accent kept from the origin kit and deliberately unused by the core. It is not part of the Aurea palette contract — do not introduce it without a decision.",
-      "$value": "{chart-1}"
-    },
-    "oracle-400": {
-      "$type": "color",
-      "$description": "Reserved accent kept from the origin kit and deliberately unused by the core. It is not part of the Aurea palette contract — do not introduce it without a decision.",
-      "$value": "{chart-2}"
-    },
-    "oracle-500": {
-      "$type": "color",
-      "$value": "{chart-3}"
-    },
-    "oracle-600": {
-      "$type": "color",
-      "$value": "{chart-4}"
-    },
-    "oracle-700": {
-      "$type": "color",
-      "$value": "{chart-5}"
-    },
-    "oracle-800": {
-      "$type": "color",
-      "$value": {
-        "colorSpace": "oklch",
-        "components": [
-          0.38,
-          0.2,
-          265.638
-        ]
-      }
-    },
-    "oracle-900": {
-      "$type": "color",
-      "$value": {
-        "colorSpace": "oklch",
-        "components": [
-          0.31,
-          0.16,
-          265.638
-        ]
-      }
-    },
-    "oracle-950": {
-      "$type": "color",
-      "$value": {
-        "colorSpace": "oklch",
-        "components": [
-          0.23,
-          0.11,
-          265.638
-        ]
       }
     },
     "weight-regular": {
@@ -3100,14 +2918,6 @@
         "$type": "color",
         "$description": "Alias do semantico."
       },
-      "oracle-300": {
-        "$type": "color",
-        "$value": "{chart-4}"
-      },
-      "oracle-400": {
-        "$type": "color",
-        "$value": "{chart-4}"
-      },
       "selection": {
         "$type": "color",
         "$value": {
@@ -3125,11 +2935,11 @@
         "$value": {
           "colorSpace": "srgb",
           "components": [
-            0.9451,
-            0.98039,
-            0.9451
+            0.90588,
+            0.94902,
+            0.90588
           ],
-          "hex": "#f1faf1"
+          "hex": "#e7f2e7"
         }
       },
       "warning-bg": {
@@ -3137,11 +2947,11 @@
         "$value": {
           "colorSpace": "srgb",
           "components": [
-            1.0,
-            0.97647,
-            0.96078
+            0.99608,
+            0.92549,
+            0.88627
           ],
-          "hex": "#fff9f5"
+          "hex": "#feece2"
         }
       },
       "danger-bg": {
@@ -3149,11 +2959,11 @@
         "$value": {
           "colorSpace": "srgb",
           "components": [
-            0.99216,
-            0.95294,
-            0.95686
+            0.97647,
+            0.90588,
+            0.91373
           ],
-          "hex": "#fdf3f4"
+          "hex": "#f9e7e9"
         }
       },
       "info-bg": {
@@ -3161,11 +2971,11 @@
         "$value": {
           "colorSpace": "srgb",
           "components": [
+            0.9098,
             0.95294,
-            0.97647,
-            0.99216
+            0.98431
           ],
-          "hex": "#f3f9fd"
+          "hex": "#e8f3fb"
         }
       },
       "category-red": {
@@ -3173,7 +2983,7 @@
         "$value": {
           "colorSpace": "oklch",
           "components": [
-            0.52,
+            0.47,
             0.15,
             25
           ]
@@ -3184,8 +2994,8 @@
         "$value": {
           "colorSpace": "oklch",
           "components": [
-            0.96,
-            0.019,
+            0.925,
+            0.038,
             25
           ]
         }
@@ -3217,7 +3027,7 @@
         "$value": {
           "colorSpace": "oklch",
           "components": [
-            0.52,
+            0.47,
             0.141,
             150
           ]
@@ -3228,8 +3038,8 @@
         "$value": {
           "colorSpace": "oklch",
           "components": [
-            0.96,
-            0.035,
+            0.925,
+            0.055,
             150
           ]
         }
@@ -3261,7 +3071,7 @@
         "$value": {
           "colorSpace": "oklch",
           "components": [
-            0.52,
+            0.47,
             0.097,
             225
           ]
@@ -3272,8 +3082,8 @@
         "$value": {
           "colorSpace": "oklch",
           "components": [
-            0.96,
-            0.025,
+            0.925,
+            0.04,
             225
           ]
         }
@@ -3305,7 +3115,7 @@
         "$value": {
           "colorSpace": "oklch",
           "components": [
-            0.52,
+            0.47,
             0.15,
             300
           ]
@@ -3316,8 +3126,8 @@
         "$value": {
           "colorSpace": "oklch",
           "components": [
-            0.96,
-            0.022,
+            0.925,
+            0.04,
             300
           ]
         }
@@ -3496,19 +3306,6 @@
             1.0
           ],
           "hex": "#ffffff"
-        }
-      },
-      "warning-500": {
-        "$type": "color",
-        "$description": "No claro, o degrau 500 do aviso escurece a #D07612 (ADR-0083, 26/10/2026): o único uso dele é a célula de \"atenção\" do painel de saúde, um indicador de estado, que pede 3:1 — o #E98D35 da escala dava 2,31:1 na página; este dá 3,07:1 na página e 3,34:1 no cartão. No escuro, a escala já passa.",
-        "$value": {
-          "colorSpace": "srgb",
-          "components": [
-            0.81569,
-            0.46275,
-            0.07059
-          ],
-          "hex": "#d07612"
         }
       },
       "shadow-sm": {
@@ -4289,9 +4086,9 @@
           "$value": {
             "colorSpace": "oklch",
             "components": [
-              0.74,
-              0.18,
-              50
+              0.84,
+              0.14,
+              88
             ]
           }
         },
@@ -4300,9 +4097,9 @@
           "$value": {
             "colorSpace": "oklch",
             "components": [
-              0.84,
-              0.14,
-              88
+              0.74,
+              0.18,
+              50
             ]
           }
         },
@@ -5067,9 +4864,9 @@
           "$value": {
             "colorSpace": "oklch",
             "components": [
-              0.682,
-              0.197,
-              44.5
+              0.82,
+              0.15,
+              88
             ]
           }
         },
@@ -5078,9 +4875,9 @@
           "$value": {
             "colorSpace": "oklch",
             "components": [
-              0.82,
-              0.15,
-              88
+              0.682,
+              0.197,
+              44.5
             ]
           }
         },
@@ -5400,18 +5197,6 @@
           "$type": "color",
           "$description": "Congelado na ember (ADR-0083, 26/10/2026): a paleta da 1.0 não vale nela — o Victor: a ember fica 100% como é hoje. A bolinha do Switch e a alça do Slider continuam a marca dela (--primary-mark).",
           "$value": "{primary-mark}"
-        },
-        "warning-500": {
-          "$type": "color",
-          "$description": "Congelado na ember (ADR-0083, 26/10/2026): a paleta da 1.0 não vale nela — o Victor: a ember fica 100% como é hoje. O degrau 500 do aviso continua o da escala.",
-          "$value": {
-            "colorSpace": "oklch",
-            "components": [
-              0.727,
-              0.149,
-              60
-            ]
-          }
         }
       }
     },
@@ -7087,11 +6872,11 @@
           "$value": {
             "colorSpace": "srgb",
             "components": [
-              1.0,
-              0.98431,
-              0.96471
+              0.99216,
+              0.92941,
+              0.82745
             ],
-            "hex": "#fffbf6"
+            "hex": "#fdedd3"
           }
         }
       }

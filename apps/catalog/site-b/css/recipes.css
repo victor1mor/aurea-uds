@@ -21,4 +21,4 @@
 .rcs-nome:focus-visible::after { outline:var(--focus-width) solid var(--focus); outline-offset:var(--focus-offset); }
 .rcs-lede { margin:0; line-height:var(--leading-relaxed); color:var(--muted-foreground); }
 .rcs-padroes { display:flex; flex-wrap:wrap; gap:var(--space-1); }
-.rcs-abrir { display:inline-flex; align-items:center; gap:var(--space-1); margin-block-start:var(--space-1); font-weight:var(--weight-semibold); }
+.rcs-abrir { display:inline-flex; align-items:center; gap:var(--space-1); margin-block-start:var(--space-1); color:var(--primary-emphasis); font-weight:var(--weight-semibold); }

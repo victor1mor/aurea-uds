@@ -135,7 +135,7 @@ function Busca() {
       h("div", {className: "site-busca-sugestoes", role: "group", "aria-label": "Suggestions"},
         ...SUGESTOES.map((s) => h(Button, {key: s, variant: "secondary", className: "site-busca-sug", onClick: () => sugerir(s)}, s))),
       h("span", {className: "site-busca-dir"}, h("span", {id: "site-busca-plataforma"}, "Components for"),
-        h(SegmentedControl, {label: "Components for", value: plataforma, onChange: setPlataforma, selectedStyle: "neutral",
+        h(SegmentedControl, {label: "Components for", value: plataforma, onValueChange: setPlataforma, selectedStyle: "neutral",
           items: [{value: "web", label: "Web"}, {value: "native", label: "Native"}]}))),
   });
 }
@@ -229,13 +229,16 @@ function MenuDoCelular() {
           items: areasDoMenu.map((a) => ({id: a.id, label: a.label, href: a.href, icon: a.icon as never, tone: a.tone as never, current: a.current}))}),
         h("p", {className: "site-menu-rotulo"}, "Color theme"),
         h(SegmentedControl, {label: "Color theme", size: "2xl", fullWidth: true, selectedStyle: "neutral", value: preference ?? "dark",
-          onChange: (v: string) => setTheme(v as never), items: TEMAS_DA_CHAVE as never}),
+          onValueChange: (v: string) => setTheme(v as never), items: TEMAS_DA_CHAVE as never}),
         marcasDoMenu.length > 0 && h(Fragment, null,
           h("p", {className: "site-menu-rotulo"}, "Design theme"),
           h(ToggleGroup, {label: "Design theme", detached: true, size: "xl", pressedStyle: "neutral", className: "site-menu-marcas",
             value: [marca || "gold"], onValueChange: escolherMarca},
+            // A marca escolhida leva o visto dentro da bolinha, como no Início e no Theming (V27-58).
             ...marcasDoMenu.map((m) => h(Toggle, {key: m.id || "gold", value: m.id || "gold"},
-              h(ColorSwatch, {color: m.color, size: "sm", "aria-hidden": true}), m.label)))),
+              h("span", {className: "inicio-cor", "aria-hidden": true, style: {"--inicio-tinta": m.ink} as React.CSSProperties},
+                h(ColorSwatch, {color: m.color, size: "sm"}), h(Icon, {name: "check", size: "sm", className: "inicio-visto"})),
+              m.label)))),
         h("div", {className: "site-menu-links"},
           // Para fora do site, em página nova, com o aviso escondido que o gerador põe na página (S-08, 05/11/2026).
           h(Button, {variant: "secondary", size: "lg", href: lugarDoMenu.dataset.repo, ...NOVA_ABA}, "GitHub"),
@@ -243,7 +246,7 @@ function MenuDoCelular() {
         atual && !lugarDoMenu.closest(".site-home") && !matchMedia(COM_LATERAL).matches && h(ConteudoDaArea, {nomeDaArea: atual.label})))), lugarDoMenu);
 }
 // As marcas vêm do lugar do botão "Theme" (o gerador escreve as 13, com a cor dos tokens).
-const marcasDoMenu: Array<{id: string; label: string; color: string}> =
+const marcasDoMenu: Array<{id: string; label: string; color: string; ink: string}> =
   JSON.parse(document.getElementById("site-theme-root")?.dataset.brands || "[]");
 
 // A PONTE DA PÁGINA DOS HOOKS (o site B): o "Try it" da página `hooks.html` chama os hooks DE VERDADE — o `useToast` e o

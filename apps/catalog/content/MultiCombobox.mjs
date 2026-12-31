@@ -1,5 +1,5 @@
-import {createElement as h} from "react";
-import {MultiCombobox} from "../../../packages/react/dist/index.js";
+import {createElement as h, useRef, useState} from "react";
+import {MultiCombobox, Switch} from "../../../packages/react/dist/index.js";
 // Auditoria Codex, lote C, grupo W3 (11/12/2026): o exemplo que funciona como num app.
 import {AssuntosObrigatorios} from "./_campos-vivos.mjs";
 
@@ -18,6 +18,29 @@ const grouped = [
   {label: "Actions", items: [{value: "button", label: "Button"}]},
   {label: "Inputs", items: [{value: "input", label: "Input"}]},
 ];
+
+// AUR-038: a busca remota de mentira, que carrega de verdade. Os resultados saem enquanto a espera dura (no
+// `MultiCombobox`, a palavra de espera fica no lugar da frase de vazio), e a chave segura a espera para dar para ver.
+function PessoasRemotas() {
+  const [picked, setPicked] = useState([]);
+  const [results, setResults] = useState(people);
+  const [searching, setSearching] = useState(false);
+  const [keep, setKeep] = useState(false);
+  const clock = useRef(null);
+  const search = (text) => {
+    setSearching(true);
+    clearTimeout(clock.current);
+    clock.current = setTimeout(() => {
+      setResults(people.filter((p) => p.label.toLowerCase().includes(text.trim().toLowerCase())));
+      setSearching(false);
+    }, 400);
+  };
+  const loading = searching || keep;
+  return h("div", {style: {display: "grid", gap: "var(--space-3)", justifyItems: "start", width: "min(460px, 100%)"}},
+    h("div", {style: {width: "100%"}}, h(MultiCombobox, {label: "People", placeholder: "Search…", items: loading ? [] : results,
+      loading, onInputChange: search, value: picked, onValueChange: setPicked})),
+    h(Switch, {label: "Keep loading", checked: keep, onCheckedChange: setKeep}));
+}
 
 export default {
   description:
@@ -53,15 +76,30 @@ export default {
     },
     {
       title: "Remote search",
-      description: "You own the query; the component shows the state of it.",
+      description: "You own the query; the component shows the state of it. While loading, the list says so in place "
+        + "of the empty message, so this example clears the old results. Turn Keep loading on and open the list to see the wait.",
       code: [
-        '<MultiCombobox label="People" loading={isFetching}',
-        "  onInputChange={q => search(q)}",
-        "  items={results} value={picked} onValueChange={setPicked} />",
+        `const people = [{value: "messenger", label: "Messenger"}, {value: "analyst", label: "Analyst"},
+  {value: "curator", label: "Curator"}];`,
+        "const [picked, setPicked] = useState<ComboboxOption[]>([]);",
+        "const [results, setResults] = useState(people);",
+        "const [searching, setSearching] = useState(false);",
+        "const [keep, setKeep] = useState(false);  // holds the wait, to see it",
+        "// Stands for your own request.",
+        "const search = (text: string) => {",
+        "  setSearching(true);",
+        "  setTimeout(() => {",
+        "    setResults(people.filter((p) => p.label.toLowerCase().includes(text.trim().toLowerCase())));",
+        "    setSearching(false);",
+        "  }, 400);",
+        "};",
+        "const loading = searching || keep;",
+        "",
+        '<MultiCombobox label="People" placeholder="Search…" items={loading ? [] : results}',
+        "  loading={loading} onInputChange={search} value={picked} onValueChange={setPicked} />",
+        '<Switch label="Keep loading" checked={keep} onCheckedChange={setKeep} />',
       ].join("\n"),
-      render: () => h("div", {style: stack},
-        h(MultiCombobox, {label: "People", placeholder: "Search…", items: people,
-          onInputChange: () => {}})),
+      render: () => h(PessoasRemotas),
     },
     {
       title: "Grouped options",

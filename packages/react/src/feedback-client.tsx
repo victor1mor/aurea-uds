@@ -33,20 +33,25 @@ export type StatusVariant="neutral"|"online"|"offline"|"busy"|"away"|"running"|"
 // seis caem na gravidade. Quem passa os dois manda, porque só o consumidor sabe se aquele
 // "esperando" dele é grave. E o rótulo é o do consumidor, como sempre foi: a string universal
 // entra só quando não há filho, para o componente não passar a inventar texto.
-export function Status({variant,state,children,className,...props}:HTMLAttributes<HTMLSpanElement>&RefAttributes<HTMLSpanElement>&{variant?:StatusVariant;state?:UniversalState}){const s=useAureaStrings();const v=variant??(state?(state==="offline"?"offline":stateSeverity(state)):"neutral");return <span className={cx("status",v!=="neutral"&&`status-${v}`,className)} data-state={state} {...props}><i className="status-dot" aria-hidden="true"/><span className="status-label">{children??(state?proprio(s.universalState,state):null)}</span></span>}
+export function Status({variant:variantAntigo,tone,state,children,className,...props}:HTMLAttributes<HTMLSpanElement>&RefAttributes<HTMLSpanElement>&{
+  /** A cor do ponto. O mesmo nome das outras peças. */
+  tone?:StatusVariant;
+  /** @deprecated Use `tone`. Continua valendo; com os dois, vale o `tone`. */
+  variant?:StatusVariant;state?:UniversalState}){const variant=tone??variantAntigo;const s=useAureaStrings();const v=variant??(state?(state==="offline"?"offline":stateSeverity(state)):"neutral");return <span className={cx("status",v!=="neutral"&&`status-${v}`,className)} data-state={state} {...props}><i className="status-dot" aria-hidden="true"/><span className="status-label">{children??(state?proprio(s.universalState,state):null)}</span></span>}
 
 // 0.32.0: `accent`, o "acento" da referência — na Aurea, a cor de link (o amarelo como letra). O `info`
 // continua (é o azul de informação, que ela não separa do acento).
 // 0.71.0 (o D3): `neutral`, o "default" da referência — o ícone e o título na cor do texto. É o padrão sem `variant` nem
 // `state` (era o `info`).
-export type AlertVariant="neutral"|"info"|"success"|"warning"|"danger"|"accent";
+// `brand` (o amarelo, com o nome do `Button`) é o mesmo aviso do `accent`, que continua valendo como apelido.
+export type AlertVariant="neutral"|"info"|"success"|"warning"|"danger"|"brand"|"accent";
 // O ícone é FUNÇÃO da variante, como o `role` já era. A referência congelada desenha o alerta
 // com ele em toda variante, e um sistema que faz o consumidor lembrar qual glifo significa
 // "perigo" acaba com quatro respostas diferentes para a mesma pergunta. `icon` sobrepõe quando o
 // caso é específico. O Banner NÃO ganha o mesmo padrão de propósito: ele não existe na
 // referência e o aviso de largura de página nem sempre quer glifo — a assimetria é decidida,
 // não herdada.
-const ICONE_DA_VARIANTE:Record<AlertVariant,IconName>={neutral:"info",info:"info",
+const ICONE_DA_VARIANTE:Record<Exclude<AlertVariant,"brand">,IconName>={neutral:"info",info:"info",
 success:"check-circle",warning:"warning",danger:"x-circle",accent:"info"};
 // A grade do `.alert` tem TRÊS trilhas (auto 1fr auto): ícone, corpo, ação. Uma versão anterior
 // emitia o título solto na trilha 1 — a do ícone — e o corpo como item anônimo. Medido no
@@ -66,11 +71,15 @@ success:"check-circle",warning:"warning",danger:"x-circle",accent:"info"};
 // para baixo do texto, na mesma coluna (a referência repete o botão; aqui ele só muda de lugar).
 // `appearance="soft"` (o site B, 02/11/2026, a "B" na imagem): o fundo da cor do estado a 14%, sem sombra, e o texto a 16
 // na cor do texto. Sem ele (`"card"`), o cartão de sempre.
-export function Alert({variant,state,title,icon,onDismiss,action,appearance,children,className,...props}:HTMLAttributes<HTMLDivElement>&RefAttributes<HTMLDivElement>&{variant?:AlertVariant;state?:UniversalState;title?:ReactNode;icon?:IconName;onDismiss?:()=>void;
+export function Alert({variant,tone,state,title,icon,onDismiss,action,appearance,children,className,...props}:HTMLAttributes<HTMLDivElement>&RefAttributes<HTMLDivElement>&{
+  /** A cor do aviso. O mesmo nome das outras peças. */
+  tone?:AlertVariant;
+  /** @deprecated Use `tone`. Continua valendo; com os dois, vale o `tone`. */
+  variant?:AlertVariant;state?:UniversalState;title?:ReactNode;icon?:IconName;onDismiss?:()=>void;
   /** A pele: `card` (o cartão, o padrão) ou `soft` (o fundo da cor do estado, sem sombra, o texto maior). */
   appearance?:"card"|"soft";
   /** O botão do aviso ("Atualizar", "Desfazer"): depois do texto, antes do X. No celular, embaixo do texto. */
-  action?:ReactNode}){const s=useAureaStrings();const v=variant??(state?stateSeverity(state):"neutral");
+  action?:ReactNode}){const s=useAureaStrings();const pedido=tone??variant??(state?stateSeverity(state):"neutral"),v=pedido==="brand"?"accent":pedido;
   const {ref:deFora,...resto}=props;const mov=useAvisoQueSeMove(deFora,v);
   return <div ref={mov.ref} className={cx("alert",`alert-${v}`,appearance==="soft"&&"alert-soft",action!=null&&"alert-has-action",className)} role={v==="danger"?"alert":"status"} data-state={state} {...resto}><Icon name={icon??proprio(ICONE_DA_VARIANTE,v)??"info"} weight={icon?undefined:"fill"}/><div>{title&&<strong>{title}</strong>}{children??(state?proprio(s.universalState,state):null)}</div>{action!=null&&<div className="alert-action">{action}</div>}{onDismiss?<CloseButton onClick={mov.dispensar(onDismiss)}/>:<span/>}</div>}
 // O AVISO QUE SE MOVE (o lote 132, o 1.0-G, a onda 3). Três movimentos, cada um explicando uma mudança:
@@ -115,6 +124,10 @@ export type ConsentChoice=Record<string,boolean>;
 /** Como a pessoa escolheu: aceitou tudo, rejeitou o que não é necessário, ou escolheu na janela. */
 export type ConsentAction="accept-all"|"reject"|"custom";
 export interface BannerProps extends Omit<HTMLAttributes<HTMLDivElement>,"title">, RefAttributes<HTMLDivElement>{
+  /** A cor da faixa. O mesmo nome das outras peças. */
+  tone?:Exclude<BannerVariant,"consent">;
+  /** O jeito da faixa: `consent` é o aviso de cookies. Para a cor, use `tone`; a cor escrita aqui continua valendo,
+   *  como apelido (com os dois, vale o `tone`). */
   variant?:BannerVariant;
   state?:UniversalState;
   title?:ReactNode;
@@ -147,8 +160,8 @@ export function Banner(props:BannerProps){
   // ordem dos hooks.
   const s=useAureaStrings();
   if(props.variant==="consent")return <BannerConsent {...props}/>;
-  const {variant,state,title,icon,onDismiss,children,className,categories:_c,value:_v,onConsent:_o,preferences:_p,progress,messages,interval,controls,countdown,onCountdownEnd,...rest}=props;
-  const v=variant??(state?stateSeverity(state):"info");return <BannerSimples v={v} state={state} title={title} icon={icon} onDismiss={onDismiss} className={className} closeLabel={s.close} rest={rest}
+  const {variant,tone,state,title,icon,onDismiss,children,className,categories:_c,value:_v,onConsent:_o,preferences:_p,progress,messages,interval,controls,countdown,onCountdownEnd,...rest}=props;
+  const v=tone??variant??(state?stateSeverity(state):"info");return <BannerSimples v={v} state={state} title={title} icon={icon} onDismiss={onDismiss} className={className} closeLabel={s.close} rest={rest}
     extra={{progress,messages,interval,controls,countdown,onCountdownEnd}}>{children??(state?proprio(s.universalState,state):null)}</BannerSimples>}
 // O hook do movimento mora aqui, e não no `Banner`: o `consent` sai antes, e a ordem dos hooks não pode mudar com a variante.
 // O X é o `CloseButton` (o lote 132, pedido do Victor na bancada de 01/12/2026: "quero que o x do fechar desse componente
@@ -250,7 +263,7 @@ function ContagemRegressiva({ate,aoFim}:{ate:Date|number;aoFim?:()=>void}){
 // O lote 150 (o 1.0-G): com `preferences="inline"`, a faixa VIRA o painel de preferências no lugar, em vez de abrir a
 // janela — a altura acompanha com a mola suave e a face nova sobe do borrão; o foco vai ao título do painel. Esc volta à
 // faixa. Sem a opção, a janela de sempre.
-function BannerConsent({title,icon:_icon,state:_state,variant:_variant,onDismiss,categories=[],value,onConsent,preferences="dialog",progress:_pr,messages:_m,interval:_i,controls:_ct,countdown:_cd,onCountdownEnd:_ce,children,className,...props}:BannerProps){
+function BannerConsent({title,icon:_icon,state:_state,variant:_variant,tone:_tone,onDismiss,categories=[],value,onConsent,preferences="dialog",progress:_pr,messages:_m,interval:_i,controls:_ct,countdown:_cd,onCountdownEnd:_ce,children,className,...props}:BannerProps){
   const s=useAureaStrings();
   const tituloId=React.useId();
   const inicial=React.useCallback(()=>Object.fromEntries(categories.map(c=>[c.id,c.required?true:value?.[c.id]===true])),[categories,value]);
@@ -489,7 +502,11 @@ function LinhaDoAviso({nova,saindo,ordem,lida,aoSair,children}:{nova:boolean;sai
   },[lida]);
   return <li ref={ref} data-leaving={saindo||undefined} aria-hidden={saindo||undefined}>{children}</li>;
 }
-export function NotificationCenter({items,onItemClick,onMarkAllRead,label,icon="bell",side="bottom"}:{items:NotificationItem[];onItemClick?:(item:NotificationItem)=>void;onMarkAllRead?:()=>void;label?:string;icon?:IconName;side?:OverlaySide}){
+export function NotificationCenter({items,onItemPress,onItemClick,onMarkAllRead,label,icon="bell",side="bottom"}:{items:NotificationItem[];
+  /** O toque numa notificação. O mesmo nome do `onPress`. */
+  onItemPress?:(item:NotificationItem)=>void;
+  /** @deprecated Use `onItemPress`. Continua valendo; com os dois, rodam os dois. */
+  onItemClick?:(item:NotificationItem)=>void;onMarkAllRead?:()=>void;label?:string;icon?:IconName;side?:OverlaySide}){
   const s=useAureaStrings();
   const portal=usePortalContainer();
   const title=label??s.notificationsLabel;
@@ -525,8 +542,9 @@ export function NotificationCenter({items,onItemClick,onMarkAllRead,label,icon="
       {it.time&&<span className="notification-time">{it.time}</span>}
       {it.description&&<span className="notification-item-desc">{it.description}</span>}
     </>;
-    return it.onPress||it.onClick||onItemClick
-      ?<button type="button" className="notification-item" data-read={it.read||undefined} onClick={()=>{it.onPress?.();it.onClick?.();onItemClick?.(it)}}>{body}</button>
+    const aoTocarItem=juntarToque(onItemPress,onItemClick);
+    return it.onPress||it.onClick||aoTocarItem
+      ?<button type="button" className="notification-item" data-read={it.read||undefined} onClick={()=>{it.onPress?.();it.onClick?.();aoTocarItem?.(it)}}>{body}</button>
       :<div className="notification-item" data-read={it.read||undefined}>{body}</div>;
   };
   const saindoPorId=new Map(comSaida.lista.filter(l=>l.saindo).map(l=>[l.item.id,l.ordem]));

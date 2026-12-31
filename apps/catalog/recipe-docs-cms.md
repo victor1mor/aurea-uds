@@ -22,13 +22,13 @@ export function ArticleEditor({article, save, publish}) {
   return (
     <Card>
       <header>
-        <Heading level={3}>{title}</Heading> <Status variant="warning">Draft</Status>
+        <Heading level={3}>{title}</Heading> <Status tone="warning">Draft</Status>
         <Button variant="secondary" onPress={() => save({title, body, tags})}>Save draft</Button>
         <Button variant="primary" onPress={() => publish({title, body, tags})}>Publish</Button>
       </header>
       <Separator />
 
-      <Tabs label="Article" value={tab} onChange={setTab} panel="plain" tabs={[
+      <Tabs label="Article" value={tab} onValueChange={setTab} panel="plain" tabs={[
         {id: "write", label: "Write", content: (
           <>
             <Field label="Title"><Input value={title} onChange={e => setTitle(e.target.value)} /></Field>

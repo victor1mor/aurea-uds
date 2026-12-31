@@ -26,7 +26,7 @@ const COLUNAS = [
       h(A.Avatar, {size: "sm", fallback: row.original.name.slice(0, 2).toUpperCase()}),
       h("span", {style: {display: "grid"}}, h("span", null, row.original.name),
         h(A.Text, {type: "body-xs", tone: "muted"}, row.original.email)))},
-  {accessorKey: "state", header: "State", cell: ({getValue}) => h(A.Status, {variant: TOM[getValue()]}, getValue())},
+  {accessorKey: "state", header: "State", cell: ({getValue}) => h(A.Status, {tone: TOM[getValue()]}, getValue())},
   {accessorKey: "role", header: "Role"},
 ];
 const PAPEIS = ["Admin", "Editor", "Viewer"].map(p => ({value: p, label: p}));
@@ -50,13 +50,13 @@ function MembersAdmin() {
     limpar();
   };
   return h(Tela, {icone: "users", trilha: ["Settings", "Workspace"], id: "ws_acme", titulo: "Members",
-    estado: h(A.Status, {variant: "success"}, "Team plan"),
+    estado: h(A.Status, {tone: "success"}, "Team plan"),
     propriedades: [["users", `${membros.length} members`], ["envelope", `${membros.filter(m => m.state === "Invited").length} invited`],
       ["check-square", `${escolhidos} selected`]],
     acoes: h(A.Button, {variant: "primary", leadingIcon: "user-plus", onPress: () => setAberta(true)}, "Invite member"),
     rodape: "Suspended members keep their history and stop using a seat. The owner cannot be suspended."},
     h(A.Progress, {value: Math.round(ocupados / ASSENTOS * 100), label: "Seats in use", showLabel: true, detail: `${ocupados} of ${ASSENTOS}`}),
-    h(A.SegmentedControl, {label: "Show", value: filtro, onChange: setFiltro,
+    h(A.SegmentedControl, {label: "Show", value: filtro, onValueChange: setFiltro,
       items: ["All", "Active", "Invited", "Suspended"].map(v => ({value: v, label: v}))}),
     h(DataGrid, {label: "Workspace members", data: filtro === "All" ? membros : membros.filter(m => m.state === filtro),
       columns: COLUNAS, getRowId: m => m.id, filterable: true, selectable: true, pageSize: 5,
@@ -91,7 +91,7 @@ const columns: ColumnDef<Member>[] = [
         <Text type="body-xs" tone="muted">{row.original.email}</Text>
       </>
     )},
-  {accessorKey: "state", header: "State", cell: ({getValue}) => <Status variant={tone[getValue()]}>{getValue()}</Status>},
+  {accessorKey: "state", header: "State", cell: ({getValue}) => <Status tone={tone[getValue()]}>{getValue()}</Status>},
   {accessorKey: "role", header: "Role"},
 ];
 
@@ -119,7 +119,7 @@ export function MembersAdmin({initial, seats}) {
       <header>
         <Avatar size="lg" tone="brand" emphasis="soft" fallback={<Icon name="users" />} />
         <Text type="body-xs" tone="muted">Settings › Workspace</Text> <Code>ws_acme</Code>
-        <Heading level={3}>Members</Heading> <Status variant="success">Team plan</Status>
+        <Heading level={3}>Members</Heading> <Status tone="success">Team plan</Status>
         <Text type="body-sm" tone="muted">{members.length} members · {selected} selected</Text>
         <Button variant="primary" leadingIcon="user-plus" onPress={() => setOpen(true)}>Invite member</Button>
       </header>
@@ -127,7 +127,7 @@ export function MembersAdmin({initial, seats}) {
 
       <Progress value={Math.round(used / seats * 100)} label="Seats in use" showLabel detail={\`\${used} of \${seats}\`} />
 
-      <SegmentedControl label="Show" value={show} onChange={setShow}
+      <SegmentedControl label="Show" value={show} onValueChange={setShow}
         items={["All", "Active", "Invited", "Suspended"].map(v => ({value: v, label: v}))} />
 
       <DataGrid

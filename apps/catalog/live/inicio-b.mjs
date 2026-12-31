@@ -124,8 +124,8 @@ function Navegacao() {
   const [c, setC] = useState("chats");
   const [pg, setPg] = useState(1);
   return h(Fragment, null,
-    demoCom("inicio-dm-seg", "SegmentedControl", h(SegmentedControl, {label: "Period", fullWidth: true, value: p, onChange: setP, items: PERIODOS})),
-    demoCom("inicio-dm-seg", "SegmentedControl, with icons",h(SegmentedControl, {label: "Inbox", fullWidth: true, value: c, onChange: setC,
+    demoCom("inicio-dm-seg", "SegmentedControl", h(SegmentedControl, {label: "Period", fullWidth: true, value: p, onValueChange: setP, items: PERIODOS})),
+    demoCom("inicio-dm-seg", "SegmentedControl, with icons",h(SegmentedControl, {label: "Inbox", fullWidth: true, value: c, onValueChange: setC,
       items: [{value: "chats", label: "Chats", icon: "chat-circle"}, {value: "emails", label: "Emails", icon: "envelope"}]})),
     largo("Breadcrumb", h(Breadcrumb, {items: [{label: "Docs", href: "./getting-started.html"}, {label: "Components", href: "./components.html"}, {label: "Button"}]})),
     largo("Pagination", h(Pagination, {page: pg, total: 4, onPageChange: setPg})));
@@ -139,7 +139,7 @@ function Janelas() {
         {id: "new", label: "New file", description: "Create a new file", icon: "plus-square", kbd: "⌘N"},
         {id: "edit", label: "Edit file", description: "Make changes", icon: "pencil-simple", kbd: "⌘E"}]},
       {title: "Danger zone", items: [
-        {id: "delete", label: "Delete file", description: "Move to trash", icon: "trash", kbd: "⌘⇧D", danger: true}]}]}))),
+        {id: "delete", label: "Delete file", description: "Move to trash", icon: "trash", kbd: "⌘⇧D", destructive: true}]}]}))),
     demoCom("inicio-dm-botoes", "Dialog", h(Card, null,
       h(Card.Header, null, h(Avatar, {tone: "danger", emphasis: "soft", fallback: h(Icon, {name: "floppy-disk"})}),
         h(Card.Title, null, "Unsaved changes"),
@@ -196,7 +196,7 @@ export function Familias(estado) {
 // ── O BARALHO (D-7.2): o embaralhar é EFEITO DO SITE; cada carta é o `Card` com as peças reais ───────────────────────
 function Entrar() {
   return h("div", {className: "inicio-pilha"},
-    h("div", {className: "inicio-alerta"}, h(Alert, {variant: "danger", title: "Wrong credentials"}, "Check both fields.")),
+    h("div", {className: "inicio-alerta"}, h(Alert, {tone: "danger", title: "Wrong credentials"}, "Check both fields.")),
     h(Field, {label: "Email"}, h(Input, {type: "email", placeholder: "you@company.com", autoComplete: "off"})),
     h(Field, {label: "Password"}, h(Input, {type: "password", placeholder: "Your password", autoComplete: "off"})),
     h(Checkbox, {label: "Keep me signed in", defaultChecked: true}),
@@ -257,7 +257,7 @@ export function Baralho({total = 15}) {
       h("p", {className: "intro-olho"}, "Blocks"),
       h("h2", {className: "inicio-h2", id: "inicio-blocos-h"}, "Whole screens.", h("br"), "Shuffle the deck."),
       h("div", {className: "inicio-baralho-lista"}, h(SegmentedControl, {label: "Blocks", orientation: "vertical", size: "2xl", selectedStyle: "neutral",
-        value: String(topo), onChange: (v) => setTopo(Number(v)),
+        value: String(topo), onValueChange: (v) => setTopo(Number(v)),
         items: CARTAS.map(([nome], i) => ({value: String(i), label: h("span", {className: "inicio-baralho-item"},
           h("span", {className: "inicio-baralho-n"}, `0${i + 1}`), nome)}))})),
       h("div", {className: "inicio-fila"},

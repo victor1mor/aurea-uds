@@ -264,7 +264,8 @@ test.describe(`catálogo · varredura de todas as páginas · bloco ${k + 1}/${B
     for (const f of PAGES) {
       await abrir(page, url(f), avisar);
       const problema = await page.evaluate(() => {
-        const hs = [...document.querySelectorAll("h1,h2,h3,h4,h5,h6")].map(h => +h.tagName[1]);
+        // Só o que o leitor de tela lê: as miniaturas da vitrine mostram a peça de verdade, `inert` e fora da árvore (31/12/2026).
+        const hs = [...document.querySelectorAll("h1,h2,h3,h4,h5,h6")].filter(h => !h.closest('[aria-hidden="true"]')).map(h => +h.tagName[1]);
         const h1 = hs.filter(n => n === 1).length;
         if (h1 !== 1) return `${h1} h1 na página`;
         for (let i = 1; i < hs.length; i++) {
@@ -312,8 +313,10 @@ test.describe(`catálogo · varredura de todas as páginas · bloco ${k + 1}/${B
         await page.setViewportSize({width: largura, height: 720});
         await abrir(page, url(f), avisar);
         await abrirExemplos(page);
-        if (theme === "light") {
-          await page.evaluate(() => { document.documentElement.dataset.theme = "light"; });
+        // O tema se diz nos DOIS casos: sem escolha guardada, o site abre no tema do computador, e o do navegador de teste é o
+        // claro (V27-61).
+        {
+          await page.evaluate((t) => { document.documentElement.dataset.theme = t; }, theme);
           // a transição de cor do core interpola; medir antes de ela TERMINAR lê cor
           // intermediária e inventa violação de contraste que não existe. Tempo fixo não serve:
           // na CI do pedido #23 o WebKit passou dos 250ms (ver `esperar-transicoes.ts`).
@@ -487,10 +490,8 @@ test.describe(`catálogo · varredura de todas as páginas · bloco ${k + 1}/${B
     for (const f of PAGES) {
       await abrir(page, url(f), avisar);
       for (const tema of ["dark", "light"] as const) {
-        if (tema === "light") {
-          await page.evaluate(() => { document.documentElement.dataset.theme = "light"; });
-          await esperarTransicoes(page);
-        }
+        await page.evaluate((t) => { document.documentElement.dataset.theme = t; }, tema);
+        await esperarTransicoes(page);
         const r = await page.evaluate(() => {
           const cv = document.createElement("canvas"); cv.width = cv.height = 1;
           const cx = cv.getContext("2d", {willReadFrequently: true})!;
@@ -989,6 +990,9 @@ test.describe("catálogo · contratos do modelo de página", () => {
     // ~~A cápsula de 34 da referência.~~ O TOPO ÚNICO (S-09, 05/11/2026): o Início usa a pílula das outras páginas, em que a
     // chave tem os 44 de toque (`.site-shell .site-actions .theme-switch-option`: o `--control-h-md` e o recheio).
     expect(Math.round(caixa!.height), "a cápsula das outras páginas").toBe(44);
+    // Na primeira visita a chave já marca System, sem nada gravado (V27-61); a escolha grava.
+    await expect(chave.getByRole("radio", {name: "System"})).toBeChecked();
+    await chave.getByRole("radio", {name: "Dark"}).check();
     await chave.getByRole("radio", {name: "System"}).check();
     expect(await page.evaluate(() => localStorage.getItem("aurea-theme"))).toBe("system");
     await expect(page.locator("html")).toHaveAttribute("data-theme", "light");

@@ -44,10 +44,10 @@ export default function icons(site, doc) {
           h("span", {className: "icons-ladrilho-dentro"}, h(A.Icon, {name: nome, size: "lg"}), h("span", null, nome))))),
       h("div", {className: "icons-escolhas"},
         h("div", null, h("p", {className: "docb-rotulo"}, "weight"),
-          h(A.SegmentedControl, {label: "weight", size: "lg", selectedStyle: "emphasis", value: "regular", onChange: () => {},
+          h(A.SegmentedControl, {label: "weight", size: "lg", selectedStyle: "emphasis", value: "regular", onValueChange: () => {},
             items: [{value: "regular", label: "regular"}, {value: "fill", label: "fill"}]})),
         h("div", {className: "icons-tamanho"}, h("p", {className: "docb-rotulo"}, "size"),
-          h(A.SegmentedControl, {label: "size", size: "lg", selectedStyle: "emphasis", value: "md", onChange: () => {},
+          h(A.SegmentedControl, {label: "size", size: "lg", selectedStyle: "emphasis", value: "md", onValueChange: () => {},
             items: [["sm", 16], ["md", 20], ["lg", 24], ["xl", 32]].map(([v, px]) => ({value: v, label: `${v} ${px}`}))}))),
       h(A.CodeBlock, {filename: "Icon.tsx", copyable: true, language: "tsx", className: "icons-linha"}, linha)),
     h("div", {className: "icons-palco", "aria-live": "polite"},
@@ -60,7 +60,7 @@ export default function icons(site, doc) {
   const ff = g.secao("the-filled-form");
   const primeiroFf = ff.blocos[0];
   const abas = h("div", {key: "abas", className: "icons-abas"},
-    h(A.SegmentedControl, {label: "Tabs", size: "2xl", selectedStyle: "emphasis", value: "home", onChange: () => {},
+    h(A.SegmentedControl, {label: "Tabs", size: "2xl", selectedStyle: "emphasis", value: "home", onValueChange: () => {},
       items: [{value: "home", label: "Home", icon: "house"}, {value: "alerts", label: "Alerts", icon: "bell"}, {value: "settings", label: "Settings", icon: "gear"}]}));
   const xis = h("div", {key: "xis", className: "docb-grade-2"},
     h("div", {className: "docb-caixa icons-xis"}, h(A.Icon, {name: "x", size: "xl"}), h("code", null, "x")),

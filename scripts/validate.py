@@ -889,6 +889,9 @@ NAO_HOOK_PUBLICO = {"useLarguraComMola", "useIconesQueTrocam", "useSegurar", "us
 # `vida-conteudo-client.tsx` porque a peça é de servidor (`markup.tsx`). Desenham a mesma marcação de antes e só
 # acrescentam o movimento; não saem pelo barril nem pelo `exports`, e não têm prop.
 NAO_COMPONENTE |= {"SeloQueTroca", "AncoraDoSelo", "PilhaDeRetratos"}
+# O item 62: a alça com o menu "subir/descer" da `SortableList` e do `BlockEditor` (`alca-de-reordenar.tsx`), peça interna,
+# fora do barril e do `exports`.
+NAO_COMPONENTE |= {"AlcaDeReordenar"}
 # O lote 138b (os dados com vida): a variação do `KPI` que entra do lado do número e a `<ol>` da `Timeline` que recebe a
 # novidade, no `vida-dados-client.tsx` (as duas peças são de servidor, `markup.tsx`), e o gancho das linhas que deslizam
 # (da `Table` e da `DataGrid`). Mesma regra: desenham a marcação de antes, fora do barril e do `exports`, sem prop.
@@ -3948,6 +3951,7 @@ else:
             if _exp46:
                 _onde46.setdefault(_n46, _a46)
     _alcance46 = {_a46: set() for _a46 in _arqs46}
+    SEGUE46 = {"AlcaDeReordenar"}
 
     def _desenha46(arq, nome):
         """Os ícones fixos do escopo: a declaração e os ajudantes não exportados que ela chama."""
@@ -3956,6 +3960,12 @@ else:
             _, trecho, tipado = decl[fila.pop()]
             achou |= _icones46(trecho, tipado)
             for ident in set(re.findall(r"[A-Za-z_$][\w$]*", trecho)) - vistos:
+                # A peça INTERNA que mora noutro arquivo (31/12/2026: a alça da lista e do editor de blocos): o ícone dela é
+                # de quem a usa.
+                if ident in SEGUE46 and _onde46.get(ident, arq) != arq:
+                    vistos.add(ident)
+                    achou |= _desenha46(_onde46[ident], ident)
+                    continue
                 if ident in decl and not decl[ident][0]:
                     vistos.add(ident)
                     fila.append(ident)
@@ -4367,7 +4377,13 @@ NAO_E_NOME50 = {
     "--font-editorial": "token que saiu na 0.76.0 (o 1.0-A), citado na página Migration como o nome antigo",
     "--brand-yellow-foreground": "token que saiu na 0.76.0 (o 1.0-A), citado na página Migration como o nome antigo",
     "--brand-yellow-text": "token que saiu na 0.76.0 (o 1.0-A), citado na página Migration como o nome antigo",
+    "HighlightStyle": "do CodeMirror, e a frase diz que é dele",
 }
+# As 19 cores que saíram na 0.121.0 (ADR-0098), citadas na página Migration como o nome antigo.
+NAO_E_NOME50 |= {c: "cor que saiu na 0.121.0, citada na página Migration" for c in (
+    *(f"--oracle-{n}" for n in (50, 100, 200, 300, 400, 500, 600, 700, 800, 900, 950)),
+    "--success-500", "--success-700", "--warning-500", "--warning-800",
+    "--info-500", "--info-800", "--danger-500", "--danger-800")}
 _css50 = ((root / "packages/tokens/dist/aurea.tokens.css").read_text(encoding="utf-8")
           + (root / "packages/core/src/aurea.css").read_text(encoding="utf-8"))
 _tokens50 = set(re.findall(r"(--[a-z0-9-]+)\s*:", _css50))

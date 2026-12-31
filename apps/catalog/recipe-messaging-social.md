@@ -24,7 +24,7 @@ export function Chat({channels, threads: initialThreads, mentions}) {
   return (
     <Card>
       <header>
-        <Heading level={3}>{channel}</Heading> <Status variant="online">4 online</Status>
+        <Heading level={3}>{channel}</Heading> <Status tone="online">4 online</Status>
         <NotificationCenter label="Mentions" items={mentions} />
       </header>
       <Separator />
@@ -36,7 +36,7 @@ export function Chat({channels, threads: initialThreads, mentions}) {
       <div>
         <ListBox label="Channels" selectionMode="single" value={[channel]} onValueChange={v => v[0] && setChannel(v[0])}
           items={channels.map(c => ({id: c.id, label: c.name, description: c.unread ? `${c.unread} unread` : "all read"}))} />
-        <DataList items={[{term: "Analyst", value: <Status variant="online">online</Status>}]} />
+        <DataList items={[{term: "Analyst", value: <Status tone="online">online</Status>}]} />
       </div>
     </Card>
   );

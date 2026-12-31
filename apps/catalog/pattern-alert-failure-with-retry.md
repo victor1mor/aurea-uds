@@ -13,7 +13,7 @@ import {Alert, Button} from "@aurea-uds/react";
 
 export function Example() {
   return (
-    <Alert variant="danger" title="Upload failed">
+    <Alert tone="danger" title="Upload failed">
       The connection dropped at 40%.
       <Button variant="outline">Retry</Button>
     </Alert>

@@ -15,7 +15,8 @@ import * as A from "../../packages/react/dist/index.js";
 //   • o melhor valor (`data-best`) em negrito; o nome da linha (`th scope="row"`) como texto de
 //     corpo; a faixa de grupo (`th scope="rowgroup"`) com a pele do cabeçalho.
 // Provado contra o defeito: com a `Table` e o CSS da 0.23.0 as chaves não existem — nenhuma classe
-// aparece, nada gruda, `fit` não tira o mínimo de 720, e as linhas iguais continuam na tela.
+// aparece, nada gruda, `fit` não tira o mínimo de 720, e as linhas iguais continuam na tela. ~~O mínimo de 720~~ saiu no item 30:
+// a tabela cabe por padrão e só rola quando não cabe.
 const ITENS = ["Alfa", "Beta", "Gama", "Delta"];
 const GRUPOS: Array<{nome: string; linhas: Array<[string, string[], number | null]>}> = [
   {nome: "Motor", linhas: [["Potência", ["120 cv", "150 cv", "110 cv", "130 cv"], 1], ["Torque", ["16 kgfm", "19 kgfm", "15 kgfm", "17 kgfm"], 1], ["Combustível", ["Flex", "Flex", "Flex", "Flex"], -1]]},
@@ -44,7 +45,8 @@ async function abrir(p: Page, baseURL: string | undefined, largura: number, el: 
 }
 
 test("GAR-12 · a primeira coluna fica parada ao rolar de lado, com fio e fundo opaco", async ({page: p, baseURL}) => {
-  await abrir(p, baseURL, 360, tabela({stickyFirstColumn: true}));
+  // Desde o item 30 a tabela cabe por padrão: para rolar de lado, a prova pede uma largura, como a de um app de tabela larga.
+  await abrir(p, baseURL, 360, tabela({stickyFirstColumn: true, style: {minWidth: "720px"}}));
   const m = await p.evaluate(() => {
     const reg = document.querySelector(".table-region")!;
     const x0 = reg.getBoundingClientRect().left + reg.clientLeft;
@@ -75,7 +77,7 @@ test("GAR-12 · a primeira coluna fica parada ao rolar de lado, com fio e fundo 
 });
 
 test("GAR-13 · o cabeçalho fica no topo da caixa, e o canto por cima dos dois", async ({page: p, baseURL}) => {
-  await abrir(p, baseURL, 360, h("div", {style: {"--table-max-h": "180px"}}, tabela({stickyHeader: true, stickyFirstColumn: true})));
+  await abrir(p, baseURL, 360, h("div", {style: {"--table-max-h": "180px"}}, tabela({stickyHeader: true, stickyFirstColumn: true, style: {minWidth: "720px"}})));
   const m = await p.evaluate(async () => {
     const reg = document.querySelector(".table-region")!;
     const y0 = reg.getBoundingClientRect().top + reg.clientTop;
@@ -98,13 +100,13 @@ test("GAR-13 · o cabeçalho fica no topo da caixa, e o canto por cima dos dois"
   expect(m.cantoPorCima).toBe(true);
 });
 
-test("GAR-12 · com fit, dois itens cabem em 360 sem rolar de lado; sem fit, rola como antes", async ({page: p, baseURL}) => {
+test("GAR-12 · dois itens cabem em 360 sem rolar de lado, com fit e sem ele (desde o item 30)", async ({page: p, baseURL}) => {
   await abrir(p, baseURL, 360, tabela({fit: true}, 2));
   const comFit = await p.evaluate(() => { const r = document.querySelector(".table-region")!; return r.scrollWidth > r.clientWidth; });
   expect(comFit).toBe(false);
   await abrir(p, baseURL, 360, tabela({}, 2));
   const semFit = await p.evaluate(() => { const r = document.querySelector(".table-region")!; return r.scrollWidth > r.clientWidth; });
-  expect(semFit, "sem fit, o mínimo de 720 continua").toBe(true);
+  expect(semFit, "sem fit, cabe também: não há mais mínimo de 720").toBe(false);
 });
 
 test("GAR-12 · só diferenças, melhor valor, nome da linha e faixa de grupo", async ({page: p, baseURL}) => {

@@ -245,16 +245,18 @@ describe("NumberField — ele ESTICAVA, e o nosso CSS diz que abraça", () => {
     expect(StyleSheet.flatten(porID("View", "nf").style).alignSelf).toBe("stretch");
     expect(StyleSheet.flatten(porID("TextInput", "nf-campo").style).width).toBeUndefined();
     expect(StyleSheet.flatten(porID("TextInput", "nf-campo").style).flex).toBe(1);
-    expect(StyleSheet.flatten(porID("TextInput", "nf-campo").style).minWidth)
-      .toBe(tokens.size.space16);
+    // Item 70: os dois botões moram dentro do campo — o mínimo de 64 é o do NÚMERO, entre eles.
+    const e = StyleSheet.flatten(porID("TextInput", "nf-campo").style);
+    expect(Number(e.minWidth) - 2 * Number(e.paddingHorizontal)).toBe(tokens.size.space16);
   });
 
   // O eixo é o da referência (medido no inventário) — esticar é decisão de USO.
   it("`fullWidth` estica, e é o que moeda formatada precisa", () => {
     render(<Envolve><NumberField value={3} fullWidth testID="nf" /></Envolve>);
     expect(StyleSheet.flatten(porID("TextInput", "nf-campo").style).flex).toBe(1);
-    expect(StyleSheet.flatten(porID("TextInput", "nf-campo").style).minWidth)
-      .toBe(tokens.size.space16);
+    // Item 70: os dois botões moram dentro do campo — o mínimo de 64 é o do NÚMERO, entre eles.
+    const e = StyleSheet.flatten(porID("TextInput", "nf-campo").style);
+    expect(Number(e.minWidth) - 2 * Number(e.paddingHorizontal)).toBe(tokens.size.space16);
   });
 });
 

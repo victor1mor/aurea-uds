@@ -13,7 +13,7 @@ const NOTA = {uri: "file:///invoice-october-2026.pdf", name: "invoice-october-20
 // A lista escolhida fica aqui, como na tela do app: a peça devolve, quem guarda é quem usa.
 function Arquivos({rotulo, inicial = [], campo = {}, ...props}) {
   const [arquivos, setArquivos] = useState(inicial);
-  return h(Field, {label: rotulo, ...campo}, h(FileInput, {value: arquivos, onChange: setArquivos, ...props}));
+  return h(Field, {label: rotulo, ...campo}, h(FileInput, {value: arquivos, onValueChange: setArquivos, ...props}));
 }
 
 export default {
@@ -21,7 +21,7 @@ export default {
   description: "Choose files from the device. It hands back each file's local uri, name, size and type; the app sends it. On a phone it opens the system document picker through expo-document-picker. Here in the browser, that library's web version opens the browser's own file dialog, and nothing leaves the page.",
   api: {
     value: "The chosen files: {uri, name, size?, mimeType?}. Controlled: the screen keeps the list.",
-    onChange: "Called with the new list when files are chosen or one is removed.",
+    onValueChange: "Called with the new list when files are chosen or one is removed.",
     accept: "MIME types, as text or a list: \"application/pdf\", [\"image/*\", \"application/pdf\"]. It filters the system picker, and the piece checks again on the way back.",
     max: "How many files fit. Defaults to 1; at the limit the trigger goes away.",
     disabled: "Disables the trigger and the remove buttons.",
@@ -38,7 +38,7 @@ export default {
       code: `const [files, setFiles] = useState<AureaFile[]>([]);
 
 <Field label="Invoice">
-  <FileInput accept="application/pdf" maxSize={5000000} value={files} onChange={setFiles} />
+  <FileInput accept="application/pdf" maxSize={5000000} value={files} onValueChange={setFiles} />
 </Field>`,
       render: () => h("div", {style: largura}, h(Arquivos, {rotulo: "Invoice", accept: "application/pdf", maxSize: 5000000})),
     },
@@ -46,15 +46,15 @@ export default {
       title: "Several files",
       description: "max sets how many fit. Each file shows its name, cut in the middle so the extension stays, its size and a remove button.",
       code: `<Field label="Attachments">
-  <FileInput max={3} value={files} onChange={setFiles} />
+  <FileInput max={3} value={files} onValueChange={setFiles} />
 </Field>`,
       render: () => h("div", {style: largura}, h(Arquivos, {rotulo: "Attachments", max: 3, inicial: [NOTA]})),
     },
     {
       title: "Glyphs",
       description: "addIcon, fileIcon and removeIcon take any registered glyph; false removes the first two.",
-      code: `<FileInput addIcon="upload-simple" fileIcon="file" removeIcon="trash" max={2} value={files} onChange={setFiles} />
-<FileInput addIcon={false} fileIcon={false} value={files} onChange={setFiles} />`,
+      code: `<FileInput addIcon="upload-simple" fileIcon="file" removeIcon="trash" max={2} value={files} onValueChange={setFiles} />
+<FileInput addIcon={false} fileIcon={false} value={files} onValueChange={setFiles} />`,
       render: () => h("div", {style: coluna},
         h(Arquivos, {rotulo: "Contract", addIcon: "upload-simple", fileIcon: "file", removeIcon: "trash", max: 2, inicial: [NOTA]}),
         h(Arquivos, {rotulo: "Receipt", addIcon: false, fileIcon: false})),
@@ -63,10 +63,10 @@ export default {
       title: "Error and disabled",
       description: "The Field's error marks the trigger; disabled dims it and the touch does nothing.",
       code: `<Field label="Proof of address" error="Add a file to continue.">
-  <FileInput value={files} onChange={setFiles} />
+  <FileInput value={files} onValueChange={setFiles} />
 </Field>
 <Field label="Signed copy" disabled>
-  <FileInput value={files} onChange={setFiles} />
+  <FileInput value={files} onValueChange={setFiles} />
 </Field>`,
       render: () => h("div", {style: coluna},
         h(Arquivos, {rotulo: "Proof of address", campo: {error: "Add a file to continue."}}),

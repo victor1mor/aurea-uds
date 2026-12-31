@@ -13,9 +13,9 @@
     "info",
     "success",
     "warning",
-    "danger",
-    "consent"
+    "danger"
   ],
+  "variantProp": "tone",
   "sizes": [],
   "states": [
     "waiting_user",
@@ -68,10 +68,16 @@
   },
   "props": [
     {
+      "name": "tone",
+      "type": "info | success | warning | danger",
+      "default": "info",
+      "description": "The color of the banner: info, success, warning or danger."
+    },
+    {
       "name": "variant",
       "type": "info | success | warning | danger | consent",
       "default": "info",
-      "description": "Tone, and the same live-region rule as Alert: `danger` is role=\"alert\", the rest role=\"status\". `consent` is the cookie notice: a region named by its h2, the text, and three buttons of the SAME weight — reject the non-essential, accept all, choose — then the confirmation, which takes the focus. Put it at the top of the page, before the skip link, and do not fix it to the screen."
+      "description": "The kind of banner: `consent` is the cookie notice. For the color, use `tone`; a color written here still works, as an alias (with both, `tone` wins)."
     },
     {
       "name": "title",
@@ -177,6 +183,13 @@
     "preferences": [
       "dialog",
       "inline"
+    ],
+    "variant": [
+      "info",
+      "success",
+      "warning",
+      "danger",
+      "consent"
     ]
   }
 }

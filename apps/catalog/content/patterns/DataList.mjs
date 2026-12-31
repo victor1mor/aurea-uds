@@ -35,12 +35,12 @@ export default [
     description: "`value` takes any node, so a status reads as a status and an identity reads as an identity. The alternative — spelling \"Succeeded\" as text — loses the one thing the reader scans for when the list is long.",
     uses: ["DataList", "Status", "Avatar", "Badge"],
     code: `<DataList items={[
-  {term: "Result", value: <Status variant="success">Succeeded</Status>},
+  {term: "Result", value: <Status tone="success">Succeeded</Status>},
   {term: "Owner", value: <Avatar fallback="AN" size="sm" />},
   {term: "Version", value: <Badge>v1.4.0</Badge>},
 ]} />`,
     render: () => h("div", {style: largo}, h(A.DataList, {items: [
-      {term: "Result", value: h(A.Status, {variant: "success"}, "Succeeded")},
+      {term: "Result", value: h(A.Status, {tone: "success"}, "Succeeded")},
       {term: "Owner", value: h("span", {style: {display: "inline-flex", gap: "var(--space-2)",
         alignItems: "center"}}, h(A.Avatar, {fallback: "AN", size: "sm"}), "Analyst")},
       {term: "Version", value: h(A.Badge, null, "v1.4.0")}]})),

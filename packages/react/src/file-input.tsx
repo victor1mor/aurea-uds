@@ -108,7 +108,7 @@ function desenharVisto(el:Element|null|undefined){
   el.animate([{clipPath:rtl?"inset(0 0 0 100%)":"inset(0 100% 0 0)"},{clipPath:"inset(0)"}],abre);
   el.animate([{scale:".6"},{scale:"1"}],firme);
 }
-export function FileInput({accept,maxSize,max,value,onChange,multiple,onFilesChange,upload,label,hint,id,className,initialQueue,onQueueChange,preview,checksum,disabled,"aria-invalid":invalido,"aria-labelledby":rotuladoPor,"aria-describedby":descritoPor}:{accept?:string;maxSize?:number;multiple?:boolean;onFilesChange?:(files:File[])=>void;upload?:UploadFn;label?:ReactNode;hint?:ReactNode;id?:string;className?:string;initialQueue?:FileQueueItem[];onQueueChange?:(queue:FileQueueItem[])=>void;preview?:boolean;checksum?:boolean;
+export function FileInput({accept,maxSize,max,value,onValueChange,onChange,multiple,onFilesChange,upload,label,hint,id,className,initialQueue,onQueueChange,preview,checksum,disabled,"aria-invalid":invalido,"aria-labelledby":rotuladoPor,"aria-describedby":descritoPor}:{accept?:string;maxSize?:number;multiple?:boolean;onFilesChange?:(files:File[])=>void;upload?:UploadFn;label?:ReactNode;hint?:ReactNode;id?:string;className?:string;initialQueue?:FileQueueItem[];onQueueChange?:(queue:FileQueueItem[])=>void;preview?:boolean;checksum?:boolean;
   /** O inválido (0.67.0): a área de soltar fica vermelha como os outros campos e o leitor de tela ouve "inválido". Dentro
    *  de um `Field` com `error`, chega sozinho. Arquivo recusado continua deixando a área vermelha, com ou sem ele. */
   "aria-invalid"?:boolean|"true"|"false";
@@ -124,7 +124,9 @@ export function FileInput({accept,maxSize,max,value,onChange,multiple,onFilesCha
   /** CONTROLADO (o lote 139 — os nomes do nativo): os arquivos que a lista mostra. O que o app tirar daqui sai da lista;
    *  o que ele puser entra (sem enviar: o envio é o de quem escolheu pela área). Sem ele, a lista é da peça. */
   value?:readonly File[];
-  /** O aviso de mudança com os arquivos da lista — o mesmo do `onFilesChange`, com o nome do nativo. Os dois rodam. */
+  /** O aviso de mudança com os arquivos da lista. O mesmo nome das outras escolhas, e o do nativo. */
+  onValueChange?:(files:File[])=>void;
+  /** @deprecated Use `onValueChange`. Continua valendo (e o `onFilesChange` também); os que vierem rodam. */
   onChange?:(files:File[])=>void;
 }){
   const s=useAureaStrings();
@@ -199,7 +201,7 @@ export function FileInput({accept,maxSize,max,value,onChange,multiple,onFilesCha
     const idsNovos=new Set(next.map(e=>e.id));
     for(const e of filesRef.current)if(e.preview&&!idsNovos.has(e.id)){URL.revokeObjectURL(e.preview);previas.current.delete(e.preview)}
     const arquivos=next.flatMap(f=>f.file?[f.file]:[]);
-    filesRef.current=next;setFiles(next);onFilesChange?.(arquivos);onChange?.(arquivos);avisoDaFila.current?.(paraFila(next));
+    filesRef.current=next;setFiles(next);onFilesChange?.(arquivos);onValueChange?.(arquivos);onChange?.(arquivos);avisoDaFila.current?.(paraFila(next));
   };
   // CONTROLADO (o lote 139): depois de cada mudança, a lista segue o `value` do app — sai o arquivo que ele não tem, entra
   // o que ele pôs. A escolha pela área já passou pelo `onChange`; se o app não a guardar, ela sai aqui.

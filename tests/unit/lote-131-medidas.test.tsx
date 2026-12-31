@@ -97,14 +97,15 @@ describe("o celular", () => {
     expect(campo.accessibilityHint).toBe("Obrigatório. O do trabalho");
   });
 
-  it("o campo de número estica por padrão, com 64 de mínimo", () => {
+  it("o campo de número estica por padrão, com 64 de mínimo para o número", () => {
     __limpar();
     act(() => { render(<Envolve><NumberField testID="n" label="Quantidade" defaultValue={2} /></Envolve>); });
     const grupo = __instancias("View").find((v) => v.testID === "n")!;
     expect(flat(grupo.style).alignSelf).toBe("stretch");
     const campo = flat(__instancias("TextInput").find((v) => v.testID === "n-campo")!.style);
     expect(campo.flex).toBe(1);
-    expect(campo.minWidth).toBe(t.size.space16);
+    // Desde o item 70 da leva 8 os dois botões moram dentro do campo: o mínimo do NÚMERO continua 64, entre as duas pontas.
+    expect(Number(campo.minWidth) - 2 * Number(campo.paddingHorizontal)).toBe(t.size.space16);
     expect(campo.width).toBeUndefined();
   });
 });

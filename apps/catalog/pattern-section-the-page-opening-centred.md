@@ -16,7 +16,7 @@ export function Example() {
     <Section
       variant="hero"
       align="center"
-      eyebrow={<Badge tone="primary" emphasis="flat">Version 2.0 is out</Badge>}
+      eyebrow={<Badge tone="brand" emphasis="flat">Version 2.0 is out</Badge>}
       title="One design system. Web and native."
       description="The same look on both sides, with contrast you can measure."
       actions={<>

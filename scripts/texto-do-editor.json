@@ -1,7 +1,7 @@
 {
   "react": {
-    "ESCALA": "The breakpoint widths in pixels, the same values as the --breakpoint-* tokens. Responsive props read this scale.",
-    "ESCALA_CONTAINER": "The breakpoints that container queries use (2xs to lg): the subset of ESCALA that a container can ask about.",
+    "BREAKPOINTS": "The breakpoint widths in pixels, the same values as the --breakpoint-* tokens. Responsive props read this scale.",
+    "CONTAINER_BREAKPOINTS": "The breakpoints that container queries use (2xs to lg): the subset of BREAKPOINTS that a container can ask about.",
     "buttonSkin": "The CSS classes that paint a button for a variant, or for an appearance and a tone. Use it to dress your own button element like Button. With no arguments it is the primary button.",
     "spokenTime": "A time in seconds as words, such as \"4 minutes and 3 seconds\" (English only). MediaPlayer reads the position to screen readers with it.",
     "aureaEditorTheme": "The CodeMirror theme of CodeEditor, built on Aurea tokens. Add it to your own CodeMirror editor to make it look the same.",
@@ -10,13 +10,21 @@
   },
   "native": {
     "AUREA_UNIVERSAL_STATES": "The universal states anything can be in (waiting, offline, stale, partial, degraded), besides loading and error.",
-    "ICONE_DA_VARIANTE": "The icon Alert shows for each variant when you do not pass one.",
-    "useCampo": "Reads the Field around a control: its label, hint, error and disabled state. Returns null outside a Field. Use it to build your own control.",
-    "useGrupoDeCampo": "Reads the InputGroup around a control: its size and disabled state, and the function that tells the group about focus. Returns null outside an InputGroup.",
-    "formatarContagem": "The number a badge shows: the count, or \"max+\" above max (99 by default).",
-    "gravidadeDoEstado": "How serious a universal state is: \"info\" for the waiting states, \"warning\" for the others.",
-    "aceitaTipo": "Whether a file type matches an accept value such as \"image/*\". Without accept, or without a type, the answer is true.",
-    "formatarTamanho": "The readable form of a file size in bytes, with a unit of B, KB, MB or GB, such as \"1.5 KB\".",
+    "ALERT_ICONS": "The icon Alert shows for each variant when you do not pass one.",
+    "useField": "Reads the Field around a control: its label, hint, error and disabled state. Returns null outside a Field. Use it to build your own control.",
+    "useInputGroup": "Reads the InputGroup around a control: its size and disabled state, and the function that tells the group about focus. Returns null outside an InputGroup.",
+    "formatBadgeCount": "The number a badge shows: the count, or \"max+\" above max (99 by default).",
+    "stateSeverity": "How serious a universal state is: \"info\" for the waiting states, \"warning\" for the others.",
+    "matchesAccept": "Whether a file type matches an accept value such as \"image/*\". Without accept, or without a type, the answer is true.",
+    "formatSize": "The readable form of a file size in bytes, with a unit of B, KB, MB or GB, such as \"1.5 KB\".",
+    "createStyles": "Creates a stylesheet from the theme tokens, cached by theme, density and brand. Call the result with useAureaTokens().",
+    "withOpacity": "A #RRGGBB color with an opacity from 0 to 1, as #RRGGBBAA. Any other color format comes back as it is.",
+    "resolveTokens": "The token values for one theme and density, and a brand if you pass one: the same object useAureaTokens returns.",
+    "createIconRegistry": "Declares the icons of your app by name. Define it outside your components, so that the reference is stable.",
+    "createGlyph": "Draws your own icon, such as a logo, from shapes and SVG paths. Without `viewBox`, the box is 256 by 256, like the Aurea icons. Pass the result to any icon prop.",
+    "formatNumber": "Formats a number for display in a locale, with Intl options. Use it for what the user reads, not for the stored value.",
+    "parseNumber": "Reads the number the user typed in a locale. It returns null when there is no number, so an empty field is not zero.",
+    "localeSeparators": "The decimal and the thousands separator of a locale.",
     "Toast": "The card one toast is drawn on. ToastHost renders it for you: in an app, show toasts with useToast instead of mounting this."
   },
   "mensagens": {
@@ -33,7 +41,7 @@
     "Aurea Icon: \"${name}\" não está no registro. Importe-o pelo caminho profundo e ": "Aurea Icon: \"${name}\" is not in the registry. Import it from its deep path and ",
     "acrescente ao registro:\\n": "add it to the registry:\\n",
     "  import Glifo from \"@aurea-uds/native/icons/${name}\";\\n": "  import Glyph from \"@aurea-uds/native/icons/${name}\";\\n",
-    "  criarRegistroDeIcones({\"${name}\": Glifo, …})\\n": "  criarRegistroDeIcones({\"${name}\": Glyph, …})\\n",
+    "  criarRegistroDeIcones({\"${name}\": Glifo, …})\\n": "  createIconRegistry({\"${name}\": Glyph, …})\\n",
     "O barril \"@aurea-uds/native/icons\" existe mas NÃO é a forma documentada: ele traz ": "The \"@aurea-uds/native/icons\" barrel exists but is NOT the documented way: it brings ",
     "todos os ícones ao grafo do bundler (ADR-0038, cláusula 1).": "every icon into the bundle.",
     "Aurea: RadioGroup.Item fora de um RadioGroup não escolhe nada.": "Aurea: RadioGroup.Item outside a RadioGroup selects nothing.",
@@ -54,6 +62,39 @@
     "MenuItemDef": "Use `MenuEntry`. Kept because `MenuActionDef` is the old shape: code typed with `MenuItemDef` still compiles.",
     "AureaTopbarVariant": "Old name of `AureaHeaderVariant`. It still works.",
     "AureaTopbarInset": "Old name of `AureaHeaderInset`. It still works.",
-    "TopbarProps": "Old name of `HeaderProps`. It still works."
+    "TopbarProps": "Old name of `HeaderProps`. It still works.",
+    "ESCALA": "Old name of `BREAKPOINTS`. It still works and it has the same values.",
+    "ESCALA_CONTAINER": "Old name of `CONTAINER_BREAKPOINTS`. It still works and it has the same values.",
+    "criarFolha": "Old name of `createStyles`. It still works; it is the same function.",
+    "comOpacidade": "Old name of `withOpacity`. It still works; it is the same function.",
+    "resolverTokens": "Old name of `resolveTokens`. It still works; it is the same function.",
+    "criarRegistroDeIcones": "Old name of `createIconRegistry`. It still works; it is the same function.",
+    "criarGlifo": "Old name of `createGlyph`. It still works, and keeps the old 32 by 32 box when the drawing has no `viewBox`.",
+    "ICONE_DA_VARIANTE": "Old name of `ALERT_ICONS`. It still works; it is the same value.",
+    "formatarContagem": "Old name of `formatBadgeCount`. It still works; it is the same function.",
+    "gravidadeDoEstado": "Old name of `stateSeverity`. It still works; it is the same function.",
+    "useCampo": "Old name of `useField`. It still works; it is the same hook.",
+    "useGrupoDeCampo": "Old name of `useInputGroup`. It still works; it is the same hook.",
+    "formatarNumero": "Old name of `formatNumber`. It still works; it is the same function.",
+    "lerNumero": "Old name of `parseNumber`. It still works; it is the same function.",
+    "separadoresDoLocale": "Old name of `localeSeparators`. It still works; it is the same function.",
+    "formatarTamanho": "Old name of `formatSize`. It still works; it is the same function.",
+    "aceitaTipo": "Old name of `matchesAccept`. It still works; it is the same function.",
+    "AureaGlifoDesenho": "Old name of `AureaGlyphDrawing`. It still works.",
+    "AureaGlifoCaminho": "Old name of `AureaGlyphPath`. It still works.",
+    "AureaGlifoCirculo": "Old name of `AureaGlyphCircle`. It still works.",
+    "AureaGlifoRetangulo": "Old name of `AureaGlyphRect`. It still works.",
+    "AureaSeparadores": "Old name of `AureaSeparators`, with the thousands separator in `grupo`. It still works.",
+    "AureaFilaJustify": "Old name of `AureaRowJustify`. It still works."
+  },
+  "campos": {
+    "react": {
+      "StreamEvent": {
+        "severity": "@deprecated use `tone`. Still works, as an alias; with both, `tone` wins."
+      },
+      "ListBoxItem": {
+        "danger": "@deprecated use `destructive`. Still works, as an alias; with both, `destructive` wins."
+      }
+    }
   }
 }

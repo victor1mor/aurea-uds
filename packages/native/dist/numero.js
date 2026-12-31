@@ -5,7 +5,7 @@ import { IconButton } from "./actions.js";
 import { canto, criarFolha, estadoAcessivel, fundoDeCampo, bordaDeFoco, semAnelDaWeb, contornoDeErro } from "./estilos.js";
 import { useNaSuperficie } from "./superficie.js";
 import { useMaisContraste } from "./contraste.js";
-import { useCampo } from "./inputs.js";
+import { useCampo, recuoDoBotaoNaPonta } from "./inputs.js";
 import { useReduceMotion, driverNativo } from "./movimento.js";
 import { NumeroQueRola } from "./vida.js";
 import { useAureaStrings, useAureaTokens, usePeleSobreAMarca } from "./theme.js";
@@ -27,6 +27,7 @@ const folha = criarFolha((t) => ({
     campoDisplay: { minWidth: t.size.space24 },
     invalido: contornoDeErro(t),
     desabilitado: { opacity: t.size.opacityDisabled },
+    noCampo: { position: "absolute", top: 0, bottom: 0, justifyContent: "center", zIndex: 1 },
 }));
 const TEM_INTL = (() => {
     try {
@@ -38,12 +39,12 @@ const TEM_INTL = (() => {
 })();
 const SONDA = 12345.6;
 const cacheDeSeparadores = new Map();
-export function separadoresDoLocale(locale) {
+export function localeSeparators(locale) {
     const chave = locale ?? "";
     const guardado = cacheDeSeparadores.get(chave);
     if (guardado)
         return guardado;
-    let achado = { decimal: ".", grupo: "," };
+    let achado = { decimal: ".", group: "," };
     if (TEM_INTL) {
         try {
             const amostra = new Intl.NumberFormat(locale).format(SONDA);
@@ -51,7 +52,7 @@ export function separadoresDoLocale(locale) {
             if (naoDigitos.length >= 1) {
                 achado = {
                     decimal: naoDigitos.slice(-1),
-                    grupo: naoDigitos.length >= 2 ? naoDigitos.slice(0, 1) : "",
+                    group: naoDigitos.length >= 2 ? naoDigitos.slice(0, 1) : "",
                 };
             }
         }
@@ -61,8 +62,16 @@ export function separadoresDoLocale(locale) {
     cacheDeSeparadores.set(chave, achado);
     return achado;
 }
+const cacheDosAntigos = new WeakMap();
+export function separadoresDoLocale(locale) {
+    const novo = localeSeparators(locale);
+    let antigo = cacheDosAntigos.get(novo);
+    if (!antigo)
+        cacheDosAntigos.set(novo, antigo = { decimal: novo.decimal, grupo: novo.group });
+    return antigo;
+}
 const cacheDeFormatos = new Map();
-export function formatarNumero(n, locale, format) {
+export function formatNumber(n, locale, format) {
     if (TEM_INTL) {
         const chave = `${locale ?? ""}|${format ? JSON.stringify(format) : ""}`;
         try {
@@ -76,11 +85,12 @@ export function formatarNumero(n, locale, format) {
         catch {
         }
     }
-    const { decimal } = separadoresDoLocale(locale);
+    const { decimal } = localeSeparators(locale);
     return String(n).replace(".", decimal);
 }
-export function lerNumero(texto, locale) {
-    const { decimal } = separadoresDoLocale(locale);
+export const formatarNumero = formatNumber;
+export function parseNumber(texto, locale) {
+    const { decimal } = localeSeparators(locale);
     const negativo = /-/.test(texto);
     let cru = "";
     for (const c of texto) {
@@ -98,6 +108,7 @@ export function lerNumero(texto, locale) {
         return null;
     return negativo ? -n : n;
 }
+export const lerNumero = parseNumber;
 const prender = (n, min, max) => {
     let v = n;
     if (min != null && v < min)
@@ -109,7 +120,7 @@ const prender = (n, min, max) => {
 const paraEdicao = (n, locale) => {
     if (n == null)
         return "";
-    const { decimal } = separadoresDoLocale(locale);
+    const { decimal } = localeSeparators(locale);
     return String(n).replace(".", decimal);
 };
 const SEGURAR = { espera: 400, primeiro: 150, fator: 0.86, maisRapido: 40 };
@@ -256,13 +267,18 @@ export function NumberField({ value, defaultValue, onValueChange, min, max, step
         return;
     } empurrar(lado); };
     const mostrarBotoes = icons !== false && !readOnly;
+    const ladoDoBotao = Math.max(alturaDoTamanho(t, tamDoBotao), t.size.targetMin);
+    const folgaDaPonta = recuoDoBotaoNaPonta(t, 0);
+    const ponta = ladoDoBotao + folgaDaPonta;
     const [focado, setFocado] = React.useState(false);
-    return (_jsxs(View, { testID: testID, style: [s.grupo, fullWidth && s.grupoLargo, inativo && s.desabilitado, style], children: [mostrarBotoes && (_jsx(IconButton, { name: icons.decrement, label: strings.decrement, appearance: "ghost", size: tamDoBotao, disabled: inativo || noLimite(-1), onPressIn: () => comecarASegurar(-1), onPressOut: pararDeSegurar, onPress: () => tocar(-1), testID: testID ? `${testID}-menos` : undefined })), _jsx(TextInput, { testID: testID ? `${testID}-campo` : undefined, value: mostrar, onChangeText: digitar, onFocus: () => { setRolo(null); setFocado(true); setEmEdicao(paraEdicao(numero, locale)); }, onLayout: (e) => { caixaDoCampo.current = e.nativeEvent.layout; }, onBlur: () => { setFocado(false); confirmar(); }, editable: !inativo && !readOnly, placeholder: placeholder, placeholderTextColor: peleDaMarca?.color ?? t.color.subtleForeground, keyboardType: keyboardType ?? tecladoPadrao, 
+    return (_jsxs(View, { testID: testID, style: [s.grupo, fullWidth && s.grupoLargo, inativo && s.desabilitado, style], children: [mostrarBotoes && (_jsx(View, { style: [s.noCampo, { start: folgaDaPonta }], children: _jsx(IconButton, { name: icons.decrement, label: strings.decrement, appearance: "ghost", size: tamDoBotao, disabled: inativo || noLimite(-1), onPressIn: () => comecarASegurar(-1), onPressOut: pararDeSegurar, onPress: () => tocar(-1), testID: testID ? `${testID}-menos` : undefined }) })), _jsx(TextInput, { testID: testID ? `${testID}-campo` : undefined, value: mostrar, onChangeText: digitar, onFocus: () => { setRolo(null); setFocado(true); setEmEdicao(paraEdicao(numero, locale)); }, onLayout: (e) => { caixaDoCampo.current = e.nativeEvent.layout; }, onBlur: () => { setFocado(false); confirmar(); }, editable: !inativo && !readOnly, placeholder: placeholder, placeholderTextColor: peleDaMarca?.color ?? t.color.subtleForeground, keyboardType: keyboardType ?? tecladoPadrao, 
                 accessibilityLabel: label ?? campo?.label, accessibilityHint: campo?.hint, ...estadoAcessivel({ disabled: !!inativo }), "aria-invalid": campo?.invalido, style: [
                     s.campo,
                     fundoDeCampo(t, naSuperficie, maisContraste),
                     tam === "display" && s.campoDisplay,
                     fullWidth && s.campoLargo,
+                    mostrarBotoes && { paddingHorizontal: ponta,
+                        minWidth: (tam === "display" ? t.size.space24 : t.size.space16) + 2 * ponta },
                     { height: alturaDoTamanho(t, tam), fontSize: fonteDoTamanho(t, tam),
                         fontFamily: t.font.ui[tam === "display" ? 600 : 400], color: t.color.foreground },
                     campo?.invalido && s.invalido,
@@ -279,5 +295,5 @@ export function NumberField({ value, defaultValue, onValueChange, min, max, step
                 const letra = (x) => _jsx(TextoRN, { style: { fontSize: fonte, lineHeight: linha, fontFamily: t.font.ui[tam === "display" ? 600 : 400],
                         color: peleDaMarca?.color ?? t.color.foreground }, children: x });
                 return (_jsx(View, { pointerEvents: "none", accessibilityElementsHidden: true, importantForAccessibility: "no-hide-descendants", style: { position: "absolute", left: c.x, top: c.y, width: c.width, height: c.height, alignItems: "center", justifyContent: "center", overflow: "hidden" }, children: _jsx(Animated.View, { style: { transform: [{ translateY: deslocar }] }, children: rolo != null ? _jsx(NumeroQueRola, { linha: linha, aoTerminar: () => setRolo(null), render: letra, children: rolo }) : letra(mostrar) }) }));
-            })(), mostrarBotoes && (_jsx(IconButton, { name: icons.increment, label: strings.increment, appearance: "ghost", size: tamDoBotao, disabled: inativo || noLimite(1), onPressIn: () => comecarASegurar(1), onPressOut: pararDeSegurar, onPress: () => tocar(1), testID: testID ? `${testID}-mais` : undefined }))] }));
+            })(), mostrarBotoes && (_jsx(View, { style: [s.noCampo, { end: folgaDaPonta }], children: _jsx(IconButton, { name: icons.increment, label: strings.increment, appearance: "ghost", size: tamDoBotao, disabled: inativo || noLimite(1), onPressIn: () => comecarASegurar(1), onPressOut: pararDeSegurar, onPress: () => tocar(1), testID: testID ? `${testID}-mais` : undefined }) }))] }));
 }

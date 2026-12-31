@@ -33,10 +33,10 @@ function RevenueDashboard() {
   const {serie, kpis} = PERIODOS[periodo];
   const dados = serie.map(([x, y]) => ({x, revenue: y}));
   return h(Tela, {icone: "chart-bar", trilha: ["Analytics"], titulo: "Revenue",
-    estado: h(A.Status, {variant: "success"}, "Up to date"),
+    estado: h(A.Status, {tone: "success"}, "Up to date"),
     propriedades: [["funnel", "All plans"], ["globe", "All regions"], ["clock", "Data as of 09:41"]],
     acoes: [
-      h(A.SegmentedControl, {key: "p", label: "Period", value: periodo, onChange: setPeriodo,
+      h(A.SegmentedControl, {key: "p", label: "Period", value: periodo, onValueChange: setPeriodo,
         items: [{value: "7d", label: "7 days"}, {value: "30d", label: "30 days"}, {value: "90d", label: "90 days"}]}),
       h(A.Button, {key: "e", variant: "secondary", leadingIcon: "download-simple", onPress: () => setExportado(periodo)}, `Export ${periodo}`)],
     rodape: exportado ? `Exported ${exportado} · all plans · all regions, as a CSV with the same numbers as the grid.`
@@ -71,8 +71,8 @@ export function RevenueDashboard({periods, plans, onExport}) {
       <header>
         <Avatar size="lg" tone="brand" emphasis="soft" fallback={<Icon name="chart-bar" />} />
         <Text type="body-xs" tone="muted">Analytics</Text>
-        <Heading level={3}>Revenue</Heading> <Status variant="success">Up to date</Status>
-        <SegmentedControl label="Period" value={period} onChange={setPeriod}
+        <Heading level={3}>Revenue</Heading> <Status tone="success">Up to date</Status>
+        <SegmentedControl label="Period" value={period} onValueChange={setPeriod}
           items={[{value: "7d", label: "7 days"}, {value: "30d", label: "30 days"}, {value: "90d", label: "90 days"}]} />
         <Button variant="secondary" leadingIcon="download-simple" onPress={() => onExport(period)}>Export {period}</Button>
       </header>

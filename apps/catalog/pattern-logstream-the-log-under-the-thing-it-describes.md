@@ -16,7 +16,7 @@ export function Example() {
     <Card>
       <div className="cluster">
         <strong>Nightly sweep</strong>
-        <Status variant="danger">Failed</Status>
+        <Status tone="danger">Failed</Status>
       </div>
       <LogStream lines={lines} />
       <Button size="sm" variant="secondary" leadingIcon="arrow-counter-clockwise">Run again</Button>

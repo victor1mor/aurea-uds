@@ -45,7 +45,9 @@ export interface ScrollShadowProps {
     orientation?: AureaScrollShadowOrientation;
     /** Which edge shows the fade: auto follows the scroll; the others fix it. */
     visibility?: AureaScrollShadowVisibility;
-    /** Turns the fade on and off. */
+    /** `true` takes the edge shadows away. The same name as the other pieces. */
+    disabled?: boolean;
+    /** @deprecated use `disabled` (the opposite of this one). Still works, as an alias; with both, `disabled` wins. */
     isEnabled?: boolean;
     /** surface is the card surface with the 22 corner; plain has no box, for inside a card. */
     variant?: AureaScrollShadowVariant;
@@ -55,11 +57,13 @@ export interface ScrollShadowProps {
     testID?: string;
 }
 /** A scrolling list on an Aurea surface that fades the edge where there is more to scroll. Native only. */
-export declare function ScrollShadow({ children, orientation, visibility, isEnabled, variant, style, testID, }: ScrollShadowProps): React.JSX.Element | null;
+export declare function ScrollShadow({ children, orientation, visibility, disabled, isEnabled: isEnabledAntigo, variant, style, testID, }: ScrollShadowProps): React.JSX.Element | null;
 export interface SkeletonGroupProps {
     /** The skeletons and what they stand for. */
     children?: React.ReactNode;
     /** Shows the skeletons instead of the content. */
+    loading?: boolean;
+    /** @deprecated use `loading`. Still works, as an alias; with both, `loading` wins. */
     isLoading?: boolean;
     /** Hides the whole group when loading ends, for a group made only of skeletons. */
     isSkeletonOnly?: boolean;
@@ -70,7 +74,7 @@ export interface SkeletonGroupProps {
     /** The id for tests. */
     testID?: string;
 }
-declare function SkeletonGroupRaiz({ children, isLoading, isSkeletonOnly, animation, style, testID, }: SkeletonGroupProps): React.JSX.Element | null;
+declare function SkeletonGroupRaiz({ children, loading, isLoading: isLoadingAntigo, isSkeletonOnly, animation, style, testID, }: SkeletonGroupProps): React.JSX.Element | null;
 /** One switch for many skeletons: they pulse together, and the content shows when loading ends. Native only. */
 export declare const SkeletonGroup: typeof SkeletonGroupRaiz & {
     Item: typeof Skeleton;
@@ -79,6 +83,8 @@ export interface PressableFeedbackProps extends Omit<PressableProps, "children" 
     /** What is touched. */
     children?: React.ReactNode;
     /** Turns the touch off. */
+    disabled?: boolean;
+    /** @deprecated use `disabled`. Still works, as an alias; with both, `disabled` wins. */
     isDisabled?: boolean;
     /** The feedback's timing. */
     animation?: boolean | "disable-all";
@@ -87,7 +93,7 @@ export interface PressableFeedbackProps extends Omit<PressableProps, "children" 
     /** Extra style. */
     style?: StyleProp<ViewStyle>;
 }
-declare function PressableFeedbackRaiz({ children, isDisabled, animation, scale, style, onLayout, onPressIn, onPressOut, accessibilityRole, accessibilityState, ...resto }: PressableFeedbackProps): React.JSX.Element;
+declare function PressableFeedbackRaiz({ children, disabled, isDisabled: isDisabledAntigo, animation, scale, style, onLayout, onPressIn, onPressOut, accessibilityRole, accessibilityState, ...resto }: PressableFeedbackProps): React.JSX.Element;
 export interface PressableFeedbackScaleProps {
     children?: React.ReactNode;
     scale?: number;

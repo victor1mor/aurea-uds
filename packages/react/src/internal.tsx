@@ -227,6 +227,9 @@ export interface ReorderOptions{
   /** CSS selector of a row's drag handle (a `<button>`), inside the list. */
   handleSelector:string;
 }
+// O menu "subir/descer" da alça (o item 62) move pelo mesmo caminho do teclado: os vizinhos deslizam, o foco segue o item e
+// o movimento é anunciado. Por um símbolo, para o tipo público do gancho não mudar.
+export const moverPelaMao:unique symbol=Symbol("moverPelaMao");
 /** The accessible reordering protocol of `SortableList` and `BlockEditor`, for a list of your own: keyboard, pointer and announcements. */
 export function useReorder<E extends HTMLElement>({count,order,onReorder,rowSelector,handleSelector}:ReorderOptions):ReorderState<E>{
   const s=useAureaStrings();
@@ -333,7 +336,9 @@ export function useReorder<E extends HTMLElement>({count,order,onReorder,rowSele
       mao.current={linha,y0:e.clientY,topo0:linha.offsetTop,y:e.clientY};
     }
   };
-  return {ref,grabbed:pego,announcement:aviso,onHandleKeyDown:teclado,onHandlePointerDown:ponteiroBaixo,onPointerMove:ponteiroMove,onPointerUp:ponteiroSolta};
+  const moverEDizer=(de:number,para:number)=>{if(para<0||para>=count)return;mover(de,para);setFoco(para);anuncia(s.sortableMoved,para)};
+  return {ref,grabbed:pego,announcement:aviso,onHandleKeyDown:teclado,onHandlePointerDown:ponteiroBaixo,onPointerMove:ponteiroMove,onPointerUp:ponteiroSolta,
+    [moverPelaMao]:moverEDizer} as ReorderState<E>;
 }
 
 // Kbd SAIU daqui no item O1 e foi para o `markup.tsx`. Ele morava neste arquivo por dependência

@@ -75,10 +75,16 @@
       "description": "The starting document. Uncontrolled: it is read on mount and never again, so typing does not fight a re-render."
     },
     {
-      "name": "onChange",
+      "name": "onValueChange",
       "type": "(value: string) => void",
       "default": "—",
       "description": "Fires on every document change. Held through a ref, which is why replacing the handler does not tear down the editor and lose the undo history."
+    },
+    {
+      "name": "onChange",
+      "type": "(value: string) => void",
+      "default": "—",
+      "description": "Deprecated: use `onValueChange`. Still works, as an alias; with both, both run."
     },
     {
       "name": "extensions",
@@ -93,10 +99,16 @@
       "description": "Reconfigured through a CodeMirror Compartment, so toggling it keeps the document, the selection and the history intact."
     },
     {
-      "name": "ariaLabel",
+      "name": "aria-label",
       "type": "string",
       "default": "\"Code editor\"",
       "description": "Accessible name of the editing area. It goes on the contenteditable itself, which is the element that takes focus."
+    },
+    {
+      "name": "ariaLabel",
+      "type": "string",
+      "default": "\"Code editor\"",
+      "description": "Deprecated: use `aria-label`. Still works, as an alias; with both, `aria-label` wins."
     },
     {
       "name": "className",

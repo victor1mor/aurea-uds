@@ -15,7 +15,7 @@ export function Example() {
   return (
     <Cluster>
       <strong>Nightly sweep</strong>
-      <Status variant="success">Succeeded</Status>
+      <Status tone="success">Succeeded</Status>
       <span className="muted">1m 48s</span>
     </Cluster>
   );

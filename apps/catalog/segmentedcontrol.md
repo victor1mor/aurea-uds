@@ -16,7 +16,7 @@ export function Example() {
   const [view, setView] = useState("board");
 
   return (
-    <SegmentedControl label="View" value={view} onChange={setView}
+    <SegmentedControl label="View" value={view} onValueChange={setView}
       items={[{value: "list", label: "List"}, {value: "board", label: "Board"}]} />
   );
 }
@@ -43,7 +43,7 @@ import {SegmentedControl} from "@aurea-uds/react";
 
 export function Example() {
   return (
-    <SegmentedControl label="View" value={view} onChange={setView}
+    <SegmentedControl label="View" value={view} onValueChange={setView}
       items={[{value: "list", label: "List"}, {value: "board", label: "Board"}, {value: "map", label: "Map", disabled: true}]} />
   );
 }
@@ -58,7 +58,7 @@ import {SegmentedControl} from "@aurea-uds/react";
 
 export function Example() {
   return (
-    <SegmentedControl label="Range" value="7d" onChange={setRange}
+    <SegmentedControl label="Range" value="7d" onValueChange={setRange}
       items={[{value: "24h", label: "24h"}, {value: "7d", label: "7 days"}, {value: "30d", label: "30 days"}]} />
   );
 }
@@ -83,11 +83,11 @@ import {SegmentedControl} from "@aurea-uds/react";
 export function Example() {
   return (
     <>
-      <SegmentedControl size="sm" label="View" value={view} onChange={setView} items={views} />
-      <SegmentedControl size="md" label="View" value={view} onChange={setView} items={views} />
-      <SegmentedControl size="lg" label="View" value={view} onChange={setView} items={views} />
-      <SegmentedControl size="xl" label="View" value={view} onChange={setView} items={views} />
-      <SegmentedControl size="2xl" label="View" value={view} onChange={setView} items={views} />
+      <SegmentedControl size="sm" label="View" value={view} onValueChange={setView} items={views} />
+      <SegmentedControl size="md" label="View" value={view} onValueChange={setView} items={views} />
+      <SegmentedControl size="lg" label="View" value={view} onValueChange={setView} items={views} />
+      <SegmentedControl size="xl" label="View" value={view} onValueChange={setView} items={views} />
+      <SegmentedControl size="2xl" label="View" value={view} onValueChange={setView} items={views} />
     </>
   );
 }
@@ -120,11 +120,11 @@ import {SegmentedControl} from "@aurea-uds/react";
 export function Example() {
   return (
     <>
-      <SegmentedControl label="View" value={view} onChange={setView} items={[
+      <SegmentedControl label="View" value={view} onValueChange={setView} items={[
         {value: "grid", label: "Grid", icon: "squares-four"},
         {value: "list", label: "List", icon: "list"},
       ]} />
-      <SegmentedControl size="2xl" label="Section" value={section} onChange={setSection} items={[
+      <SegmentedControl size="2xl" label="Section" value={section} onValueChange={setSection} items={[
         {value: "home", label: "Home", icon: "house"},
         {value: "alerts", label: "Alerts", icon: "bell"},
         {value: "settings", label: "Settings", icon: "gear"},
@@ -144,8 +144,8 @@ import {SegmentedControl} from "@aurea-uds/react";
 export function Example() {
   return (
     <>
-      <SegmentedControl wrap label="Principle" value={p} onChange={setP} items={principles} />
-      <SegmentedControl orientation="vertical" label="Reader" value={r} onChange={setR} items={readers} />
+      <SegmentedControl wrap label="Principle" value={p} onValueChange={setP} items={principles} />
+      <SegmentedControl orientation="vertical" label="Reader" value={r} onValueChange={setR} items={readers} />
     </>
   );
 }
@@ -161,13 +161,13 @@ import {SegmentedControl} from "@aurea-uds/react";
 export function Example() {
   return (
     <>
-      <SegmentedControl selectedStyle="current" label="View" value={view} onChange={setView} items={views} />
-      <SegmentedControl selectedStyle="neutral" label="View" value={view} onChange={setView} items={views} />
-      <SegmentedControl selectedStyle="contrast" label="View" value={view} onChange={setView} items={views} />
-      <SegmentedControl selectedStyle="brand" label="View" value={view} onChange={setView} items={views} />
-      <SegmentedControl selectedStyle="ring" label="View" value={view} onChange={setView} items={views} />
-      <SegmentedControl selectedStyle="dot" label="View" value={view} onChange={setView} items={views} />
-      <SegmentedControl selectedStyle="emphasis" label="View" value={view} onChange={setView} items={views} />
+      <SegmentedControl selectedStyle="current" label="View" value={view} onValueChange={setView} items={views} />
+      <SegmentedControl selectedStyle="neutral" label="View" value={view} onValueChange={setView} items={views} />
+      <SegmentedControl selectedStyle="contrast" label="View" value={view} onValueChange={setView} items={views} />
+      <SegmentedControl selectedStyle="brand" label="View" value={view} onValueChange={setView} items={views} />
+      <SegmentedControl selectedStyle="ring" label="View" value={view} onValueChange={setView} items={views} />
+      <SegmentedControl selectedStyle="dot" label="View" value={view} onValueChange={setView} items={views} />
+      <SegmentedControl selectedStyle="emphasis" label="View" value={view} onValueChange={setView} items={views} />
     </>
   );
 }
@@ -183,11 +183,11 @@ import {SegmentedControl} from "@aurea-uds/react";
 export function Example() {
   return (
     <>
-      <SegmentedControl justify="start" label="View" value={view} onChange={setView}
+      <SegmentedControl justify="start" label="View" value={view} onValueChange={setView}
         items={[{value: "list", label: "List"}, {value: "board", label: "Board"}]} />
-      <SegmentedControl justify="center" label="View" value={view} onChange={setView}
+      <SegmentedControl justify="center" label="View" value={view} onValueChange={setView}
         items={[{value: "list", label: "List"}, {value: "board", label: "Board"}]} />
-      <SegmentedControl justify="end" label="View" value={view} onChange={setView}
+      <SegmentedControl justify="end" label="View" value={view} onValueChange={setView}
         items={[{value: "list", label: "List"}, {value: "board", label: "Board"}]} />
     </>
   );
@@ -204,11 +204,11 @@ import {SegmentedControl} from "@aurea-uds/react";
 export function Example() {
   return (
     <>
-      <SegmentedControl label="Billing" value={plan} onChange={setPlan} items={[
+      <SegmentedControl label="Billing" value={plan} onValueChange={setPlan} items={[
         {value: "monthly", label: "Monthly"},
         {value: "yearly", label: "Yearly", badge: "Save 20%", selectedBadge: "You save $144"},
       ]} />
-      <SegmentedControl label="Price" value={plan} onChange={setPlan} items={[
+      <SegmentedControl label="Price" value={plan} onValueChange={setPlan} items={[
         {value: "monthly", label: "Monthly", badge: "$59/mo"},
         {value: "yearly", label: "Yearly", badge: "$708/yr", selectedBadge: "$564/yr", rollingBadge: true},
       ]} />
@@ -245,7 +245,7 @@ export function Example() {
 
   return (
     <>
-      <SegmentedControl label="Calendar view" fullWidth value={view} onChange={setView}
+      <SegmentedControl label="Calendar view" fullWidth value={view} onValueChange={setView}
         items={[{value: "day", label: "Day"}, {value: "week", label: "Week"}, {value: "month", label: "Month"}]} />
       <Text>{counts[view]}</Text>
     </>
@@ -259,7 +259,8 @@ export function Example() {
 |---|---|---|---|
 | `items` | `Array<{value, label, href?, icon?}>` | — | The options. Two to five: past that it is a Select, not a segmented control. With href on EVERY item, the control is a <nav> of links — the current one gets aria-current="page" — instead of a choice: going to another page is navigation, and a screen reader hears "link", not "option". It is the Web \| Native switch of this site. |
 | `value` | `string` | — | The selected value. Controlled by design — one of many always has an owner. |
-| `onChange` | `(v: string) => void` | — | Fires with the new value. Not needed when the items are links (href). |
+| `onValueChange` | `(v: string) => void` | — | Fires with the new value. Not needed when the items are links (href). |
+| `onChange` | `(v: string) => void` | — | Deprecated: use `onValueChange`. Still works, as an alias; with both, both run. |
 | `label` | `string` | — | Accessible name of the set. |
 | `fullWidth` | `boolean` | false | Fills the row: each segment grows from its own label and never shrinks below it, so no label wraps. When the options do not fit, the control runs past its container, as without the prop; wrap breaks it onto more lines. The same prop on native. |
 | `size` | `"sm" \| "md" \| "lg" \| "xl" \| "2xl"` | md | sm (34) is the low capsule of a documentation switch: 24 tabs, 14 text. md (40) is the default. lg (44) and xl (48) are the tall capsules — the Web \| Native switch and the area switch of this site. 2xl: 48 segments (--space-12), 20 icons, 16 letters. Native too. |

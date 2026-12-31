@@ -28,8 +28,8 @@ export function Catalog({initial, remove}) {
   return (
     <Card>
       <header>
-        <Heading level={3}>Brand assets</Heading> <Status variant="success">{items.length} items</Status>
-        <SegmentedControl label="View" value={view} onChange={setView}
+        <Heading level={3}>Brand assets</Heading> <Status tone="success">{items.length} items</Status>
+        <SegmentedControl label="View" value={view} onValueChange={setView}
           items={[{value: "grid", label: "Grid", icon: "squares-four"}, {value: "list", label: "List", icon: "list"}]} />
         <Button variant="danger-ghost" leadingIcon="trash" disabled={!selected.length} onPress={() => setConfirm(true)}>Remove</Button>
       </header>
@@ -37,7 +37,7 @@ export function Catalog({initial, remove}) {
 
       {view === "grid"
         ? <Gallery label="Brand assets" items={items} selectionMode="multiple" selectedIds={selected}
-            onSelectionChange={setSelected} selected={current} onSelect={setCurrent} />
+            onSelectionChange={setSelected} selectedId={current} onSelect={setCurrent} />
         : <DataGrid label="Brand assets" data={items} getRowId={i => i.id} selectable
             rowSelection={Object.fromEntries(selected.map(id => [id, true]))}
             onRowSelectionChange={s => setSelected(Object.keys(s).filter(k => s[k]))}

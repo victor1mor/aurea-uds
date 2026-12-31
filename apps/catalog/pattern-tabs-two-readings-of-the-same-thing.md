@@ -21,7 +21,7 @@ export function Example() {
     <Tabs
       label="Component view"
       value={tab}
-      onChange={setTab}
+      onValueChange={setTab}
       tabs={[
         {id: "preview", label: "Preview", content: <Preview />},
         {id: "code", label: "Code", content: <Code />},

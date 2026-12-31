@@ -3,8 +3,14 @@ import type { AureaTokens } from "./tokens.js";
 type NamedStyles<T> = {
     [P in keyof T]: ViewStyle | TextStyle | ImageStyle;
 };
-export declare function criarFolha<T extends NamedStyles<T> | NamedStyles<Record<string, unknown>>>(descrever: (t: AureaTokens) => T & NamedStyles<Record<string, unknown>>): (t: AureaTokens) => T;
-export declare const comOpacidade: (cor: string, pct: number) => string;
+/** Creates a stylesheet from the theme tokens, cached by theme, density and brand. Call the result with useAureaTokens(). */
+export declare function createStyles<T extends NamedStyles<T> | NamedStyles<Record<string, unknown>>>(descrever: (t: AureaTokens) => T & NamedStyles<Record<string, unknown>>): (t: AureaTokens) => T;
+/** @deprecated Old name of `createStyles`. It still works; it is the same function. */
+export declare const criarFolha: typeof createStyles;
+/** A #RRGGBB color with an opacity from 0 to 1, as #RRGGBBAA. Any other color format comes back as it is. */
+export declare const withOpacity: (cor: string, pct: number) => string;
+/** @deprecated Old name of `withOpacity`. It still works; it is the same function. */
+export declare const comOpacidade: typeof withOpacity;
 export declare const preenchimento: (t: AureaTokens, nivel: 1 | 2 | 3) => string;
 export declare const fundoDeCampo: (t: AureaTokens, _naSuperficie: boolean, maisContraste?: boolean) => ViewStyle;
 export declare const contornoDeErro: (t: AureaTokens) => ViewStyle;
@@ -97,6 +103,7 @@ export declare const peleDoCartaoEscolhido: (t: AureaTokens) => {
     backgroundColor: string;
 };
 export type TomDeCor = "neutral" | "primary" | "info" | "success" | "warning" | "danger";
+export declare function juntarAvisos<A extends unknown[]>(novo: ((...a: A) => void) | undefined, antigo: ((...a: A) => void) | undefined): ((...a: A) => void) | undefined;
 export declare const acentoDoTom: (t: AureaTokens, tom: TomDeCor) => string;
 export declare const letraDoToken: (t: AureaTokens, token: string) => string | undefined;
 export declare const preenchimentoDoTom: (t: AureaTokens, tom: TomDeCor) => [string, string] | undefined;

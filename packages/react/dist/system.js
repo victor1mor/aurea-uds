@@ -3,11 +3,15 @@ import { Fragment as _Fragment, jsx as _jsx, jsxs as _jsxs } from "react/jsx-run
 import React from "react";
 import { Toast as BaseToast } from "@base-ui/react/toast";
 import { Tooltip as BaseTooltip } from "@base-ui/react/tooltip";
-import { DirectionProvider } from "@base-ui/react/direction-provider";
+import { DirectionProvider, useDirection } from "@base-ui/react/direction-provider";
 import { peleDoEixo, proprio } from "./pure.js";
-import { cx, StringsContext, SpriteContext, PortalContext, ThemeContext, DensityContext, DentroDoProviderContext, avisosAncorados, usePortalContainer, defaultStrings, defaultSpriteUrl, useSpriteUrl, useAureaStrings } from "./internal.js";
-export function AureaProvider({ children, strings, direction = "ltr", spriteUrl = defaultSpriteUrl, portalContainer, theme, defaultTheme, onThemeChange, onThemePreferenceChange, density, defaultDensity, onDensityChange, toastPlacement = "bottom", brand }) {
-    const value = React.useMemo(() => strings ? { ...defaultStrings, ...strings } : defaultStrings, [strings]);
+import { cx, StringsContext, SpriteContext, PortalContext, ThemeContext, DensityContext, DentroDoProviderContext, avisosAncorados, usePortalContainer, useSpriteUrl, useAureaStrings } from "./internal.js";
+export function AureaProvider({ children, strings, direction: direcaoPedida, spriteUrl: spritePedido, portalContainer: portalPedido, theme, defaultTheme, onThemeChange, onThemePreferenceChange, density, defaultDensity, onDensityChange, toastPlacement = "bottom", brand }) {
+    const frasesDeFora = React.useContext(StringsContext), spriteDeFora = React.useContext(SpriteContext);
+    const portalDeFora = React.useContext(PortalContext), direcaoDeFora = useDirection();
+    const direction = direcaoPedida ?? direcaoDeFora, spriteUrl = spritePedido ?? spriteDeFora;
+    const portalContainer = portalPedido === undefined ? portalDeFora : portalPedido;
+    const value = React.useMemo(() => strings ? { ...frasesDeFora, ...strings } : frasesDeFora, [strings, frasesDeFora]);
     useMarcaDoDocumento(brand);
     const [prefInterna, setPrefInterna] = React.useState(defaultTheme);
     const preferencia = theme ?? prefInterna;

@@ -21,13 +21,18 @@ function Tocavel({nome, props, partes = () => null, filho}) {
 // Uma parte de cada vez (lote C3, 11/12/2026): a chave do app liga e desliga a onda e a escala de dentro. Com
 // `animation={false}` a parte fica montada e parada; o toque continua contando.
 function PartesPorChave() {
+  const [realce, setRealce] = useState(true);
   const [onda, setOnda] = useState(true);
   const [escala, setEscala] = useState(true);
   return h("div", {style: {display: "grid", gap: "var(--space-3)", width: "100%"}},
     h("div", {style: {display: "flex", flexWrap: "wrap", gap: "var(--space-4)"}},
+      h(Switch, {label: "Highlight", checked: realce, onCheckedChange: setRealce}),
       h(Switch, {label: "Ripple", checked: onda, onCheckedChange: setOnda}),
       h(Switch, {label: "Scale", checked: escala, onCheckedChange: setEscala})),
     h("div", {style: grade},
+      // Só o realce desliga, pelo filho; a onda do mesmo cartão continua (AUR-034).
+      h(Tocavel, {nome: realce ? "Highlight on" : "Highlight off", partes: () => [
+        h(PressableFeedback.Highlight, {key: "h", animation: realce}), h(PressableFeedback.Ripple, {key: "r"})]}),
       h(Tocavel, {nome: onda ? "Ripple on" : "Ripple off", partes: () => h(PressableFeedback.Ripple, {animation: onda})}),
       h(Tocavel, {nome: escala ? "Scale on" : "Scale off", props: {animation: false},
         filho: (c) => h(PressableFeedback.Scale, {animation: escala}, c)})));
@@ -38,7 +43,7 @@ export default {
   description: "A touch target that answers the finger. By default the whole piece shrinks a little while pressed (0.985 on a piece 300 wide, less on a wider one, in 300 ms); inside it, PressableFeedback.Highlight lights a layer, PressableFeedback.Ripple grows a wave from the finger, and PressableFeedback.Scale shrinks one child. It is a button for the screen reader, and one element: what goes inside is content, not another button.",
   api: {
     children: "The content, and the parts: PressableFeedback.Highlight and PressableFeedback.Ripple go after the content, so they draw over it.",
-    isDisabled: "Turns the touch off: announced as disabled and dimmed.",
+    disabled: "Turns the touch off: announced as disabled and dimmed.",
     animation: "true (the default) shrinks the root. false keeps the root still — to put PressableFeedback.Scale on a child. \"disable-all\" also turns off the highlight, the ripple and the inner scale.",
     scale: "The scale while pressed, on a piece 300 wide. 0.985 by default.",
     style: "The root's style. Give it the corner of what is inside, so the highlight and the ripple stay within it.",
@@ -88,11 +93,18 @@ export default {
     },
     {
       title: "One part at a time",
-      description: "Each part has its own animation: false keeps it mounted and still, and the touch still counts. Here the app's settings turn the ripple and the inner scale off — press each card with the switches on and off.",
-      code: `const [ripple, setRipple] = useState(true);
+      description: "Each part has its own animation: false turns only that part off, and the touch still counts. Here the app's settings turn the highlight, the ripple and the inner scale off one by one; in the first card the ripple stays when the highlight goes. Press each card with the switches on and off.",
+      code: `const [highlight, setHighlight] = useState(true);
+const [ripple, setRipple] = useState(true);
 const [scale, setScale] = useState(true);
+<Switch label="Highlight" checked={highlight} onCheckedChange={setHighlight} />
 <Switch label="Ripple" checked={ripple} onCheckedChange={setRipple} />
 <Switch label="Scale" checked={scale} onCheckedChange={setScale} />
+<PressableFeedback onPress={open} style={{borderRadius: t.size.radiusCard}}>
+  <Card>…</Card>
+  <PressableFeedback.Highlight animation={highlight} />
+  <PressableFeedback.Ripple />
+</PressableFeedback>
 <PressableFeedback onPress={open} style={{borderRadius: t.size.radiusCard}}>
   <Card>…</Card>
   <PressableFeedback.Ripple animation={ripple} />
@@ -104,12 +116,12 @@ const [scale, setScale] = useState(true);
     },
     {
       title: "Disabled",
-      description: "isDisabled turns the touch off, dims the piece and tells the screen reader.",
-      code: `<PressableFeedback isDisabled style={{borderRadius: t.size.radiusCard}}>
+      description: "disabled turns the touch off, dims the piece and tells the screen reader.",
+      code: `<PressableFeedback disabled style={{borderRadius: t.size.radiusCard}}>
   <Card>…</Card>
   <PressableFeedback.Highlight />
 </PressableFeedback>`,
-      render: () => h("div", {style: sozinho}, h(Tocavel, {nome: "Disabled", props: {isDisabled: true}, partes: () => h(PressableFeedback.Highlight)})),
+      render: () => h("div", {style: sozinho}, h(Tocavel, {nome: "Disabled", props: {disabled: true}, partes: () => h(PressableFeedback.Highlight)})),
     },
   ],
 };

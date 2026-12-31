@@ -109,8 +109,12 @@ function useModoNaRaiz(atributo, valor) {
             raiz.setAttribute(atributo, antes); };
     }, [atributo, valor]);
 }
-export function AppShell({ brand, navigation, navItems, currentNavId, navLabel, topbar, topbarVariant = "floating", topbarDivider, topbarTabs, topbarCurrentTab, topbarTabsLabel, topbarTabsEnd, topbarActions, themeToggle = true, topbarBlurred, topbarScrollEffect, layout, sidebarVariant, sidebarScrollbar, sidebarFooter, sidebarCollapsed, sidebarCollapsible, sidebarToggle = "edge", sidebarShortcut = true, sidebarIndicator, sidebarPanel, sidebarContrast, defaultSidebarCollapsed, onSidebarCollapsedChange, contentVariant = "surface", highContrast, textSize, aside, asideLabel, asideVariant, children, className, ...props }) {
+export function AppShell({ brand, navigation, navItems, currentNavId, navLabel, header, headerVariant, headerDivider, headerTabs, headerCurrentTab, headerTabsLabel, headerTabsEnd, headerActions, headerBlurred, headerScrollEffect, themeToggle = true, topbar: barraAntiga, topbarVariant: varianteAntiga, topbarDivider: fioAntigo, topbarTabs: areasAntigas, topbarCurrentTab: areaAntiga, topbarTabsLabel: nomeAntigo, topbarTabsEnd: pontaAntiga, topbarActions: acoesAntigas, topbarBlurred: embacarAntigo, topbarScrollEffect: rolagemAntiga, layout, sidebarVariant, sidebarScrollbar, sidebarFooter, sidebarCollapsed, sidebarCollapsible, sidebarToggle = "edge", sidebarShortcut = true, sidebarIndicator, sidebarPanel, sidebarContrast, defaultSidebarCollapsed, onSidebarCollapsedChange, contentVariant = "surface", highContrast, textSize, aside, asideLabel, asideVariant, children, className, ...props }) {
     const s = useAureaStrings();
+    const topbar = header ?? barraAntiga, topbarVariant = headerVariant ?? varianteAntiga ?? "floating", topbarDivider = headerDivider ?? fioAntigo;
+    const topbarTabs = headerTabs ?? areasAntigas, topbarCurrentTab = headerCurrentTab ?? areaAntiga, topbarTabsLabel = headerTabsLabel ?? nomeAntigo;
+    const topbarTabsEnd = headerTabsEnd ?? pontaAntiga, topbarActions = headerActions ?? acoesAntigas;
+    const topbarBlurred = headerBlurred ?? embacarAntigo, topbarScrollEffect = headerScrollEffect ?? rolagemAntiga;
     useModoNaRaiz("data-contrast", highContrast ? "high" : undefined);
     useModoNaRaiz("data-text", textSize === "lg" ? "lg" : undefined);
     const nadaNaLateral = navigation == null && !navItems?.length && sidebarFooter == null;

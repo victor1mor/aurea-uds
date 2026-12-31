@@ -283,7 +283,8 @@ const GESTOS: [string, string, (page: Page) => Promise<unknown>][] = [
   }],
 ];
 for (const [titulo, consulta, gesto] of GESTOS) {
-  test(`a frase que o app mostra depois de um envio bom segura o próximo: ${titulo}`, async ({page}) => {
+  test(`a frase que o app mostra depois de um envio bom segura o próximo: ${titulo}`, async ({page, browserName}) => {
+    test.skip(browserName !== "chromium" && titulo.includes("com o dedo"), "o arrasto do dedo se faz pelo CDP, que só o Chromium tem");
     await abrir(page, "gesto", consulta);
     await enviar(page);
     await gesto(page);

@@ -85,7 +85,7 @@ export default {
         code: `const [week, setWeek] = useState("This week");
 const [moving, setMoving] = useState(true);
 
-<SegmentedControl label="Week" value={week} onChange={setWeek} items={weeks} />
+<SegmentedControl label="Week" value={week} onValueChange={setWeek} items={weeks} />
 <Chart label={\`Where visits go, \${week}\`} particles={moving}>
   <Sankey data={{nodes, links: linksOf(week)}} nodePadding={24} />
 </Chart>
@@ -154,7 +154,7 @@ const [moving, setMoving] = useState(true);
 <CodeEditor
   defaultValue={'const total = items.reduce((n, i) => n + i.price, 0);'}
   extensions={[javascript()]}
-  onChange={(text) => console.log(text)}
+  onValueChange={(text) => console.log(text)}
 />`,
     render: () => h("div", {style: wide}, h(CodeEditor,
       {defaultValue: "const total = items.reduce((n, i) => n + i.price, 0);"})),
@@ -209,8 +209,8 @@ const [locked, setLocked] = useState(true);
       },
       {
         title: "Fit",
-        description: "fit drops the 720 minimum that makes a wide grid scroll sideways — for a grid of a few columns in a " +
-          "narrow column of text. The same fit as Table.",
+        description: "The grid fits its box by default and scrolls sideways only when the content does not fit. fit, the same " +
+          "as on Table, stays for compatibility.",
         code: `<DataGrid label="Members, fitted" fit data={members} columns={columns} />`,
         render: () => h("div", {style: {width: "min(24rem, 100%)"}}, h(DataGrid, {label: "Members, fitted", fit: true,
           data: [{name: "Messenger", role: "Owner"}, {name: "Analyst", role: "Editor"}],

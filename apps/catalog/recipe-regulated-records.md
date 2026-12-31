@@ -27,12 +27,12 @@ export function Record({record}) {
     <Card>
       <header>
         <Heading level={3}>{record.name}</Heading>
-        <Status variant={deleted ? "danger" : "success"}>{deleted ? "Deleted" : "Retention active"}</Status>
+        <Status tone={deleted ? "danger" : "success"}>{deleted ? "Deleted" : "Retention active"}</Status>
         <Button variant="danger-ghost" leadingIcon="trash" disabled={deleted} onPress={() => setOpen(true)}>Delete record</Button>
       </header>
       <Separator />
-      {deleted && <Banner variant="danger" title="This record was deleted">The audit log keeps the fact.</Banner>}
-      <Tabs label="Record" value={tab} onChange={setTab} panel="plain" tabs={[
+      {deleted && <Banner tone="danger" title="This record was deleted">The audit log keeps the fact.</Banner>}
+      <Tabs label="Record" value={tab} onValueChange={setTab} panel="plain" tabs={[
         {id: "details", label: "Details", content: <DataList items={record.fields} />},
         {id: "audit", label: "Audit log", content: <Timeline items={log} />},
       ]} />

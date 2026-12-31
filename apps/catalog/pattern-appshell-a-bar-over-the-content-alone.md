@@ -1,6 +1,6 @@
 # A bar over the content alone
 
-Pass `topbar` and the bar comes back over the content column only, with the collapse button first in it. What goes in `topbarActions` sits at its far end, away from the title — search, the theme switch, the account. The sidebar keeps running from top to bottom.
+Pass `topbar` and the bar comes back over the content column only, with the collapse button first in it. What goes in `headerActions` sits at its far end, away from the title — search, the theme switch, the account. The sidebar keeps running from top to bottom.
 
 ## Usage
 
@@ -18,8 +18,8 @@ export function Example() {
       sidebarVariant="flush"
       sidebarCollapsible
       brand={<Sidebar.Brand logo="A" name="Acme" description="Workspace" />}
-      topbar={<strong>Reports</strong>}
-      topbarActions={<SearchField aria-label="Search" placeholder="Search…" />}
+      header={<strong>Reports</strong>}
+      headerActions={<SearchField aria-label="Search" placeholder="Search…" />}
       navItems={items}
       currentNavId="reports"
     >

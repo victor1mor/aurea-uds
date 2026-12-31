@@ -3,7 +3,7 @@ import { type TextProps as TextPropsRN } from "react-native";
 export type AureaTextSize = "xs" | "sm" | "md" | "base" | "lg" | "xl" | "2xl" | "3xl" | "4xl" | "5xl";
 export type AureaTextWeight = 400 | 500 | 600 | 700 | 800;
 export type AureaTextFont = "ui" | "code" | "heading";
-export type AureaTextTone = "default" | "muted" | "subtle" | "primary" | "link" | "danger" | "success" | "warning" | "info";
+export type AureaTextTone = "default" | "muted" | "subtle" | "brand" | "primary" | "link" | "danger" | "success" | "warning" | "info";
 export type AureaTextLeading = "none" | "tight" | "normal" | "relaxed";
 export type AureaTextType = "h1" | "h2" | "h3" | "h4" | "h5" | "h6" | "body" | "body-sm" | "body-xs" | "code";
 export interface TextProps extends TextPropsRN {
@@ -14,7 +14,7 @@ export interface TextProps extends TextPropsRN {
     weight?: AureaTextWeight;
     /** The font family, with the native name: ui is Inter, heading is Sora, code is IBM Plex Mono. It wins over the role's font. */
     font?: AureaTextFont;
-    /** The text color with the native package's name — the same names on web and native. link is for a real link only: the text color with the yellow highlighter behind it on the light theme, the yellow underlined on the dark one — both say "tap here". For emphasis that is not a link, use primary: the text color on the light theme, where the yellow is never text, and the yellow on the dark one, with nothing under it. The state colors are the -400 pair. It wins over color when both are given. */
+    /** The text color with the native package's name — the same names on web and native. link is for a real link only: the text color with the yellow highlighter behind it on the light theme, the yellow underlined on the dark one — both say "tap here". For emphasis that is not a link, use primary: the text color on the light theme, where the yellow is never text, and the yellow on the dark one, with nothing under it. The state colors are the -400 pair. It wins over color when both are given. `brand` is the name of the yellow, as in `Button`; `primary` still works, as an alias. */
     tone?: AureaTextTone;
     /** The line height, with the native names and values. It wins over the role's line height. */
     leading?: AureaTextLeading;
@@ -30,7 +30,7 @@ export interface TextProps extends TextPropsRN {
     shimmer?: boolean;
 }
 /** Text in one of a closed list of roles — a heading level, body text or code — never a loose size. */
-export declare function Text({ type, size, weight: pesoPedido, font: fontePedida, tone, leading, italic, align, tracking: trackingPedido, numeric, shimmer, style, ...rest }: TextProps): React.JSX.Element;
+export declare function Text({ type, size, weight: pesoPedido, font: fontePedida, tone: tomPedido, leading, italic, align, tracking: trackingPedido, numeric, shimmer, style, ...rest }: TextProps): React.JSX.Element;
 export type AureaTypographyColor = "default" | "muted";
 export type AureaTypographyWeight = "normal" | "medium" | "semibold" | "bold";
 export type AureaTypographyAlign = "start" | "center" | "end" | "justify";

@@ -17,7 +17,7 @@ export function Example() {
 
   return (
     <>
-      {shown && <Banner variant="warning" title="Degraded performance" onDismiss={() => setShown(false)}>
+      {shown && <Banner tone="warning" title="Degraded performance" onDismiss={() => setShown(false)}>
         Search is slower than usual while we reindex.
       </Banner>}
     </>

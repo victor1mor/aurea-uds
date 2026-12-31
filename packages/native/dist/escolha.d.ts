@@ -78,6 +78,8 @@ export interface TagGroupProps {
     /** Help under the tags, in aria-describedby. */
     description?: React.ReactNode;
     /** The error under the tags, in aria-describedby. */
+    error?: React.ReactNode;
+    /** @deprecated use `error`. Still works, as an alias; with both, `error` wins. */
     errorMessage?: React.ReactNode;
     /** REQUIRED. {id, label, textValue?, icon?, disabled?}. */
     items: readonly AureaTagItem[];
@@ -100,4 +102,4 @@ export interface TagGroupProps {
     testID?: string;
 }
 /** A wrapping row of tags with a label: none, one or several can be selected, and each can be removed. */
-export declare function TagGroup({ label, labelHidden, description, errorMessage, items, selectionMode, selectedKeys, defaultSelectedKeys, onSelectionChange, onRemove, size, variant, icons, style, testID, }: TagGroupProps): React.JSX.Element;
+export declare function TagGroup({ label, labelHidden, description, error, errorMessage: errorMessageAntigo, items, selectionMode, selectedKeys, defaultSelectedKeys, onSelectionChange, onRemove, size, variant, icons, style, testID, }: TagGroupProps): React.JSX.Element;

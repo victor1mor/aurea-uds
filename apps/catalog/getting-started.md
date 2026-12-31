@@ -8,7 +8,7 @@ On the web, the interactive behavior comes from [Base UI](https://base-ui.com): 
 
 ## Why Aurea?
 
-**Readable first.** Contrast is measured by tests in both themes, focus is always visible, and buttons are at least 44px tall on touch screens. Text uses Inter, titles use Sora, and code uses IBM Plex Mono.
+**Readable first.** Contrast is measured by tests in both themes, focus is always visible, and buttons and fields are at least 44px tall on touch screens. Text uses Inter, titles use Sora, and code uses IBM Plex Mono.
 
 **One look, two platforms.** The web and the native packages share the same tokens. A button on a phone and a button in a browser have the same color, shape and spacing.
 

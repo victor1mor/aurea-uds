@@ -88,7 +88,7 @@ function rolarAteOFim(f) {
 function EventItem({ e }) {
     const s = useAureaStrings();
     const nome = React.useId();
-    return _jsxs("article", { className: "event-item", "data-severity": e.severity ?? "info", "data-unread": e.unread || undefined, "data-event-id": e.unread != null ? e.id : undefined, "aria-labelledby": nome, children: [_jsx("span", { className: "event-dot", "aria-hidden": "true" }), _jsxs("div", { className: "event-body", children: [_jsxs("span", { id: nome, children: [e.unread && _jsxs("span", { className: "sr-only", children: [s.notificationUnread, " "] }), e.title] }), e.detail && _jsx("span", { className: "hint", children: e.detail })] }), e.time && _jsx("time", { className: "event-time", children: e.time }), e.unread && _jsx("span", { className: "event-unread", "aria-hidden": "true" })] });
+    return _jsxs("article", { className: "event-item", "data-severity": e.tone ?? e.severity ?? "info", "data-unread": e.unread || undefined, "data-event-id": e.unread != null ? e.id : undefined, "aria-labelledby": nome, children: [_jsx("span", { className: "event-dot", "aria-hidden": "true" }), _jsxs("div", { className: "event-body", children: [_jsxs("span", { id: nome, children: [e.unread && _jsxs("span", { className: "sr-only", children: [s.notificationUnread, " "] }), e.title] }), e.detail && _jsx("span", { className: "hint", children: e.detail })] }), e.time && _jsx("time", { className: "event-time", children: e.time }), e.unread && _jsx("span", { className: "event-unread", "aria-hidden": "true" })] });
 }
 export function EventStream({ events, label, follow, pendingCount, onShowPending, className, ref, ...props }) {
     const s = useAureaStrings();

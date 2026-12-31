@@ -6,7 +6,7 @@ export interface TableProps extends HTMLAttributes<HTMLTableElement>, RefAttribu
     stickyHeader?: boolean;
     /** The first column — the name of each row — stays put while the table scrolls sideways, on an opaque background so the rest slides under it, with a hairline at its end. With stickyHeader too, the corner stays above both. */
     stickyFirstColumn?: boolean;
-    /** The table fits its box, without the 720px minimum that makes a wide table scroll sideways. This is what lets a comparison of TWO items fit a 360px phone with no sideways scroll; which two is the page's choice (a Select above the table). */
+    /** Kept for compatibility: the table already fits its box by default, and scrolls sideways only when its content does not fit. For a comparison on a narrow phone, choose which two items to show (a Select above the table). */
     fit?: boolean;
     /** rows drops the frame: each row is a 54 capsule, 4 apart; --fill-1 on hover; a row with data-selected (the one the app marked) the yellow at 14%. The head in uppercase code font, muted, without fill or column dividers. It fits the width. On React Native, where each row is a card, rows drops the card fill and keeps the rows 4 apart; a pressable row darkens to the text at 6% while pressed. */
     variant?: "default" | "rows";

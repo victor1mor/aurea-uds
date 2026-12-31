@@ -2,7 +2,9 @@ export type AureaUniversalState = "waiting_user" | "waiting_approval" | "waiting
 /** The universal states anything can be in (waiting, offline, stale, partial, degraded), besides loading and error. */
 export declare const AUREA_UNIVERSAL_STATES: readonly AureaUniversalState[];
 /** How serious a universal state is: "info" for the waiting states, "warning" for the others. */
-export declare const gravidadeDoEstado: (estado: AureaUniversalState) => "info" | "warning";
+export declare const stateSeverity: (estado: AureaUniversalState) => "info" | "warning";
+/** @deprecated Old name of `stateSeverity`. It still works; it is the same function. */
+export declare const gravidadeDoEstado: typeof stateSeverity;
 export interface AureaStrings {
     loading: string;
     dataError: string;

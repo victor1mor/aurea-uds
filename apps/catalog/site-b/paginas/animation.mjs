@@ -145,10 +145,10 @@ export default function animation(site, doc) {
   }));
 
   const partes = [
-    g.doMd("built-in-motion", "Press play", g.blocos(bi.blocos, {troca: b => b === movimentos ? galeria : undefined})),
-    g.doMd("motion-tokens", "Feel the timing", g.blocos(mt.blocos, {troca: b => b === tokens ? [tabelaTokens, corrida] : undefined})),
-    g.doMd("entering-and-leaving", "data-starting-style · data-ending-style", g.blocos(el.blocos, {troca: b => b === regra ? [g.codigo(b), doisBaloes] : undefined})),
-    g.doMd("reduced-motion", "prefers-reduced-motion", g.blocos(rm.blocos, {troca: b => b === grupos ? cartoesRm : undefined})),
+    g.doMd("built-in-motion", "Press play", g.blocos(bi.blocos, {legenda: bi.rotulo, troca: b => b === movimentos ? galeria : undefined})),
+    g.doMd("motion-tokens", "Feel the timing", g.blocos(mt.blocos, {legenda: mt.rotulo, troca: b => b === tokens ? [tabelaTokens, corrida] : undefined})),
+    g.doMd("entering-and-leaving", "data-starting-style · data-ending-style", g.blocos(el.blocos, {legenda: el.rotulo, troca: b => b === regra ? [g.codigo(b), doisBaloes] : undefined})),
+    g.doMd("reduced-motion", "prefers-reduced-motion", g.blocos(rm.blocos, {legenda: rm.rotulo, troca: b => b === grupos ? cartoesRm : undefined})),
     g.doMd("react-native", "useReduceMotion()"),
     g.doMd("next-steps", "Keep going", [g.proximos(g.secao("next-steps"), [["paint-brush", "teal", "Target state attributes."],
       ["hexagon", "orange", "See every token."], ["eye", "blue", "How Aurea handles accessibility."]])]),

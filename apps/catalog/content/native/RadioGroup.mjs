@@ -20,9 +20,10 @@ const ITENS_DO_CODIGO = `  <RadioGroup.Item value="standard" label="Standard" de
 
 export default {
   install: 'import {RadioGroup} from "@aurea-uds/native";',
-  description: "A group of options where one stays chosen, and each RadioGroup.Item is the whole tappable row. On native the group's label is its name for the screen reader; a visible name, a description or an error go around it.",
+  description: "A group of options where one stays chosen, and each RadioGroup.Item is the whole tappable row. On native the group's label is drawn above the options, as on the web; a description or an error go around it.",
   api: {
-    label: "The group's name for the screen reader (\"Delivery\"). It draws nothing: for a visible name, put a Label above.",
+    label: "The group's name (\"Delivery\"): drawn above the options, as on the web, and said by the screen reader.",
+    labelHidden: "Keeps the name off the screen; the screen reader still says it.",
     value: "The value of the chosen item. Controlled: the screen keeps it.",
     orientation: "vertical (the default) stacks the items; horizontal puts them in a row. 12 between items either way.",
     indicatorPlacement: "Which side of the row the mark sits on, for every item: end (the default) or start; none, only with variant=\"card\", removes it — the card itself shows the choice. An item's own indicatorPlacement wins.",
@@ -93,6 +94,14 @@ ${ITENS_DO_CODIGO}
 ${ITENS_DO_CODIGO}
 </RadioGroup>`,
       render: () => h("div", {style: largura}, h(Grupo, {props: {invalid: true}}), h(Grupo, {props: {disabled: true}})),
+    },
+    {
+      title: "Without the name on screen",
+      description: "labelHidden: when the question is already written above the group.",
+      code: `<RadioGroup label="Delivery" labelHidden value={delivery} onValueChange={setDelivery}>
+${ITENS_DO_CODIGO}
+</RadioGroup>`,
+      render: () => h("div", {style: largura}, h(Grupo, {props: {labelHidden: true}})),
     },
   ],
 };

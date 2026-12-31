@@ -47,7 +47,7 @@ Many components take other elements through named props. The component places th
     {id: "reports", label: "Reports", href: "/reports", icon: "chart-bar"},
   ]}
   currentNavId="reports"
-  topbar={<SearchField aria-label="Search" placeholder="Search" />}
+  header={<SearchField aria-label="Search" placeholder="Search" />}
 >
   <Reports />
 </AppShell>
@@ -55,7 +55,7 @@ Many components take other elements through named props. The component places th
 
 | Component | Slots |
 |---|---|
-| `AppShell` | `brand`, `navigation`, `topbar`, `topbarActions`, `sidebarFooter`, `aside`, `children` |
+| `AppShell` | `brand`, `navigation`, `header`, `headerActions`, `sidebarFooter`, `aside`, `children` |
 | `Header` | `brand`, `actions`, `menuActions`, `children` |
 | `Button` | `leadingIcon`, `trailingIcon`, `kbd` |
 | `Badge` | `leading`, `trailing` |
@@ -136,6 +136,37 @@ import {Input, Select} from "@aurea-uds/react/inputs";
 The categories are `actions`, `inputs`, `navigation`, `overlays`, `disclosure`, `feedback`, `data-display`, `identity`, `media`, `code`, `communication`, `layout`, `system` and `agents`. The package is tree-shaken either way. The categories help you read and adopt Aurea one area at a time.
 
 Heavier modules live only on their own entry point, so you install their engine only if you use them: `code-editor`, `code-highlight`, `data-grid`, `qrcode`, `calendar`, `chart`, `graph` and `graph-worker`.
+
+### Helpers and values
+
+The packages also export a few values and functions that are not components. They are there so an app does not write the same rule twice.
+
+On the web:
+
+| Name | Import from | What it does | Example |
+| --- | --- | --- | --- |
+| `BREAKPOINTS` | `@aurea-uds/react` | The window points of responsive props, in pixels: `2xs` 360, `xs` 480, `sm` 640, `md` 768, `lg` 1024, `xl` 1280, `2xl` 1536 | `BREAKPOINTS.md` is `768` |
+| `CONTAINER_BREAKPOINTS` | `@aurea-uds/react` | The points of responsive props that follow the container, from `2xs` 360 to `lg` 1024 | `CONTAINER_BREAKPOINTS.lg` is `1024` |
+| `buttonSkin` | `@aurea-uds/react/actions` | The color classes of a `Button` for a variant, an appearance and a tone. Add the `btn` class yourself. Prefer `render` when you can | `buttonSkin("danger")` is `"btn-danger"` |
+| `spokenTime` | `@aurea-uds/react/media` | A number of seconds in words, for screen readers. English only, minutes and seconds only | `spokenTime(243)` is `"4 minutes and 3 seconds"` |
+| `aureaEditorTheme` | `@aurea-uds/react/code-editor` | The CodeMirror theme of `CodeEditor`, for an editor you build yourself | `extensions: [aureaEditorTheme]` |
+| `aureaHighlightStyle` | `@aurea-uds/react/code-editor` | The code colors of `CodeEditor`, a CodeMirror `HighlightStyle` | `syntaxHighlighting(aureaHighlightStyle)` |
+| `highlightLanguages` | `@aurea-uds/react/code-highlight` | The languages `highlightCode` colors. For any other it returns `null` | `highlightLanguages.includes("tsx")` is `true` |
+
+In React Native:
+
+| Name | Import from | What it does | Example |
+| --- | --- | --- | --- |
+| `AUREA_UNIVERSAL_STATES` | `@aurea-uds/native` | The seven states `Alert`, `Banner` and `EmptyState` accept | `AUREA_UNIVERSAL_STATES.length` is `7` |
+| `stateSeverity` | `@aurea-uds/native` | The tone a state asks for: `info` for the three `waiting_` states, `warning` for the others | `stateSeverity("offline")` is `"warning"` |
+| `ALERT_ICONS` | `@aurea-uds/native` | The icon name each `Alert` tone uses | `ALERT_ICONS.success` is `"check-circle"` |
+| `formatBadgeCount` | `@aurea-uds/native` | The text of a `Badge` count, with a ceiling (99 by default) | `formatBadgeCount(120)` is `"99+"` |
+| `useField` | `@aurea-uds/native` | Inside a `Field`, its `label`, `hint`, `invalid` (there is an error), `disabled` and `size`; `null` outside. For a control of your own | `useField()?.invalid` |
+| `useInputGroup` | `@aurea-uds/native` | Inside an `InputGroup`, its `size`, `disabled` and `onFocusChange(focused)`, which your input calls on focus and blur; `null` outside | `useInputGroup()?.onFocusChange(true)` |
+| `formatSize` | `@aurea-uds/native/system/file` | A file size in words | `formatSize(1536)` is `"1.5 KB"` |
+| `matchesAccept` | `@aurea-uds/native/system/file` | Whether a MIME type passes an `accept` value. With no `accept` or no type, it passes | `matchesAccept("image/png", "image/*")` is `true` |
+| `REM_IN_DP` | `@aurea-uds/tokens/native` | The `dp` of one `rem` in the native tokens | `REM_IN_DP` is `16` |
+| `AUREA_FONT_FILES` | `@aurea-uds/fonts/native` | One entry per font file: `file`, `postScriptName`, `family`, `typographicFamily`, `role`, `weight` and `style` | `AUREA_FONT_FILES.filter((f) => f.role === "code")` |
 
 ## Next steps
 

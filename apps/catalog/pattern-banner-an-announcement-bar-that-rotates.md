@@ -13,7 +13,7 @@ import {Banner} from "@aurea-uds/react";
 
 export function Example() {
   return (
-    <Banner variant="info" interval={6000} messages={[
+    <Banner tone="info" interval={6000} messages={[
       "Version 2 is out — see what changed.",
       "Join the live demo on Thursday.",
     ]} />

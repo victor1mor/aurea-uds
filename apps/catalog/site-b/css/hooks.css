@@ -22,12 +22,8 @@
 .hk-pagina { margin-inline-start:auto; }
 .hk-texto { margin:0; max-inline-size:70ch; color:var(--muted-foreground); font-size:var(--text-lg); line-height:var(--leading-relaxed); }
 .hk-grade { display:grid; grid-template-columns:minmax(0,6fr) minmax(0,5fr); gap:var(--space-3); align-items:stretch; }
-.hk-codigo.card { display:grid; gap:var(--space-3); align-content:start; min-inline-size:0; padding:var(--space-4); }
-.hk-bloco { display:grid; gap:var(--space-2); min-inline-size:0; }
-.hk-bloco-cabeca { display:flex; align-items:center; justify-content:space-between; gap:var(--space-2); }
-.hk-cap { margin:0; font-family:var(--font-code); font-size:var(--text-xs); font-weight:var(--weight-medium); letter-spacing:var(--tracking-wider); text-transform:uppercase; color:var(--muted-foreground); }
-.hk-caixa { margin:0; padding:var(--space-3) var(--space-2) var(--space-3) var(--space-4); border-radius:var(--radius-lg); background:var(--background);
-  font-family:var(--font-code); font-size:var(--text-sm); font-weight:var(--weight-medium); line-height:var(--leading-relaxed); white-space:pre-wrap; overflow-wrap:anywhere; }
+.hk-codigo { display:grid; grid-template-columns:minmax(0,1fr); gap:var(--space-3); align-content:start; min-inline-size:0; }
+.hk-bloco { display:grid; grid-template-columns:minmax(0,1fr); min-inline-size:0; }
 /* O corpo do cartão do "Try it" (`.hk-teste-corpo`) é o contêiner da regra de largura de baixo (14/12/2026, achado do Victor na bancada do AUR-016): a
    pergunta `@container` subia até a seção, larga, e a demo da lateral ficava lado a lado num cartão de 404 — os botões e a
    leitura saíam 53 para fora dele. Medido pelo cartão, ela empilha: a lateral em cima, os botões e a leitura embaixo. */
@@ -57,7 +53,7 @@
 .hk-nota h3 { margin:0; font-family:var(--font-heading); font-size:var(--text-base); font-weight:var(--weight-bold); }
 .hk-nota p { margin:0; color:var(--muted-foreground); font-size:var(--text-sm); line-height:var(--leading-normal); }
 .hk-mais .hk-nome-pequeno { font-family:var(--font-code); }
-.hk-abrir { display:inline-flex; align-items:center; gap:var(--space-1); margin-block-start:auto; color:var(--foreground); font-weight:var(--weight-semibold);
+.hk-abrir { display:inline-flex; align-items:center; gap:var(--space-1); margin-block-start:auto; color:var(--primary-emphasis); font-weight:var(--weight-semibold);
   font-size:var(--text-sm); }
 
 @container (width <= 820px) { .hk-grade { grid-template-columns:minmax(0,1fr); } .hk-notas { grid-template-columns:repeat(2, minmax(0,1fr)); } }

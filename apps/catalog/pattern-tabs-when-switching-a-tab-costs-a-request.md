@@ -19,7 +19,7 @@ export function Example() {
       label="Report"
       activateOnFocus={false}
       value={tab}
-      onChange={setTab}
+      onValueChange={setTab}
       tabs={[
         {id: "summary", label: "Summary", content: <Summary />},
         {id: "runs", label: "Runs", content: <Runs />},

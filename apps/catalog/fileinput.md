@@ -15,7 +15,7 @@ export function Example() {
   return (
     <FileInput label="Attachments" hint="PDF or PNG, up to 5 MB"
       accept=".pdf,.png" maxSize={5 * 1024 * 1024} multiple
-      onChange={(files) => console.log(files)} />
+      onValueChange={(files) => console.log(files)} />
   );
 }
 ```
@@ -136,7 +136,7 @@ export function Example() {
   return (
     <>
       <FileInput label="Photos" hint="Images, up to 5 MB each" accept="image/*" multiple
-        maxSize={5 * 1024 * 1024} preview checksum onChange={setFiles} />
+        maxSize={5 * 1024 * 1024} preview checksum onValueChange={setFiles} />
       <Text color="muted">{files.length ? `${files.length} ready to send.` : "Nothing chosen yet."}</Text>
     </>
   );
@@ -152,7 +152,8 @@ export function Example() {
 | `multiple` | `boolean` | false | More than one file per pick. |
 | `max` | `number` | — | The most files the field holds. Extra files are cut, and when it is full the drop area hides; removing a file brings it back. |
 | `value` | `readonly File[]` | — | The chosen files (controlled): the field shows these, and onChange gets the new list. |
-| `onChange` | `(files: File[]) => void` | — | Called with the whole list whenever a file is added or removed. A new row opens with the firm spring. On native, a removed row closes its height before it leaves, and onChange fires at the end of that close (at once with reduced motion). |
+| `onValueChange` | `(files: File[]) => void` | — | Called with the whole list whenever a file is added or removed. A new row opens with the firm spring. On native, a removed row closes its height before it leaves, and onChange fires at the end of that close (at once with reduced motion). |
+| `onChange` | `(files: File[]) => void` | — | Deprecated: use `onValueChange`. Still works, as an alias; with both, both run. |
 | `onFilesChange` | `(files: File[]) => void` | — | Fires with the accepted list, after filtering by type and size. While files are dragged over the zone, its prompt says "Drop to add" (the fileDropActive string). |
 | `upload` | `(ctx: UploadContext) => Promise<void>` | — | Real upload with progress, cancel and retry. Without it the component only collects files. While a file uploads, its percentage sits beside the bar and its digits roll; when the upload finishes, the check draws itself. |
 | `label` | `string` | — | Names the drop zone. |

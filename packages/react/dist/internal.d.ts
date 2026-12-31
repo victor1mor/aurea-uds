@@ -60,6 +60,7 @@ export interface ReorderOptions {
     rowSelector: string;
     handleSelector: string;
 }
+export declare const moverPelaMao: unique symbol;
 /** The accessible drag-and-drop reordering protocol, shared by SortableList and BlockEditor. */
 export declare function useReorder<E extends HTMLElement>({ count, order, onReorder, rowSelector, handleSelector }: ReorderOptions): ReorderState<E>;
 export declare function avisarSeJaQuebrou(img: HTMLImageElement | null): void;

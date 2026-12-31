@@ -75,10 +75,11 @@ describe("nativo: o que está dentro começa a distância do token, contando a b
     const e = campo();
     expect(e.paddingVertical + e.borderWidth).toBe(t.size.space2);
   });
-  it("Select: o gatilho, recheio + borda = 16", () => {
+  it("Select: o gatilho, recheio + borda = 12 no texto e 16 no ícone (item 71)", () => {
     montar(<Select testID="s" items={[{value: "a", label: "Alfa"}]} value="a" />);
     const e = plano(__instancias("Pressable").filter((p) => p.testID === "s").at(-1)!.style);
-    expect(e.paddingHorizontal + e.borderWidth).toBe(t.size.space4);
+    expect(e.paddingStart + e.borderWidth).toBe(t.size.space3);
+    expect(e.paddingEnd + e.borderWidth).toBe(t.size.space4);
   });
   it("InputGroup: recheio + borda = 12", () => {
     montar(<InputGroup testID="g"><Input /></InputGroup>);

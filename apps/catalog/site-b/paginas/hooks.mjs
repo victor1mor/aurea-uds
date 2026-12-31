@@ -94,25 +94,22 @@ export default function hooks(site) {
       h("code", {className: "hk-apagado", "data-hk-sprite-valor": ""}, "useSpriteUrl()  // \"/aurea-icons.svg\"")),
   };
 
-  // O código do desenho: o rótulo em mono maiúsculo e o "Copy" (o botão neutro) numa linha, e o código numa caixa mais escura
-  // que o cartão, canto 16. O copiar é o do core (`data-aurea-copy`, o mesmo do `CodeBlock`).
+  // O CÓDIGO COM UMA CARA SÓ (V27-58): o `CodeBlock` da Aurea com a cabeça (o nome e o "Copy") e as cores, como nos guias.
+  // Antes eram dois cartões um dentro do outro: cinza sobre cinza, a 12.
   // A língua do bloco (AUR-010, a auditoria da Codex, 10/12/2026): o exemplo é TypeScript e sai como arquivo inteiro, com
   // os imports; a assinatura é um RESUMO da API (`toast.add({title, …}) // → id`), e não código para colar — é texto.
-  // AUR-016 (P6, bancada de 14/12/2026): a caixa do código é o `CodeBlock` da Aurea (com o copiar e a língua dele), e não um
-  // <pre> com o botão do lado escrito à mão. O rótulo continua em cima.
-  const blocoDeCodigo = (rotulo, nome, codigo, lingua) => h("div", {className: "hk-bloco", "data-language": lingua},
-    h("p", {className: "hk-cap"}, rotulo),
-    // `wrap`: a caixa é estreita (meia coluna), e a linha longa rolando de lado passava por baixo do botão de copiar.
-    h(A.CodeBlock, {language: lingua, copyable: true, wrap: true}, codigo));
+  const blocoDeCodigo = (rotulo, codigo, lingua) => h("div", {className: "hk-bloco", "data-language": lingua},
+    h(A.CodeBlock, {language: lingua, filename: rotulo, copyable: true, highlight: lingua === "text" ? undefined : site.highlightCode}, codigo));
   const secao = (g, n) => h("section", {key: g.name, className: "hk-sec", id: g.name, "aria-labelledby": `${g.name}-h`},
     h("div", {className: "hk-cabeca"},
       h("span", {className: "cat-familia-num"}, num(n)),
       h("h2", {id: `${g.name}-h`, className: "hk-nome"}, g.name),
       h(A.Badge, {size: "lg", className: "hk-fonte"}, g.source),
-      h(A.Button, {variant: "tertiary", size: "md", href: `./${slug(g.name)}.html`, trailingIcon: "arrow-up-right", className: "hk-pagina"}, "Hook page")),
+      h("a", {className: "site-abrir hk-pagina", href: `./${slug(g.name)}.html`, "aria-label": `Open the ${g.name} page`},
+        "Open the hook page", h(A.Icon, {name: "arrow-right", size: "sm"}))),
     h("p", {className: "hk-texto"}, g.lede),
     h("div", {className: "hk-grade"},
-      h(A.Card, {className: "hk-codigo"}, blocoDeCodigo("Signature", g.name, g.signature, "text"), blocoDeCodigo("Example", g.name, site.arquivoInteiro(g.example, "@aurea-uds/react"), "tsx")),
+      h("div", {className: "hk-codigo"}, blocoDeCodigo("Signature", g.signature, "text"), blocoDeCodigo("Example", site.arquivoInteiro(g.example, "@aurea-uds/react"), "tsx")),
       DEMOS[g.name] ? DEMOS[g.name]() : null),
     h("div", {className: "hk-notas"}, ...g.notes.map(([t, v]) => h(A.Card, {key: t, className: "hk-nota"}, h("h3", null, t), h("p", null, v)))));
 
@@ -130,7 +127,8 @@ export default function hooks(site) {
       ...g.notes.map(([t, v]) => `- **${t}** — ${v}`), ""]),
     "## More hooks", "", ...outros.map(f => `- [${f.name}](${slug(f.name)}.md): ${f.summary || ""}`)].join("\n");
 
-  const node = h("div", {className: "hk-b", "data-hooks": ""}, palco, ...HOOKS.map(secao), mais, textoParaCopiar(markdown));
+  // `g1-largo` (V27-58): as páginas de lista acabam todas no mesmo lugar (antes esta parava 52 antes).
+  const node = h("div", {className: "hk-b g1-largo", "data-hooks": ""}, palco, ...HOOKS.map(secao), mais, textoParaCopiar(markdown));
   // Sem índice à direita: o desenho põe o "On this page" na lateral, e o conteúdo usa a largura toda.
   return {node, toc: []};
 }

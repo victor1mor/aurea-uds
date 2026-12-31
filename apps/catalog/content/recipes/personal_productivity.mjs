@@ -32,7 +32,7 @@ function Today() {
   const feitas = tarefas.length - abertas.length;
   const trocarRede = on => { setSemRede(on); if (!on) setPendentes(0); };
   return h(Tela, {icone: "list-checks", trilha: ["My work"], titulo: "Today",
-    estado: h(A.Status, {variant: semRede ? "warning" : "success"}, semRede ? "Offline" : "Synced"),
+    estado: h(A.Status, {tone: semRede ? "warning" : "success"}, semRede ? "Offline" : "Synced"),
     propriedades: [["check-circle", `${feitas} of ${tarefas.length} done`], ["calendar", "Friday 6 November"], [semRede ? "cloud-slash" : "cloud-check", semRede ? `${pendentes} changes waiting` : "Saved"]],
     acoes: h(A.Switch, {label: "Work offline", checked: semRede, onChange: e => trocarRede(e.target.checked)}),
     lado: [
@@ -42,7 +42,7 @@ function Today() {
           h(A.Text, {type: "body-sm", tone: "muted"}, "of today done")))),
       h(Propriedades, {key: "i", titulo: "Day", itens: [{term: "Open", value: String(abertas.length)}, {term: "Done", value: String(feitas)}, {term: "Next", value: abertas[0]?.label ?? "—"}]})],
     rodape: "Nothing is lost offline: changes wait on this device and go out when the connection returns."},
-    semRede ? h(A.Banner, {variant: "info", title: "Offline — your changes are saved here"}, `${pendentes} change${pendentes === 1 ? "" : "s"} will sync when the connection returns.`) : null,
+    semRede ? h(A.Banner, {tone: "info", title: "Offline — your changes are saved here"}, `${pendentes} change${pendentes === 1 ? "" : "s"} will sync when the connection returns.`) : null,
     h(Grupo, {titulo: "Add a task"}, h("div", {style: {display: "flex", flexWrap: "wrap", gap: "var(--space-2)", alignItems: "flex-end"}},
       h("div", {style: {flex: "1 1 calc(var(--space-24) * 2)"}}, h(A.Field, {label: "Task"}, h(A.Input, {value: nova, placeholder: "What needs doing?",
         onChange: e => setNova(e.target.value), onKeyDown: e => { if (e.key === "Enter") por(); }}))),
@@ -69,12 +69,12 @@ export function Today({initial}) {
   return (
     <Card>
       <header>
-        <Heading level={3}>Today</Heading> <Status variant={offline ? "warning" : "success"}>{offline ? "Offline" : "Synced"}</Status>
+        <Heading level={3}>Today</Heading> <Status tone={offline ? "warning" : "success"}>{offline ? "Offline" : "Synced"}</Status>
         <Switch label="Work offline" checked={offline} onChange={e => setOffline(e.target.checked)} />
       </header>
       <Separator />
 
-      {offline && <Banner variant="info" title="Offline — your changes are saved here">They sync when the connection returns.</Banner>}
+      {offline && <Banner tone="info" title="Offline — your changes are saved here">They sync when the connection returns.</Banner>}
       <Field label="Task">
         <Input value={draft} onChange={e => setDraft(e.target.value)} onKeyDown={e => e.key === "Enter" && add()} />
       </Field>

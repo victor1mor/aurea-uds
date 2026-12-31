@@ -39,7 +39,7 @@
       "name": "registry",
       "type": "AureaIconRegistry",
       "default": "—",
-      "description": "The map from icon name to drawing, made with criarRegistroDeIcones from the icons the app imports one by one."
+      "description": "The map from icon name to drawing, made with createIconRegistry from the icons the app imports one by one."
     },
     {
       "name": "children",

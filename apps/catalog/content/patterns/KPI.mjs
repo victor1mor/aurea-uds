@@ -48,13 +48,13 @@ export default [
     code: `<KPI
   label="Failed runs"
   value="17"
-  trend={<Status variant="danger">up 6 since Monday</Status>}
+  trend={<Status tone="danger">up 6 since Monday</Status>}
 />`,
     render: () => h("div", {style: tiras},
       h("div", {style: {minWidth: "180px"}}, h(A.KPI, {label: "Failed runs", value: "17",
-        trend: h(A.Status, {variant: "danger"}, "up 6 since Monday")})),
+        trend: h(A.Status, {tone: "danger"}, "up 6 since Monday")})),
       h("div", {style: {minWidth: "180px"}}, h(A.KPI, {label: "Succeeded", value: "1,267",
-        trend: h(A.Status, {variant: "success"}, "up 9% since Monday")}))),
+        trend: h(A.Status, {tone: "success"}, "up 9% since Monday")}))),
   },
   {
     variant: "Metric",

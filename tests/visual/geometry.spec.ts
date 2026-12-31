@@ -172,10 +172,8 @@ test.describe("catálogo · geometria de todas as páginas", () => {
       const falhas: string[] = [];
       for (const f of PAGES) {
         await p.goto(`/apps/catalog/${f}`);
-        if (theme === "light") {
-          await p.evaluate(() => { document.documentElement.dataset.theme = "light"; });
-          await p.waitForTimeout(60);
-        }
+        await p.evaluate((t) => { document.documentElement.dataset.theme = t; }, theme);
+        await p.waitForTimeout(60);
         const r = await p.evaluate((sels) => {
           const out: Record<string, number[]> = {};
           for (const s of sels) {

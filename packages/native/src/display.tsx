@@ -120,7 +120,8 @@ const folha = criarFolha((t: AureaTokens) => ({
  * "Equipes"). As mesmas da web, com os mesmos nomes; o amarelo fica de fora porque é da marca.
  */
 export type AureaBadgeCategory = "red" | "orange" | "green" | "teal" | "cyan" | "blue" | "violet" | "pink";
-export type AureaBadgeTone = TomDeCor | AureaBadgeCategory;
+// `brand` é o amarelo, com o nome do `Button`; `primary` continua valendo, como apelido.
+export type AureaBadgeTone = TomDeCor | "brand" | AureaBadgeCategory;
 export type AureaBadgeEmphasis = "soft" | "outline" | "solid";
 export type AureaBadgeSize = "xs" | "sm" | "md" | "lg";
 export type AureaBadgeAnchor = "top-end" | "top-start" | "bottom-end" | "bottom-start";
@@ -128,8 +129,11 @@ export type AureaBadgeAnchor = "top-end" | "top-start" | "bottom-end" | "bottom-
 export type AureaBadgeFit = "auto" | "content";
 
 /** `count > max ? `${max}+` : String(count)` — a mesma linha do `markup.tsx:140`. */
-export const formatarContagem = (count: number, max = 99): string =>
+export const formatBadgeCount = (count: number, max = 99): string =>
   count > max ? `${max}+` : String(count);
+
+/** @deprecated Nome antigo do `formatBadgeCount` (item 82, 30/12/2026). Continua valendo. */
+export const formatarContagem = formatBadgeCount;
 
 export interface BadgeProps extends ViewProps {
   /**
@@ -174,6 +178,11 @@ export interface BadgeProps extends ViewProps {
   fit?: AureaBadgeFit;
   /** Ancora o selo no canto de `children`, em vez de desenhá-lo em linha. */
   anchor?: AureaBadgeAnchor;
+  /**
+   * A forma do alvo de `anchor`, como na web. `circle` (retrato redondo) põe o selo com o centro em cima da borda do
+   * círculo; sem ele (`square`, o padrão), o selo encosta no canto, como sempre.
+   */
+  anchorShape?: "square" | "circle";
   /** O que o selo mostra quando `anchor` está em uso (aí `children` é o que ele decora). */
   badgeContent?: React.ReactNode;
   invisible?: boolean;
@@ -210,9 +219,10 @@ export const LETRA_DO_SELO = (t: AureaTokens, size: string) =>
   : {fontSize: t.size.textXs, lineHeight: t.size.space4};
 
 export function Badge({
-  tone = "neutral", emphasis = "soft", size = "md", dot, count, max = 99, showZero,
-  leading, trailing, fit = "auto", anchor, badgeContent, invisible, ring, children, style, ...rest
+  tone: tomPedido = "neutral", emphasis = "soft", size = "md", dot, count, max = 99, showZero,
+  leading, trailing, fit = "auto", anchor, anchorShape = "square", badgeContent, invisible, ring, children, style, ...rest
 }: BadgeProps) {
+  const tone = tomPedido === "brand" ? "primary" : tomPedido;
   const t = useAureaTokens();
   const s = folha(t);
 
@@ -273,6 +283,16 @@ export function Badge({
     if (!medida || medida.w !== w || medida.h !== h) setMedida({w, h});
   } : undefined;
 
+  // Item 70 (30/12/2026): o alvo redondo. O retrato só tem borda no círculo, não no canto da caixa: a medida do alvo
+  // vem do `onLayout` dele (o do app, se houver, continua sendo chamado).
+  const [alvo, setAlvo] = React.useState<{w: number; h: number} | null>(null);
+  const redondo = anchor && anchorShape === "circle";
+  const aoMedirOAlvo = redondo ? (e: LayoutChangeEvent) => {
+    const {width: w, height: h} = e.nativeEvent.layout;
+    if (!alvo || alvo.w !== w || alvo.h !== h) setAlvo({w, h});
+    rest.onLayout?.(e);
+  } : rest.onLayout;
+
   // O SELO COM VIDA (o lote 138a, ADR-0096): o texto novo sobe (só as letras que mudam, o `TextoQueTroca`), o número
   // rola (o `NumeroQueRola`, o do `KPI`) e a largura acompanha com a mola suave (a cópia invisível mede a nova). Em
   // repouso, o `Text` de sempre; na primeira vez e com menos movimento, nada se move. A largura só anda quando o selo tem
@@ -329,7 +349,8 @@ export function Badge({
   }, [saindo]);
 
   const Caixa = (anchor ? Animated.View : View) as typeof View;
-  const posicao = anchor ? posicaoDaAncora(anchor, folga, medida?.w ?? minimo, medida?.h ?? minimo) : null;
+  const posicao = anchor ? posicaoDaAncora(anchor, folga, medida?.w ?? minimo, medida?.h ?? minimo,
+    redondo ? alvo : null) : null;
   const selo = (
     <Caixa
       onLayout={(e: LayoutChangeEvent) => { aoMedir?.(e); largura.aoMedir(e); }}
@@ -370,7 +391,7 @@ export function Badge({
 
   if (!anchor) return selo;
   if (!escondido) ultimo.current = selo;
-  return <View style={s.ancora} {...rest}>{children}{escondido ? saindo : selo}</View>;
+  return <View style={s.ancora} {...rest} onLayout={aoMedirOAlvo}>{children}{escondido ? saindo : selo}</View>;
 }
 /**
  * A LARGURA DO SELO, COM MOLA (o lote 138a). O par do `useLarguraComMola` da web, que lê a largura nova depois de trocar.
@@ -462,16 +483,22 @@ const MINIMO_PRESO = (t: AureaTokens, size: string) =>
  *
  * Antes era um `-8` fixo, sem token, a partir do canto da ÁREA DE TOQUE: o selo do sino caía 4,5
  * para fora do círculo (medido no `react-native-web`). A web da Aurea centra o selo no canto e o
- * puxa 14% para dentro em alvo redondo; no sino de 36, as duas contas caem a cerca de 1 ponto uma
+ * puxa 14% para dentro em alvo redondo (`anchorShape="circle"`, que o nativo ganhou no item 70); no sino de 36, as duas contas caem a cerca de 1 ponto uma
  * da outra. `folga` é o quanto a área de toque passa do desenho (0 fora do `IconButton`).
  */
-function posicaoDaAncora(anchor: AureaBadgeAnchor, folga: number, w: number, h: number): ViewStyle {
-  const fora = 0.25;
+function posicaoDaAncora(anchor: AureaBadgeAnchor, folga: number, w: number, h: number,
+                         redondo: {w: number; h: number} | null): ViewStyle {
+  // No alvo redondo, a conta da web (`.badge-on-circle` mais o `translate(50%)`): o centro do selo a 14% do canto, que é
+  // onde passa a borda do círculo (o canto dele a 45° fica a 14,6%).
+  const fora = redondo ? 0.5 : 0.25;
+  const dentro = 0.14;
   const emCima = anchor === "top-end" || anchor === "top-start";
   const noFim = anchor === "top-end" || anchor === "bottom-end";
+  const emX = folga + (redondo ? (redondo.w - 2 * folga) * dentro : 0);
+  const emY = folga + (redondo ? (redondo.h - 2 * folga) * dentro : 0);
   return {
-    ...(emCima ? {top: folga} : {bottom: folga}),
-    ...(noFim ? {right: folga} : {left: folga}),
+    ...(emCima ? {top: emY} : {bottom: emY}),
+    ...(noFim ? {right: emX} : {left: emX}),
     transform: [{translateX: (noFim ? 1 : -1) * w * fora}, {translateY: (emCima ? -1 : 1) * h * fora}],
   };
 }
@@ -485,6 +512,9 @@ export type AureaStatusVariant =
   | "success" | "warning" | "danger" | "info";
 
 export interface StatusProps extends ViewProps {
+  /** A cor do ponto. O mesmo nome das outras peças, e o da web. */
+  tone?: AureaStatusVariant;
+  /** @deprecated Use `tone`. Continua valendo; com os dois, vale o `tone`. */
   variant?: AureaStatusVariant;
   /** Um estado universal escolhe a variante E escreve o texto, como na web. */
   state?: AureaUniversalState;
@@ -498,7 +528,8 @@ export interface StatusProps extends ViewProps {
  * transparente com anel interno (`aurea.css:1071`). É o que separa "está fora" de "está bem",
  * para quem não distingue as duas cores.
  */
-export function Status({variant, state, children, style, ...rest}: StatusProps) {
+export function Status({variant: variantAntigo, tone, state, children, style, ...rest}: StatusProps) {
+  const variant = tone ?? variantAntigo;
   const t = useAureaTokens();
   const s = folha(t);
   const strings = useAureaStrings();

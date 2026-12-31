@@ -56,10 +56,16 @@
       "description": "Which edge shows the fade: auto follows the scroll; the others fix it."
     },
     {
+      "name": "disabled",
+      "type": "boolean",
+      "default": "false",
+      "description": "`true` takes the edge shadows away. The same name as the other pieces."
+    },
+    {
       "name": "isEnabled",
       "type": "boolean",
       "default": "—",
-      "description": "Turns the fade on and off."
+      "description": "Deprecated: use `disabled` (the opposite of this one). Still works, as an alias; with both, `disabled` wins."
     },
     {
       "name": "variant",

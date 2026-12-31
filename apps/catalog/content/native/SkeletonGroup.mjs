@@ -1,5 +1,5 @@
 // O SkeletonGroup do nativo no site (bloco 1, o grupo 1 — 23/10/2026): um comando para vários esqueletos. O
-// `isLoading` e a `animation` descem para todo `SkeletonGroup.Item` de dentro, e o pulso é um só: sobem e descem juntos.
+// `loading` e a `animation` descem para todo `SkeletonGroup.Item` de dentro, e o pulso é um só: sobem e descem juntos.
 import {createElement as h, useState} from "react";
 import {Avatar, Button, Card, Cluster, SkeletonGroup, Stack, Text, useAureaTokens} from "../../../../packages/native/dist/index.js";
 import {cada} from "../_eixos.mjs";
@@ -11,7 +11,7 @@ const grade = {display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(1
 // O cartão de uma pessoa: cada pedaço tem o seu esqueleto, do tamanho do que ele esconde.
 function Pessoa({carregando, animacao}) {
   const t = useAureaTokens();
-  return h(Card, {style: {alignSelf: "stretch"}}, h(SkeletonGroup, {isLoading: carregando, animation: animacao},
+  return h(Card, {style: {alignSelf: "stretch"}}, h(SkeletonGroup, {loading: carregando, animation: animacao},
     h(Cluster, null,
       h(SkeletonGroup.Item, {width: t.size.space12, height: t.size.space12, radius: t.size.radiusFull}, h(Avatar, {fallback: "AS"})),
       h(Stack, {style: {flex: 1}},
@@ -33,7 +33,7 @@ function SoEsqueletos() {
   const [carregando, setCarregando] = useState(true);
   return h("div", {style: largura},
     h(Text, {weight: 600}, "Recent activity"),
-    h(SkeletonGroup, {isLoading: carregando, isSkeletonOnly: true, style: {alignSelf: "stretch", gap: t.size.space3}},
+    h(SkeletonGroup, {loading: carregando, isSkeletonOnly: true, style: {alignSelf: "stretch", gap: t.size.space3}},
       h(SkeletonGroup.Item, null), h(SkeletonGroup.Item, {width: "80%"}), h(SkeletonGroup.Item, {width: "60%"})),
     noComeco(h(Button, {appearance: "outline", onPress: () => setCarregando((c) => !c)}, carregando ? "Finish loading" : "Load again")));
 }
@@ -52,11 +52,11 @@ const CODIGO_PESSOA = (props) => `<SkeletonGroup${props}>
 
 export default {
   install: 'import {SkeletonGroup} from "@aurea-uds/native";',
-  description: "One switch for several skeletons. isLoading and animation go down to every SkeletonGroup.Item inside, at any depth, and the pulse is one: the boxes rise and fall together instead of each in its own time. SkeletonGroup.Item is the Skeleton itself — with isLoading off it shows its children.",
+  description: "One switch for several skeletons. loading and animation go down to every SkeletonGroup.Item inside, at any depth, and the pulse is one: the boxes rise and fall together instead of each in its own time. SkeletonGroup.Item is the Skeleton itself — with isLoading off it shows its children.",
   api: {
     children: "The layout, with SkeletonGroup.Item (width, height, radius) where the content will be; each item wraps the content it stands for.",
-    isLoading: "false swaps every skeleton inside for its content. true by default. An item's own isLoading wins.",
-    isSkeletonOnly: "Hides the whole group when isLoading is false — for a group made only of skeletons, whose boxes would sit empty. false by default.",
+    loading: "false swaps every skeleton inside for its content. true by default. An item's own loading wins.",
+    isSkeletonOnly: "Hides the whole group when loading is false — for a group made only of skeletons, whose boxes would sit empty. false by default.",
     animation: "pulse (the default) or none, for every skeleton inside. An item's own animation wins.",
     style: "Added to the group's box.",
     testID: "The id for tests.",
@@ -65,7 +65,7 @@ export default {
     {
       title: "Usage",
       code: `const [loading, setLoading] = useState(true);
-${CODIGO_PESSOA(" isLoading={loading}")}`,
+${CODIGO_PESSOA(" loading={loading}")}`,
       render: () => h(Alternavel),
     },
     cada({titulo: "Animation", descricao: "pulse breathes, all boxes together; none keeps them still.",
@@ -75,7 +75,7 @@ ${CODIGO_PESSOA(" isLoading={loading}")}`,
     {
       title: "Only skeletons",
       description: "isSkeletonOnly hides the whole group when loading ends, instead of leaving empty boxes behind.",
-      code: `<SkeletonGroup isLoading={loading} isSkeletonOnly style={{gap: t.size.space3}}>
+      code: `<SkeletonGroup loading={loading} isSkeletonOnly style={{gap: t.size.space3}}>
   <SkeletonGroup.Item />
   <SkeletonGroup.Item width="80%" />
   <SkeletonGroup.Item width="60%" />

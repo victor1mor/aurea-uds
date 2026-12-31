@@ -13,7 +13,7 @@ import {Banner} from "@aurea-uds/react";
 
 export function Example() {
   return (
-    <Banner variant="info" progress={{value: 9, max: 14, label: "Trial days left"}} title="9 days left in your Pro trial">
+    <Banner tone="info" progress={{value: 9, max: 14, label: "Trial days left"}} title="9 days left in your Pro trial">
       Add a payment method to keep your seats.
     </Banner>
   );

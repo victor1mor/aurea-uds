@@ -28,7 +28,7 @@ async function abrirTudo(page: Page, pagina: string) {
         await new Promise((r) => setTimeout(r, 50));
       }
     }
-    scrollTo(0, 0);
+    scrollTo({top: 0, behavior: "instant"});
     await document.fonts.ready;
   });
   // Com "menos movimento" toda transição vira um instante, e não zero: medir no mesmo quadro lê o valor de antes.

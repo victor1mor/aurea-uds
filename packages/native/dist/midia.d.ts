@@ -39,6 +39,8 @@ export interface GalleryProps {
     /** Accessible name of the list. Name it for what it holds — two unnamed galleries on a page announce the same thing twice. */
     label?: string;
     /** The id of the chosen item. The gallery keeps no selection of its own: in the MediaLibrary archetype the library, the detail panel and the player share ONE constant, and three parallel strings that happen to agree today is the I1 finding waiting for the first rename. */
+    selectedId?: string | null;
+    /** @deprecated use `selectedId`. Still works, as an alias; with both, `selectedId` wins. */
     selected?: string;
     /** Called on click. Without it and without zoom the tiles are not buttons at all — a button that does nothing is a focus stop that lies to anyone on a keyboard. */
     onSelect?: (id: string) => void;
@@ -52,7 +54,7 @@ export interface GalleryProps {
     testID?: string;
 }
 /** A grid of pictures you can pick from, and enlarge in the dialog that already exists. */
-export declare function Gallery({ items, label, selected, onSelect, zoom, ratio, minTileWidth, style, testID, }: GalleryProps): React.JSX.Element;
+export declare function Gallery({ items, label, selectedId, selected: selectedAntigo, onSelect, zoom, ratio, minTileWidth, style, testID, }: GalleryProps): React.JSX.Element;
 export declare function FotoAmpliada({ source, title, alt, ratio, onClose, testID }: {
     source?: AureaImageSource;
     title: string;

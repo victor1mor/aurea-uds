@@ -40,7 +40,7 @@ After upgrading Aurea, restart the dev server.
 pnpm add @aurea-uds/native react-native-svg react-native-safe-area-context
 ```
 
-Wrap the app in `AureaProvider` from `@aurea-uds/native`. Load the fonts with `AUREA_FONTS` and pass `FONT_FAMILIES` (both from `@aurea-uds/fonts/native`) to the provider's `fontFamilies`. Icons are one module per glyph (`@aurea-uds/native/icons/<name>`), registered once with `criarRegistroDeIcones` and passed to the provider's `icons`. Events are `onPress`.
+Wrap the app in `AureaProvider` from `@aurea-uds/native`. Load the fonts with `AUREA_FONTS` and pass `FONT_FAMILIES` (both from `@aurea-uds/fonts/native`) to the provider's `fontFamilies`. Icons are one module per glyph (`@aurea-uds/native/icons/<name>`), registered once with `createIconRegistry` and passed to the provider's `icons`. Events are `onPress`.
 
 ## Rules the look depends on
 

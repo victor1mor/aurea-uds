@@ -24,7 +24,7 @@ import {readdirSync, readFileSync} from "node:fs";
 
 // As páginas do NATIVO (bloco 1, 23/10/2026) ficam fora: lá o inválido é desenhado pelo próprio componente a partir da
 // prop `invalid` (o `react-native-web` não tem CSS que reaja ao estado), e quem mede é o teste de unidade do nativo.
-const PAGES = readdirSync("apps/catalog").filter((f) => f.endsWith(".html") && !f.startsWith("native-"));
+const PAGES = readdirSync("apps/catalog").filter((f) => f.endsWith(".html") && !/^native[-.]/.test(f)); // a `native.html` mostra as peças do nativo nos cartões
 
 // ORÇAMENTO DE TEMPO, e ele é DERIVADO do trabalho — não é um número escolhido a esmo.
 //

@@ -394,11 +394,21 @@ export function Image({ratio,fit,alt,className,style,render,onError,frame,source
 // (`loading="lazy"` do `Image`).
 export type GalleryItemKind="image"|"video";
 export interface GalleryItem{id:string;src:string;alt:string;caption?:ReactNode;kind?:GalleryItemKind;duration?:number}
-export interface GalleryProps extends Omit<HTMLAttributes<HTMLUListElement>,"onSelect">,RefAttributes<HTMLUListElement>{items:GalleryItem[];label?:string;selected?:string;onSelect?:(id:string)=>void;zoom?:boolean;ratio?:string;selectionMode?:"single"|"multiple";selectedIds?:string[];onSelectionChange?:(ids:string[])=>void;hasMore?:boolean;loading?:boolean;onReachEnd?:()=>void;
+export interface GalleryProps extends Omit<HTMLAttributes<HTMLUListElement>,"onSelect">,RefAttributes<HTMLUListElement>{items:GalleryItem[];label?:string;
+  /** O item escolhido. O mesmo nome do `TreeView` e do `HealthMatrix`. */
+  selectedId?:string|null;
+  /** @deprecated Use `selectedId`. Continua valendo; com os dois, vale o `selectedId`. */
+  selected?:string;
+  /** O fim da lista apareceu: traga mais. O mesmo nome do `Combobox`. */
+  onEndReached?:()=>void;
+  /** @deprecated Use `onEndReached`. Continua valendo; com os dois, rodam os dois. */
+  onReachEnd?:()=>void;
+  onSelect?:(id:string)=>void;zoom?:boolean;ratio?:string;selectionMode?:"single"|"multiple";selectedIds?:string[];onSelectionChange?:(ids:string[])=>void;hasMore?:boolean;loading?:boolean;
   /** A largura mínima de cada quadro (o lote 138a — o nome do nativo): um número é em pixels, um texto é uma medida de CSS
    *  (`"10rem"`). Padrão: 8rem (128), a do nativo. */
   minTileWidth?:number|string}
-export function Gallery({items,label,selected,onSelect,zoom,ratio="1/1",selectionMode="single",selectedIds,onSelectionChange,hasMore,loading,onReachEnd,minTileWidth,className,style,...props}:GalleryProps){
+export function Gallery({items,label,selectedId,selected:selectedAntigo,onSelect,zoom,ratio="1/1",selectionMode="single",selectedIds,onSelectionChange,hasMore,loading,onEndReached,onReachEnd,minTileWidth,className,style,...props}:GalleryProps){
+  const selected=selectedId===undefined?selectedAntigo:selectedId??undefined;
   const s=useAureaStrings();
   const [ampliado,setAmpliado]=React.useState<string|null>(null);
   const multipla=selectionMode==="multiple";
@@ -407,8 +417,9 @@ export function Gallery({items,label,selected,onSelect,zoom,ratio="1/1",selectio
   const escolhidos=new Set(selectedIds);
   const alternar=(id:string)=>onSelectionChange?.(escolhidos.has(id)?(selectedIds??[]).filter(x=>x!==id):[...(selectedIds??[]),id]);
   const fimRef=React.useRef<HTMLDivElement>(null);
-  const avisar=React.useRef(onReachEnd);
-  avisar.current=onReachEnd;
+  const noFim=()=>{onEndReached?.();onReachEnd?.()};
+  const avisar=React.useRef(noFim);
+  avisar.current=noFim;
   React.useEffect(()=>{
     const fim=fimRef.current;
     if(!fim||!hasMore||loading||typeof IntersectionObserver==="undefined")return;

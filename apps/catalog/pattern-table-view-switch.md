@@ -17,7 +17,7 @@ export function Example() {
 
   return (
     <>
-      <SegmentedControl label="View" value={view} onChange={setView}
+      <SegmentedControl label="View" value={view} onValueChange={setView}
         items={[{value: "table", label: "Table"}, {value: "cards", label: "Cards"}]} />
       {view === "table" ? (
         <Table caption="Members">…</Table>

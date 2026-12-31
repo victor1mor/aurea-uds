@@ -155,6 +155,8 @@
       "dist/actions.js",
       "dist/agents.d.ts",
       "dist/agents.js",
+      "dist/alca-de-reordenar.d.ts",
+      "dist/alca-de-reordenar.js",
       "dist/calendar.d.ts",
       "dist/calendar.js",
       "dist/chart.d.ts",

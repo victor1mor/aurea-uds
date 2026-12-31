@@ -41,11 +41,11 @@ function Files() {
     {accessorKey: "name", header: "Name", cell: ({row}) => h(A.Button, {variant: "link", leadingIcon: "file-text", onPress: () => setEscolhido(row.original.id),
       "aria-pressed": row.original.escolhido ? "true" : "false"}, row.original.name)},
     {accessorKey: "size", header: "Size"},
-    {accessorKey: "state", header: "State", cell: ({getValue}) => h(A.Status, {variant: ESTADO[getValue()][0]}, ESTADO[getValue()][1])},
+    {accessorKey: "state", header: "State", cell: ({getValue}) => h(A.Status, {tone: ESTADO[getValue()][0]}, ESTADO[getValue()][1])},
   ], []);
   const nomeDaPasta = id => [...PASTAS, ...PASTAS.flatMap(p => p.children || [])].find(p => p.id === id)?.label ?? id;
   return h(Tela, {icone: "folder-open", trilha: ["Shared workspace", "Brand"], titulo: nomeDaPasta(pasta),
-    estado: h(A.Status, {variant: arquivos.some(a => a.state === "transferring") ? "info" : "success"},
+    estado: h(A.Status, {tone: arquivos.some(a => a.state === "transferring") ? "info" : "success"},
       arquivos.some(a => a.state === "transferring") ? "1 transfer" : "All synced"),
     propriedades: [["file-text", `${daPasta.length} files`], ["cloud-arrow-up", "Synced 09:04"], ["users", "Shared with 4"]],
     lado: [
@@ -89,12 +89,12 @@ export function Files({folders, initialFiles, put}) {
       <Button variant="link" aria-pressed={row.original.selected} onPress={() => setSelected(row.original.id)}>{row.original.name}</Button>
     )},
     {accessorKey: "size", header: "Size"},
-    {accessorKey: "state", header: "State", cell: ({row}) => <Status variant={variant[row.original.state]}>{label[row.original.state]}</Status>},
+    {accessorKey: "state", header: "State", cell: ({row}) => <Status tone={variant[row.original.state]}>{label[row.original.state]}</Status>},
   ], []);
 
   return (
     <Card>
-      <header><Heading level={3}>{folder}</Heading> <Status variant="success">All synced</Status></header>
+      <header><Heading level={3}>{folder}</Heading> <Status tone="success">All synced</Status></header>
       <Separator />
 
       <DataGrid label="Files" fit data={inFolder.map(f => ({...f, selected: f.id === selected}))} getRowId={f => f.id}

@@ -99,7 +99,7 @@
       "name": "children",
       "type": "ReactNode",
       "default": "—",
-      "description": "Your application. Put the provider once, at the root — everything below it reads the context."
+      "description": "Your application. Put the provider once, at the root — everything below it reads the context. A second provider inside it keeps whatever it does not say from the one above: the sentences, the direction and the icons, on the web also where windows open, and on native also theme, density, brand, fonts and the reading modes. On the web, theme, density and brand live on the html element, so they are the page's."
     },
     {
       "name": "strings",

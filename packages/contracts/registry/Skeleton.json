@@ -72,10 +72,16 @@
       "description": "The corner of the box: sm (the usual one), control (the capsule) or card. The native package takes a number."
     },
     {
-      "name": "isLoading",
+      "name": "loading",
       "type": "boolean",
       "default": "true",
       "description": "false swaps the box for the real content (children). The box and the content take turns in the same place. The same prop as the native package."
+    },
+    {
+      "name": "isLoading",
+      "type": "boolean",
+      "default": "true",
+      "description": "Deprecated: use `loading`. Still works, as an alias; with both, `loading` wins."
     }
   ],
   "axes": {

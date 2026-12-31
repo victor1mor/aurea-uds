@@ -106,11 +106,26 @@ export interface StackProps extends ViewProps {
    */
   align?: AureaStackAlign;
   /**
+   * O espaço entre os filhos, com os mesmos nomes da web: `tight` (`--space-2`), `normal` (o de sempre de cada peça),
+   * `loose` (`--space-6`) ou um passo da escala, de `"05"` a `"24"` (o `"4"` é o `--space-4`).
+   */
+  gap?: Gap;
+  /**
    * Eixo principal (o vertical): onde a coluna põe o que sobra de altura — `start` (o padrão de sempre), `center`, `end` ou
    * `between` (espalhado entre os itens). O mesmo nome e os mesmos valores da web e do `Cluster` — o AUD-1, grupo 2
    * (27/11/2026). Só se vê quando a coluna é mais alta que o conteúdo.
    */
   justify?: AureaStackJustify;
+}
+
+/** Os valores do `gap`: os três nomes e os passos da escala, como o `gap` da `Stack` da web. */
+type Gap = "tight" | "normal" | "loose" | "05" | "1" | "2" | "3" | "4" | "5" | "6" | "7" | "8" | "10" | "12" | "16" | "20" | "24";
+
+/** O `gap` escolhido, ou nada — sem ele (ou com `normal`) fica o vão de sempre de cada peça. */
+function vaoDoGap(gap: Gap | undefined, medidas: AureaTokens["size"]): {gap: number} | false {
+  if (gap == null || gap === "normal") return false;
+  const medida = gap === "tight" ? medidas.space2 : gap === "loose" ? medidas.space6 : medidas[`space${gap}`];
+  return medida != null && {gap: medida};
 }
 
 /** O eixo principal da `Stack` — os mesmos nomes do `justify` do `Cluster` e da `Stack` da web. */
@@ -119,10 +134,11 @@ export type AureaStackJustify = "start" | "center" | "end" | "between";
 const ALINHAR_COLUNA = {start: "flex-start", center: "center", end: "flex-end", stretch: "stretch"} as const;
 const JUSTIFICAR_COLUNA = {start: "flex-start", center: "center", end: "flex-end", between: "space-between"} as const;
 
-/** Coluna com `--space-4` entre os filhos. **Sem prop de espaçamento, de propósito.** */
-export function Stack({align, justify, style, ...rest}: StackProps) {
-  const s = folha(useAureaTokens());
-  return <View style={[s.stack, align != null && {alignItems: ALINHAR_COLUNA[align]},
+/** Coluna com `--space-4` entre os filhos; `gap` muda o vão pelos nomes da escala. */
+export function Stack({align, justify, gap, style, ...rest}: StackProps) {
+  const t = useAureaTokens();
+  const s = folha(t);
+  return <View style={[s.stack, vaoDoGap(gap, t.size), align != null && {alignItems: ALINHAR_COLUNA[align]},
     justify != null && {justifyContent: JUSTIFICAR_COLUNA[justify]}, style]} {...rest} />;
 }
 
@@ -147,15 +163,17 @@ const JUSTIFICAR = {start: "flex-start", center: "center", end: "flex-end", betw
  * ✅ **`align`, `justify` e `wrap` — R-09, 24/09/2026.** O app centralizava três filas passando
  * `style`, e a regra "só Aurea" dele barra isso. Os nomes são os que o documento dos consumidores
  * propõe para a web na B-01, de propósito: quando a web ganhar os mesmos, os dois alvos dizem a
- * mesma coisa com a mesma palavra. **O espaço entre os itens continua sem prop**, como na `Stack`.
- * Sem nenhuma das três, nada muda.
+ * mesma coisa com a mesma palavra. O espaço entre os itens muda pelo `gap`, como na `Stack`.
+ * Sem nenhuma das quatro, nada muda.
  */
-export function Cluster({align, justify, wrap, style, ...rest}: ClusterProps) {
-  const s = folha(useAureaTokens());
+export function Cluster({align, justify, wrap, gap, style, ...rest}: ClusterProps) {
+  const t = useAureaTokens();
+  const s = folha(t);
   return (
     <View
       style={[
         s.cluster,
+        vaoDoGap(gap, t.size),
         align != null && {alignItems: ALINHAR[align]},
         justify != null && {justifyContent: JUSTIFICAR[justify]},
         wrap === false && s.clusterSemQuebra,
@@ -180,6 +198,8 @@ export interface GridProps extends ViewProps {
    * **240**.
    */
   minColumnWidth?: number | AureaGridMin;
+  /** O vão entre as colunas e entre as linhas, com os nomes do `gap` da `Stack`. */
+  gap?: Gap;
   children?: React.ReactNode;
 }
 
@@ -203,12 +223,13 @@ export interface GridProps extends ViewProps {
  * O `min(…, 100%)` da web tem par aqui: `maxWidth: "100%"` no filho, para a coluna não estourar o
  * contêiner quando o texto cresce — a mesma lição que a Fase 11 registrou no CSS.
  */
-export function Grid({minColumnWidth: pedido = 240, style, children, onLayout, ...rest}: GridProps) {
+export function Grid({minColumnWidth: pedido = 240, gap, style, children, onLayout, ...rest}: GridProps) {
   const t = useAureaTokens();
   const s = folha(t);
   const minColumnWidth = typeof pedido === "number" ? pedido : REM_DA_COLUNA[pedido] * t.remInDp;
   const [largura, setLargura] = React.useState<number | null>(null);
-  const plano = (StyleSheet.flatten([s.grid, style]) ?? {}) as Record<string, unknown>;
+  const vaoPedido = vaoDoGap(gap, t.size);
+  const plano = (StyleSheet.flatten([s.grid, vaoPedido, style]) ?? {}) as Record<string, unknown>;
   const vao = numero(plano.columnGap) ?? numero(plano.gap) ?? t.size.space4;
   // A largura por dentro: o `onLayout` dá a de fora, e o recuo e a borda do `style` saem dela.
   const recuo = (numero(plano.paddingLeft) ?? numero(plano.paddingHorizontal) ?? numero(plano.padding) ?? 0)
@@ -230,7 +251,7 @@ export function Grid({minColumnWidth: pedido = 240, style, children, onLayout, .
     return {flexGrow: 1, flexShrink: 1, flexBasis: Math.floor(coluna), maxWidth: coluna, minWidth: 0};
   }, [largura, minColumnWidth, vao]);
   return (
-    <View style={[s.grid, style]} {...rest}
+    <View style={[s.grid, vaoPedido, style]} {...rest}
       onLayout={(e) => { setLargura(e.nativeEvent.layout.width - recuo); onLayout?.(e); }}>
       {React.Children.map(children, (filho) => {
         if (!React.isValidElement(filho)) return filho;

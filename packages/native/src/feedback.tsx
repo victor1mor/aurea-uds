@@ -34,6 +34,10 @@ import {Text} from "./text.js";
 import {useAureaStrings, useAureaTokens} from "./theme.js";
 import type {AureaTokens} from "./tokens.js";
 
+// O item 31: na Ember escura o `surface3` é mais escuro que o cartão, e o "carregando" e o trilho sumiam. Vale o
+// `secondaryHover`, um cinza que ela já tem (como na web). Nas outras marcas e no claro, o `surface3` de sempre.
+const cinzaDeCarga = (t: AureaTokens) => (t.brand === "ember" && t.theme === "dark" ? t.color.secondaryHover : t.color.surface3);
+
 const folha = criarFolha((t: AureaTokens) => ({
   // ── Spinner ────────────────────────────────────────────────────────────────────────────────
   // Um ANEL, e não o `ActivityIndicator` do React Native: o `ActivityIndicator` desenha a rosquinha do sistema no Android e
@@ -41,10 +45,10 @@ const folha = criarFolha((t: AureaTokens) => ({
   // ── Skeleton ───────────────────────────────────────────────────────────────────────────────
   // O raio 7 é cru no CSS (`aurea.css:1111`) e entra aqui **como está**: inventar um token para
   // ele faria o nativo e a web desenharem cantos diferentes para a mesma peça.
-  esqueleto: {...canto(7), backgroundColor: t.color.surface3},
+  esqueleto: {...canto(7), backgroundColor: cinzaDeCarga(t)},
 
   // ── Progress ───────────────────────────────────────────────────────────────────────────────
-  trilho: {height: t.size.space2, ...canto(t.size.radiusFull), backgroundColor: t.color.surface3, overflow: "hidden"},
+  trilho: {height: t.size.space2, ...canto(t.size.radiusFull), backgroundColor: cinzaDeCarga(t), overflow: "hidden"},
   preenchimento: {height: "100%", ...canto(t.size.radiusFull), backgroundColor: t.color.primary},
   // AN-07: a caixa com o texto de apoio em cima — a grade da referência, o vão `space1` até o trilho, a saída
   // à direita em algarismos de largura igual.
@@ -160,8 +164,10 @@ export interface SkeletonProps {
   testID?: string;
   /**
    * 0.32.0: `false` troca a caixa pelo conteúdo de verdade (`children`) — o `isLoading` da referência.
-   * Padrão: `true`, a caixa de sempre. Dentro de um `SkeletonGroup`, sem este, vale o do grupo.
+   * Padrão: `true`, a caixa de sempre. Dentro de um `SkeletonGroup`, sem este, vale o do grupo. O mesmo nome do `Button`.
    */
+  loading?: boolean;
+  /** @deprecated Use `loading`. Continua valendo; com os dois, vale o `loading`. */
   isLoading?: boolean;
   /** O conteúdo que aparece no lugar da caixa quando `isLoading` é `false`. */
   children?: React.ReactNode;
@@ -256,7 +262,8 @@ export function ondaDoEsqueleto(fase: Animated.Value, vez: number, passo: number
  * motor dela); com "menos movimento", ou no primeiro desenho, ele entra sem esmaecer. Sem as props
  * novas, nada muda: é a caixa de sempre.
  */
-export function Skeleton({width, height, radius, style, testID, isLoading, children, animation}: SkeletonProps) {
+export function Skeleton({width, height, radius, style, testID, loading, isLoading: isLoadingAntigo, children, animation}: SkeletonProps) {
+  const isLoading = loading ?? isLoadingAntigo;
   const t = useAureaTokens();
   const s = folha(t);
   const reduzir = useReduceMotion();
@@ -440,7 +447,7 @@ export function Progress({value, label, detail, tone = "brand", style, testID}: 
 export type AureaAlertVariant = "neutral" | "info" | "success" | "warning" | "danger";
 
 /** Mesmos quatro glifos do `feedback-client.tsx:43`. */
-export const ICONE_DA_VARIANTE: Readonly<Record<AureaAlertVariant, IconName>> = {
+export const ALERT_ICONS: Readonly<Record<AureaAlertVariant, IconName>> = {
   neutral: "info",
   info: "info",
   success: "check-circle",
@@ -448,7 +455,13 @@ export const ICONE_DA_VARIANTE: Readonly<Record<AureaAlertVariant, IconName>> = 
   danger: "x-circle",
 };
 
+/** @deprecated Nome antigo do `ALERT_ICONS` (item 82, 30/12/2026). Continua valendo. */
+export const ICONE_DA_VARIANTE = ALERT_ICONS;
+
 export interface AlertProps extends ViewProps {
+  /** A cor do aviso. O mesmo nome das outras peças, e o da web. */
+  tone?: AureaAlertVariant;
+  /** @deprecated Use `tone`. Continua valendo; com os dois, vale o `tone`. */
   variant?: AureaAlertVariant;
   /** Um dos sete estados universais. Ele **escolhe a variante** e escreve o texto padrão. */
   state?: AureaUniversalState;
@@ -482,7 +495,7 @@ export interface AlertProps extends ViewProps {
  *     const ICONES = criarRegistroDeIcones({"info": InformationFilled, …});
  */
 export function Alert({
-  variant, state, title, icon, onDismiss, appearance, action, children, style,
+  variant, tone, state, title, icon, onDismiss, appearance, action, children, style,
   // 🔴 ESTES DOIS SAEM DO RESTO DE PROPÓSITO, e é consequência do conserto abaixo: a moldura
   // deixou de ser elemento de acessibilidade, e rótulo em quem não é elemento **não faz nada no
   // iOS**. Eles pousam no GRUPO, que é quem o leitor de tela alcança.
@@ -492,7 +505,7 @@ export function Alert({
   const t = useAureaTokens();
   const s = folha(t);
   const strings = useAureaStrings();
-  const v: AureaAlertVariant = variant ?? (state ? gravidadeDoEstado(state) : "neutral");
+  const v: AureaAlertVariant = tone ?? variant ?? (state ? gravidadeDoEstado(state) : "neutral");
   const corDoIcone = v === "success" ? (t.color.success400 ?? t.color.success)
     : v === "warning" ? (t.color.warning400 ?? t.color.warning)
     : v === "danger" ? (t.color.danger400 ?? t.color.destructive)

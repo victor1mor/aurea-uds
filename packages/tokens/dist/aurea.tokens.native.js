@@ -6,9 +6,10 @@
 //   • `tracking` is a ratio of em, not dp: React Native's letterSpacing is absolute, so multiply it by the fontSize.
 //   • `breakpoints` are not for StyleSheet (React Native has no @media): use them with `Dimensions`.
 //   • `fontFamily` is the family asked for; the names React Native accepts come from @aurea-uds/fonts/native.
-//   • 6 tokens live inside each theme and not in `base`, because they point at values that only exist per
-//     theme: text-muted, oracle-300, oracle-400, oracle-500, oracle-600, oracle-700.
+//   • 1 tokens live inside each theme and not in `base`, because they point at values that only exist per
+//     theme: text-muted.
 export const REM_EM_DP = 16;
+export const REM_IN_DP = REM_EM_DP;
 export const base = {
   "brandYellow": {
     "hex": "#f0b100",
@@ -200,90 +201,20 @@ export const base = {
     "p3": "color(display-p3 0.2588 0.8275 0.5726)",
     "oklch": null
   },
-  "success500": {
-    "hex": "#22c875",
-    "p3": "color(display-p3 0.1333 0.7843 0.4588)",
-    "oklch": null
-  },
-  "success700": {
-    "hex": "#147a4d",
-    "p3": "color(display-p3 0.0784 0.4784 0.302)",
-    "oklch": null
-  },
   "warning400": {
     "hex": "#f18500",
     "p3": "color(display-p3 0.8895 0.5417 0.1662)",
     "oklch": "oklch(0.72 0.175 60)"
-  },
-  "warning500": {
-    "hex": "#e98d35",
-    "p3": "color(display-p3 0.8653 0.5711 0.2835)",
-    "oklch": "oklch(0.727 0.149 60)"
-  },
-  "warning800": {
-    "hex": "#774613",
-    "p3": "color(display-p3 0.4406 0.2824 0.121)",
-    "oklch": "oklch(0.443 0.092 61)"
   },
   "danger400": {
     "hex": "#ff7180",
     "p3": "color(display-p3 1 0.4431 0.502)",
     "oklch": null
   },
-  "danger500": {
-    "hex": "#e94b58",
-    "p3": "color(display-p3 0.9137 0.2941 0.3451)",
-    "oklch": null
-  },
-  "danger800": {
-    "hex": "#7f2029",
-    "p3": "color(display-p3 0.498 0.1255 0.1608)",
-    "oklch": null
-  },
   "info400": {
     "hex": "#8ec5ff",
     "p3": "color(display-p3 0.5569 0.7725 1)",
     "oklch": null
-  },
-  "info500": {
-    "hex": "#2b7fff",
-    "p3": "color(display-p3 0.1686 0.498 1)",
-    "oklch": null
-  },
-  "info800": {
-    "hex": "#1447e6",
-    "p3": "color(display-p3 0.0784 0.2784 0.902)",
-    "oklch": null
-  },
-  "oracle50": {
-    "hex": "#e6f3ff",
-    "p3": "color(display-p3 0.9119 0.9529 1)",
-    "oklch": "oklch(0.96 0.025 251.813)"
-  },
-  "oracle100": {
-    "hex": "#c2e1ff",
-    "p3": "color(display-p3 0.784 0.8804 1)",
-    "oklch": "oklch(0.9 0.06 251.813)"
-  },
-  "oracle200": {
-    "hex": "#a3d2ff",
-    "p3": "color(display-p3 0.6762 0.8189 1)",
-    "oklch": "oklch(0.85 0.09 251.813)"
-  },
-  "oracle800": {
-    "hex": "#102caa",
-    "p3": "color(display-p3 0.0911 0.1695 0.6406)",
-    "oklch": "oklch(0.38 0.2 265.638)"
-  },
-  "oracle900": {
-    "hex": "#0a207f",
-    "p3": "color(display-p3 0.0608 0.1229 0.4786)",
-    "oklch": "oklch(0.31 0.16 265.638)"
-  },
-  "oracle950": {
-    "hex": "#05144f",
-    "p3": "color(display-p3 0.0319 0.0762 0.2978)",
-    "oklch": "oklch(0.23 0.11 265.638)"
   },
   "weightRegular": 400,
   "weightMedium": 500,
@@ -853,31 +784,6 @@ export const themes = {
       "hex": "#a1a1aa",
       "p3": "color(display-p3 0.6314 0.6314 0.6667)",
       "oklch": null
-    },
-    "oracle300": {
-      "hex": "#bbdbff",
-      "p3": "color(display-p3 0.7333 0.8588 1)",
-      "oklch": null
-    },
-    "oracle400": {
-      "hex": "#97bfff",
-      "p3": "color(display-p3 0.5922 0.749 1)",
-      "oklch": null
-    },
-    "oracle500": {
-      "hex": "#76a4ff",
-      "p3": "color(display-p3 0.4627 0.6431 1)",
-      "oklch": null
-    },
-    "oracle600": {
-      "hex": "#5789ff",
-      "p3": "color(display-p3 0.3412 0.5373 1)",
-      "oklch": null
-    },
-    "oracle700": {
-      "hex": "#4371f2",
-      "p3": "color(display-p3 0.2627 0.4431 0.949)",
-      "oklch": null
     }
   },
   "light": {
@@ -1181,50 +1087,40 @@ export const themes = {
       "p3": "color(display-p3 0 0.4235 0.749)",
       "oklch": null
     },
-    "oracle300": {
-      "hex": "#0c37c4",
-      "p3": "color(display-p3 0.0471 0.2157 0.7686)",
-      "oklch": null
-    },
-    "oracle400": {
-      "hex": "#0c37c4",
-      "p3": "color(display-p3 0.0471 0.2157 0.7686)",
-      "oklch": null
-    },
     "selection": {
       "hex": "#f0b1002e",
       "p3": "color(display-p3 0.9037 0.7031 0.0745 / 0.18)",
       "oklch": "oklch(0.795 0.184 86.047 / 0.18)"
     },
     "successBg": {
-      "hex": "#f1faf1",
-      "p3": "color(display-p3 0.9451 0.9804 0.9451)",
+      "hex": "#e7f2e7",
+      "p3": "color(display-p3 0.9059 0.949 0.9059)",
       "oklch": null
     },
     "warningBg": {
-      "hex": "#fff9f5",
-      "p3": "color(display-p3 1 0.9765 0.9608)",
+      "hex": "#feece2",
+      "p3": "color(display-p3 0.9961 0.9255 0.8863)",
       "oklch": null
     },
     "dangerBg": {
-      "hex": "#fdf3f4",
-      "p3": "color(display-p3 0.9922 0.9529 0.9569)",
+      "hex": "#f9e7e9",
+      "p3": "color(display-p3 0.9765 0.9059 0.9137)",
       "oklch": null
     },
     "infoBg": {
-      "hex": "#f3f9fd",
-      "p3": "color(display-p3 0.9529 0.9765 0.9922)",
+      "hex": "#e8f3fb",
+      "p3": "color(display-p3 0.9098 0.9529 0.9843)",
       "oklch": null
     },
     "categoryRed": {
-      "hex": "#af3c3a",
-      "p3": "color(display-p3 0.6339 0.2679 0.2457)",
-      "oklch": "oklch(0.52 0.15 25)"
+      "hex": "#9e2c2c",
+      "p3": "color(display-p3 0.5702 0.208 0.1921)",
+      "oklch": "oklch(0.47 0.15 25)"
     },
     "categoryRedBg": {
-      "hex": "#ffedeb",
-      "p3": "color(display-p3 0.9866 0.9327 0.9249)",
-      "oklch": "oklch(0.96 0.019 25)"
+      "hex": "#ffddda",
+      "p3": "color(display-p3 0.978 0.872 0.857)",
+      "oklch": "oklch(0.925 0.038 25)"
     },
     "categoryOrange": {
       "hex": "#8a4603",
@@ -1237,14 +1133,14 @@ export const themes = {
       "oklch": "oklch(0.925 0.044 55)"
     },
     "categoryGreen": {
-      "hex": "#077e39",
-      "p3": "color(display-p3 0.2177 0.4876 0.2543)",
-      "oklch": "oklch(0.52 0.141 150)"
+      "hex": "#006f2b",
+      "p3": "color(display-p3 0.157 0.4291 0.2001)",
+      "oklch": "oklch(0.47 0.141 150)"
     },
     "categoryGreenBg": {
-      "hex": "#e2f9e6",
-      "p3": "color(display-p3 0.9034 0.9734 0.9062)",
-      "oklch": "oklch(0.96 0.035 150)"
+      "hex": "#cdf1d3",
+      "p3": "color(display-p3 0.8322 0.9417 0.8373)",
+      "oklch": "oklch(0.925 0.055 150)"
     },
     "categoryTeal": {
       "hex": "#056a5d",
@@ -1257,14 +1153,14 @@ export const themes = {
       "oklch": "oklch(0.925 0.055 180)"
     },
     "categoryCyan": {
-      "hex": "#067493",
-      "p3": "color(display-p3 0.1982 0.4474 0.5631)",
-      "oklch": "oklch(0.52 0.097 225)"
+      "hex": "#006583",
+      "p3": "color(display-p3 0.1353 0.3901 0.5037)",
+      "oklch": "oklch(0.47 0.097 225)"
     },
     "categoryCyanBg": {
-      "hex": "#e1f6ff",
-      "p3": "color(display-p3 0.8975 0.9615 0.9945)",
-      "oklch": "oklch(0.96 0.025 225)"
+      "hex": "#cbedfb",
+      "p3": "color(display-p3 0.8214 0.9237 0.9762)",
+      "oklch": "oklch(0.925 0.04 225)"
     },
     "categoryBlue": {
       "hex": "#2256ad",
@@ -1277,14 +1173,14 @@ export const themes = {
       "oklch": "oklch(0.925 0.035 260)"
     },
     "categoryViolet": {
-      "hex": "#7750b1",
-      "p3": "color(display-p3 0.4454 0.3196 0.6721)",
-      "oklch": "oklch(0.52 0.15 300)"
+      "hex": "#6941a1",
+      "p3": "color(display-p3 0.3898 0.2616 0.6096)",
+      "oklch": "oklch(0.47 0.15 300)"
     },
     "categoryVioletBg": {
-      "hex": "#f4efff",
-      "p3": "color(display-p3 0.9524 0.9371 0.9944)",
-      "oklch": "oklch(0.96 0.022 300)"
+      "hex": "#eae1fe",
+      "p3": "color(display-p3 0.911 0.8827 0.986)",
+      "oklch": "oklch(0.925 0.04 300)"
     },
     "categoryPink": {
       "hex": "#942d66",
@@ -1361,11 +1257,6 @@ export const themes = {
       "p3": "color(display-p3 1 1 1)",
       "oklch": null
     },
-    "warning500": {
-      "hex": "#d07612",
-      "p3": "color(display-p3 0.8157 0.4627 0.0706)",
-      "oklch": null
-    },
     "shadowSm": {
       "offsetX": 0,
       "offsetY": 2,
@@ -1390,21 +1281,6 @@ export const themes = {
     "textMuted": {
       "hex": "#5e5e65",
       "p3": "color(display-p3 0.3686 0.3686 0.3961)",
-      "oklch": null
-    },
-    "oracle500": {
-      "hex": "#114fda",
-      "p3": "color(display-p3 0.0667 0.3098 0.8549)",
-      "oklch": null
-    },
-    "oracle600": {
-      "hex": "#0c37c4",
-      "p3": "color(display-p3 0.0471 0.2157 0.7686)",
-      "oklch": null
-    },
-    "oracle700": {
-      "hex": "#0c24a3",
-      "p3": "color(display-p3 0.0471 0.1412 0.6392)",
       "oklch": null
     }
   }
@@ -1661,14 +1537,14 @@ export const brands = {
         "oklch": "oklch(0.72 0.19 48)"
       },
       "chart1": {
-        "hex": "#ff822a",
-        "p3": "color(display-p3 0.9452 0.538 0.2588)",
-        "oklch": "oklch(0.74 0.18 50)"
-      },
-      "chart2": {
         "hex": "#f0c551",
         "p3": "color(display-p3 0.9156 0.7777 0.3965)",
         "oklch": "oklch(0.84 0.14 88)"
+      },
+      "chart2": {
+        "hex": "#ff822a",
+        "p3": "color(display-p3 0.9452 0.538 0.2588)",
+        "oklch": "oklch(0.74 0.18 50)"
       },
       "chart3": {
         "hex": "#37c080",
@@ -1924,31 +1800,6 @@ export const brands = {
         "hex": "#9ea6ae",
         "p3": "color(display-p3 0.6242 0.6481 0.6785)",
         "oklch": "oklch(0.72 0.015 250)"
-      },
-      "oracle300": {
-        "hex": "#ff822a",
-        "p3": "color(display-p3 0.9452 0.538 0.2588)",
-        "oklch": "oklch(0.74 0.18 50)"
-      },
-      "oracle400": {
-        "hex": "#f0c551",
-        "p3": "color(display-p3 0.9156 0.7777 0.3965)",
-        "oklch": "oklch(0.84 0.14 88)"
-      },
-      "oracle500": {
-        "hex": "#37c080",
-        "p3": "color(display-p3 0.3896 0.7431 0.5212)",
-        "oklch": "oklch(0.72 0.15 158)"
-      },
-      "oracle600": {
-        "hex": "#37aae3",
-        "p3": "color(display-p3 0.354 0.6583 0.8706)",
-        "oklch": "oklch(0.7 0.13 235)"
-      },
-      "oracle700": {
-        "hex": "#c374d5",
-        "p3": "color(display-p3 0.7215 0.4696 0.8132)",
-        "oklch": "oklch(0.68 0.16 320)"
       }
     },
     "light": {
@@ -2058,14 +1909,14 @@ export const brands = {
         "oklch": "oklch(0.682 0.197 44.5)"
       },
       "chart1": {
-        "hex": "#f76500",
-        "p3": "color(display-p3 0.8989 0.4331 0.1717)",
-        "oklch": "oklch(0.682 0.197 44.5)"
-      },
-      "chart2": {
         "hex": "#ecbd3a",
         "p3": "color(display-p3 0.8981 0.7499 0.332)",
         "oklch": "oklch(0.82 0.15 88)"
+      },
+      "chart2": {
+        "hex": "#f76500",
+        "p3": "color(display-p3 0.8989 0.4331 0.1717)",
+        "oklch": "oklch(0.682 0.197 44.5)"
       },
       "chart3": {
         "hex": "#29ac68",
@@ -2247,16 +2098,6 @@ export const brands = {
         "p3": "color(display-p3 0.1952 0.4457 0.6151)",
         "oklch": "oklch(0.526 0.1106 235)"
       },
-      "oracle300": {
-        "hex": "#0891c9",
-        "p3": "color(display-p3 0.2534 0.5599 0.7674)",
-        "oklch": "oklch(0.62 0.13 235)"
-      },
-      "oracle400": {
-        "hex": "#0891c9",
-        "p3": "color(display-p3 0.2534 0.5599 0.7674)",
-        "oklch": "oklch(0.62 0.13 235)"
-      },
       "selection": {
         "hex": "#ffecd8",
         "p3": "color(display-p3 1 0.9301 0.8552)",
@@ -2297,11 +2138,6 @@ export const brands = {
         "p3": "color(display-p3 1 1 1)",
         "oklch": "oklch(1 0 0)"
       },
-      "warning500": {
-        "hex": "#e98d35",
-        "p3": "color(display-p3 0.8653 0.5711 0.2835)",
-        "oklch": "oklch(0.727 0.149 60)"
-      },
       "sidebarContrast": {
         "hex": "#0e141c",
         "p3": "color(display-p3 0.0549 0.0784 0.1098)",
@@ -2331,21 +2167,6 @@ export const brands = {
         "hex": "#5a616b",
         "p3": "color(display-p3 0.3572 0.3799 0.415)",
         "oklch": "oklch(0.49 0.018 255)"
-      },
-      "oracle500": {
-        "hex": "#29ac68",
-        "p3": "color(display-p3 0.3346 0.6658 0.4319)",
-        "oklch": "oklch(0.66 0.15 155)"
-      },
-      "oracle600": {
-        "hex": "#0891c9",
-        "p3": "color(display-p3 0.2534 0.5599 0.7674)",
-        "oklch": "oklch(0.62 0.13 235)"
-      },
-      "oracle700": {
-        "hex": "#a95cbb",
-        "p3": "color(display-p3 0.6223 0.3742 0.7114)",
-        "oklch": "oklch(0.6 0.16 320)"
       }
     }
   },
@@ -2886,8 +2707,8 @@ export const brands = {
         "oklch": null
       },
       "warningBg": {
-        "hex": "#fffbf6",
-        "p3": "color(display-p3 1 0.9843 0.9647)",
+        "hex": "#fdedd3",
+        "p3": "color(display-p3 0.9922 0.9294 0.8275)",
         "oklch": null
       },
       "warning": {

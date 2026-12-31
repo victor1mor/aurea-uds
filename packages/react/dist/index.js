@@ -2,7 +2,7 @@ export { cx, defaultStrings, ptBR, defaultSpriteUrl, gridStateToParams, gridStat
 export { useAureaStrings, useSpriteUrl, useTheme, useDensity } from "./internal.js";
 export { usePortalContainer } from "./internal.js";
 export { useReorder } from "./internal.js";
-export { ESCALA, ESCALA_CONTAINER } from "./pure.js";
+export { BREAKPOINTS, CONTAINER_BREAKPOINTS, ESCALA, ESCALA_CONTAINER } from "./pure.js";
 export { ContainerScope, useResponsiveValue, useValorResponsivo } from "./responsivo-runtime.js";
 export { AspectRatio, InputGroup, InputGroupAddon, Label, Card, Stack, Cluster, Grid, Container, Section, KPI, DataList, Timeline, Prose, Text, Heading, Paragraph, Code, Badge, Chip, Progress, Skeleton, Link, ColorSwatch, ProgressCircle, AvatarGroup, LogStream, MediaPlayerShell, Header, Topbar, Kbd, Textarea, Checkbox, Radio, Switch, Range, formatBadgeCount } from "./markup.js";
 export * from "./system.js";

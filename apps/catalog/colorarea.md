@@ -94,7 +94,7 @@ export function Example() {
 
 ### Every channel on each axis
 
-Two areas per color space, so each channel shows up across and up. In each area the channel left out is the one that stays fixed.
+Three areas per color space, so each channel goes across once and up once. In each area the channel left out is the one that stays fixed.
 
 ```tsx
 import {ColorArea} from "@aurea-uds/react";
@@ -104,10 +104,13 @@ export function Example() {
     <>
       <ColorArea colorSpace="hsb" xChannel="saturation" yChannel="brightness" defaultValue="#0485f7" aria-label="HSB, saturation and brightness" />
       <ColorArea colorSpace="hsb" xChannel="brightness" yChannel="hue" defaultValue="#0485f7" aria-label="HSB, brightness and hue" />
+      <ColorArea colorSpace="hsb" xChannel="hue" yChannel="saturation" defaultValue="#0485f7" aria-label="HSB, hue and saturation" />
       <ColorArea colorSpace="hsl" xChannel="saturation" yChannel="lightness" defaultValue="#16a34a" aria-label="HSL, saturation and lightness" />
       <ColorArea colorSpace="hsl" xChannel="lightness" yChannel="hue" defaultValue="#16a34a" aria-label="HSL, lightness and hue" />
+      <ColorArea colorSpace="hsl" xChannel="hue" yChannel="saturation" defaultValue="#16a34a" aria-label="HSL, hue and saturation" />
       <ColorArea colorSpace="rgb" xChannel="green" yChannel="red" defaultValue="#e11d48" aria-label="RGB, green and red" />
       <ColorArea colorSpace="rgb" xChannel="blue" yChannel="green" defaultValue="#e11d48" aria-label="RGB, blue and green" />
+      <ColorArea colorSpace="rgb" xChannel="red" yChannel="blue" defaultValue="#e11d48" aria-label="RGB, red and blue" />
     </>
   );
 }

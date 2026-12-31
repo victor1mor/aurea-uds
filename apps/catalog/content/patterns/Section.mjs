@@ -29,7 +29,7 @@ export default [
     uses: ["Section", "Badge", "Button", "Image"],
     code: `<Section
   variant="hero"
-  eyebrow={<Badge tone="primary" emphasis="flat">New in 2.0</Badge>}
+  eyebrow={<Badge tone="brand" emphasis="flat">New in 2.0</Badge>}
   title="Plan the week in one screen"
   description="Tasks, people and dates side by side, on the web and on the phone."
   actions={<>
@@ -39,7 +39,7 @@ export default [
   media={<Image src="/week.png" alt="The app's week view" ratio="4/3" />}
 />`,
     render: () => h("div", {style: {width: "100%"}}, h(A.Section, {variant: "hero", spacing: "sm",
-      eyebrow: h(A.Badge, {tone: "primary", emphasis: "flat"}, "New in 2.0"),
+      eyebrow: h(A.Badge, {tone: "brand", emphasis: "flat"}, "New in 2.0"),
       title: "Plan the week in one screen",
       description: "Tasks, people and dates side by side, on the web and on the phone.",
       actions: [h(A.Button, {key: "a", variant: "primary", href: "#"}, "Get started"),
@@ -56,7 +56,7 @@ export default [
     code: `<Section
   variant="hero"
   align="center"
-  eyebrow={<Badge tone="primary" emphasis="flat">Version 2.0 is out</Badge>}
+  eyebrow={<Badge tone="brand" emphasis="flat">Version 2.0 is out</Badge>}
   title="One design system. Web and native."
   description="The same look on both sides, with contrast you can measure."
   actions={<>
@@ -67,7 +67,7 @@ export default [
   <Link href="/github">Open source on GitHub</Link>
 </Section>`,
     render: () => h("div", {style: {width: "100%"}}, h(A.Section, {variant: "hero", align: "center", spacing: "sm",
-      eyebrow: h(A.Badge, {tone: "primary", emphasis: "flat"}, "Version 2.0 is out"),
+      eyebrow: h(A.Badge, {tone: "brand", emphasis: "flat"}, "Version 2.0 is out"),
       title: "One design system. Web and native.",
       description: "The same look on both sides, with contrast you can measure.",
       actions: [h(A.Button, {key: "a", variant: "primary", href: "#"}, "Get started"),

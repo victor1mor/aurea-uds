@@ -69,10 +69,16 @@
       "description": "The id of the open tab. Controlled."
     },
     {
-      "name": "onChange",
+      "name": "onValueChange",
       "type": "(id: string) => void",
       "default": "—",
       "description": "Fires on click and on arrow keys."
+    },
+    {
+      "name": "onChange",
+      "type": "(id: string) => void",
+      "default": "—",
+      "description": "Deprecated: use `onValueChange`. Still works, as an alias; with both, both run."
     },
     {
       "name": "label",

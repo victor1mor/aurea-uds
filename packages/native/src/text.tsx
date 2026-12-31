@@ -35,7 +35,7 @@ export type AureaTextWeight = 400 | 500 | 600 | 700 | 800;
 export type AureaTextFont = "ui" | "code" | "heading";
 /** O que a cor SIGNIFICA. Mesmo vocabulário do `tone` do Button (ADR-0044). */
 export type AureaTextTone =
-  "default" | "muted" | "subtle" | "primary" | "link" | "danger" | "success" | "warning" | "info";
+  "default" | "muted" | "subtle" | "brand" | "primary" | "link" | "danger" | "success" | "warning" | "info";
 export type AureaTextLeading = "none" | "tight" | "normal" | "relaxed";
 
 /**
@@ -144,7 +144,7 @@ const PAPEL: Record<AureaTextType, Papel> = {
   "body-xs": {tamanho: "textXs", peso: 400, entrelinha: "leadingNormal", fonte: "ui"},
   code: {tamanho: "textSm", peso: 400, entrelinha: "leadingNormal", fonte: "code"},
 };
-const COR: Record<AureaTextTone, string> = {
+const COR: Record<Exclude<AureaTextTone, "brand">, string> = {
   default: "foreground", muted: "mutedForeground", subtle: "subtleForeground",
   // `primary` escreve com a LETRA do amarelo (`letraDoAmarelo`, logo abaixo, na folha): no claro, o destaque grafite
   // (ADR-0083, 26/10/2026 — o amarelo não vira letra no claro); no escuro, o amarelo. (~~o amarelo misturado com a cor
@@ -157,8 +157,8 @@ const COR: Record<AureaTextTone, string> = {
 // é derivado por instância, porque são 10 × 4 × 3 combinações e uma folha com 120 entradas seria
 // mais cara de criar do que os objetos que ela pouparia.
 const folha = criarFolha((t: AureaTokens) => {
-  const tons = {} as Record<AureaTextTone, {color: string}>;
-  for (const [tom, token] of Object.entries(COR) as [AureaTextTone, string][]) {
+  const tons = {} as Record<Exclude<AureaTextTone, "brand">, {color: string}>;
+  for (const [tom, token] of Object.entries(COR) as [Exclude<AureaTextTone, "brand">, string][]) {
     // ADR-0061: `success`, `info`, `warning` e `destructive` são a cor de FUNDO cheio; a LETRA é o
     // par `-400` de cada tema. Na 0.27.0 este mapa ficou de fora e o texto de tom saía com a cor de
     // fundo — no escuro, ~2,5:1. Achado na 0.28.0; `paleta-adr0061.test.tsx` cobra.
@@ -180,9 +180,11 @@ const folha = criarFolha((t: AureaTokens) => {
  * Quem escolhe a fonte aqui é o `fontFamily`, com o nome PostScript que o provider já resolveu.
  */
 export function Text({
-  type, size, weight: pesoPedido, font: fontePedida, tone = "default", leading,
+  type, size, weight: pesoPedido, font: fontePedida, tone: tomPedido = "default", leading,
   italic = false, align, tracking: trackingPedido, numeric = false, shimmer = false, style, ...rest
 }: TextProps) {
+  // `brand` é o amarelo, com o nome do `Button`; `primary` continua valendo, como apelido.
+  const tone = tomPedido === "brand" ? "primary" : tomPedido;
   const t = useAureaTokens();
   const s = folha(t);
   const sobreAMarca = useSobreAMarca();

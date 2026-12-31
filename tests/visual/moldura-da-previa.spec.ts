@@ -119,8 +119,12 @@ test("toda moldura tem o fundo da caixa de prévia, e a peça no centro, com fol
   await page.setViewportSize({width: 800, height: 460});
   const erros: string[] = [];
   for (const f of MOLDURAS) {
+    await page.setViewportSize({width: 800, height: 460});
     await page.goto(`/apps/catalog/embeds/${f}`);
     await page.waitForLoadState("load");
+    // A moldura cresce com o conteúdo (ADR-0093): a peça mais alta que os 460 se mede na altura que a moldura toma na página.
+    const alto = await page.evaluate(() => document.documentElement.scrollHeight);
+    if (alto > 460) await page.setViewportSize({width: 800, height: alto});
     const m = await page.evaluate(() => {
       const raiz = document.getElementById("root")!;
       const corpo = getComputedStyle(document.body).backgroundColor;

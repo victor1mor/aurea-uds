@@ -26,7 +26,7 @@
   ],
   "a11y": {
     "role": "list",
-    "apg": "There is no APG pattern for drag and drop, and none for a block editor. The keyboard protocol is the one the market settled on and the one SortableList already ships — Space picks a block up, arrows move it, Space drops it, Escape puts it back — because both components share the same useReorder. Every step is announced in a polite live region. Position is not only announced: it is baked into the accessible name of the handle and the remove button, so \"Reorder, Image 2 of 5\" is true whenever focus lands there rather than only at the moment it changed. Dragging is never the only way.",
+    "apg": "There is no APG pattern for drag and drop, and none for a block editor. The keyboard protocol is the one the market settled on and the one SortableList already ships — Space picks a block up, arrows move it, Space drops it, Escape puts it back — because both components share the same useReorder. Every step is announced in a polite live region. Position is not only announced: it is baked into the accessible name of the handle and the remove button, so \"Reorder, Image 2 of 5\" is true whenever focus lands there rather than only at the moment it changed. Dragging is never the only way. A tap or a click on the handle, without dragging, opens a menu with Move up and Move down, for people who cannot drag (WCAG 2.5.7).",
     "keyboard": [
       "Space",
       "Enter",
@@ -37,8 +37,10 @@
     "keyboardNote": "Measured in a browser on 29/08/2026 (apps/keyboard-probe + tests/visual/teclado-motor.spec.ts). This ficha comes from the lineage that did not have check 30, so it declared keys with no measurement behind them — the merge of the two lineages on 29/08/2026 is what surfaced it. Confirmed: all five — Space, Enter, ArrowUp, ArrowDown, Escape. Like the SortableList, the measurement had to play the protocol's first beat first: Space picks the block up, and only then do the arrows move it. The two components share the protocol — useReorder, extracted in item N1 when this became its second owner — and they now share the bank's preparation for the same reason."
   },
   "dependencies": {
-    "engine": "none",
+    "engine": "@base-ui/react",
     "icons": [
+      "arrow-down",
+      "arrow-up",
       "dots-six",
       "trash"
     ]

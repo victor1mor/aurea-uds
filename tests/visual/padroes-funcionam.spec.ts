@@ -18,7 +18,8 @@ for (const [padrao, aba, conteudo] of [["tabs-two-readings-of-the-same-thing", "
   test(`${padrao}: a aba troca o conteúdo`, async ({page}) => {
     const p = await previa(page, padrao);
     await p.getByRole("tab", {name: aba}).click();
-    await expect(p.getByRole("tabpanel")).toContainText(conteudo);
+    // Só o painel que chega: o que sai fica `inert` enquanto a troca se anima, e numa máquina lenta os dois estão na página.
+    await expect(p.locator('[role="tabpanel"]:not([inert])')).toContainText(conteudo);
   });
 }
 

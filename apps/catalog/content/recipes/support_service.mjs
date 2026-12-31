@@ -39,7 +39,7 @@ function Inbox() {
       h(A.Button, {variant: "link", onPress: () => setAberto(row.original.id), "aria-pressed": row.original.aberto ? "true" : "false"},
         `#${row.original.id} · ${row.original.subject}`), h(A.Text, {type: "body-xs", tone: "muted"}, row.original.customer))},
     {accessorKey: "sla", header: "SLA", cell: ({row}) => h(A.Badge, {tone: row.original.state === "resolved" ? "success" : row.original.tone}, row.original.state === "resolved" ? "met" : row.original.sla)},
-    {accessorKey: "state", header: "State", cell: ({getValue}) => h(A.Status, {variant: ESTADO[getValue()][0]}, ESTADO[getValue()][1])},
+    {accessorKey: "state", header: "State", cell: ({getValue}) => h(A.Status, {tone: ESTADO[getValue()][0]}, ESTADO[getValue()][1])},
   ], []);
   const detalhe = c => h("div", {style: {display: "grid", gap: "var(--space-3)"}},
     h(A.MessageList, {label: `Case ${c.id}`, messages: conversas[c.id]}),
@@ -52,10 +52,10 @@ function Inbox() {
   const abertos = casos.filter(c => c.state !== "resolved").length;
   const caso = casos.find(c => c.id === aberto);
   return h(Tela, {icone: "headset", trilha: ["Support", "Queues"], id: "q_billing", titulo: "Inbox",
-    estado: h(A.Status, {variant: abertos > 2 ? "warning" : "success"}, `${abertos} open`),
+    estado: h(A.Status, {tone: abertos > 2 ? "warning" : "success"}, `${abertos} open`),
     propriedades: [["timer", "First reply under 1 h"], ["users", "3 agents online"], ["tray", `${casos.length} cases`]],
     rodape: "The SLA clock is always visible, and a resolved case keeps its whole conversation."},
-    h(A.SegmentedControl, {label: "Queue", value: fila, onChange: setFila, items: ["All", "Open", "Resolved"].map(v => ({value: v, label: v}))}),
+    h(A.SegmentedControl, {label: "Queue", value: fila, onValueChange: setFila, items: ["All", "Open", "Resolved"].map(v => ({value: v, label: v}))}),
     h(DataGrid, {label: "Cases", data: visiveis.map(c => ({...c, aberto: c.id === aberto})), columns: colunas, getRowId: c => c.id, filterable: true}),
     // O caso aberto numa caixa ABAIXO da grade, e não ao lado da linha (o detalhe lado a lado da grade passava 16 da coluna a
     // 768 — achado pela medição de 05/11/2026).
@@ -93,14 +93,14 @@ export function Inbox({initialCases, initialThreads}) {
       <Button variant="link" aria-pressed={row.original.open} onPress={() => setOpenId(row.original.id)}>{row.original.subject}</Button>
     )},
     {accessorKey: "sla", header: "SLA", cell: ({row}) => <Badge tone={row.original.tone}>{row.original.sla}</Badge>},
-    {accessorKey: "state", header: "State", cell: ({row}) => <Status variant={variant[row.original.state]}>{label[row.original.state]}</Status>},
+    {accessorKey: "state", header: "State", cell: ({row}) => <Status tone={variant[row.original.state]}>{label[row.original.state]}</Status>},
   ], []);
 
   return (
     <Card>
-      <header><Heading level={3}>Inbox</Heading> <Status variant="warning">3 open</Status></header>
+      <header><Heading level={3}>Inbox</Heading> <Status tone="warning">3 open</Status></header>
       <Separator />
-      <SegmentedControl label="Queue" value={queue} onChange={setQueue} items={[{value: "All", label: "All"}, {value: "Open", label: "Open"}]} />
+      <SegmentedControl label="Queue" value={queue} onValueChange={setQueue} items={[{value: "All", label: "All"}, {value: "Open", label: "Open"}]} />
       <DataGrid
         label="Cases" data={cases.map(c => ({...c, open: c.id === openId}))} getRowId={c => c.id} filterable
         columns={columns}

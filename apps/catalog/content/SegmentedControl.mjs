@@ -30,7 +30,7 @@ export default {
       code: [
         'const [view, setView] = useState("board");',
         '',
-        '<SegmentedControl label="View" value={view} onChange={setView}',
+        '<SegmentedControl label="View" value={view} onValueChange={setView}',
         '  items={[{value: "list", label: "List"}, {value: "board", label: "Board"}]} />',
       ].join("\n"),
       render: () => h("div", {style: stack},
@@ -41,7 +41,7 @@ export default {
       title: "A segment you cannot choose",
       description: "disabled on an item dims that segment and it does not take the choice; the arrows skip it. With the pointer over a segment that is not chosen, its label takes the text color.",
       code: [
-        '<SegmentedControl label="View" value={view} onChange={setView}',
+        '<SegmentedControl label="View" value={view} onValueChange={setView}',
         '  items={[{value: "list", label: "List"}, {value: "board", label: "Board"}, {value: "map", label: "Map", disabled: true}]} />',
       ].join("\n"),
       render: () => h("div", {style: stack},
@@ -52,7 +52,7 @@ export default {
       title: "Time range",
       description: "Three spans over the same chart — the classic dashboard header.",
       code: [
-        '<SegmentedControl label="Range" value="7d" onChange={setRange}',
+        '<SegmentedControl label="Range" value="7d" onValueChange={setRange}',
         '  items={[{value: "24h", label: "24h"}, {value: "7d", label: "7 days"}, {value: "30d", label: "30 days"}]} />',
       ].join("\n"),
       render: () => h("div", {style: stack},
@@ -73,11 +73,11 @@ export default {
       title: "Sizes",
       description: "sm (34) is the low capsule of a documentation switch; md (40), the default, is the control height; lg (44) "
         + "and xl (48) are the tall capsules — the Web | Native switch and the area switch of this site; 2xl (56) has 48 segments.",
-      code: `<SegmentedControl size="sm" label="View" value={view} onChange={setView} items={views} />
-<SegmentedControl size="md" label="View" value={view} onChange={setView} items={views} />
-<SegmentedControl size="lg" label="View" value={view} onChange={setView} items={views} />
-<SegmentedControl size="xl" label="View" value={view} onChange={setView} items={views} />
-<SegmentedControl size="2xl" label="View" value={view} onChange={setView} items={views} />`,
+      code: `<SegmentedControl size="sm" label="View" value={view} onValueChange={setView} items={views} />
+<SegmentedControl size="md" label="View" value={view} onValueChange={setView} items={views} />
+<SegmentedControl size="lg" label="View" value={view} onValueChange={setView} items={views} />
+<SegmentedControl size="xl" label="View" value={view} onValueChange={setView} items={views} />
+<SegmentedControl size="2xl" label="View" value={view} onValueChange={setView} items={views} />`,
       render: () => h("div", {style: {display: "grid", gap: "var(--space-3)", justifyItems: "start"}},
         ...["sm", "md", "lg", "xl", "2xl"].map(s => h(ComValor, {key: s, componente: SegmentedControl, valor: "value", aviso: "onChange", size: s,
           label: `View, ${s}`, value: "list", items: [{value: "list", label: "List"}, {value: "grid", label: "Grid"}]}))),
@@ -97,11 +97,11 @@ export default {
       title: "With icons",
       description: "An icon on each item, 8 before the label; the selected one switches to the filled form by itself. "
         + "size=\"2xl\" is one step taller: 48 segments, 20 icons, 16 letters.",
-      code: `<SegmentedControl label="View" value={view} onChange={setView} items={[
+      code: `<SegmentedControl label="View" value={view} onValueChange={setView} items={[
   {value: "grid", label: "Grid", icon: "squares-four"},
   {value: "list", label: "List", icon: "list"},
 ]} />
-<SegmentedControl size="2xl" label="Section" value={section} onChange={setSection} items={[
+<SegmentedControl size="2xl" label="Section" value={section} onValueChange={setSection} items={[
   {value: "home", label: "Home", icon: "house"},
   {value: "alerts", label: "Alerts", icon: "bell"},
   {value: "settings", label: "Settings", icon: "gear"},
@@ -116,8 +116,8 @@ export default {
       title: "Wrapping and vertical",
       description: "wrap lets a long set break onto more lines, and the track takes the card radius (22). "
         + "orientation=\"vertical\" stands it up, each segment the full width.",
-      code: `<SegmentedControl wrap label="Principle" value={p} onChange={setP} items={principles} />
-<SegmentedControl orientation="vertical" label="Reader" value={r} onChange={setR} items={readers} />`,
+      code: `<SegmentedControl wrap label="Principle" value={p} onValueChange={setP} items={principles} />
+<SegmentedControl orientation="vertical" label="Reader" value={r} onValueChange={setR} items={readers} />`,
       render: () => h("div", {style: {display: "grid", gap: "var(--space-4)", justifyItems: "start", maxInlineSize: "min(26rem, 100%)"}},
         h(ComValor, {componente: SegmentedControl, valor: "value", aviso: "onChange", wrap: true, label: "Principle, wrapping", value: "clear",
           items: ["Clear", "Calm", "Honest", "Fast", "Kind", "Whole"].map(n => ({value: n.toLowerCase(), label: n}))}),
@@ -129,14 +129,14 @@ export default {
       + "before the label; its place is kept in every segment, so the width does not jump) and emphasis (the raised capsule with "
       + "the emphasis letter, no line).",
       valores: ["current", "neutral", "contrast", "brand", "ring", "dot", "emphasis"], coluna: true,
-      codigo: v => `<SegmentedControl selectedStyle="${v}" label="View" value={view} onChange={setView} items={views} />`,
+      codigo: v => `<SegmentedControl selectedStyle="${v}" label="View" value={view} onValueChange={setView} items={views} />`,
       peca: v => h(ComValor, {componente: SegmentedControl, valor: "value", aviso: "onChange", selectedStyle: v,
         label: `View, ${v}`, value: "list", items: [{value: "list", label: "List"}, {value: "grid", label: "Grid"}, {value: "map", label: "Map"}]})}),
     {
       title: "Where the control sits",
       description: "justify places the control when it fits on the line: start (the default), center or end. With "
         + "fullWidth it fills the line, and justify has no effect. The same prop as the native package.",
-      code: ["start", "center", "end"].map(v => `<SegmentedControl justify="${v}" label="View" value={view} onChange={setView}
+      code: ["start", "center", "end"].map(v => `<SegmentedControl justify="${v}" label="View" value={view} onValueChange={setView}
   items={[{value: "list", label: "List"}, {value: "board", label: "Board"}]} />`).join("\n"),
       render: () => h("div", {style: {display: "grid", gap: "var(--space-4)", width: "min(28rem, 100%)"}},
         ...["start", "center", "end"].map(v => h(ComValor, {key: v, componente: SegmentedControl, justify: v, label: `View, ${v}`, value: "list",
@@ -147,11 +147,11 @@ export default {
       description: "badge puts a badge after the option's name; when the option is selected, it takes the success tone and "
         + "its text changes to selectedBadge. rollingBadge makes the badge's digits roll to the new amount (the same roll as "
         + "the KPI number) — the price of a billing switch. The same props as the native package.",
-      code: `<SegmentedControl label="Billing" value={plan} onChange={setPlan} items={[
+      code: `<SegmentedControl label="Billing" value={plan} onValueChange={setPlan} items={[
   {value: "monthly", label: "Monthly"},
   {value: "yearly", label: "Yearly", badge: "Save 20%", selectedBadge: "You save $144"},
 ]} />
-<SegmentedControl label="Price" value={plan} onChange={setPlan} items={[
+<SegmentedControl label="Price" value={plan} onValueChange={setPlan} items={[
   {value: "monthly", label: "Monthly", badge: "$59/mo"},
   {value: "yearly", label: "Yearly", badge: "$708/yr", selectedBadge: "$564/yr", rollingBadge: true},
 ]} />`,
@@ -176,7 +176,7 @@ export default {
       description: "fullWidth fills the row: each segment grows from its own label and never shrinks below it. Switch the calendar view.",
       code: `const [view, setView] = useState("week");
 
-<SegmentedControl label="Calendar view" fullWidth value={view} onChange={setView}
+<SegmentedControl label="Calendar view" fullWidth value={view} onValueChange={setView}
   items={[{value: "day", label: "Day"}, {value: "week", label: "Week"}, {value: "month", label: "Month"}]} />
 <Text>{counts[view]}</Text>`,
       render: () => h(VistaDoCalendario),

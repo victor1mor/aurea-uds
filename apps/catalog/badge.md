@@ -22,9 +22,9 @@ export function Example() {
 }
 ```
 
-- Three emphases — `soft` (the tinted pill), `outline`, and `solid`. All 36 combinations of variant × emphasis × theme were measured for contrast; the lowest is 5.6:1.
+- Four emphases: `soft` (the tinted pill, the default), `outline`, `solid` and `flat`.
 
-- Three sizes. `md` is the historical one and did not move, so nothing that already used Badge changed by a pixel.
+- Four sizes: `xs`, `sm`, `md` (the default) and `lg`.
 
 - Accessories: a status `dot`, a round `image`, and `leading`/`trailing` nodes.
 
@@ -46,7 +46,7 @@ import {Badge, Icon} from "@aurea-uds/react";
 export function Example() {
   return (
     <>
-      <Badge tone="primary" emphasis="flat" leading={<Icon name="rocket" />}>What's new</Badge>
+      <Badge tone="brand" emphasis="flat" leading={<Icon name="rocket" />}>What's new</Badge>
       <Badge tone="success" emphasis="flat">Ready</Badge>
     </>
   );
@@ -164,10 +164,10 @@ import {Badge} from "@aurea-uds/react";
 export function Example() {
   return (
     <>
-      <Badge tone="primary" emphasis="solid" size="xs">3</Badge>
-      <Badge tone="primary" emphasis="solid" size="sm">Small</Badge>
-      <Badge tone="primary" emphasis="solid" size="md">Medium</Badge>
-      <Badge tone="primary" emphasis="solid" size="lg">Large</Badge>
+      <Badge tone="brand" emphasis="solid" size="xs">3</Badge>
+      <Badge tone="brand" emphasis="solid" size="sm">Small</Badge>
+      <Badge tone="brand" emphasis="solid" size="md">Medium</Badge>
+      <Badge tone="brand" emphasis="solid" size="lg">Large</Badge>
     </>
   );
 }
@@ -227,7 +227,7 @@ import {Badge} from "@aurea-uds/react";
 export function Example() {
   return (
     <>
-      <Badge tone="primary" ring>Brand</Badge>
+      <Badge tone="brand" ring>Brand</Badge>
       <Badge tone="success" ring>Paid</Badge>
       <Badge tone="danger" ring>Overdue</Badge>
       <Badge tone="info" emphasis="outline" ring>New</Badge>
@@ -272,7 +272,7 @@ export function Example() {
 | Prop | Type | Default | Description |
 |---|---|---|---|
 | `variant` | `neutral \| primary \| info \| success \| warning \| danger \| running \| paused \| offline \| review \| red \| orange \| green \| teal \| cyan \| blue \| violet \| pink` | neutral | Tone of the label. The four operational ones exist because the state of a job is metadata as often as it is a condition; when it is a condition standing on its own, use Status. The eight color names (red, orange, green, teal, cyan, blue, violet, pink) are CATEGORIES, not states — they mark a group (a section, a type of item) and say nothing about health. They skip yellow, which belongs to the brand, and pass AA in both themes in all three emphases. Pair the color with a word or a leading icon: color alone is never the label. |
-| `tone` | `BadgeVariant` | — | The color, with the native package's name — the same names on web and native. The same axis as variant; it wins when both are given. |
+| `tone` | `BadgeVariant` | — | The color, with the native package's name — the same names on web and native. The same axis as variant; it wins when both are given. `brand` is the name of the yellow, as in `Button`; `primary` still works, as an alias. |
 | `emphasis` | `soft \| outline \| solid \| flat` | soft | How loud the tone is. `soft` is the tinted pill you already know; `outline` is contour only; `solid` fills with the accent and is what a notification counter wants. All 36 combinations of variant × emphasis × theme were measured for contrast — the lowest is 5.6:1, and the skin spec keeps it that way. flat is the soft tone without the line around it. |
 | `size` | `xs \| sm \| md \| lg` | md | `md` is the historical size and did not move, so nothing that already uses Badge changed. `xs` (16px, borderless) is the counter that rides on an icon — it is what BottomNav asks for; `sm` sits between them; `lg` is for a standalone label. Every size is its OWN class, never a contextual override: `geometry.spec` holds `.badge` to one height per page, and a rule that shrank it by context reproved — correctly. ANCHORED (with `anchor`), the badge is the 16px counter until you choose a size: then `sm` is 16, `md` 28 and `lg` 32, as in the native package, with a single digit drawn as a circle. |
 | `dot` | `boolean` | false | A status dot before the text, inheriting the current color. With `anchor` and nothing to show, the dot IS the badge — the plain 8px mark that means "something new". |

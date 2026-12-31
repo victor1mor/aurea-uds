@@ -24,7 +24,7 @@ function normalizarEscala(entrada, familiaCrua) {
         escala.italic = italico;
     return escala;
 }
-export function resolverTokens(theme, density, fontFamilies, brand) {
+export function resolveTokens(theme, density, fontFamilies, brand) {
     const marca = brand ? brands[brand]?.[theme] : undefined;
     if (brand && !marca)
         throw new Error(`Aurea: the brand "${brand}" does not exist in the tokens`);
@@ -53,3 +53,4 @@ export function resolverTokens(theme, density, fontFamilies, brand) {
     };
     return { theme, density, brand: brand ?? null, color, size, font, shadow, shadowLayers: { ...shadowLayers, ...themeShadowLayers[theme] }, easing, spring: springs, tracking: { ...tracking }, remInDp: REM_EM_DP };
 }
+export const resolverTokens = resolveTokens;

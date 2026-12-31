@@ -9,19 +9,23 @@ import {AccessGate} from "@aurea-uds/react";
 ```
 
 ```tsx
-import {AccessGate, Button} from "@aurea-uds/react";
+import {AccessGate, Button, Text} from "@aurea-uds/react";
 
 export function Example() {
-  const editor = {canPublish: true};   // the person, from your own session
-  const reader = {canPublish: false};
+  const reader = {canPublish: false};  // the person, from your own session
+  const editor = {canPublish: true};
 
   return (
     <>
-      <AccessGate allowed={editor.canPublish}>
+      <AccessGate allowed={reader.canPublish} mode="disable" reason="Only editors can publish.">
         <Button variant="primary">Publish</Button>
       </AccessGate>
       
-      <AccessGate allowed={reader.canPublish} mode="disable" reason="Only an editor can publish">
+      <AccessGate allowed={reader.canPublish} mode="hide" fallback={<Text color="muted">Publish is hidden</Text>}>
+        <Button variant="primary">Publish</Button>
+      </AccessGate>
+      
+      <AccessGate allowed={editor.canPublish}>
         <Button variant="primary">Publish</Button>
       </AccessGate>
     </>

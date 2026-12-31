@@ -16,7 +16,7 @@ export function Example() {
   const [view, setView] = useState("board");
 
   return (
-    <SegmentedControl label="View" value={view} onChange={setView}
+    <SegmentedControl label="View" value={view} onValueChange={setView}
       items={[{value: "list", label: "List"}, {value: "board", label: "Board"}]} />
   );
 }

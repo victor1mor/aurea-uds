@@ -10,11 +10,11 @@ export default [
     name: "The state of a service, in a row",
     description: "A colored dot plus a word. The word is mandatory: color alone fails for a third of readers, and green and amber are the pair people confuse most.",
     uses: ["Status"],
-    code: `<Status variant="online">Running</Status>
-<Status variant="offline">Stopped</Status>
+    code: `<Status tone="online">Running</Status>
+<Status tone="offline">Stopped</Status>
 <Status>Unknown</Status>`,
     render: () => h("div", {style: {display: "flex", gap: "var(--space-4)", flexWrap: "wrap"}},
-      h(A.Status, {variant: "online"}, "Running"), h(A.Status, {variant: "offline"}, "Stopped"),
+      h(A.Status, {tone: "online"}, "Running"), h(A.Status, {tone: "offline"}, "Stopped"),
       h(A.Status, null, "Unknown")),
   },
 ];

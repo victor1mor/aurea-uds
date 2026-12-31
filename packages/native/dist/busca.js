@@ -7,7 +7,7 @@ import { useNaSuperficie } from "./superficie.js";
 import { useMaisContraste } from "./contraste.js";
 import { Spinner } from "./feedback.js";
 import { Icon } from "./icon.js";
-import { KeyboardAvoiding, alturaDoTamanho, indicadorDaEscolhida, respiroDoGatilho, respiroDoTamanho, useCampo, } from "./inputs.js";
+import { KeyboardAvoiding, alturaDoTamanho, indicadorDaEscolhida, respiroDoTamanho, PONTA_DO_ICONE, recuoDoBotaoNaPonta, useCampo, } from "./inputs.js";
 import { useReduceMotion, driverNativo } from "./movimento.js";
 import { useSobeQuandoMuda, useEntradaQueAssenta, estiloDaCascata, useMarcaQueEntra } from "./vida.js";
 import { RecuoDaFolha } from "./screen.js";
@@ -156,12 +156,13 @@ export function Combobox({ items, value, onValueChange, onSearchChange, searchDe
     return (_jsxs(_Fragment, { children: [_jsxs(View, { style: [
                     s.caixa,
                     fundoDeCampo(t, naSuperficie, maisContraste),
-                    { height: alturaDoTamanho(t, tam), paddingHorizontal: dentroDaBorda(t, respiroDoGatilho(t, tam)), gap: t.size.space3 },
+                    { height: alturaDoTamanho(t, tam), gap: t.size.space3,
+                        paddingStart: dentroDaBorda(t, respiroDoTamanho(t, tam)), paddingEnd: dentroDaBorda(t, PONTA_DO_ICONE(t)) },
                     campo?.invalido && s.invalido,
                     peleDaMarca,
                     inativo && s.desabilitado,
                     style,
-                ], children: [_jsx(Pressable, { testID: testID, onPress: inativo ? undefined : () => setAberto(true), disabled: inativo, accessibilityRole: "button", accessibilityLabel: campo?.label, accessibilityHint: campo?.hint, accessibilityValue: { text: value?.label }, ...estadoAcessivel({ disabled: !!inativo, expanded: aberto }), style: s.gatilho, children: _jsx(Animated.View, { style: [{ flex: 1, minWidth: 0 }, sobe], children: _jsx(Text, { size: tam === "sm" ? "xs" : tam === "lg" ? "base" : "md", tone: value ? "default" : "subtle", numberOfLines: 1, children: value?.label ?? placeholder ?? "" }) }) }), _jsxs(View, { style: s.acoes, children: [comX && (_jsx(Animated.View, { style: { opacity: x.interpolate({ inputRange: [0, 0.5], outputRange: [0, 1], extrapolate: "clamp" }),
+                ], children: [_jsx(Pressable, { testID: testID, onPress: inativo ? undefined : () => setAberto(true), disabled: inativo, accessibilityRole: "button", accessibilityLabel: campo?.label, accessibilityHint: campo?.hint, accessibilityValue: { text: value?.label }, ...estadoAcessivel({ disabled: !!inativo, expanded: aberto }), style: s.gatilho, children: _jsx(Animated.View, { style: [{ flex: 1, minWidth: 0 }, sobe], children: _jsx(Text, { size: tam === "sm" ? "xs" : tam === "lg" ? "lg" : "md", tone: value ? "default" : "subtle", numberOfLines: 1, children: value?.label ?? placeholder ?? "" }) }) }), _jsxs(View, { style: s.acoes, children: [comX && (_jsx(Animated.View, { style: { opacity: x.interpolate({ inputRange: [0, 0.5], outputRange: [0, 1], extrapolate: "clamp" }),
                                     transform: [{ scale: x.interpolate({ inputRange: [0, 1], outputRange: [0.5, 1] }) }] }, children: _jsx(IconButton, { name: "x", label: strings.comboboxClear, appearance: "ghost", size: "sm", onPress: () => onValueChange?.(null), testID: testID ? `${testID}-limpar` : undefined }) })), chevron && (_jsx(Pressable, { accessible: Platform.OS === "web", role: Platform.OS === "web" ? "button" : undefined, accessibilityLabel: Platform.OS === "web" ? strings.comboboxOpen : undefined, disabled: inativo, style: s.setaToque, onPress: inativo ? undefined : () => setAberto(true), testID: testID ? `${testID}-seta` : undefined, children: _jsx(Icon, { name: chevron, size: "sm", color: t.color.subtleForeground }) }))] })] }), _jsx(ForaDaMarca, { children: _jsx(Modal, { visible: aberto, transparent: true, animationType: reduzir !== false ? "none" : "slide", statusBarTranslucent: true, navigationBarTranslucent: true, onRequestClose: fechar, children: _jsxs(KeyboardAvoiding, { style: sf.fundoDaLista, children: [_jsx(Pressable, { style: sf.fundoDeToque, onPress: fechar, accessible: false, testID: testID ? `${testID}-fundo` : undefined }), _jsxs(Animated.View, { style: [sf.lista, { transform: [{ translateY: Animated.add(arrasto, ajuste) }] }], onAccessibilityEscape: fechar, onLayout: (e) => aoMedirFolha(e.nativeEvent.layout.height), children: [_jsx(View, { pointerEvents: "none", accessibilityElementsHidden: true, importantForAccessibility: "no-hide-descendants", style: { position: "absolute", left: 0, right: 0, top: "100%", height: altoDaTela, backgroundColor: tf.color.popover } }), _jsx(View, { style: sf.puxadorArea, ...(draggable ? gestos.panHandlers : null), accessibilityElementsHidden: true, importantForAccessibility: "no-hide-descendants", children: _jsx(View, { style: sf.puxador }) }), _jsxs(View, { style: [sf.grupo, { height: alturaDoTamanho(t, tam) }], ...(draggable ? gestos.panHandlers : null), children: [searchIcon && _jsx(Icon, { name: searchIcon, size: "sm", color: tf.color.subtleForeground }), _jsx(TextInput, { testID: testID ? `${testID}-busca` : undefined, value: texto, onChangeText: digitar, placeholder: searchPlaceholder ?? strings.comboboxSearch, placeholderTextColor: tf.color.subtleForeground, 
                                                 autoFocus: true, autoCorrect: false, autoCapitalize: "none", 
                                                 accessibilityRole: "search", role: Platform.OS === "web" ? "searchbox" : undefined, accessibilityLabel: searchPlaceholder ?? strings.comboboxSearch, 
@@ -243,6 +244,9 @@ export function SearchField({ value, onChangeText, onSearchChange, searchDelay =
             focado && campo?.invalido && s.invalido,
             peleDaMarca,
             peleDaMarca && focado && { borderWidth: t.size.borderWidth * 2 },
+            comX && { paddingHorizontal: undefined,
+                paddingStart: respiroDoTamanho(t, tam) - (focado ? t.size.focusWidth : t.size.borderWidth),
+                paddingEnd: recuoDoBotaoNaPonta(t, focado ? t.size.focusWidth : t.size.borderWidth) },
             inativo && s.desabilitado,
             style,
         ], children: [icon && _jsx(Icon, { name: icon, size: "sm", color: peleDaMarca?.color ?? t.color.subtleForeground }), _jsx(TextInput, { testID: testID ? `${testID}-campo` : undefined, 

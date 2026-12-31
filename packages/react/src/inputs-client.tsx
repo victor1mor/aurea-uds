@@ -4,7 +4,7 @@
 // internal → system → actions → feedback → inputs → navigation → layout → data-display → resto.
 import {flushSync} from "react-dom";
 import React, {forwardRef, type ButtonHTMLAttributes, type HTMLAttributes, type InputHTMLAttributes, type SelectHTMLAttributes, type TextareaHTMLAttributes, type RefAttributes, type ReactNode, type ReactElement} from "react";
-import {valorBase, peleDoEixo, type Responsive} from "./pure.js";
+import {juntarToque, valorBase, peleDoEixo, type Responsive} from "./pure.js";
 import {Combobox as BaseCombobox} from "@base-ui/react/combobox";
 import {Select as BaseSelect} from "@base-ui/react/select";
 import {Form as BaseForm} from "@base-ui/react/form";
@@ -32,6 +32,7 @@ import {IconButton, Toggle} from "./actions.js";
 import {useDestaqueQueDesliza, useAlturaComMola, useValorQueChega, useVistoQueSeDesenha, subirAoCampo, useDestaqueAcompanhaALargura} from "./vida-client.js";
 import {SeloQueTroca} from "./vida-conteudo-client.js";
 import {useDestaqueDoRadio, crescerDoGatilho, useSaltoComMola, useForcaNoLimite, useImpulso, useLarguraComMola} from "./vida-client.js";
+import {AlcaDeReordenar} from "./alca-de-reordenar.js";
 // A FAMÍLIA DE COR (0.32.0, ADR-0069) — as peças INTERNAS moram aqui, no topo, antes do primeiro export (auxiliar
 // entre exports entra na fatia de outro componente — regra do check 22). As públicas (`ColorArea`, `Slider` com
 // `channel`, `ColorField`, `ColorPicker`) ficam com as irmãs delas, lá embaixo.
@@ -1568,7 +1569,9 @@ RadioGroup.Item=ItemDoGrupoDeRadio;
 export interface ListBoxItem{id:string;label:ReactNode;
   /** O texto que a busca pela letra lê, quando o `label` não é texto. */
   textValue?:string;description?:ReactNode;icon?:IconName;disabled?:boolean;
-  /** O item de perigo ("Excluir"), na cor de perigo. */
+  /** O item de perigo ("Excluir"), na cor de perigo. O mesmo nome do menu. */
+  destructive?:boolean;
+  /** @deprecated Use `destructive`. Continua valendo; com os dois, vale o `destructive`. */
   danger?:boolean;
   /** O atalho do item ("⌘N"), à direita, como na lista da referência (15/10/2026). Só mostra: quem liga a tecla é o app. */
   kbd?:string}
@@ -1640,7 +1643,7 @@ export function ListBox({label,items,selectionMode="single",value,defaultValue,o
     const idDesc=it.description?`${auto}-d${posicao++}`:undefined;
     return <div key={it.id} ref={n=>{if(n)refs.current.set(it.id,n);else refs.current.delete(it.id)}}
       role="option" aria-selected={selectionMode==="none"?undefined:escolhido} aria-disabled={it.disabled||undefined} aria-describedby={idDesc}
-      tabIndex={it.id===alvo?0:-1} className={cx("list-box-item",it.danger&&"list-box-item-danger")}
+      tabIndex={it.id===alvo?0:-1} className={cx("list-box-item",(it.destructive??it.danger)&&"list-box-item-danger")}
       onClick={()=>{if(!it.disabled){setAtivo(it.id);escolher(it)}}} onKeyDown={e=>aoTeclar(e,it)}
       onFocus={()=>{comFocoAqui.current=it.id;setAtivo(it.id)}} onBlur={()=>{comFocoAqui.current=null}}>
       {it.icon&&<Icon name={it.icon}/>}
@@ -1675,7 +1678,11 @@ export interface TagItem{id:string;label:ReactNode;
   textValue?:string;icon?:IconName;disabled?:boolean}
 export interface TagGroupProps{
   /** O nome do grupo. `labelHidden` o tira da tela e deixa para o leitor de tela. */
-  label:ReactNode;labelHidden?:boolean;description?:ReactNode;errorMessage?:ReactNode;
+  label:ReactNode;labelHidden?:boolean;description?:ReactNode;
+  /** A frase de erro. O mesmo nome do `Field` e do `RadioGroup`. */
+  error?:ReactNode;
+  /** @deprecated Use `error`. Continua valendo; com os dois, vale o `error`. */
+  errorMessage?:ReactNode;
   items:readonly TagItem[];
   selectionMode?:TagGroupSelectionMode;
   selectedKeys?:readonly string[];defaultSelectedKeys?:readonly string[];onSelectionChange?:(keys:string[])=>void;
@@ -1683,7 +1690,8 @@ export interface TagGroupProps{
   onRemove?:(ids:string[])=>void;
   size?:TagSize;variant?:TagVariant;className?:string;id?:string}
 const textoDaEtiqueta=(it:TagItem)=>it.textValue??(typeof it.label==="string"?it.label:"");
-export function TagGroup({label,labelHidden,description,errorMessage,items,selectionMode="none",selectedKeys,defaultSelectedKeys,onSelectionChange,onRemove,size="md",variant="default",className,id}:TagGroupProps){
+export function TagGroup({label,labelHidden,description,error,errorMessage:errorMessageAntigo,items,selectionMode="none",selectedKeys,defaultSelectedKeys,onSelectionChange,onRemove,size="md",variant="default",className,id}:TagGroupProps){
+  const errorMessage=error??errorMessageAntigo;
   const s=useAureaStrings();
   const auto=React.useId();
   const [proprio,setProprio]=React.useState<readonly string[]>(defaultSelectedKeys??[]);
@@ -2202,7 +2210,7 @@ export type SegmentedControlSelectedStyle="current"|"neutral"|"contrast"|"brand"
 // (`start`, o padrão; `center`; `end`) e o controle inteiro indisponível. Os mesmos nomes do nativo. Com `fullWidth` ele ocupa
 // a linha, e o `justify` não tem efeito — como lá.
 export type SegmentedControlJustify="start"|"center"|"end";
-export function SegmentedControl({items,value,onChange,label,fullWidth,size="md",selectedStyle,wrap,orientation="horizontal",justify="start",disabled,className}:{items:Array<{value:string;label:ReactNode;href?:string;icon?:IconName;
+export function SegmentedControl({items,value,onValueChange,onChange,label,fullWidth,size="md",selectedStyle,wrap,orientation="horizontal",justify="start",disabled,className}:{items:Array<{value:string;label:ReactNode;href?:string;icon?:IconName;
   /** O SELO depois do nome (o lote 148 — a chave de plano do kit: "Economize 20%"). Quando o segmento é o escolhido, o selo
    *  ganha o tom de sucesso e o texto troca para o `selectedBadge` (se houver), só nas letras que mudam. O mesmo nome do
    *  nativo. */
@@ -2214,7 +2222,11 @@ export function SegmentedControl({items,value,onChange,label,fullWidth,size="md"
   rollingBadge?:boolean;
   /** O segmento indisponível (o AUD-1, parte 4 — 22/11/2026): apagado e sem escolha; as setas o pulam, como em todo grupo de
    *  rádio. Com `href`, vira `<button aria-disabled>`, como a linha indisponível do `NavList`. O mesmo nome do nativo. */
-  disabled?:boolean}>;value:string;onChange?:(v:string)=>void;label?:string;fullWidth?:boolean;size?:"sm"|"md"|"lg"|"xl"|"2xl";selectedStyle?:SegmentedControlSelectedStyle;wrap?:boolean;orientation?:"horizontal"|"vertical";
+  disabled?:boolean}>;value:string;
+  /** Chamado com o segmento escolhido. O mesmo nome das outras escolhas. */
+  onValueChange?:(v:string)=>void;
+  /** @deprecated Use `onValueChange`. Continua valendo; com os dois, rodam os dois. */
+  onChange?:(v:string)=>void;label?:string;fullWidth?:boolean;size?:"sm"|"md"|"lg"|"xl"|"2xl";selectedStyle?:SegmentedControlSelectedStyle;wrap?:boolean;orientation?:"horizontal"|"vertical";
   /** Onde o controle fica quando cabe na linha. O mesmo nome do nativo. */
   justify?:SegmentedControlJustify;
   /** Todos os segmentos indisponíveis: apagados e sem escolha. O mesmo nome do nativo. */
@@ -2234,7 +2246,7 @@ const selo=(i:{value:string;badge?:string;selectedBadge?:string;rollingBadge?:bo
 };
 const miolo=(i:{value:string;label:ReactNode;icon?:IconName;badge?:string;selectedBadge?:string;rollingBadge?:boolean})=>i.icon||i.badge!=null?<>{i.icon&&<Icon name={i.icon} weight={i.value===value?"fill":"regular"}/>}{i.label}{selo(i)}</>:i.label;
 if(items.length>0&&items.every(i=>i.href!=null))return <nav className={classe} data-segment-style={selectedStyle} aria-label={label??s.optionsLabel}>{items.map(i=>i.disabled||disabled?<button key={i.value} type="button" aria-disabled="true">{miolo(i)}</button>:<a key={i.value} href={i.href} className={i.value===value?"active":undefined} aria-current={i.value===value?"page":undefined}>{miolo(i)}</a>)}</nav>;
-return <BaseRadioGroup ref={fila} className={classe} data-segment-style={selectedStyle} aria-label={label??s.optionsLabel} aria-orientation={orientation==="vertical"?"vertical":undefined} value={value} disabled={disabled} onValueChange={v=>onChange?.(String(v))}>
+return <BaseRadioGroup ref={fila} className={classe} data-segment-style={selectedStyle} aria-label={label??s.optionsLabel} aria-orientation={orientation==="vertical"?"vertical":undefined} value={value} disabled={disabled} onValueChange={v=>juntarToque(onValueChange,onChange)?.(String(v))}>
 {items.map(i=><BaseRadio.Root key={i.value} value={i.value} className={i.value===value?"active":undefined} disabled={i.disabled} nativeButton render={<button type="button"/>}>{miolo(i)}</BaseRadio.Root>)}
 </BaseRadioGroup>}
 
@@ -2663,12 +2675,10 @@ export function BlockEditor({blocks,onReorder,onRemove,label,className,...props}
           <div className="block-rail">
             {/* Os dois botões são nomeados pelo próprio texto MAIS o rótulo do bloco: sai
                 "Reordenar, Imagem 2 de 5, botão", sem o consumidor mandar o texto duas vezes. */}
-            <button type="button" id={hid} className="block-handle" aria-labelledby={`${hid} ${kid}`}
-              aria-describedby={`${bid}ajuda`} aria-pressed={r.grabbed===i}
-              onKeyDown={e=>r.onHandleKeyDown(e,i)} onPointerDown={e=>r.onHandlePointerDown(e,i)}
-              onPointerMove={r.onPointerMove} onPointerUp={r.onPointerUp} onPointerCancel={r.onPointerUp}>
+            <AlcaDeReordenar r={r} indice={i} total={n} id={hid} className="block-handle" aria-labelledby={`${hid} ${kid}`}
+              aria-describedby={`${bid}ajuda`}>
               <Icon name="dots-six"/><span className="sr-only">{s.sortableHandle}</span>
-            </button>
+            </AlcaDeReordenar>
             {onRemove&&<button type="button" id={rid} className="block-remove" aria-labelledby={`${rid} ${kid}`}
               onClick={()=>onRemove(i)}>
               <Icon name="trash"/><span className="sr-only">{s.blockRemove}</span>

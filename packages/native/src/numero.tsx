@@ -52,7 +52,7 @@ import type {AureaIcon} from "./icon.js";
 import {canto, criarFolha, estadoAcessivel, fundoDeCampo, bordaDeFoco, semAnelDaWeb, contornoDeErro} from "./estilos.js";
 import {useNaSuperficie} from "./superficie.js";
 import {useMaisContraste} from "./contraste.js";
-import {useCampo, type AureaFieldSize} from "./inputs.js";
+import {useCampo, type AureaFieldSize, recuoDoBotaoNaPonta} from "./inputs.js";
 import {useReduceMotion, driverNativo} from "./movimento.js";
 import {NumeroQueRola} from "./vida.js";
 import {useAureaStrings, useAureaTokens, usePeleSobreAMarca} from "./theme.js";
@@ -112,6 +112,10 @@ const folha = criarFolha((t: AureaTokens) => ({
   campoDisplay: {minWidth: t.size.space24},
   invalido: contornoDeErro(t),
   desabilitado: {opacity: t.size.opacityDisabled},
+  // Item 70 (30/12/2026): o − e o + moram DENTRO da cápsula do campo, um em cada ponta, como na web
+  // (`.number-field-group`). A ordem na árvore continua − , número, + (é a do leitor de tela); o `zIndex` os põe por cima
+  // do campo para o toque chegar neles.
+  noCampo: {position: "absolute", top: 0, bottom: 0, justifyContent: "center", zIndex: 1},
 }));
 
 // ─────────────────────────────────────────────────────────────────────────────────────────────
@@ -124,6 +128,8 @@ const TEM_INTL = (() => {
 })();
 
 /** Os separadores de um locale, derivados de um número-sonda. */
+export type AureaSeparators = {decimal: string; group: string};
+/** @deprecated Nome antigo do `AureaSeparators` (item 82, 30/12/2026), com o campo `grupo`. Continua valendo. */
 export type AureaSeparadores = {decimal: string; grupo: string};
 
 // A sonda é `12345.6`: ela tem separador de grupo E casa decimal, então a saída carrega os dois
@@ -137,15 +143,15 @@ export type AureaSeparadores = {decimal: string; grupo: string};
 // de detalhe que uma tabela escrita à mão erra, e que o `formatToParts` resolveria — se ele
 // existisse no iOS.
 const SONDA = 12345.6;
-const cacheDeSeparadores = new Map<string, AureaSeparadores>();
+const cacheDeSeparadores = new Map<string, AureaSeparators>();
 
 /** Descobre o separador decimal e o de milhar do locale. Memoizado por locale. */
-export function separadoresDoLocale(locale?: string): AureaSeparadores {
+export function localeSeparators(locale?: string): AureaSeparators {
   const chave = locale ?? "";
   const guardado = cacheDeSeparadores.get(chave);
   if (guardado) return guardado;
 
-  let achado: AureaSeparadores = {decimal: ".", grupo: ","};
+  let achado: AureaSeparators = {decimal: ".", group: ","};
   if (TEM_INTL) {
     try {
       const amostra = new Intl.NumberFormat(locale).format(SONDA);
@@ -153,7 +159,7 @@ export function separadoresDoLocale(locale?: string): AureaSeparadores {
       if (naoDigitos.length >= 1) {
         achado = {
           decimal: naoDigitos.slice(-1),
-          grupo: naoDigitos.length >= 2 ? naoDigitos.slice(0, 1) : "",
+          group: naoDigitos.length >= 2 ? naoDigitos.slice(0, 1) : "",
         };
       }
     } catch {
@@ -165,6 +171,18 @@ export function separadoresDoLocale(locale?: string): AureaSeparadores {
   return achado;
 }
 
+// O nome antigo devolve o mesmo objeto de antes, com o campo `grupo` e sem o `group`: quem comparava o resultado inteiro
+// continua igual. Um por locale, como o outro.
+const cacheDosAntigos = new WeakMap<AureaSeparators, AureaSeparadores>();
+
+/** @deprecated Nome antigo do `localeSeparators` (item 82, 30/12/2026), com o campo `grupo`. Continua valendo. */
+export function separadoresDoLocale(locale?: string): AureaSeparadores {
+  const novo = localeSeparators(locale);
+  let antigo = cacheDosAntigos.get(novo);
+  if (!antigo) cacheDosAntigos.set(novo, antigo = {decimal: novo.decimal, grupo: novo.group});
+  return antigo;
+}
+
 const cacheDeFormatos = new Map<string, Intl.NumberFormat>();
 
 /**
@@ -173,7 +191,7 @@ const cacheDeFormatos = new Map<string, Intl.NumberFormat>();
  * ⚠ Sem `Intl`, devolve o número cru com o separador decimal do locale — **não** uma moeda
  * montada à mão. Ver a nota no topo do módulo.
  */
-export function formatarNumero(
+export function formatNumber(
   n: number, locale?: string, format?: Intl.NumberFormatOptions,
 ): string {
   if (TEM_INTL) {
@@ -187,9 +205,12 @@ export function formatarNumero(
       // Opção que este motor não conhece. Cai para o cru em vez de derrubar a tela.
     }
   }
-  const {decimal} = separadoresDoLocale(locale);
+  const {decimal} = localeSeparators(locale);
   return String(n).replace(".", decimal);
 }
+
+/** @deprecated Nome antigo do `formatNumber` (item 82, 30/12/2026). Continua valendo. */
+export const formatarNumero = formatNumber;
 
 /**
  * Lê de volta o que a pessoa digitou. **Devolve `null` quando não há número** — e `null` não é
@@ -199,8 +220,8 @@ export function formatarNumero(
  * A regra é simples e por isso previsível — **tudo que não é dígito, sinal ou o separador
  * decimal DO LOCALE é lixo** e sai fora, inclusive o separador de milhar.
  */
-export function lerNumero(texto: string, locale?: string): number | null {
-  const {decimal} = separadoresDoLocale(locale);
+export function parseNumber(texto: string, locale?: string): number | null {
+  const {decimal} = localeSeparators(locale);
   const negativo = /-/.test(texto);
   // `\p{Nd}` e não `[0-9]`: o teclado de alguns locales entrega dígitos que não são ASCII, e um
   // filtro ASCII os jogaria fora em silêncio — devolvendo `null` para um número que a pessoa vê
@@ -219,6 +240,9 @@ export function lerNumero(texto: string, locale?: string): number | null {
   return negativo ? -n : n;
 }
 
+/** @deprecated Nome antigo do `parseNumber` (item 82, 30/12/2026). Continua valendo. */
+export const lerNumero = parseNumber;
+
 const prender = (n: number, min?: number, max?: number) => {
   let v = n;
   if (min != null && v < min) v = min;
@@ -231,7 +255,7 @@ const prender = (n: number, min?: number, max?: number) => {
 // "R$ 1.234,50" com o cursor no meio é o defeito que uma das bibliotecas de referência filmou.
 const paraEdicao = (n: number | null, locale?: string): string => {
   if (n == null) return "";
-  const {decimal} = separadoresDoLocale(locale);
+  const {decimal} = localeSeparators(locale);
   return String(n).replace(".", decimal);
 };
 
@@ -503,6 +527,11 @@ export function NumberField({
   const tocar = (lado: 1 | -1) => { if (segurar.current.repetiu) { segurar.current.repetiu = false; return; } empurrar(lado); };
 
   const mostrarBotoes = icons !== false && !readOnly;
+  // Item 70: quanto cada ponta ocupa — o botão (a área de toque dele, pelo menos 44) mais a folga da ponta. Item 71: a
+  // folga é a que põe o ícone do − e do + a 16 da borda, como o ícone da ponta nos outros campos.
+  const ladoDoBotao = Math.max(alturaDoTamanho(t, tamDoBotao), t.size.targetMin);
+  const folgaDaPonta = recuoDoBotaoNaPonta(t, 0);
+  const ponta = ladoDoBotao + folgaDaPonta;
 
   // 🔴 ACHADO PELA REFERÊNCIA, e não por mim — 12/09/2026. O inventário da referência que já
   // morava no repositório (medido em 22/08 sobre o pacote dela) lista os estados
@@ -515,23 +544,22 @@ export function NumberField({
   // marca (`busca.tsx:520`). Inconsistência dentro da própria biblioteca, e invisível em teste
   // até alguém comparar com uma referência.
   //
-  // ⚠ **A BORDA vai no CAMPO, e não no grupo — e aqui a Aurea diverge da referência de propósito.**
-  // Lá o grupo carrega a caixa e o campo fica nu dentro dela. Aqui não: o `.number-field-group`
-  // do nosso CSS (`aurea.css:705`) é só `inline-flex` + `gap`, e quem tem borda é o `.input`
-  // (`aurea.css:685`), com os dois botões FORA dela. O estado que faltava é o dela; a geometria
-  // continua sendo a nossa.
+  // ⚠ A borda (foco, erro) vai no CAMPO, e é ele a cápsula inteira: desde o item 70 (30/12/2026) os dois botões moram
+  // dentro dele, por cima, como na web (`.number-field-group`, que hoje é a cápsula) — ~~com os dois botões FORA dela~~.
   const [focado, setFocado] = React.useState(false);
 
   return (
     <View testID={testID}
           style={[s.grupo, fullWidth && s.grupoLargo, inativo && s.desabilitado, style]}>
       {mostrarBotoes && (
-        <IconButton
-          name={icons.decrement} label={strings.decrement} appearance="ghost" size={tamDoBotao}
-          disabled={inativo || noLimite(-1)}
-          onPressIn={() => comecarASegurar(-1)} onPressOut={pararDeSegurar}
-          onPress={() => tocar(-1)}
-          testID={testID ? `${testID}-menos` : undefined} />
+        <View style={[s.noCampo, {start: folgaDaPonta}]}>
+          <IconButton
+            name={icons.decrement} label={strings.decrement} appearance="ghost" size={tamDoBotao}
+            disabled={inativo || noLimite(-1)}
+            onPressIn={() => comecarASegurar(-1)} onPressOut={pararDeSegurar}
+            onPress={() => tocar(-1)}
+            testID={testID ? `${testID}-menos` : undefined} />
+        </View>
       )}
       <TextInput
         testID={testID ? `${testID}-campo` : undefined}
@@ -555,6 +583,9 @@ export function NumberField({
           fundoDeCampo(t, naSuperficie, maisContraste),
           tam === "display" && s.campoDisplay,
           fullWidth && s.campoLargo,
+          // Item 70: o número fica entre os dois botões; o mínimo de sempre continua valendo para o NÚMERO.
+          mostrarBotoes && {paddingHorizontal: ponta,
+            minWidth: (tam === "display" ? t.size.space24 : t.size.space16) + 2 * ponta},
           {height: alturaDoTamanho(t, tam), fontSize: fonteDoTamanho(t, tam),
            fontFamily: t.font.ui[tam === "display" ? 600 : 400], color: t.color.foreground},
           campo?.invalido && s.invalido,
@@ -589,12 +620,14 @@ export function NumberField({
         );
       })()}
       {mostrarBotoes && (
-        <IconButton
-          name={icons.increment} label={strings.increment} appearance="ghost" size={tamDoBotao}
-          disabled={inativo || noLimite(1)}
-          onPressIn={() => comecarASegurar(1)} onPressOut={pararDeSegurar}
-          onPress={() => tocar(1)}
-          testID={testID ? `${testID}-mais` : undefined} />
+        <View style={[s.noCampo, {end: folgaDaPonta}]}>
+          <IconButton
+            name={icons.increment} label={strings.increment} appearance="ghost" size={tamDoBotao}
+            disabled={inativo || noLimite(1)}
+            onPressIn={() => comecarASegurar(1)} onPressOut={pararDeSegurar}
+            onPress={() => tocar(1)}
+            testID={testID ? `${testID}-mais` : undefined} />
+        </View>
       )}
     </View>
   );

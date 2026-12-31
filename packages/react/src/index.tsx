@@ -40,7 +40,7 @@ export {useReorder, type ReorderState, type ReorderOptions} from "./internal.js"
 // O EIXO RESPONSIVO (G-AXIS-04/06) — os tipos e a escala saem do `pure.js`, que não tem a
 // diretiva, pela mesma razão do `gridStateToParams` logo acima: resolver um valor responsivo é
 // computação de string, e o servidor precisa dela para emitir a classe certa no HTML.
-export {type Responsive, type Breakpoint, type ContainerBreakpoint, type Orientation, ESCALA, ESCALA_CONTAINER} from "./pure.js";
+export {type Responsive, type Breakpoint, type ContainerBreakpoint, type Orientation, BREAKPOINTS, CONTAINER_BREAKPOINTS, ESCALA, ESCALA_CONTAINER} from "./pure.js";
 // O contêiner Aurea como PRIMITIVE, e o resolvedor genérico. `ContainerScope` é público porque
 // quem monta o layout precisa declarar o contêiner; `useResponsiveValue` é público porque o
 // eixo comportamental é reutilizável fora dos cinco componentes que o estrearam. Estes DOIS têm

@@ -163,7 +163,7 @@ export function FluxoComPontos() {
   const [moving, setMoving] = useState(true);
   const [a, b, c, d] = SEMANAS[week];
   return h(Stack, {gap: "normal", style: largo},
-    h(SegmentedControl, {label: "Week", value: week, onChange: setWeek,
+    h(SegmentedControl, {label: "Week", value: week, onValueChange: setWeek,
       items: Object.keys(SEMANAS).map((s) => ({value: s, label: s}))}),
     h(Chart, {label: `Where visits go, ${week.toLowerCase()}`, particles: moving},
       h(Sankey, {data: {nodes: [{name: "Visits"}, {name: "Sign-up"}, {name: "Left"}, {name: "Bought"}, {name: "Gave up"}],

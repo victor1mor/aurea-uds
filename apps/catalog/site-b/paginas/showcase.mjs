@@ -49,7 +49,7 @@ export default function showcase(site, doc) {
     h("p", {className: "gs-k", "data-sc-campo": "nome"}, nome0),
     h("h3", {className: "sc-painel-peca", "data-sc-campo": "peca"}, peca0),
     h("p", {className: "sc-painel-frase", "data-sc-campo": "frase"}, frase0),
-    h(A.Button, {size: "md", variant: "tertiary", href: href0, trailingIcon: "arrow-up-right", className: "sc-painel-abrir", "data-sc-campo": "href"}, "Open its page"));
+    h(A.Button, {size: "md", variant: "tertiary", href: href0, trailingIcon: "arrow-right", className: "sc-painel-abrir", "data-sc-campo": "href"}, "Open its page"));
   // O dado de cada parte, para o script.
   const dados = h("script", {type: "application/json", id: "sc-partes", dangerouslySetInnerHTML: {__html: JSON.stringify(PARTES).replace(/</g, "\\u003c")}});
 
@@ -66,7 +66,7 @@ export default function showcase(site, doc) {
     g.secao(este.id, "01 · This site", "Built only with Aurea.",
       g.p(p1.texto, "e1"),
       h("div", {className: "sc-inspetor"}, miniatura, inspetor),
-      h(A.Alert, {appearance: "soft", variant: "success", className: "gs-aviso", title: comTitulo ? "Enforced, not just intended." : undefined}, ...site.pedacos(corpoDoAviso, "e2")),
+      h(A.Alert, {appearance: "soft", tone: "success", className: "gs-aviso", title: comTitulo ? "Enforced, not just intended." : undefined}, ...site.pedacos(corpoDoAviso, "e2")),
       h("p", {className: "intro-p gs-p sc-tema"}, ...site.pedacos(p3.texto, "e3"), " ",
         h(A.Button, {size: "md", variant: "tertiary", type: "button", "data-sc-tema": ""}, "See it in light")),
       dados),

@@ -2197,8 +2197,8 @@ for (const theme of ["dark", "light"] as const) {
     // 8 de 8 referências usam a letra do texto, e o nativo já usava.
     expect(m.otp.display, "a fila de dígitos fica em linha").toBe("inline-flex");
     expect(m.otp.slots, "uma caixa por dígito").toBe(4);
-    // 0.32.0: a casa da referência, 38 × 40, com o número de 18 (era quadrada, 36).
-    expect([Math.round(m.otp.lado), Math.round(m.otp.alt)], "a casa do dígito tem 38 × 40").toEqual([38, 40]);
+    // Leva 8, item 32: a casa é redonda, 40 × 40 (era 38 × 40, a medida da referência), com o número de 18.
+    expect([Math.round(m.otp.lado), Math.round(m.otp.alt)], "a casa do dígito tem 40 × 40").toEqual([40, 40]);
     expect(m.otp.letra, "o número tem 18").toBe(18);
     expect(m.otp.fonte, "o dígito na letra do texto (--font-ui), desde a 0.79.0").toContain("Inter");
 

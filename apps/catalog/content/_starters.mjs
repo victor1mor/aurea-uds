@@ -123,7 +123,7 @@ function ColunaDoPlano() {
   const [plano, setPlano] = useState(2);
   const [anual, setAnual] = useState(false);
   return h("div", {style: {display: "grid", gap: "var(--space-3)", width: "100%"}},
-    h(A.SegmentedControl, {label: "Plan", value: String(plano), onChange: (v) => setPlano(Number(v)),
+    h(A.SegmentedControl, {label: "Plan", value: String(plano), onValueChange: (v) => setPlano(Number(v)),
       items: PLANOS.map((p, i) => ({value: String(i + 1), label: p}))}),
     h(A.Switch, {label: "Yearly prices", checked: anual, onChange: (e) => setAnual(e.target.checked)}),
     h(A.Table, {caption: "Plans", fit: true, highlightColumn: plano},
@@ -189,7 +189,7 @@ const janelas = ({titulo, descricao, Comp, prop, valores, props, codigo}) => ({
       + codigo(v).replace("open={open}", `open={open === "${v}"}`).replaceAll("{close}", "{() => setOpen(null)}").replaceAll("{confirm}", "{() => setOpen(null)}")).join("\n"),
   render: () => h(CadaJanela, {Comp, prop, valores, props}),
 });
-// O lote 130 (01/12/2026): o `isLoading` do `Skeleton` — a caixa e o conteúdo se revezam no mesmo lugar.
+// O lote 130 (01/12/2026): o `loading` do `Skeleton` — a caixa e o conteúdo se revezam no mesmo lugar.
 // O lote 130: a imagem que não carrega. O endereço quebrado entra DEPOIS de a página acender — no HTML pronto o erro da
 // imagem acontece antes de a parte viva ouvir, e o substituto nunca apareceria.
 function ImagemQuebrada(props) {
@@ -201,7 +201,7 @@ function EsqueletoQueCarrega() {
   const [carregando, setCarregando] = useState(true);
   return h("div", {style: {display: "grid", gap: "var(--space-3)", justifyItems: "center", ...wide}},
     h(A.Button, {variant: "secondary", size: "sm", onPress: () => setCarregando(c => !c)}, carregando ? "Load the content" : "Back to the box"),
-    h(A.Skeleton, {isLoading: carregando, width: "60%", height: "0.875rem"}, h("p", {style: {margin: 0}}, "Twelve new messages since yesterday.")));
+    h(A.Skeleton, {loading: carregando, width: "60%", height: "0.875rem"}, h("p", {style: {margin: 0}}, "Twelve new messages since yesterday.")));
 }
 function GaleriaDeVarias() {
   const [escolhidas, setEscolhidas] = useState(["front"]);
@@ -213,7 +213,7 @@ function GaleriaDeVarias() {
 // página monta uma segunda região de avisos com o mesmo nome (o achado e do item 105, o 2-C da fila).
 function DensidadeDoSite() {
   const {density, setDensity} = A.useAureaTheme();
-  return h(A.SegmentedControl, {label: "Density", value: density ?? "comfortable", onChange: setDensity,
+  return h(A.SegmentedControl, {label: "Density", value: density ?? "comfortable", onValueChange: setDensity,
     items: [{value: "compact", label: "Compact"}, {value: "comfortable", label: "Comfortable"}, {value: "spacious", label: "Spacious"}]});
 }
 // A marca pelo provedor (o lote 119, 27/11/2026): um provedor de dentro com `brand` escreve o `data-brand` da página — a
@@ -325,7 +325,7 @@ function UsaTema() {
 }
 function UsaDensidade() {
   const {density, setDensity} = A.useDensity();
-  return h(A.SegmentedControl, {value: density ?? "comfortable", onChange: setDensity, items: [
+  return h(A.SegmentedControl, {value: density ?? "comfortable", onValueChange: setDensity, items: [
     {value: "compact", label: "Compact"},
     {value: "comfortable", label: "Comfortable"},
     {value: "spacious", label: "Spacious"}]});
@@ -391,20 +391,20 @@ const MES_FIXO = new Date(2026, 7, 1);
 export default {
   // 0.33.0: o terceiro com `action`, o botão do aviso da referência ("Upgrade"), antes do X.
   Alert: {
-    code: `<Alert variant="info" title="Heads up">Contextual information.</Alert>
-<Alert variant="danger" title="Upload failed">The file exceeds 10 MB.</Alert>
+    code: `<Alert tone="info" title="Heads up">Contextual information.</Alert>
+<Alert tone="danger" title="Upload failed">The file exceeds 10 MB.</Alert>
 <Alert title="You have 2 credits left" action={<Button variant="tertiary">Upgrade</Button>}>
   Get a paid plan for more credits
 </Alert>`,
     render: () => h("div", {style: {...stack, ...wide}},
-      h(A.Alert, {variant: "info", title: "Heads up"}, "Contextual information."),
-      h(A.Alert, {variant: "danger", title: "Upload failed"}, "The file exceeds 10 MB."),
+      h(A.Alert, {tone: "info", title: "Heads up"}, "Contextual information."),
+      h(A.Alert, {tone: "danger", title: "Upload failed"}, "The file exceeds 10 MB."),
       h(A.Alert, {title: "You have 2 credits left", action: h(A.Button, {variant: "tertiary"}, "Upgrade")},
         "Get a paid plan for more credits")),
 
     examples: [
       eixo({titulo: "Variants", descricao: "How serious it is. danger interrupts the screen reader (role=alert); the others wait for a pause (role=status).",
-        Comp: A.Alert, nome: "Alert", prop: "variant", valores: ["info", "success", "warning", "danger", "accent"],
+        Comp: A.Alert, nome: "Alert", prop: "tone", valores: ["info", "success", "warning", "danger", "brand"],
         estilo: {display: "grid", gap: "var(--space-3)", ...wide}, filho: (v) => `A ${v} alert.`}),
       eixo({titulo: "Appearance", descricao: "card is the card surface, the default. soft fills the alert with the state color at 14%, with no shadow and the body at 16 in the text color.",
         Comp: A.Alert, nome: "Alert", prop: "appearance", valores: ["card", "soft"],
@@ -429,7 +429,7 @@ export default {
     code: `<AppShell
   brand={<strong>Acme</strong>}
   navigation={<nav aria-label="Contents"><a href="/inbox" aria-current="page">Inbox</a><a href="/archive">Archive</a></nav>}
-  topbar={<Button variant="primary" size="sm">New</Button>}
+  header={<Button variant="primary" size="sm">New</Button>}
 >
   <h1>Inbox</h1>
 </AppShell>`,
@@ -440,7 +440,7 @@ export default {
       // classe nenhuma o link sai com a cor padrão e reprova contraste sobre a lateral —
       // medido. O código mostra o <nav> puro porque é isso que o consumidor tem hoje.
       navigation: h(NavComAtual, {className: "doc-nav", label: "Contents", itens: [{rotulo: "Inbox"}, {rotulo: "Archive"}], atual: "Inbox", classeAtiva: "active"}),
-      topbar: h(A.Button, {variant: "primary", size: "sm"}, "New"),
+      header: h(A.Button, {variant: "primary", size: "sm"}, "New"),
     }, h("h1", null, "Inbox")),
     examples: [
       cascaDeApp("The documentation arrangement", "layout=\"docs\" is the arrangement of this site: one block in the middle "
@@ -449,17 +449,17 @@ export default {
       cascaDeApp("A floating aside, and the scrollbar always on", "asideVariant=\"floating\" puts the right column in a card "
         + "of its own; sidebarScrollbar=\"visible\" keeps the sidebar's scrollbar showing, instead of only under the pointer.",
         {layout: "app", asideVariant: "floating", sidebarScrollbar: "visible"}),
-      cascaDeApp("The top bar that turns solid when scrolled", "topbarScrollEffect=\"solid\": once the page scrolls a "
-        + "little, the top bar takes the solid card color, on a spring; with topbarBlurred, it stops blurring. Back at the top, it undoes. Scroll inside the frame.",
-        {layout: "app", topbarVariant: "flush", topbarScrollEffect: "solid"}),
-      cascaDeApp("The top bar that folds when scrolled", "topbarScrollEffect=\"compact\": once the page scrolls a little, "
+      cascaDeApp("The top bar that turns solid when scrolled", "headerScrollEffect=\"solid\": once the page scrolls a "
+        + "little, the top bar takes the solid card color, on a spring; with headerBlurred, it stops blurring. Back at the top, it undoes. Scroll inside the frame.",
+        {layout: "app", headerVariant: "flush", headerScrollEffect: "solid"}),
+      cascaDeApp("The top bar that folds when scrolled", "headerScrollEffect=\"compact\": once the page scrolls a little, "
         + "the top bar folds to the smaller height, on a spring; back at the top, it unfolds. Scroll inside the frame.",
-        {layout: "app", topbarVariant: "flush", topbarScrollEffect: "compact"}),
+        {layout: "app", headerVariant: "flush", headerScrollEffect: "compact"}),
       cascaDeApp("A flush aside", "asideVariant=\"flush\" glues the right column to the edge of the window, like the flush sidebar.",
         {layout: "app", asideVariant: "flush", sidebarVariant: "flush"}),
-      cascaDeApp("The pill on top", "topbarVariant=\"pill\" puts the top bar in a capsule that floats over the page, as wide as "
-        + "the block; with layout=\"docs\" the columns sit 28 apart and the aside is as tall as what it shows. topbarBlurred "
-        + "blurs what scrolls under the capsule.", {layout: "docs", topbarVariant: "pill", sidebarIndicator: "segment-dot"}),
+      cascaDeApp("The pill on top", "headerVariant=\"pill\" puts the top bar in a capsule that floats over the page, as wide as "
+        + "the block; with layout=\"docs\" the columns sit 28 apart and the aside is as tall as what it shows. headerBlurred "
+        + "blurs what scrolls under the capsule.", {layout: "docs", headerVariant: "pill", sidebarIndicator: "segment-dot"}),
       // O alto contraste e o texto grande (ADR-0090, 0.56.0): numa moldura própria, como todo exemplo do shell — o modo
       // marca a raiz do documento, e aqui o documento é a moldura, não a página do site.
       {
@@ -582,17 +582,17 @@ export default {
   Banner: {
     code: `const [shown, setShown] = useState(true);
 
-{shown && <Banner variant="success" title="Saved" icon="check" onDismiss={() => setShown(false)}>
+{shown && <Banner tone="success" title="Saved" icon="check" onDismiss={() => setShown(false)}>
   Your changes are live.
 </Banner>}`,
-    render: () => h("div", {style: wide}, h(A.Banner, {variant: "success", title: "Saved",
+    render: () => h("div", {style: wide}, h(A.Banner, {tone: "success", title: "Saved",
       icon: "check", onDismiss: () => {}}, "Your changes are live.")),
 
     examples: [
       eixo({titulo: "Variants", descricao: "The same live-region rule as Alert: danger interrupts, the others wait. The cookie notice, consent, has a page of its own on the site.",
-        Comp: A.Banner, nome: "Banner", prop: "variant", valores: ["info", "success", "warning", "danger"],
+        Comp: A.Banner, nome: "Banner", prop: "tone", valores: ["info", "success", "warning", "danger"],
         estilo: {display: "grid", gap: "var(--space-3)", ...wide}, filho: (v) => `A ${v} banner.`}),
-      eixo({titulo: "Every state", descricao: "The condition, apart from the severity. Without a variant, the state picks it; without children, it supplies the message.",
+      eixo({titulo: "Every state", descricao: "The condition, apart from the severity. Without a tone, the state picks it; without children, it supplies the message.",
         Comp: A.Banner, nome: "Banner", prop: "state", valores: ["stale", "partial", "degraded", "offline", "waiting_user", "waiting_approval", "waiting_dependency"], estilo: {display: "grid", gap: "var(--space-3)", ...wide}}),
       // Auditoria Codex, lote C2, grupo W8 (11/12/2026): o exemplo que funciona como num app.
       {
@@ -601,7 +601,7 @@ export default {
         code: `const [withControls, setWithControls] = useState(false);
 
 <Banner
-  variant="info"
+  tone="info"
   icon="megaphone"
   messages={["Free shipping on orders over $50.", "New: pay in three instalments.", "Support is open until 10 pm."]}
   interval={4000}
@@ -800,7 +800,7 @@ const [chosen, setChosen] = useState("back");
 <Gallery
   label="Product photos"
   items={photos}
-  selected={chosen}
+  selectedId={chosen}
   onSelect={setChosen}
   zoom
 />`,
@@ -814,7 +814,7 @@ const [chosen, setChosen] = useState("back");
     // E a largura de QUATRO colunas, e não a do painel inteiro (21/10/2026): a grade reparte o painel em colunas de
     // `--gallery-min`, e as que sobram ficavam vazias à direita — as quatro fotos encostadas à esquerda.
     render: () => h("div", {style: {width: "min(100%, calc(var(--gallery-min, 8rem) * 4 + var(--space-3) * 3))"}},
-      h(A.Gallery, {label: "Product photos", selected: "back", zoom: true,
+      h(A.Gallery, {label: "Product photos", selectedId: "back", zoom: true,
         items: ["Front", "Back", "In use", "Packaging"].map(t =>
           ({id: t.toLowerCase().replace(" ", ""), src: FOTO, alt: t, caption: t}))})),
     examples: [
@@ -843,7 +843,7 @@ const [chosen, setChosen] = useState("back");
       // Auditoria Codex, lote C2, grupo W7 (11/12/2026): a galeria que carrega ao chegar no fim.
       {
         title: "Loading more at the end",
-        description: "hasMore puts a row after the last photo; when it scrolls into view, onReachEnd asks for the next eight and "
+        description: "hasMore puts a row after the last photo; when it scrolls into view, onEndReached asks for the next eight and "
           + "loading shows the spinner while they come. Scroll the album to the end until all 24 are in.",
         code: `const [shown, setShown] = useState(8);
 const [loading, setLoading] = useState(false);
@@ -854,7 +854,7 @@ const [loading, setLoading] = useState(false);
     items={photos.slice(0, shown)}
     hasMore={shown < photos.length}
     loading={loading}
-    onReachEnd={() => loadEight(setShown, setLoading)}
+    onEndReached={() => loadEight(setShown, setLoading)}
   />
 </div>`,
         render: () => h(GaleriaQueCarrega),
@@ -1013,7 +1013,7 @@ const [loading, setLoading] = useState(false);
       eixo({titulo: "Weights", descricao: "The role keeps its size; weight only changes how heavy it reads. extrabold (800) is for a cover title.",
         Comp: A.Text, nome: "Text", prop: "weight", valores: ["normal", "medium", "semibold", "bold", "extrabold"], filho: (v) => `Weight ${v}`, coluna: true}),
       eixo({titulo: "Tones", descricao: "The text color, with the same names as the native package. Every tone passes 4.5:1 on the page in both themes.",
-        Comp: A.Text, nome: "Text", prop: "tone", valores: ["default", "muted", "subtle", "primary", "link", "info", "success", "warning", "danger"], filho: (v) => `Tone ${v}`, coluna: true}),
+        Comp: A.Text, nome: "Text", prop: "tone", valores: ["default", "muted", "subtle", "brand", "link", "info", "success", "warning", "danger"], filho: (v) => `Tone ${v}`, coluna: true}),
       eixo({titulo: "Alignment", descricao: "auto, the default, follows the container. start and end follow the writing direction, so the same value mirrors in a right-to-left page; left and right are the side of the screen, as on native.",
         Comp: A.Text, nome: "Text", prop: "align", valores: ["auto", "start", "center", "end", "justify", "left", "right"], filho: (v) => `Aligned to ${v}` + (v === "justify" ? " — every line but the last reaches both edges of the box, so it takes a second line, and here it has one, to show what justify does" : ""), estilo: {display: "grid", gap: "var(--space-3)", width: "100%"}}),
       // O lote 138c deu ao Text da web as opções do nativo (font, leading, tracking, italic); a leva 0.103–0.108 as
@@ -1067,7 +1067,7 @@ const [loading, setLoading] = useState(false);
       eixo({titulo: "Weights", descricao: "The role keeps its size; weight only changes how heavy it reads. extrabold (800) is for a cover title.",
         Comp: A.Heading, nome: "Heading", base: {level: 3}, prop: "weight", valores: ["normal", "medium", "semibold", "bold", "extrabold"], filho: (v) => `Heading, ${v}`, coluna: true}),
       eixo({titulo: "Tones", descricao: "The text color, with the same names as the native package. Every tone passes 4.5:1 on the page in both themes.",
-        Comp: A.Heading, nome: "Heading", base: {level: 3}, prop: "tone", valores: ["default", "muted", "subtle", "primary", "link", "info", "success", "warning", "danger"], filho: (v) => `Heading, ${v}`, coluna: true}),
+        Comp: A.Heading, nome: "Heading", base: {level: 3}, prop: "tone", valores: ["default", "muted", "subtle", "brand", "link", "info", "success", "warning", "danger"], filho: (v) => `Heading, ${v}`, coluna: true}),
       eixo({titulo: "Alignment", descricao: "start and end follow the writing direction, so the same value mirrors in a right-to-left page.",
         Comp: A.Heading, nome: "Heading", base: {level: 3}, prop: "align", valores: ["start", "center", "end", "justify"], filho: (v) => `Heading, ${v}` + (v === "justify" ? " — every line but the last reaches both edges of the box, so it takes a second line, and here it has one, to show what justify does" : ""), estilo: {display: "grid", gap: "var(--space-3)", width: "100%"}}),
       {
@@ -1101,7 +1101,7 @@ const [loading, setLoading] = useState(false);
       eixo({titulo: "Weights", descricao: "The role keeps its size; weight only changes how heavy it reads. extrabold (800) is for a cover title.",
         Comp: A.Paragraph, nome: "Paragraph", prop: "weight", valores: ["normal", "medium", "semibold", "bold", "extrabold"], filho: (v) => `A paragraph in ${v}.`, coluna: true}),
       eixo({titulo: "Tones", descricao: "The text color, with the same names as the native package. Every tone passes 4.5:1 on the page in both themes.",
-        Comp: A.Paragraph, nome: "Paragraph", prop: "tone", valores: ["default", "muted", "subtle", "primary", "link", "info", "success", "warning", "danger"], filho: (v) => `A paragraph in ${v}.`, coluna: true}),
+        Comp: A.Paragraph, nome: "Paragraph", prop: "tone", valores: ["default", "muted", "subtle", "brand", "link", "info", "success", "warning", "danger"], filho: (v) => `A paragraph in ${v}.`, coluna: true}),
       eixo({titulo: "Alignment", descricao: "start and end follow the writing direction, so the same value mirrors in a right-to-left page.",
         Comp: A.Paragraph, nome: "Paragraph", prop: "align", valores: ["start", "center", "end", "justify"], filho: (v) => `A paragraph aligned to ${v}: the weekly report is ready for review, with the figures rounded to the nearest unit and the notes at the end.`, coluna: true}),
       {
@@ -1128,7 +1128,7 @@ const [loading, setLoading] = useState(false);
       eixo({titulo: "Weights", descricao: "The role keeps its size; weight only changes how heavy it reads. extrabold (800) is for a cover title.",
         Comp: A.Code, nome: "Code", prop: "weight", valores: ["normal", "medium", "semibold", "bold", "extrabold"], filho: (v) => `weight-${v}`, coluna: true}),
       eixo({titulo: "Tones", descricao: "The text color, with the same names as the native package. Every tone passes 4.5:1 on the page in both themes.",
-        Comp: A.Code, nome: "Code", prop: "tone", valores: ["default", "muted", "subtle", "primary", "link", "info", "success", "warning", "danger"], filho: (v) => `tone-${v}`, coluna: true}),
+        Comp: A.Code, nome: "Code", prop: "tone", valores: ["default", "muted", "subtle", "brand", "link", "info", "success", "warning", "danger"], filho: (v) => `tone-${v}`, coluna: true}),
       eixo({titulo: "Alignment", descricao: "start and end follow the writing direction, so the same value mirrors in a right-to-left page.",
         Comp: A.Code, nome: "Code", prop: "align", valores: ["start", "center", "end", "justify"], filho: (v) => `align-${v}` + (v === "justify" ? " — every line but the last reaches both edges of the box, so it takes a second line, and here it has one, to show what justify does" : ""), estilo: {display: "grid", gap: "var(--space-3)", width: "100%"}}),
       // O `numeric` e o `truncate` do `Code` (a auditoria da Codex, 10/12/2026: nenhum exemplo os mostrava, e o `numeric`
@@ -1246,11 +1246,11 @@ const [rotating, setRotating] = useState(false);
       + "Use whichever name your team reads more easily; every example on the Badge page works with Chip.",
     code: `<Cluster>
   <Chip tone="success">Paid</Chip>
-  <Chip tone="primary" emphasis="solid">New</Chip>
+  <Chip tone="brand" emphasis="solid">New</Chip>
   <Chip tone="blue">Design</Chip>
 </Cluster>`,
     render: () => h(A.Cluster, null, h(A.Chip, {tone: "success"}, "Paid"),
-      h(A.Chip, {tone: "primary", emphasis: "solid"}, "New"), h(A.Chip, {tone: "blue"}, "Design")),
+      h(A.Chip, {tone: "brand", emphasis: "solid"}, "New"), h(A.Chip, {tone: "blue"}, "Design")),
     // Os exemplos PRÓPRIOS do Chip (a revalidação da Codex da 0.115.0, 12/12/2026): antes, os tons e a contagem só
     // apareciam na página do Badge. Aqui, com o nome Chip: os 18 tons em três grupos e a contagem no canto que some no
     // zero, mostra o zero e se esconde.
@@ -1274,6 +1274,38 @@ const [rotating, setRotating] = useState(false);
           h(A.Text, {color: "muted", size: "sm"}, g.nome),
           h(A.Cluster, null, ...g.tons.map(([t, n]) => h(A.Chip, {key: t, tone: t}, n)))))),
       },
+      // AUR-035: dez valores das props só apareciam na página do Badge. Aqui, com o nome Chip.
+      {
+        title: "Emphasis, dot, fit and ring",
+        description: "Chip takes every prop of Badge, and the Badge page explains each one. flat is the soft tone without "
+          + "the line around it; outline is the contour; dot adds a status dot. In a column a chip follows the column's "
+          + "width, and fit=\"content\" keeps it as wide as its text. ring is a finish: ring={false} takes it out of one "
+          + "chip inside a container with data-ring.",
+        code: `<Cluster>
+  <Chip tone="success" emphasis="flat">Flat</Chip>
+  <Chip tone="success" emphasis="outline">Outline</Chip>
+  <Chip tone="success" dot>Online</Chip>
+</Cluster>
+<Stack>
+  <Chip tone="info">Follows the column</Chip>
+  <Chip tone="info" fit="content">As wide as its text</Chip>
+</Stack>
+<Cluster>
+  <Chip tone="brand" ring>With ring</Chip>
+</Cluster>
+<Cluster data-ring="true">
+  <Chip tone="warning">Review</Chip>
+  <Chip tone="warning" ring={false}>Without ring</Chip>
+</Cluster>`,
+        render: () => h(A.Stack, {gap: "normal", style: {width: "min(18rem, 100%)"}},
+          h(A.Cluster, {justify: "center"}, h(A.Chip, {tone: "success", emphasis: "flat"}, "Flat"),
+            h(A.Chip, {tone: "success", emphasis: "outline"}, "Outline"), h(A.Chip, {tone: "success", dot: true}, "Online")),
+          h(A.Stack, {gap: "tight"}, h(A.Chip, {tone: "info"}, "Follows the column"),
+            h(A.Chip, {tone: "info", fit: "content"}, "As wide as its text")),
+          h(A.Cluster, {justify: "center"}, h(A.Chip, {tone: "brand", ring: true}, "With ring")),
+          h(A.Cluster, {justify: "center", "data-ring": "true"}, h(A.Chip, {tone: "warning"}, "Review"),
+            h(A.Chip, {tone: "warning", ring: false}, "Without ring"))),
+      },
       {
         title: "A count on the corner: zero, and hidden",
         description: "With anchor, the chip is the count on the corner of something else. It disappears at zero; "
@@ -1283,7 +1315,7 @@ const [rotating, setRotating] = useState(false);
 const [zero, setZero] = useState(false);
 const [hidden, setHidden] = useState(false);
 
-<Chip anchor="top-end" count={items} showZero={zero} invisible={hidden} tone="primary" emphasis="solid">
+<Chip anchor="top-end" count={items} showZero={zero} invisible={hidden} tone="brand" emphasis="solid">
   <IconButton icon="package" variant="secondary" label={\`Orders, \${items} to ship\`} />
 </Chip>
 <Button variant="secondary" size="sm" onPress={() => setItems((n) => n + 1)}>An order arrives</Button>
@@ -1291,6 +1323,29 @@ const [hidden, setHidden] = useState(false);
 <Switch label="Show zero" checked={zero} onCheckedChange={setZero} />
 <Switch label="Hide the count" checked={hidden} onCheckedChange={setHidden} />`,
         render: () => h(PedidosComChip),
+      },
+      {
+        title: "Any corner, and a round parent",
+        description: "anchor hangs the chip on any of the four corners. On a round parent, anchorShape=\"circle\" pulls it "
+          + "back onto the circle, so it does not float off the edge. The count goes in the button's name.",
+        code: `<Chip anchor="top-start" count={3} emphasis="solid" tone="danger">
+  <IconButton icon="bell" variant="secondary" label="Alerts, 3 unread" />
+</Chip>
+<Chip anchor="bottom-end" count={5} emphasis="solid" tone="danger">
+  <IconButton icon="bell" variant="secondary" label="Messages, 5 unread" />
+</Chip>
+<Chip anchor="bottom-start" count={2} emphasis="solid" tone="danger">
+  <IconButton icon="bell" variant="secondary" label="Tasks, 2 open" />
+</Chip>
+<Chip anchor="top-end" anchorShape="circle" dot emphasis="solid" tone="success">
+  <Avatar alt="Ana Prado" fallback="AP" />
+</Chip>`,
+        render: () => h(A.Cluster, {justify: "center", gap: "loose"},
+          ...[["top-start", 3, "Alerts, 3 unread"], ["bottom-end", 5, "Messages, 5 unread"], ["bottom-start", 2, "Tasks, 2 open"]]
+            .map(([anchor, count, rotulo]) => h(A.Chip, {key: anchor, anchor, count, emphasis: "solid", tone: "danger"},
+              h(A.IconButton, {icon: "bell", variant: "secondary", label: rotulo}))),
+          h(A.Chip, {anchor: "top-end", anchorShape: "circle", dot: true, emphasis: "solid", tone: "success"},
+            h(A.Avatar, {alt: "Ana Prado", fallback: "AP"}))),
       },
     ],
   },
@@ -1574,22 +1629,30 @@ const startExport = () => {
       + "person, disable when they should know it exists and why it is closed. It is not "
       + "security — hiding a button stops nobody from calling the API.",
     install: 'import {AccessGate} from "@aurea-uds/react";',
-    code: `const editor = {canPublish: true};   // the person, from your own session
-const reader = {canPublish: false};
+    // AUR-037: os dois modos com o acesso NEGADO, e um com o acesso permitido ao lado. Antes o exemplo principal era o
+    // permitido, o Playground clonava ele, e a escolha entre esconder e desabilitar não mudava nada. O `fallback` mostra
+    // ONDE o botão foi escondido.
+    code: `const reader = {canPublish: false};  // the person, from your own session
+const editor = {canPublish: true};
 
-<AccessGate allowed={editor.canPublish}>
+<AccessGate allowed={reader.canPublish} mode="disable" reason="Only editors can publish.">
   <Button variant="primary">Publish</Button>
 </AccessGate>
 
-<AccessGate allowed={reader.canPublish} mode="disable" reason="Only an editor can publish">
+<AccessGate allowed={reader.canPublish} mode="hide" fallback={<Text color="muted">Publish is hidden</Text>}>
+  <Button variant="primary">Publish</Button>
+</AccessGate>
+
+<AccessGate allowed={editor.canPublish}>
   <Button variant="primary">Publish</Button>
 </AccessGate>`,
     render: () => h("div", {style: row},
-      h(A.AccessGate, {allowed: true}, h(A.Button, {variant: "primary"}, "Publish")),
-      // negado + desabilitar: o preview mostra o controle inerte. O balão do motivo vive num
-      // portal e só aparece no hover, como em toda dica — a lede explica.
-      h(A.AccessGate, {allowed: false, mode: "disable", reason: "Only an editor can publish"},
-        h(A.Button, {variant: "primary"}, "Publish"))),
+      // O balão do motivo vive num portal e só aparece no hover, como em toda dica — a lede explica.
+      h(A.AccessGate, {allowed: false, mode: "disable", reason: "Only editors can publish."},
+        h(A.Button, {variant: "primary"}, "Publish")),
+      h(A.AccessGate, {allowed: false, mode: "hide", fallback: h(A.Text, {color: "muted"}, "Publish is hidden")},
+        h(A.Button, {variant: "primary"}, "Publish")),
+      h(A.AccessGate, {allowed: true}, h(A.Button, {variant: "primary"}, "Publish"))),
   },
   ConfirmDialog: {
     description: "The difference from Dialog is not how it looks — it is that a click outside cannot answer for the "
@@ -1850,13 +1913,15 @@ const errors = {email: "An account with this e-mail already exists"};
         description: "With columns={12}, each Grid.Item takes span columns of the twelve. Choose a layout for the main area and the side panel; below, every split of the twelve.",
         code: `const [split, setSplit] = useState<GridSpan>("8");
 
-<SegmentedControl label="Layout" value={split} onChange={(v) => setSplit(v as GridSpan)} items={layouts} />
+<SegmentedControl label="Layout" value={split} onValueChange={(v) => setSplit(v as GridSpan)} items={layouts} />
 <Grid columns={12}>
   <Grid.Item span={split}>Main</Grid.Item>
   <Grid.Item span={String(12 - Number(split)) as GridSpan}>Side</Grid.Item>
 </Grid>
 
 <Grid columns={12}>
+  <Grid.Item span="7">7</Grid.Item>
+  <Grid.Item span="5">5</Grid.Item>
   <Grid.Item span="8">8</Grid.Item>
   <Grid.Item span="4">4</Grid.Item>
   <Grid.Item span="9">9</Grid.Item>
@@ -2230,9 +2295,9 @@ const errors = {email: "An account with this e-mail already exists"};
       // Auditoria Codex, lote C2, grupo W7 (11/12/2026): a janela que desliza, como num app.
       {
         title: "A long conversation, loaded in parts",
-        description: "The app keeps at most 30 of 60 messages. Scroll up: hasMoreBefore puts a row on top, onReachStart loads "
+        description: "The app keeps at most 30 of 60 messages. Scroll up: hasMoreBefore puts a row on top, onStartReached loads "
           + "ten older ones and loadingBefore shows the spinner while they come — the message you were reading stays put. "
-          + "Past 30, the app drops the newest; hasMoreAfter, onReachEnd and loadingAfter bring them back at the bottom.",
+          + "Past 30, the app drops the newest; hasMoreAfter, onEndReached and loadingAfter bring them back at the bottom.",
         code: `const [range, setRange] = useState([41, 60]);
 const [loadingBefore, setLoadingBefore] = useState(false);
 const [loadingAfter, setLoadingAfter] = useState(false);
@@ -2244,10 +2309,10 @@ const [first, last] = range;
     messages={messagesBetween(first, last)}
     hasMoreBefore={first > 1}
     loadingBefore={loadingBefore}
-    onReachStart={() => loadOlder(setRange, setLoadingBefore)}
+    onStartReached={() => loadOlder(setRange, setLoadingBefore)}
     hasMoreAfter={last < 60}
     loadingAfter={loadingAfter}
-    onReachEnd={() => loadNewer(setRange, setLoadingAfter)}
+    onEndReached={() => loadNewer(setRange, setLoadingAfter)}
   />
 </div>`,
         render: () => h(ConversaLonga),
@@ -2427,12 +2492,12 @@ const [first, last] = range;
     install: 'import {EventStream} from "@aurea-uds/react";',
     code: `<EventStream events={[
   {id: "1", title: "Run started", time: "10:02", group: "Today"},
-  {id: "2", title: "Tool denied", time: "10:04", severity: "danger"},
+  {id: "2", title: "Tool denied", time: "10:04", tone: "danger"},
 ]} />`,
     render: () => h(A.EventStream, {events: [
-      {id: "1", title: "Run started", time: "10:02", group: "Today", severity: "info"},
-      {id: "2", title: "Index rebuilt", time: "10:03", severity: "success", detail: "1 204 documents"},
-      {id: "3", title: "Tool denied", time: "10:04", severity: "danger", detail: "shell, out of scope"}]}),
+      {id: "1", title: "Run started", time: "10:02", group: "Today", tone: "info"},
+      {id: "2", title: "Index rebuilt", time: "10:03", tone: "success", detail: "1 204 documents"},
+      {id: "3", title: "Tool denied", time: "10:04", tone: "danger", detail: "shell, out of scope"}]}),
     examples: [
       {
         title: "New events wait behind a button",
@@ -2688,22 +2753,22 @@ const [purge, setPurge] = useState(false);
       },
       {
         title: "The real content takes its place",
-        description: "isLoading={false} swaps the box for the children, in the same place. The same prop as the native package.",
-        code: `<Skeleton isLoading={loading} width="60%" height="0.875rem">
+        description: "loading={false} swaps the box for the children, in the same place. The same prop as the native package.",
+        code: `<Skeleton loading={loading} width="60%" height="0.875rem">
   <p>Twelve new messages since yesterday.</p>
 </Skeleton>`,
         render: () => h(EsqueletoQueCarrega),
       },
       {
         title: "Loading, with the small corner",
-        description: "radius=\"sm\" is the usual corner of a line of text; isLoading swaps the box for the real content when it arrives. Press Reload.",
+        description: "radius=\"sm\" is the usual corner of a line of text; loading swaps the box for the real content when it arrives. Press Reload.",
         code: `const [loading, setLoading] = useState(false);
 const reload = () => { setLoading(true); setTimeout(() => setLoading(false), 1500); };   // your own request
 
-<Skeleton isLoading={loading} radius="sm" width="60%">
+<Skeleton loading={loading} radius="sm" width="60%">
   <Text weight="semibold">Kate Moore</Text>
 </Skeleton>
-<Skeleton isLoading={loading} radius="sm" width="90%">
+<Skeleton loading={loading} radius="sm" width="90%">
   <Text color="muted">Product designer in Lisbon.</Text>
 </Skeleton>
 <Button size="sm" onPress={reload} disabled={loading}>Reload</Button>`,
@@ -2952,13 +3017,13 @@ const [step, setStep] = useState(0);
         title: "Path",
         description: "variant=\"path\" is a path you choose on: big numbered dots on one thick rail, the chosen one " +
           "inverted and larger, and two ends that do not click. On a narrow container, four per row and no rail.",
-        code: `<Stepper variant="path" label="Before 1.0" startContent="0.x" endContent="1.0" items={[
+        code: `<Stepper variant="path" label="Before 1.0" leading="0.x" trailing="1.0" items={[
   {label: "Finish the open requests", onPress: () => {}},
   {label: "Review every component", state: "active", onPress: () => {}},
   {label: "Run on iOS devices", onPress: () => {}},
   {label: "An independent audit", onPress: () => {}},
 ]} />`,
-        render: () => h("div", {style: {width: "100%"}}, h(A.Stepper, {variant: "path", label: "Before 1.0", startContent: "0.x", endContent: "1.0", items: [
+        render: () => h("div", {style: {width: "100%"}}, h(A.Stepper, {variant: "path", label: "Before 1.0", leading: "0.x", trailing: "1.0", items: [
           {label: "Finish the open requests", onPress: () => {}},
           {label: "Review every component", state: "active", onPress: () => {}},
           {label: "Run on iOS devices", onPress: () => {}},
@@ -2968,14 +3033,14 @@ const [step, setStep] = useState(0);
       {
         title: "Bar",
         description: "variant=\"bar\" is progress in parts: each part is the link to its step and turns green when the " +
-          "step is done. startContent names the bar; endContent counts, and is announced when it changes.",
-        code: `<Stepper variant="bar" label="Setup progress" startContent="Your setup" endContent="2 of 4 done" items={[
+          "step is done. leading names the bar; trailing counts, and is announced when it changes.",
+        code: `<Stepper variant="bar" label="Setup progress" leading="Your setup" trailing="2 of 4 done" items={[
   {label: "Install, done", state: "done", href: "#install"},
   {label: "Import the styles, done", state: "done", href: "#styles"},
   {label: "Add the provider", href: "#provider"},
   {label: "Your first component", href: "#first"},
 ]} />`,
-        render: () => h("div", {style: wide}, h(A.Stepper, {variant: "bar", label: "Setup progress", startContent: "Your setup", endContent: "2 of 4 done", items: [
+        render: () => h("div", {style: wide}, h(A.Stepper, {variant: "bar", label: "Setup progress", leading: "Your setup", trailing: "2 of 4 done", items: [
           {label: "Install, done", state: "done", href: "#install"},
           {label: "Import the styles, done", state: "done", href: "#styles"},
           {label: "Add the provider", href: "#provider"},
@@ -3231,7 +3296,7 @@ export function Playlist() {
 
 <SegmentedControl
   value={density ?? "comfortable"}
-  onChange={(v) => setDensity(v as AureaDensity)}
+  onValueChange={(v) => setDensity(v as AureaDensity)}
   items={[
     {value: "compact", label: "Compact"},
     {value: "comfortable", label: "Comfortable"},
@@ -3559,9 +3624,10 @@ const [coupon, setCoupon] = useState(false);
   },
   // 0.33.0: o segundo com `groupSize`, o tracinho do 3 + 3 da referência.
   OTPField: {
-    code: `<OTPField length={6} label="Verification code" />
+    // Quatro dígitos no primeiro: ele é também o exemplo do alto, numa caixa de 291, onde seis círculos de 40 não cabem.
+    code: `<OTPField length={4} label="Verification code" />
 <OTPField length={6} groupSize={3} label="Verification code, in two groups" />`,
-    render: () => h("div", {style: stack}, h(A.OTPField, {length: 6, label: "Verification code"}),
+    render: () => h("div", {style: stack}, h(A.OTPField, {length: 4, label: "Verification code"}),
       h(A.OTPField, {length: 6, groupSize: 3, label: "Verification code, in two groups"})),
     examples: [
       {
@@ -3650,7 +3716,7 @@ const verify = (event: FormEvent) => {
         code: `<Timeline items={[
 ${["neutral", "primary", "info", "success", "warning", "danger"].map((v) => `  {title: "tone ${v}", icon: <Icon name="info" />, tone: "${v}"},`).join("\n")}
 ]} />`,
-        render: () => h("div", {style: {width: "fit-content", maxWidth: "min(28rem, 100%)"}}, h(A.Timeline, {items: ["neutral", "primary", "info", "success", "warning", "danger"]
+        render: () => h("div", {style: {width: "fit-content", maxWidth: "min(28rem, 100%)"}}, h(A.Timeline, {items: ["neutral", "brand", "info", "success", "warning", "danger"]
           .map((v) => ({title: `tone ${v}`, icon: h(A.Icon, {name: "info"}), tone: v}))})),
       },
     ],
@@ -3826,7 +3892,7 @@ function Gerar152() {
   return h("div", {style: wide}, h(A.MessageComposer, {placeholder: "Ask something…", onSend: () => setG(true), generating: g, onStop: () => setG(false)}));
 }
 function Espera152() {
-  const [ev, setEv] = useState([{id: "1", title: "Run started", time: "10:02"}, {id: "2", title: "Index rebuilt", time: "10:03", severity: "success"}]);
+  const [ev, setEv] = useState([{id: "1", title: "Run started", time: "10:02"}, {id: "2", title: "Index rebuilt", time: "10:03", tone: "success"}]);
   const [n, setN] = useState(0);
   return h("div", {style: {...stack, ...wide}}, h(A.Button, {variant: "secondary", size: "sm", onPress: () => setN((x) => x + 1)}, "An event arrives"),
     h(A.EventStream, {label: "Waiting events", events: ev, pendingCount: n, onShowPending: () => {

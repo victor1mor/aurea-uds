@@ -52,7 +52,7 @@ export default function agentsMd(site, doc) {
         h(A.Card, {className: "g5-cartao"}, h(A.Badge, {className: "agents-quando"}, "It does not"), h("b", null, "Use this file"),
           h("p", null, "Put it at the root of the project, as AGENTS.md or the name your assistant reads.")))),
     secao("keeping-it-current", "After an upgrade", "Keeping it current",
-      aviso("warning", "warning", t0.slice(0, ponto + 1), t0.slice(ponto + 2), ...site.pedacos(manter.texto.slice(1), "k"))),
+      aviso("warning", t0.slice(0, ponto + 1), t0.slice(ponto + 2), ...site.pedacos(manter.texto.slice(1), "k"))),
     proxima({name: "Components", href: "./components.html", summary: "Every component, with its props table."}));
   const toc = [["usage", "Usage"], ["what-it-contains", "What it contains"], ["skill-or-file", "Skill or file?"], ["keeping-it-current", "Keeping it current"]]
     .map(([id, label]) => ({id, label}));

@@ -4,12 +4,12 @@ import { Animated, Linking, Platform, Pressable, View } from "react-native";
 import RNDateTimePicker, { DateTimePickerAndroid } from "@react-native-community/datetimepicker";
 import * as ImagePicker from "expo-image-picker";
 import { IconButton } from "./actions.js";
-import { canto, criarFolha, estadoAcessivel, preenchimento, fundoDeCampo, dentroDaBorda, contornoDeErro } from "./estilos.js";
+import { juntarAvisos, canto, criarFolha, estadoAcessivel, preenchimento, fundoDeCampo, dentroDaBorda, contornoDeErro } from "./estilos.js";
 import { useNaSuperficie } from "./superficie.js";
 import { useMaisContraste } from "./contraste.js";
 import { Alert } from "./feedback.js";
 import { Icon } from "./icon.js";
-import { alturaDoTamanho, respiroDoTamanho, useCampo } from "./inputs.js";
+import { alturaDoTamanho, respiroDoTamanho, PONTA_DO_ICONE, useCampo } from "./inputs.js";
 import { FotoAmpliada, Image } from "./midia.js";
 import { Text } from "./text.js";
 import { useAureaStrings, useAureaTokens } from "./theme.js";
@@ -40,7 +40,8 @@ const folha = criarFolha((t) => ({
     },
 }));
 const foraDoX = (t) => (t.size.touchControlHSm + Math.max(t.size.touchControlHSm, t.size.targetMin)) / 2;
-export function DatePicker({ value: doApp, onChange, mode = "date", minimumDate, maximumDate, disabled, size, format, placeholder, icon: iconeDado, label, style, testID, }) {
+export function DatePicker({ value: doApp, onValueChange, onChange: onChangeAntigo, mode = "date", minimumDate, maximumDate, disabled, size, format, placeholder, icon: iconeDado, label, style, testID, }) {
+    const onChange = juntarAvisos(onValueChange, onChangeAntigo);
     const icon = iconeDado ?? (mode === "time" ? undefined : "calendar");
     const value = doApp ?? undefined;
     const t = useAureaTokens();
@@ -80,14 +81,15 @@ export function DatePicker({ value: doApp, onChange, mode = "date", minimumDate,
             direcao.current.s = momento < direcao.current.t ? -1 : 1;
         direcao.current.t = momento;
     }
-    const tamDaLetra = tam === "sm" ? "xs" : tam === "lg" ? "base" : "md";
+    const tamDaLetra = tam === "sm" ? "xs" : tam === "lg" ? "lg" : "md";
     const conteudo = (_jsxs(_Fragment, { children: [value
                 ? _jsx(TextoQueTroca, { sentido: direcao.current.s, render: (x) => _jsx(Text, { size: tamDaLetra, tone: "default", numberOfLines: 1, children: x }), children: texto })
                 : _jsx(Text, { size: tamDaLetra, tone: "subtle", numberOfLines: 1, children: texto }), icon && _jsx(Icon, { name: icon, size: "sm", color: t.color.subtleForeground })] }));
     const pele = [
         s.gatilho,
         fundoDeCampo(t, naSuperficie, maisContraste),
-        { height: alturaDoTamanho(t, tam), paddingHorizontal: dentroDaBorda(t, respiroDoTamanho(t, tam)) },
+        { height: alturaDoTamanho(t, tam),
+            paddingStart: dentroDaBorda(t, respiroDoTamanho(t, tam)), paddingEnd: dentroDaBorda(t, PONTA_DO_ICONE(t)) },
         campo?.invalido && s.invalido,
         inativo && s.desabilitado,
         style,
@@ -135,7 +137,8 @@ function MiniaturaQueChega({ nova, style, children }) {
         return _jsx(View, { style: style, children: children });
     return _jsx(Animated.View, { style: [style, { opacity: v, transform: [{ scale: v.interpolate({ inputRange: [0, 1], outputRange: [0.6, 1] }) }] }], children: children });
 }
-export function PhotoInput({ value = [], onChange, max = 1, source = "camera", disabled, offerSettings = true, onPermissionDenied, exif = false, addIcon = "camera", removeIcon = "x", style, testID, }) {
+export function PhotoInput({ value = [], onValueChange, onChange: onChangeAntigo, max = 1, source = "camera", disabled, offerSettings = true, onPermissionDenied, exif = false, addIcon = "camera", removeIcon = "x", style, testID, }) {
+    const onChange = juntarAvisos(onValueChange, onChangeAntigo);
     const t = useAureaTokens();
     const s = folha(t);
     const strings = useAureaStrings();

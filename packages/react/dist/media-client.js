@@ -231,7 +231,8 @@ export function Image({ ratio, fit, alt, className, style, render, onError, fram
         return conteudo;
     return _jsx("span", { className: cx("image-frame", `image-frame-${frame}`, className), style: style, children: conteudo });
 }
-export function Gallery({ items, label, selected, onSelect, zoom, ratio = "1/1", selectionMode = "single", selectedIds, onSelectionChange, hasMore, loading, onReachEnd, minTileWidth, className, style, ...props }) {
+export function Gallery({ items, label, selectedId, selected: selectedAntigo, onSelect, zoom, ratio = "1/1", selectionMode = "single", selectedIds, onSelectionChange, hasMore, loading, onEndReached, onReachEnd, minTileWidth, className, style, ...props }) {
+    const selected = selectedId === undefined ? selectedAntigo : selectedId ?? undefined;
     const s = useAureaStrings();
     const [ampliado, setAmpliado] = React.useState(null);
     const multipla = selectionMode === "multiple";
@@ -240,8 +241,9 @@ export function Gallery({ items, label, selected, onSelect, zoom, ratio = "1/1",
     const escolhidos = new Set(selectedIds);
     const alternar = (id) => onSelectionChange?.(escolhidos.has(id) ? (selectedIds ?? []).filter(x => x !== id) : [...(selectedIds ?? []), id]);
     const fimRef = React.useRef(null);
-    const avisar = React.useRef(onReachEnd);
-    avisar.current = onReachEnd;
+    const noFim = () => { onEndReached?.(); onReachEnd?.(); };
+    const avisar = React.useRef(noFim);
+    avisar.current = noFim;
     React.useEffect(() => {
         const fim = fimRef.current;
         if (!fim || !hasMore || loading || typeof IntersectionObserver === "undefined")

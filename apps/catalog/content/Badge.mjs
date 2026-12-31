@@ -29,10 +29,8 @@ export default {
     + "mark that qualifies what is next to it.",
   install: 'import {Badge} from "@aurea-uds/react";',
   features: [
-    "Three emphases — `soft` (the tinted pill), `outline`, and `solid`. All 36 combinations of "
-    + "variant × emphasis × theme were measured for contrast; the lowest is 5.6:1.",
-    "Three sizes. `md` is the historical one and did not move, so nothing that already used Badge "
-    + "changed by a pixel.",
+    "Four emphases: `soft` (the tinted pill, the default), `outline`, `solid` and `flat`.",
+    "Four sizes: `xs`, `sm`, `md` (the default) and `lg`.",
     "Accessories: a status `dot`, a round `image`, and `leading`/`trailing` nodes.",
     "Numbers: `count` with `max` (over it, `99+`) and `showZero` — zero hides itself, because an "
     + "empty inbox does not deserve a mark. `formatBadgeCount` is exported so your accessible name "
@@ -46,7 +44,7 @@ export default {
   examples: [
     {
       title: "Tones and emphasis",
-      description: "The variant says which tone; the emphasis says how loud. `soft` is the default "
+      description: "The tone says which color; the emphasis says how loud. `soft` is the default "
         + "and is what every existing use already gets.",
       code: `<Badge tone="success">Ready</Badge>
 <Badge tone="success" emphasis="outline">Ready</Badge>
@@ -54,16 +52,16 @@ export default {
       render: () => h("div", {style: row},
         ...["soft", "outline", "solid"].map(e =>
           h(Badge, {key: e, tone: "success", emphasis: e === "soft" ? undefined : e}, "Ready")),
-        ...["danger", "warning", "info", "primary"].map(v =>
+        ...["danger", "warning", "info", "brand"].map(v =>
           h(Badge, {key: v, tone: v, emphasis: "solid"}, v))),
     },
     {
       title: "Flat",
       description: "The soft tone without the line around it — the release badge at the top of this site.",
-      code: `<Badge tone="primary" emphasis="flat" leading={<Icon name="rocket" />}>What's new</Badge>
+      code: `<Badge tone="brand" emphasis="flat" leading={<Icon name="rocket" />}>What's new</Badge>
 <Badge tone="success" emphasis="flat">Ready</Badge>`,
       render: () => h("div", {style: row},
-        h(Badge, {tone: "primary", emphasis: "flat", leading: h(Icon, {name: "rocket"})}, "What's new"),
+        h(Badge, {tone: "brand", emphasis: "flat", leading: h(Icon, {name: "rocket"})}, "What's new"),
         h(Badge, {tone: "success", emphasis: "flat"}, "Ready")),
     },
     {
@@ -121,9 +119,9 @@ export default {
 </Badge>`,
       render: () => h("div", {style: row},
         h(Badge, {anchor: "bottom-end", anchorShape: "circle", dot: true, emphasis: "solid",
-          tone: "success"}, h(Avatar, {name: "Ana Prado"})),
+          tone: "success"}, h(Avatar, {alt: "Ana Prado", fallback: "AP"})),
         h(Badge, {anchor: "top-end", anchorShape: "circle", count: 3, emphasis: "solid",
-          tone: "danger"}, h(Avatar, {name: "Beto Lima"})),
+          tone: "danger"}, h(Avatar, {alt: "Beto Lima", fallback: "BL"})),
         h(Badge, {anchor: "top-end", count: 3, emphasis: "solid", tone: "danger"},
           sino("Messages, 3 unread"))),
     },
@@ -138,7 +136,7 @@ export default {
       descricao: "`xs` is 16 high and borderless: the counter that rides on an icon, the one BottomNav asks for. "
         + "`md` is the default.",
       Comp: Badge, nome: "Badge", prop: "size", valores: ["xs", "sm", "md", "lg"],
-      base: {tone: "primary", emphasis: "solid"},
+      base: {tone: "brand", emphasis: "solid"},
       filho: (v) => ({xs: "3", sm: "Small", md: "Medium", lg: "Large"})[v],
     }),
     {
@@ -168,7 +166,7 @@ export default {
       title: "ring — a finish",
       description: "A finish the app chooses: the tone at 30% around a badge that is not solid, inside the edge, so the "
         + "size never changes. data-ring=\"true\" on a container turns it on for every badge inside, and ring={false} takes one out.",
-      code: `<Badge tone="primary" ring>Brand</Badge>
+      code: `<Badge tone="brand" ring>Brand</Badge>
 <Badge tone="success" ring>Paid</Badge>
 <Badge tone="danger" ring>Overdue</Badge>
 <Badge tone="info" emphasis="outline" ring>New</Badge>
@@ -180,7 +178,7 @@ export default {
       // As duas filas no meio da caixa, como os outros exemplos (a reauditoria de 14/12/2026: encostadas à esquerda).
       render: () => h(Stack, {align: "center"},
         h("div", {style: {display: "flex", flexWrap: "wrap", gap: "var(--space-2)"}},
-          h(Badge, {tone: "primary", ring: true}, "Brand"), h(Badge, {tone: "success", ring: true}, "Paid"),
+          h(Badge, {tone: "brand", ring: true}, "Brand"), h(Badge, {tone: "success", ring: true}, "Paid"),
           h(Badge, {tone: "danger", ring: true}, "Overdue"), h(Badge, {tone: "info", emphasis: "outline", ring: true}, "New")),
         h("div", {style: {display: "flex", flexWrap: "wrap", gap: "var(--space-2)"}, "data-ring": "true"},
           h(Badge, {tone: "warning"}, "Review"), h(Badge, {tone: "warning", ring: false}, "Without ring"))),

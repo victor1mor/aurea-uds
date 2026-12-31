@@ -34,6 +34,7 @@
       "justify"
     ],
     "tone": [
+      "brand",
       "danger",
       "default",
       "info",
@@ -107,7 +108,7 @@
       "name": "tone",
       "type": "\"default\" | \"muted\" | \"subtle\" | \"primary\" | \"link\" | \"danger\" | \"success\" | \"warning\" | \"info\"",
       "default": "—",
-      "description": "The text color, with the names of the native Text. The native Paragraph takes color instead (default or muted). link is for a real link only: the text color with the yellow highlighter behind it on the light theme, the yellow underlined on the dark one — both say \"tap here\". For emphasis that is not a link, use primary: the text color on the light theme, where the yellow is never text, and the yellow on the dark one, with nothing under it. The state colors are the -400 pair. It wins over color when both are given."
+      "description": "The text color, with the names of the native Text. The native Paragraph takes color instead (default or muted). link is for a real link only: the text color with the yellow highlighter behind it on the light theme, the yellow underlined on the dark one — both say \"tap here\". For emphasis that is not a link, use primary: the text color on the light theme, where the yellow is never text, and the yellow on the dark one, with nothing under it. The state colors are the -400 pair. It wins over color when both are given. `brand` is the name of the yellow, as in `Button`; `primary` still works, as an alias."
     },
     {
       "name": "weight",

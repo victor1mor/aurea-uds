@@ -2,7 +2,8 @@ export const AUREA_UNIVERSAL_STATES = [
     "waiting_user", "waiting_approval", "waiting_dependency",
     "offline", "stale", "partial", "degraded",
 ];
-export const gravidadeDoEstado = (estado) => estado.startsWith("waiting_") ? "info" : "warning";
+export const stateSeverity = (estado) => estado.startsWith("waiting_") ? "info" : "warning";
+export const gravidadeDoEstado = stateSeverity;
 export const defaultStrings = {
     loading: "Loading",
     dataError: "This could not be loaded.",

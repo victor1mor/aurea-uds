@@ -42,7 +42,7 @@ const texto = (conteudo: string) => {
 // Também as caixas animadas: desde a 0.103.0 (o lote 139) o ponto do rádio é um `Animated.View`, que entra com a mola firme.
 const views = () => [...__instancias("View"), ...__instancias("Animated.View")].map((p) => plano(p.style));
 // Lote 126: a borda transparente não empurra — o que conta é onde o conteúdo começa, o recheio MAIS a borda.
-const ate = (e: Estilo, lado: "Horizontal" | "Vertical") => Number(e[`padding${lado}`]) + Number(e.borderWidth ?? 0);
+const ate = (e: Estilo, lado: "Horizontal" | "Vertical" | "Start" | "End") => Number(e[`padding${lado}`]) + Number(e.borderWidth ?? 0);
 
 // ─────────────────────────────────────────────────────────────────────────────────────────────
 describe("o campo de texto: 48 de altura, 12 dos lados, letra 16 regular", () => {
@@ -84,10 +84,10 @@ describe("o campo de texto: 48 de altura, 12 dos lados, letra 16 regular", () =>
     montar(<NumberField testID="nf" value={1} size="display" />);
     expect(porId("TextInput", "nf-campo").height).toBe(t.size.touchControlHLg + t.size.space2);
   });
-  it("DatePicker: o gatilho é campo — 48 e 12 dos lados (era 36 e 13)", () => {
+  it("DatePicker: o gatilho é campo — 48, o texto a 12 e o ícone da ponta a 16 (item 71)", () => {
     montar(<DatePicker testID="dp" />);
     const e = porId("Pressable", "dp");
-    expect([e.height, ate(e, "Horizontal")]).toEqual([48, t.size.space3]);
+    expect([e.height, ate(e, "Start"), ate(e, "End")]).toEqual([48, t.size.space3, t.size.space4]);
   });
 });
 
@@ -172,10 +172,10 @@ const opcoes = () => __instancias("Pressable").filter((p) => p.accessibilityRole
 const indicadores = () => views().filter((e) => e.width === t.size.iconMd && e.height === t.size.iconMd);
 
 describe("Select: o gatilho e a opção da referência", () => {
-  it("gatilho: 48 de altura (era 36), 16 dos lados (era 13), 12 entre o valor e a seta (era nada)", () => {
+  it("gatilho: 48 de altura (era 36), o texto a 12 como no Input e a seta a 16 (item 71), 12 entre o valor e a seta", () => {
     montar(<Select testID="s" items={ITENS} value="a" />);
     const e = porId("Pressable", "s");
-    expect([e.height, ate(e, "Horizontal"), e.gap]).toEqual([48, t.size.space4, t.size.space3]);
+    expect([e.height, ate(e, "Start"), ate(e, "End"), e.gap]).toEqual([48, t.size.space3, t.size.space4, t.size.space3]);
     expect(texto("Alfa").fontSize).toBe(16);
   });
   it("opção: 12 em cima e embaixo, o texto a 16 da borda, 8 de vão, 48 de toque (era controlHLg 40 e 16 dos lados)", () => {
@@ -203,10 +203,10 @@ describe("Combobox: o gatilho e a folha iguais aos do Select", () => {
   // A moldura do gatilho: a caixa de borda em linha, com altura — a da folha é a que tem `margin`.
   const caixa = () => views().find((e) => e.flexDirection === "row" && e.borderWidth === t.size.borderWidth
     && typeof e.height === "number" && e.margin == null)!;
-  it("gatilho: 48 (era 36), 16 dos lados (era 13), 12 entre o texto e as ações (era nada)", () => {
+  it("gatilho: 48 (era 36), o texto a 12 e a seta a 16 (item 71), 12 entre o texto e as ações", () => {
     montar(<Combobox items={ITENS} value={ITENS[0]} />);
     const e = caixa();
-    expect([e.height, ate(e, "Horizontal"), e.gap]).toEqual([48, t.size.space4, t.size.space3]);
+    expect([e.height, ate(e, "Start"), ate(e, "End"), e.gap]).toEqual([48, t.size.space3, t.size.space4, t.size.space3]);
   });
   it("o campo de busca da folha também tem 48 (era 36)", () => {
     montar(<Combobox items={ITENS} />);

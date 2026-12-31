@@ -2,6 +2,14 @@
 
 Every update to Aurea: what is new, what changed, what was fixed and what may break.
 
+## v0.121.0
+
+December 31, 2026
+
+One name for each idea ahead of 1.0, tables that fit their box, status badges you can see on light, 44-pixel touch targets, and a site that opens in your system theme.
+
+[Read full release notes →](https://aureauds.dev/release-v0-121-0.md)
+
 ## v0.120.0
 
 December 30, 2026

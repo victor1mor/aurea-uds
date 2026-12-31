@@ -34,7 +34,6 @@ describe("a fonte dos tokens: a proposta, e a ember congelada", () => {
     expect(L["primary-mark"].$value).toBe("{brand-yellow-ink}");
     expect(hexDe(L["control-thumb"])).toBe("#ffffff");
     expect(hexDe(L["input-strong"])).toBe("#8d8d91");
-    expect(hexDe(L["warning-500"])).toBe("#d07612");
   });
   it("no escuro, sem faixa; o contorno do aumentar contraste é #646467", () => {
     const D = fonte.theme.dark;
@@ -42,7 +41,7 @@ describe("a fonte dos tokens: a proposta, e a ember congelada", () => {
     expect(hexDe(D["input-strong"])).toBe("#646467");
     expect(D["primary-mark"].$value).toBe("{brand-yellow-ink}");
   });
-  it("a Ember guarda a tinta, a letra do aviso, a bolinha e a célula de hoje", () => {
+  it("a Ember guarda a tinta, a letra do aviso e a bolinha de hoje", () => {
     for (const tema of ["light", "dark"] as const) {
       const L = fonte.brand.ember[tema];
       expect(hexDe(L["brand-yellow-ink"]), tema).toBe("#242424");
@@ -52,7 +51,6 @@ describe("a fonte dos tokens: a proposta, e a ember congelada", () => {
       if (tema === "light") expect(L["control-thumb"].$value, tema).toBe("{primary-mark}");
       else expect(L["control-thumb"].$value, tema).toEqual({colorSpace: "oklch", components: [1, 0, 0]});
     }
-    expect(fonte.brand.ember.light["warning-500"].$value).toEqual(fonte.base["warning-500"].$value);
   });
 });
 

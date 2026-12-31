@@ -21,7 +21,7 @@ export function HomePage({plans, subscribe}) {
   return (
     <>
       <section>
-        <Badge tone="primary">New</Badge>
+        <Badge tone="brand">New</Badge>
         <Heading level={1}>Ship the interface, not the argument about it.</Heading>
         <Text tone="muted">One system, two themes, three densities.</Text>
         <Button variant="primary" trailingIcon="arrow-right" href="/start">Get started</Button>
@@ -29,11 +29,11 @@ export function HomePage({plans, subscribe}) {
       </section>
 
       <section>
-        <SegmentedControl label="Billing" value={period} onChange={setPeriod}
+        <SegmentedControl label="Billing" value={period} onValueChange={setPeriod}
           items={[{value: "monthly", label: "Monthly"}, {value: "yearly", label: "Yearly · 2 months free"}]} />
         {plans.map(p => (
           <Card key={p.name}>
-            <strong>{p.name}</strong> {p.recommended && <Badge tone="primary">Popular</Badge>}
+            <strong>{p.name}</strong> {p.recommended && <Badge tone="brand">Popular</Badge>}
             <Text type="h3" numeric>{period === "monthly" ? p.monthly : p.yearly}</Text>
             <Button variant={p.recommended ? "primary" : "secondary"} href="/start">Start trial</Button>
           </Card>
@@ -41,7 +41,7 @@ export function HomePage({plans, subscribe}) {
       </section>
 
       <section>
-        {done ? <Alert variant="success" title="You are on the list">We will write once a month.</Alert> : (
+        {done ? <Alert tone="success" title="You are on the list">We will write once a month.</Alert> : (
           <>
             <Field label="Email" error={error}>
               <Input type="email" value={email} onChange={e => setEmail(e.target.value)} aria-invalid={error ? "true" : undefined} />

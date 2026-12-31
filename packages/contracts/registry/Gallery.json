@@ -67,10 +67,16 @@
       "description": "The pictures, as data — the same idiom as Timeline, DataList and Stepper. Each tile renders an <Image>, so the reserved box and the broken-source fallback come with it. `kind: \"video\"` puts the house Badge on the photo, with `duration` (seconds) as m:ss — the media player's format — and \"Video\" for screen readers. Without `kind`, it is a photo, as before."
     },
     {
-      "name": "selected",
+      "name": "selectedId",
       "type": "string",
       "default": "—",
       "description": "The id of the chosen item. The gallery keeps no selection of its own: in the MediaLibrary archetype the library, the detail panel and the player share ONE constant, and three parallel strings that happen to agree today is the I1 finding waiting for the first rename."
+    },
+    {
+      "name": "selected",
+      "type": "string",
+      "default": "—",
+      "description": "Deprecated: use `selectedId`. Still works, as an alias; with both, `selectedId` wins."
     },
     {
       "name": "onSelect",
@@ -109,10 +115,16 @@
       "description": "A part is on its way: the row shows the Spinner, the list is aria-busy, and onReachEnd is not called again until it ends."
     },
     {
-      "name": "onReachEnd",
+      "name": "onEndReached",
       "type": "() => void",
       "default": "—",
       "description": "Called when the end row is on screen and nothing is loading. If the new part does not fill the screen, it is called again."
+    },
+    {
+      "name": "onReachEnd",
+      "type": "() => void",
+      "default": "—",
+      "description": "Deprecated: use `onEndReached`. Still works, as an alias; with both, both run."
     },
     {
       "name": "zoom",

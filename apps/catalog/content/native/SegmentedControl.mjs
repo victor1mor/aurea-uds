@@ -16,7 +16,7 @@ const centro = {...larga, justifyItems: "center"};
 
 function Segmentos({inicial = "week", items = PERIODOS, label = "Period", ...props}) {
   const [valor, setValor] = useState(inicial);
-  return h(SegmentedControl, {items, value: valor, onChange: setValor, label, ...props});
+  return h(SegmentedControl, {items, value: valor, onValueChange: setValor, label, ...props});
 }
 
 const TIPOS = ["Design", "Research", "Writing", "Sales", "Support", "Finance"].map((n) => ({value: n.toLowerCase(), label: n}));
@@ -35,50 +35,50 @@ export default {
   examples: [
     {
       title: "Usage",
-      code: `${ITENS_CODIGO}\n\n<SegmentedControl label="Period" items={periods} value={period} onChange={setPeriod} />`,
+      code: `${ITENS_CODIGO}\n\n<SegmentedControl label="Period" items={periods} value={period} onValueChange={setPeriod} />`,
       render: () => h("div", null, h(Segmentos)),
     },
     {
       title: "A segment you cannot choose",
       description: "disabled on an item dims only that segment; it takes no touch, and the screen reader hears it as unavailable. disabled on the control still dims all of them.",
-      code: `<SegmentedControl label="Period" value={period} onChange={setPeriod}\n  items={[...periods, {value: "year", label: "Year", disabled: true}]} />`,
+      code: `<SegmentedControl label="Period" value={period} onValueChange={setPeriod}\n  items={[...periods, {value: "year", label: "Year", disabled: true}]} />`,
       render: () => h("div", null, h(Segmentos, {label: "Period with an unavailable segment", items: [...PERIODOS, {value: "year", label: "Year", disabled: true}]})),
     },
     cada({titulo: "Justify", descricao: "Where the control sits when it fits in the row.",
       valores: ["start", "center", "end"], estilo: larga,
-      codigo: v => `<SegmentedControl justify="${v}" label="Period" items={periods} value={period} onChange={setPeriod} />`,
+      codigo: v => `<SegmentedControl justify="${v}" label="Period" items={periods} value={period} onValueChange={setPeriod} />`,
       peca: v => h(Segmentos, {justify: v, label: `Period, ${v}`})}),
     cada({titulo: "Sizes", descricao: "The height steps, the same as on the web.",
       valores: ["sm", "md", "lg", "xl", "2xl"], estilo: centro,
-      codigo: v => `<SegmentedControl size="${v}" label="Period" items={periods} value={period} onChange={setPeriod} />`,
+      codigo: v => `<SegmentedControl size="${v}" label="Period" items={periods} value={period} onValueChange={setPeriod} />`,
       peca: v => h(Segmentos, {size: v, label: `Period, ${v}`})}),
     cada({titulo: "Orientation", descricao: "vertical stands the control up.",
       valores: ["horizontal", "vertical"], estilo: larga,
-      codigo: v => `<SegmentedControl orientation="${v}" label="Period" items={periods} value={period} onChange={setPeriod} />`,
+      codigo: v => `<SegmentedControl orientation="${v}" label="Period" items={periods} value={period} onValueChange={setPeriod} />`,
       peca: v => h(Segmentos, {orientation: v, label: `Period, ${v}`})}),
     {
       title: "Wrapping",
       description: "wrap breaks the track onto more lines instead of scrolling.",
-      code: `<SegmentedControl wrap label="Service" items={services} value={service} onChange={setService} />`,
+      code: `<SegmentedControl wrap label="Service" items={services} value={service} onValueChange={setService} />`,
       render: () => h("div", {style: {width: "min(18rem, 100%)"}}, h(Segmentos, {wrap: true, items: TIPOS, inicial: "design", label: "Team, wrapping"})),
     },
     {
       title: "Full width",
       description: "fullWidth fills the row; each segment grows from its own label and never shrinks below it.",
-      code: `<SegmentedControl fullWidth label="Period" items={periods} value={period} onChange={setPeriod} />`,
+      code: `<SegmentedControl fullWidth label="Period" items={periods} value={period} onValueChange={setPeriod} />`,
       render: () => h("div", {style: {width: "min(28rem, 100%)"}}, h(Segmentos, {fullWidth: true})),
     },
     {
       title: "More than fits",
       description: "When the options do not fit, the row scrolls sideways and the cut option is the sign that there is more; no label is squeezed.",
-      code: `<SegmentedControl label="Service" items={services} value={service} onChange={setService} />`,
+      code: `<SegmentedControl label="Service" items={services} value={service} onValueChange={setService} />`,
       render: () => h("div", {style: {width: "min(18rem, 100%)"}}, h(Segmentos, {items: TIPOS, inicial: "design", label: "Team"})),
     },
     {
       title: "A badge, and a price that rolls",
       description: "badge, selectedBadge and rollingBadge, the same as on the web: the badge takes the success tone when its "
         + "option is selected, and with rollingBadge its digits roll to the new price.",
-      code: `<SegmentedControl label="Price" value={plan} onChange={setPlan} items={[
+      code: `<SegmentedControl label="Price" value={plan} onValueChange={setPlan} items={[
   {value: "monthly", label: "Monthly", badge: "$59/mo"},
   {value: "yearly", label: "Yearly", badge: "$708/yr", selectedBadge: "$564/yr", rollingBadge: true},
 ]} />`,
@@ -92,7 +92,7 @@ export default {
     },
     cada({titulo: "The color of the selected segment", descricao: "selectedStyle, the same seven as on the web.",
       valores: ["current", "neutral", "contrast", "brand", "ring", "dot", "emphasis"], estilo: centro,
-      codigo: v => `<SegmentedControl selectedStyle="${v}" label="Period" items={periods} value={period} onChange={setPeriod} />`,
+      codigo: v => `<SegmentedControl selectedStyle="${v}" label="Period" items={periods} value={period} onValueChange={setPeriod} />`,
       peca: v => h(Segmentos, {selectedStyle: v, label: `Period, ${v}`})}),
   ],
 };

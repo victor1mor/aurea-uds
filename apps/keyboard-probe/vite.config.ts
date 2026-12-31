@@ -38,5 +38,6 @@ export default defineConfig({
     opcoes: "opcoes.html",
     ocupado: "ocupado.html",
     combobox: "combobox.html",
-    "pecas-leva7": "pecas-leva7.html"}}},
+    "pecas-leva7": "pecas-leva7.html",
+    "leva8-g": "leva8-g.html"}}},
 });

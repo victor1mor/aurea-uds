@@ -23,7 +23,7 @@ export function MeterApp({online, save}) {
       {tab === "new" && (
         <>
           <Heading level={1}>New reading</Heading>
-          {!online && <Banner variant="warning" title="Offline">Saved on this phone, queued to send.</Banner>}
+          {!online && <Banner tone="warning" title="Offline">Saved on this phone, queued to send.</Banner>}
           <NumberField label="Meter reading (m³)" value={value} onValueChange={setValue} step={0.1} min={0} />
           <Button variant="primary" fullWidth disabled={value === null} onPress={() => value !== null && (online ? save(value) : setQueue(q => [...q, value]))}>Save reading</Button>
         </>

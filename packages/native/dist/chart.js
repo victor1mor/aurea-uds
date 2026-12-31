@@ -27,6 +27,14 @@ const folha = criarFolha((t) => ({
     vazio: { height: ALTURA, alignItems: "center", justifyContent: "center" },
 }));
 const ORDEM = ["chart2", "chart4", "chart1", "chart5", "chart3"];
+function barra(x, y, largura, altura, paraBaixo) {
+    const r = Math.min(4, largura / 2, altura);
+    const [base, ponta] = paraBaixo ? [y, y + altura] : [y + altura, y];
+    const antes = paraBaixo ? ponta - r : ponta + r;
+    const sentido = paraBaixo ? 0 : 1;
+    return `M${x} ${base}V${antes}A${r} ${r} 0 0 ${sentido} ${x + r} ${ponta}H${x + largura - r}`
+        + `A${r} ${r} 0 0 ${sentido} ${x + largura} ${antes}V${base}Z`;
+}
 function regua(valores, marcas) {
     const cru = valores.filter((v) => Number.isFinite(v));
     if (cru.length === 0)
@@ -131,8 +139,7 @@ export function Chart({ labels, series, label, mark = "line", height = ALTURA, y
                                         const larguraBarra = Math.max(1, (faixa * 0.7) / barras - 2);
                                         return (_jsx(G, { children: serie.data.map((dado, i) => {
                                                 const v = vivo.nascendo ? (dado == null ? null : dado * cascata(vivo.f, i, labels.length, t.spring.springSmooth)) : vivo.valor(n, i);
-                                                return v == null ? null : (_jsx(Rect, { x: x(i) - (faixa * 0.7) / 2 + ordem * (larguraBarra + 2), y: Math.min(y(v), y(0)), width: larguraBarra, height: Math.max(1, Math.abs(y(v) - y(0))), 
-                                                    rx: 4, fill: cor }, i));
+                                                return v == null ? null : (_jsx(Path, { d: barra(x(i) - (faixa * 0.7) / 2 + ordem * (larguraBarra + 2), Math.min(y(v), y(0)), larguraBarra, Math.max(1, Math.abs(y(v) - y(0))), v < 0), fill: cor }, i));
                                             }) }, n));
                                     }
                                     return (_jsxs(G, { clipPath: vivo.nascendo ? `url(#${idDoRecorte})` : undefined, children: [marca === "area" ? (_jsx(Path, { d: caminho(n, true), fill: cor, fillOpacity: 0.15 })) : null, _jsx(Path, { d: caminho(n, false), stroke: cor, strokeWidth: 2, fill: "none", strokeLinecap: "round", strokeLinejoin: "round" }), endDot ? (() => {

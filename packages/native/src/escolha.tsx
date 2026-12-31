@@ -59,12 +59,13 @@ const folha = criarFolha((t: AureaTokens) => ({
             boxShadow: [...t.shadowLayers.shadowSm]},
 
   // ── OTPField ────────────────────────────────────────────────────────────────────────────────
-  // A referência: casas de 44 × 48 com 8 entre elas. A altura é a do campo (`touchControlHMd`, a
-  // escala de 48 do `Input`); a pele é a do `Input` — borda, fundo e a cápsula.
-  codigo: {alignSelf: "flex-start"},
+  // A casa é um círculo do tamanho da altura do campo (`touchControlHMd`, a escala de 48 do `Input`), com 8 entre
+  // elas, como na web. Quando a fila não cabe (6 casas numa tela de 320), cada uma encolhe e continua redonda: a
+  // altura sai da largura, por isso não é escrita. A pele é a do `Input` — borda, fundo e a cápsula.
+  codigo: {alignSelf: "flex-start", maxWidth: "100%"},
   casas: {flexDirection: "row", alignItems: "center", gap: t.size.space2},
   casa: {
-    width: t.size.space10 + t.size.space1, height: t.size.touchControlHMd,
+    width: t.size.touchControlHMd, aspectRatio: 1, flexShrink: 1, minWidth: 0,
     alignItems: "center", justifyContent: "center",
     borderWidth: t.size.borderWidth, borderColor: "transparent",
     ...canto(t.size.radiusControl),
@@ -827,6 +828,9 @@ export interface TagGroupProps {
   label: React.ReactNode;
   labelHidden?: boolean;
   description?: React.ReactNode;
+  /** A frase de erro. O mesmo nome do `Field`, e o da web. */
+  error?: React.ReactNode;
+  /** @deprecated Use `error`. Continua valendo; com os dois, vale o `error`. */
   errorMessage?: React.ReactNode;
   items: readonly AureaTagItem[];
   selectionMode?: AureaTagGroupSelectionMode;
@@ -940,9 +944,10 @@ function VistoDaEtiqueta({ligado, cor, icons}: {ligado: boolean; cor: string; ic
 }
 
 export function TagGroup({
-  label, labelHidden, description, errorMessage, items, selectionMode = "none", selectedKeys,
+  label, labelHidden, description, error, errorMessage: errorMessageAntigo, items, selectionMode = "none", selectedKeys,
   defaultSelectedKeys, onSelectionChange, onRemove, size = "md", variant = "default", icons, style, testID,
 }: TagGroupProps) {
+  const errorMessage = error ?? errorMessageAntigo;
   const t = useAureaTokens();
   useRegraDoAltoContraste();
   const s = folha(t);

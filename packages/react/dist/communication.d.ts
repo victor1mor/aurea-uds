@@ -62,8 +62,12 @@ export interface MessageListProps {
     /** Newer messages are on their way: the bottom row shows the Spinner. */
     loadingAfter?: boolean;
     /** Load older messages. When they arrive on top, the message that was at the top of the screen stays exactly where it was. Turns the window on. */
-    onReachStart?: () => void;
+    onStartReached?: () => void;
     /** Bring newer messages back. Turns the window on. */
+    onEndReached?: () => void;
+    /** @deprecated use `onStartReached`. Still works, as an alias; with both, both run. */
+    onReachStart?: () => void;
+    /** @deprecated use `onEndReached`. Still works, as an alias; with both, both run. */
     onReachEnd?: () => void;
     /** Called when a photo or video of an album is clicked, instead of the built-in zoom — for a player, or the app's own viewer. */
     onOpenAttachment?: (message: ChatMessage, attachment: MessageAttachment) => void;
@@ -71,7 +75,7 @@ export interface MessageListProps {
     onReact?: (message: ChatMessage, reaction: ChatReaction) => void;
 }
 /** Scrolling list of conversation messages. */
-export declare function MessageList({ messages, label, className, hasMoreBefore, hasMoreAfter, loadingBefore, loadingAfter, onReachStart, onReachEnd, onOpenAttachment, onReact }: MessageListProps): React.JSX.Element;
+export declare function MessageList({ messages, label, className, hasMoreBefore, hasMoreAfter, loadingBefore, loadingAfter, onStartReached, onEndReached, onReachStart, onReachEnd, onOpenAttachment, onReact }: MessageListProps): React.JSX.Element;
 export interface ComposerReply {
     id: string;
     author?: ReactNode;

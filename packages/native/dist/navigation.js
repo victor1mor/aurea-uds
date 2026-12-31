@@ -4,7 +4,7 @@ import { Animated, Easing, Pressable, View, useWindowDimensions, } from "react-n
 import { SafeAreaInsetsContext, initialWindowMetrics } from "react-native-safe-area-context";
 import { useAnotarBottomNav } from "./barranav.js";
 import { Avatar, Badge, coresDaCategoria } from "./display.js";
-import { canto, comOpacidade, criarFolha, estadoAcessivel, fioDoEscolhido, misturaOpaca, aroDoEstilo, fundoDaPele, marcaDoEstilo, peleDoAtual, preenchimento, dentroDaBorda } from "./estilos.js";
+import { juntarAvisos, canto, comOpacidade, criarFolha, estadoAcessivel, fioDoEscolhido, misturaOpaca, aroDoEstilo, fundoDaPele, marcaDoEstilo, peleDoAtual, preenchimento, dentroDaBorda } from "./estilos.js";
 import { marcaHC, useRegraDoAltoContraste } from "./altocontraste.js";
 import { NaSuperficie } from "./superficie.js";
 import { Icon } from "./icon.js";
@@ -374,7 +374,8 @@ function useEtapasVivas(estados) {
     }, [chave]);
     return vidas.current;
 }
-export function Stepper({ items, label, variant = "default", orientation = "horizontal", startContent, endContent, doneIcon = "check", errorIcon = "x-circle", style, children, ...rest }) {
+export function Stepper({ items, label, variant = "default", orientation = "horizontal", leading, trailing, startContent: inicioAntigo, endContent: fimAntigo, doneIcon = "check", errorIcon = "x-circle", style, children, ...rest }) {
+    const startContent = leading ?? inicioAntigo, endContent = trailing ?? fimAntigo;
     const t = useAureaTokens();
     const s = folha(t);
     const strings = useAureaStrings();
@@ -515,7 +516,8 @@ export function Stepper({ items, label, variant = "default", orientation = "hori
         return trilha;
     return (_jsxs(View, { style: style, ...rest, children: [trilha, _jsx(QuadroDaEtapa, { atual: items.findIndex((it) => it.state === "active"), rtl: rtl, children: children })] }));
 }
-export function Tabs({ tabs, value, onChange, label, justify, variant = "primary", panel = "card", style, ...rest }) {
+export function Tabs({ tabs, value, onValueChange, onChange: onChangeAntigo, label, justify, variant = "primary", panel = "card", style, ...rest }) {
+    const onChange = juntarAvisos(onValueChange, onChangeAntigo);
     const t = useAureaTokens();
     useRegraDoAltoContraste();
     const s = folha(t);

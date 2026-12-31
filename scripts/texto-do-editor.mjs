@@ -22,6 +22,8 @@ const PORTUGUES = /[ãõáéíóúâêôçÃÕÁÉÍÓÚÂÊÔÇ]\p{L}|\p{L}[ã�
 const LITERAL = /"(?:[^"\\\n]|\\.)*"|'(?:[^'\\\n]|\\.)*'|`(?:[^`\\]|\\.)*`/g;
 
 const frase = (texto) => `/** ${String(texto).replace(/\s+/g, " ").replace(/\*\//g, "* /").trim()} */`;
+// A prop de nome antigo diz na ficha "Deprecated: use …"; no editor ela sai com a marca `@deprecated` (item 84).
+const fraseDaProp = (texto) => frase(String(texto).replace(/^Deprecated: /, "@deprecated "));
 const escapar = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
 /** As fichas que têm fonte neste pacote: nome exportado → {resumo, props}. */
@@ -53,7 +55,7 @@ function fimDoTrecho(linhas, i) {
 }
 
 /** O resumo acima da declaração, e a descrição de cada prop dentro dela (ou dentro de `<Nome>Props`). */
-function documentar(conteudo, mapa) {
+function documentar(conteudo, mapa, pacote) {
   const linhas = conteudo.split("\n");
   const antes = new Map(); // número da linha → texto a pôr acima dela
   const acha = (re) => linhas.findIndex((l) => re.test(l));
@@ -65,7 +67,18 @@ function documentar(conteudo, mapa) {
     for (const inicio of [decl, doTipo].filter((i) => i >= 0)) {
       for (let k = inicio + 1, fim = fimDoTrecho(linhas, inicio); k < fim; k++) {
         const prop = /^ {4}(?:readonly )?(["']?)([\w-]+)\1\??[:(<]/.exec(linhas[k])?.[2];
-        if (prop && props.has(prop)) antes.set(k, "    " + frase(props.get(prop)));
+        if (prop && props.has(prop)) antes.set(k, "    " + fraseDaProp(props.get(prop)));
+      }
+    }
+  }
+  // O campo de um ITEM (`StreamEvent.severity`) não é prop de peça, e a ficha não chega nele: o texto vem do json.
+  for (const [tipo, campos] of Object.entries(textos.campos?.[pacote] ?? {})) {
+    const inicio = acha(new RegExp(`^export (declare )?(interface|type) ${escapar(tipo)}\\b`));
+    if (inicio < 0) continue;
+    for (let k = inicio, fim = fimDoTrecho(linhas, inicio); k < fim; k++) {
+      for (const [campo, texto] of Object.entries(campos)) {
+        // o `.d.ts` de um item pequeno sai com um campo por linha, depois de 4 espaços
+        if (new RegExp(`^ {4}(?:readonly )?${escapar(campo)}\\??:`).test(linhas[k])) antes.set(k, "    " + frase(texto));
       }
     }
   }
@@ -93,7 +106,7 @@ export function escreverTextos(pacote) {
         if (literal.length < 600 && PORTUGUES.test(literal.replace(/\$\{[^}]*\}/g, ""))) emPortugues.push(`${arquivo}: ${literal}`);
       }
     } else {
-      conteudo = documentar(conteudo, daFicha);
+      conteudo = documentar(conteudo, daFicha, pacote);
       const porNome = [
         ...Object.entries(soltos),
         ...antigos.map((nome) => {

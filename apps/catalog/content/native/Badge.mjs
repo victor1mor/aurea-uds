@@ -3,7 +3,7 @@ import {createElement as h, useRef, useState} from "react";
 import {Avatar, Badge, Button, IconButton, Stack, Switch} from "../../../../packages/native/dist/index.js";
 import {cada} from "../_eixos.mjs";
 
-const TONS = ["neutral", "primary", "info", "success", "warning", "danger", "red", "orange", "green", "teal", "cyan", "blue", "violet", "pink"];
+const TONS = ["neutral", "brand", "info", "success", "warning", "danger", "red", "orange", "green", "teal", "cyan", "blue", "violet", "pink"];
 
 const fila = {display: "flex", gap: "var(--space-3)", flexWrap: "wrap", alignItems: "center"};
 
@@ -16,7 +16,7 @@ function Presenca() {
     h(Switch, {label: "Online", checked: online, onCheckedChange: setOnline}),
     h("div", {style: fila},
       h(Badge, {tone: tom, dot: true}, online ? "Online" : "Away"),
-      h(Badge, {anchor: "bottom-end", tone: tom, dot: true},
+      h(Badge, {anchor: "bottom-end", anchorShape: "circle", tone: tom, dot: true},
         h(Avatar, {fallback: "AL", alt: online ? "Ana Lima, online" : "Ana Lima, away"}))));
 }
 
@@ -81,7 +81,7 @@ export default {
       code: `const [online, setOnline] = useState(true);
 <Switch label="Online" checked={online} onCheckedChange={setOnline} />
 <Badge tone={online ? "success" : "neutral"} dot>{online ? "Online" : "Away"}</Badge>
-<Badge anchor="bottom-end" tone={online ? "success" : "neutral"} dot>
+<Badge anchor="bottom-end" anchorShape="circle" tone={online ? "success" : "neutral"} dot>
   <Avatar fallback="AL" alt={online ? "Ana Lima, online" : "Ana Lima, away"} />
 </Badge>`,
       render: () => h(Presenca),
@@ -114,12 +114,16 @@ export default {
     {
       title: "ring — a finish",
       description: "A finish the app chooses, the same as the web: the tone at 30% around a badge that is not solid, inside the edge, so the size never changes.",
-      code: `<Badge tone="primary" ring>Brand</Badge>
+      code: `<Badge tone="brand" ring>Brand</Badge>
 <Badge tone="success" ring>Paid</Badge>
 <Badge tone="danger" emphasis="outline" ring>Overdue</Badge>`,
       render: () => h("div", {style: {display: "flex", gap: "var(--space-3)", flexWrap: "wrap", alignItems: "center"}},
-        h(Badge, {tone: "primary", ring: true}, "Brand"), h(Badge, {tone: "success", ring: true}, "Paid"),
+        h(Badge, {tone: "brand", ring: true}, "Brand"), h(Badge, {tone: "success", ring: true}, "Paid"),
         h(Badge, {tone: "danger", emphasis: "outline", ring: true}, "Overdue")),
     },
+    cada({titulo: "Round targets", descricao: "anchorShape says what is under the badge: circle puts it on the rim of a round picture; square (the default) sits on the corner.",
+      valores: ["square", "circle"], estilo: {display: "flex", gap: "var(--space-10)", flexWrap: "wrap", padding: "var(--space-3)"},
+      codigo: v => `<Badge anchor="bottom-end" anchorShape="${v}" tone="success" dot>\n  <Avatar fallback="AL" alt="Ana Lima, online" />\n</Badge>`,
+      peca: v => h(Badge, {anchor: "bottom-end", anchorShape: v, tone: "success", dot: true}, h(Avatar, {fallback: "AL", alt: `Ana Lima, online (${v})`}))}),
   ],
 };

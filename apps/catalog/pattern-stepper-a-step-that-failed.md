@@ -19,7 +19,7 @@ export function Example() {
         {label: "Test", state: "error"},
         {label: "Release"},
       ]} />
-      <Alert variant="danger" title="Tests failed">Two suites did not pass.</Alert>
+      <Alert tone="danger" title="Tests failed">Two suites did not pass.</Alert>
     </>
   );
 }

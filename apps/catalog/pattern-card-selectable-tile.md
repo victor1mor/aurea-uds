@@ -15,7 +15,7 @@ export function Example() {
   return (
     <Card variant="interactive" render={<button type="button" />}>
       <strong>Production</strong>
-      <Status variant="online">healthy</Status>
+      <Status tone="online">healthy</Status>
     </Card>
   );
 }

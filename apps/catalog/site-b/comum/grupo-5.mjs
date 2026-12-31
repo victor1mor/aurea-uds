@@ -69,7 +69,8 @@ export function ferramentas(site, doc) {
   };
   // O bloco de arquivo: o `CodeBlock` com a cabeça do arquivo e o "Copy" escrito (o item 6, aprovado em 01/11/2026).
   const codigo = (texto, {arquivo, lingua = "text", chave, ...resto} = {}) => h(A.CodeBlock, {key: chave, filename: arquivo, copyable: true,
-    language: lingua, className: `g5-codigo ${resto.className ?? ""}`.trim()}, texto);
+    language: lingua, highlight: lingua === "bash" || lingua === "text" ? undefined : site.highlightCode,
+    className: `g5-codigo ${resto.className ?? ""}`.trim()}, texto);
   // A seção do desenho B: o olho (mono, maiúsculas) e o título, como a Introduction — sem o número.
   const secao = (id, olho, titulo, ...filhos) => h("section", {className: "intro-sec g5-sec", id, key: id, "aria-labelledby": `${id}-h`},
     h("p", {className: "intro-olho"}, olho), h("h2", {className: "intro-h2 g5-h2", id: `${id}-h`}, titulo), ...filhos);
@@ -95,8 +96,8 @@ export function ferramentas(site, doc) {
     frase: (forte, fraco) => h(A.Card, {className: "intro-cartao g5-frase"}, h("span", {className: "intro-mini intro-forte"}, forte),
       h("span", {className: "intro-mini"}, fraco)),
   };
-  // O aviso: o `Alert` com o ícone e, quando há, o título.
-  const aviso = (variant, icon, titulo, ...filhos) => h(A.Alert, {appearance: "soft", variant, icon, title: titulo || undefined, className: "intro-nota g5-aviso"}, ...filhos);
+  // O aviso: o `Alert` com o ícone do tom (cheio, o mesmo em todo o site — V27-58) e, quando há, o título.
+  const aviso = (variant, titulo, ...filhos) => h(A.Alert, {appearance: "soft", tone: variant, title: titulo || undefined, className: "intro-nota g5-aviso"}, ...filhos);
   // Os cartões-link (o "Next steps"): o `Card` clicável que sobe (`lift`, o item 7), com o ladrilho de cor.
   const links = itens => h("div", {className: "g5-links"}, ...itens.map(([titulo, texto, icone, cor, href]) =>
     h(A.Card, {key: titulo, variant: "interactive", lift: true, className: "g5-link", render: h("a", {href})},

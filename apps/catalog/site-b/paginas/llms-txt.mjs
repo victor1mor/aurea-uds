@@ -46,14 +46,14 @@ export default function llmsTxt(site, doc) {
       label: h("span", {className: "llms-cartao-topo"}, h("code", null, a.nome),
         // O selo neutro e o amarelo, um de cada vez: o do cartão escolhido é o amarelo (o desenho).
         h(A.Badge, {size: "sm", className: "llms-selo llms-selo-neutro", "data-llms-tamanho": a.valor}, a.selo),
-        h(A.Badge, {size: "sm", tone: "primary", emphasis: "solid", className: "llms-selo llms-selo-escolhido", "data-llms-tamanho": a.valor}, a.selo)),
+        h(A.Badge, {size: "sm", tone: "brand", emphasis: "solid", className: "llms-selo llms-selo-escolhido", "data-llms-tamanho": a.valor}, a.selo)),
       description: h(Fragment, null, ...site.pedacos(descricao(a.item), `d${a.valor}`))})));
   const espiadas = ARQUIVOS.map(a => h(A.CodeBlock, {key: a.valor, language: "text", className: "llms-espiada",
     filename: h("span", {className: "llms-espiada-cabeca"},
       h("code", null, `${SITE}/`, h("wbr"), a.nome), h("span", {className: "llms-espiada-meta", "data-llms-tamanho": a.valor}, a.selo),
       h("span", {className: "llms-espiada-acoes"},
         h(A.Button, {variant: "tertiary", size: "md", type: "button", "data-copiar": a.url, "aria-label": `Copy the address of ${a.nome}`}, "Copy address"),
-        h(A.Button, {variant: "ghost", size: "md", href: a.url, trailingIcon: "arrow-up-right"}, "Open")))},
+        h(A.Button, {variant: "ghost", size: "md", href: a.url, trailingIcon: "arrow-right"}, "Open")))},
   comeco(a.texto ?? a.comeco, a.linhas)));
   // O `CodeBlock` não repassa o `hidden`: a caixa de cada arquivo vai num invólucro que esconde.
   const espiada = h("div", {className: "llms-espiadas g5-codigo"},
@@ -77,8 +77,7 @@ export default function llmsTxt(site, doc) {
       h("p", {className: "intro-p g5-p"}, "The rules file is explained on ", h(A.Link, {href: "./docs-agents-md.html"}, "AGENTS.md"), ".")),
     secao("every-page-as-markdown", "Next to the HTML", "Every page as Markdown",
       h("p", {className: "intro-p g5-p"}, ...site.pedacos(comoMd.texto, "m"), " Choose a page:"),
-      h("div", {className: "toggle-group toggle-group-detached llms-paginas", role: "group", "aria-label": "Page", "data-pressed-style": "contrast",
-        "data-llms-paginas": ""},
+      h("div", {className: "toggle-group toggle-group-detached llms-paginas", role: "group", "aria-label": "Page", "data-llms-paginas": ""},
         ...PAGINAS.map((p, n) => h("button", {key: p, type: "button", className: "btn btn-tertiary toggle", "data-valor": p,
           "aria-pressed": n === 0 ? "true" : "false", "data-pressed": n === 0 ? "" : undefined}, h("code", null, p)))),
       h("div", {className: "llms-conversao", "aria-live": "polite"},
@@ -95,7 +94,7 @@ export default function llmsTxt(site, doc) {
             h("div", {className: "llms-endereco"}, h("code", null, `${SITE}/`, h("wbr"), arquivo),
               h(A.Button, {variant: "tertiary", size: "md", type: "button", "data-copiar": `${SITE}/${arquivo}`, "aria-label": `Copy the address of ${arquivo}`}, "Copy")),
             h("p", null, porque))))),
-      aviso("info", "sparkle", "Copy Prompt", ...site.pedacos(prompt.texto, "cp"))),
+      aviso("info", "Copy Prompt", ...site.pedacos(prompt.texto, "cp"))),
     secao("contributing", "Wrong answer?", "Contributing",
       h("p", {className: "intro-p g5-p"}, ...site.pedacos(contribuir.texto.map(p => p.link !== undefined ? {t: p.link} : p), "c")),
       h("div", {className: "llms-issue"}, h(A.Button, {size: "lg", variant: "primary", href: `${site.REPO}/issues`, ...site.NOVA_ABA, trailingIcon: "arrow-up-right"}, "Open an issue"))),

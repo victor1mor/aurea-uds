@@ -42,10 +42,16 @@
       "description": "The skeletons and what they stand for."
     },
     {
-      "name": "isLoading",
+      "name": "loading",
       "type": "boolean",
       "default": "—",
       "description": "Shows the skeletons instead of the content."
+    },
+    {
+      "name": "isLoading",
+      "type": "boolean",
+      "default": "—",
+      "description": "Deprecated: use `loading`. Still works, as an alias; with both, `loading` wins."
     },
     {
       "name": "isSkeletonOnly",

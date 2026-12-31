@@ -32,9 +32,9 @@ import * as React from "react";
 import {Pressable, View, type StyleProp, type ViewStyle} from "react-native";
 import * as DocumentPicker from "expo-document-picker";
 import {IconButton} from "./actions.js";
-import {canto, criarFolha, estadoAcessivel, preenchimento, dentroDaBorda, contornoDeErro} from "./estilos.js";
+import {juntarAvisos, canto, criarFolha, estadoAcessivel, preenchimento, dentroDaBorda, contornoDeErro} from "./estilos.js";
 import {Icon, type AureaIcon} from "./icon.js";
-import {alturaDoTamanho, respiroDoTamanho, useCampo} from "./inputs.js";
+import {alturaDoTamanho, respiroDoTamanho, recuoDoBotaoNaPonta, useCampo} from "./inputs.js";
 import {Text} from "./text.js";
 import {useAureaStrings, useAureaTokens} from "./theme.js";
 import {useAlturaQueAbre, useCaixaQueFecha} from "./vida.js";
@@ -67,6 +67,9 @@ export type AureaFile = {
 
 export interface FileInputProps {
   value?: AureaFile[];
+  /** Chamado com os arquivos da lista. O mesmo nome das outras escolhas, e o da web. */
+  onValueChange?: (arquivos: AureaFile[]) => void;
+  /** @deprecated Use `onValueChange`. Continua valendo; com os dois, rodam os dois. */
   onChange?: (arquivos: AureaFile[]) => void;
   /**
    * Os tipos aceitos, em MIME: `"application/pdf"`, `["image/*", "application/pdf"]`. É o filtro
@@ -88,7 +91,7 @@ export interface FileInputProps {
 }
 
 /** O tamanho para ler: a mesma conta do `formatSize` da web (`file-input.tsx`). */
-export function formatarTamanho(bytes: number): string {
+export function formatSize(bytes: number): string {
   if (bytes < 1024) return `${bytes} B`;
   const unidades = ["KB", "MB", "GB"];
   let n = bytes / 1024, i = 0;
@@ -96,8 +99,11 @@ export function formatarTamanho(bytes: number): string {
   return `${n < 10 ? n.toFixed(1) : Math.round(n)} ${unidades[i]}`;
 }
 
+/** @deprecated Nome antigo do `formatSize` (item 82, 30/12/2026). Continua valendo. */
+export const formatarTamanho = formatSize;
+
 /** O arquivo bate com o `accept`? Sem `accept`, ou sem tipo informado, a resposta é sim. */
-export function aceitaTipo(mimeType: string | undefined, accept: string | string[] | undefined): boolean {
+export function matchesAccept(mimeType: string | undefined, accept: string | string[] | undefined): boolean {
   if (accept == null || !mimeType) return true;
   const tipo = mimeType.toLowerCase();
   return (Array.isArray(accept) ? accept : [accept]).some((padrao) => {
@@ -106,6 +112,9 @@ export function aceitaTipo(mimeType: string | undefined, accept: string | string
     return p.endsWith("/*") && tipo.startsWith(p.slice(0, -1));
   });
 }
+
+/** @deprecated Nome antigo do `matchesAccept` (item 82, 30/12/2026). Continua valendo. */
+export const aceitaTipo = matchesAccept;
 
 type Recusado = {nome: string; motivo: "tamanho" | "tipo"};
 
@@ -147,9 +156,10 @@ function LinhaQueAbre({nova, children}: {nova: boolean; children: (sair: (aoFim:
 }
 
 export function FileInput({
-  value = [], onChange, accept, max = 1, maxSize, disabled,
+  value = [], onValueChange, onChange: onChangeAntigo, accept, max = 1, maxSize, disabled,
   addIcon = "paperclip", fileIcon = "file-text", removeIcon = "x", style, testID,
 }: FileInputProps) {
+  const onChange = juntarAvisos(onValueChange, onChangeAntigo);
   const t = useAureaTokens();
   const s = folha(t);
   const strings = useAureaStrings();
@@ -197,7 +207,7 @@ export function FileInput({
         const vez = vezes.get(arquivo.uri) ?? 0; vezes.set(arquivo.uri, vez + 1);
         return (
           <LinhaQueAbre key={`${arquivo.uri}-${vez}`} nova={montado.current}>{(sair) => (
-          <View style={[s.caixa, medida, {paddingRight: 0}]}>
+          <View style={[s.caixa, medida, {paddingRight: recuoDoBotaoNaPonta(t, t.size.borderWidth)}]}>
             {/* O nome e o tamanho são UM elemento para o leitor; o X fica fora dele, porque
                 elemento acessível com coisa tocável dentro some no VoiceOver (check 43). */}
             <View style={s.nomeETamanho} accessible
@@ -229,7 +239,7 @@ export function FileInput({
           style={[s.caixa, medida, (campo?.invalido || recusados.length > 0) && s.invalido,
                   inativo && s.desabilitado]}>
           {addIcon && <Icon name={addIcon} size="sm" color={t.color.mutedForeground} />}
-          <Text size={tam === "sm" ? "xs" : tam === "lg" ? "base" : "md"} tone="muted" numberOfLines={1}>
+          <Text size={tam === "sm" ? "xs" : tam === "lg" ? "lg" : "md"} tone="muted" numberOfLines={1}>
             {strings.fileChoose}
           </Text>
         </Pressable>

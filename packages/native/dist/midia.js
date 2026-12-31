@@ -2,7 +2,7 @@ import { Fragment as _Fragment, jsx as _jsx, jsxs as _jsxs } from "react/jsx-run
 import * as React from "react";
 import { Image as ImageRN, Platform, Pressable, View, } from "react-native";
 import { useFalhaDaFoto } from "./display.js";
-import { canto, criarFolha, estadoAcessivel, dentroDaBorda } from "./estilos.js";
+import { canto, comOpacidade, criarFolha, estadoAcessivel, dentroDaBorda, misturaNoOklab } from "./estilos.js";
 import { Icon } from "./icon.js";
 import { Grid } from "./layout.js";
 import { Dialog } from "./overlays.js";
@@ -26,7 +26,11 @@ const folha = criarFolha((t) => ({
     naMoldura: { ...canto(t.size.radiusSheet - t.size.space2), aspectRatio: 9 / 19.5 },
     ladrilho: { gap: t.size.space1, padding: t.size.space1, ...canto(t.size.radiusLg) },
     ladrilhoEscolhido: { backgroundColor: t.color.secondary },
+    fioDoEscolhido: { position: "absolute", left: t.size.space4, right: t.size.space4, bottom: 0, height: t.size.space05,
+        ...canto(t.size.radiusFull), backgroundColor: comOpacidade(t.color.primary, 0.75) },
 }));
+const corDaLegendaEscolhida = (t) => t.theme !== "light" ? t.color.primary
+    : t.brand === "ember" ? misturaNoOklab(t.color.primary, t.color.foreground, 0.45) : t.color.foreground;
 function razao(v) {
     if (v == null)
         return undefined;
@@ -74,25 +78,29 @@ export function Image({ source: fonteClara, alt, ratio, fit = "cover", fallback,
         return moldar(React.cloneElement(render, comuns));
     return moldar(_jsx(ImageRN, { ...comuns, style: caixa, resizeMode: fit }));
 }
-export function Gallery({ items, label, selected, onSelect, zoom, ratio = 1, minTileWidth = 128, style, testID, }) {
-    const s = folha(useAureaTokens());
+export function Gallery({ items, label, selectedId, selected: selectedAntigo, onSelect, zoom, ratio = 1, minTileWidth = 128, style, testID, }) {
+    const selected = selectedId === undefined ? selectedAntigo : selectedId ?? undefined;
+    const t = useAureaTokens();
+    const s = folha(t);
     const strings = useAureaStrings();
     const [ampliado, setAmpliado] = React.useState(null);
     const interativo = !!onSelect || !!zoom;
     const aberto = items.find((i) => i.id === ampliado) ?? null;
     return (_jsxs(_Fragment, { children: [_jsx(Grid, { testID: testID, minColumnWidth: minTileWidth, accessibilityRole: "list", accessibilityLabel: label ?? strings.galleryLabel, style: style, children: items.map((item) => {
                     const temLegenda = item.caption != null;
+                    const escolhido = item.id === selected;
+                    const corDaLegenda = !interativo ? undefined : escolhido ? corDaLegendaEscolhida(t) : t.color.mutedForeground;
                     const miolo = (_jsxs(_Fragment, { children: [_jsx(Image, { source: item.source, alt: temLegenda ? "" : item.alt, ratio: ratio }), temLegenda && (typeof item.caption === "string"
-                                ? _jsx(Text, { size: "sm", numberOfLines: 2, children: item.caption })
+                                ? _jsx(Text, { size: "sm", numberOfLines: 2, style: corDaLegenda != null && { color: corDaLegenda }, children: item.caption })
                                 : item.caption)] }));
                     if (!interativo) {
                         return _jsx(View, { role: "listitem", style: s.ladrilho, children: miolo }, item.id);
                     }
-                    return (_jsx(View, { role: "listitem", children: _jsx(Pressable, { testID: testID ? `${testID}-${item.id}` : undefined, onPress: () => { onSelect?.(item.id); if (zoom)
+                    return (_jsx(View, { role: "listitem", children: _jsxs(Pressable, { testID: testID ? `${testID}-${item.id}` : undefined, onPress: () => { onSelect?.(item.id); if (zoom)
                                 setAmpliado(item.id); }, 
                             accessibilityRole: "imagebutton", role: Platform.OS === "web" ? "button" : undefined, 
                             accessibilityLabel: temLegenda && typeof item.caption === "string"
-                                ? item.caption : item.alt, ...estadoAcessivel({ selected: item.id === selected }, "button"), style: [s.ladrilho, item.id === selected && s.ladrilhoEscolhido], children: miolo }) }, item.id));
+                                ? item.caption : item.alt, ...estadoAcessivel({ selected: escolhido }, "button"), style: [s.ladrilho, escolhido && s.ladrilhoEscolhido], children: [miolo, escolhido && _jsx(View, { pointerEvents: "none", style: s.fioDoEscolhido })] }) }, item.id));
                 }) }), zoom && (_jsx(FotoAmpliada, { source: aberto?.source, title: aberto ? (typeof aberto.caption === "string" ? aberto.caption : aberto.alt) : "", alt: aberto?.alt ?? "", ratio: ratio, onClose: () => setAmpliado(null), testID: testID ? `${testID}-ampliada` : undefined }))] }));
 }
 export function FotoAmpliada({ source, title, alt, ratio, onClose, testID }) {

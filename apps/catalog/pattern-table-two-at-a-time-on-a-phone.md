@@ -1,6 +1,6 @@
 # Two at a time on a phone
 
-On a narrow screen the page shows two items, picked with two selects above the table, and `fit` drops the 720px minimum so the two fit with no sideways scroll. Which two is the page's choice; the table only has to fit.
+On a narrow screen the page shows two items, picked with two selects above the table, and the two fit with no sideways scroll. Which two is the page's choice; the table only has to fit.
 
 ## Usage
 

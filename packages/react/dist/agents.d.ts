@@ -129,6 +129,8 @@ export interface StreamEvent {
     id: string;
     title: ReactNode;
     time?: ReactNode;
+    tone?: EventSeverity;
+    /** @deprecated use `tone`. Still works, as an alias; with both, `tone` wins. */
     severity?: EventSeverity;
     detail?: ReactNode;
     group?: string;

@@ -39,7 +39,7 @@ export function PedidosComChip() {
   // No centro da caixa (a prova `moldura-da-previa`): a peça e os controles na largura deles.
   return h(Stack, {gap: "normal", align: "center", style: largo},
     h(Cluster, {gap: "loose"},
-      h(Chip, {anchor: "top-end", count: itens, showZero: zero, invisible: escondido, tone: "primary", emphasis: "solid"},
+      h(Chip, {anchor: "top-end", count: itens, showZero: zero, invisible: escondido, tone: "brand", emphasis: "solid"},
         h(IconButton, {icon: "package", variant: "secondary", label: `Orders, ${itens} to ship`})),
       h(Text, {color: "muted", "aria-live": "polite"}, itens ? `${itens} to ship.` : "Nothing to ship.")),
     h(Cluster, {justify: "center"},
@@ -54,7 +54,7 @@ const ANUNCIOS = ["Free shipping on orders over $50.", "New: pay in three instal
 export function FaixaSemControles() {
   const [withControls, setWithControls] = useState(false);
   return h(Stack, {gap: "normal", style: largo},
-    h(Banner, {variant: "info", icon: "megaphone", messages: ANUNCIOS, interval: 4000, controls: withControls}),
+    h(Banner, {tone: "info", icon: "megaphone", messages: ANUNCIOS, interval: 4000, controls: withControls}),
     h(Switch, {label: "Previous, pause and next", checked: withControls, onCheckedChange: setWithControls}));
 }
 
@@ -204,6 +204,6 @@ export function AbasSemVolta() {
   const [tab, setTab] = useState("account");
   const [wrap, setWrap] = useState(false);
   return h(Stack, {gap: "normal", style: largo},
-    h(Tabs, {label: "Sign-up steps", value: tab, onChange: setTab, tabs: PASSOS, loopFocus: wrap}),
+    h(Tabs, {label: "Sign-up steps", value: tab, onValueChange: setTab, tabs: PASSOS, loopFocus: wrap}),
     h(Switch, {label: "Wrap around at the ends", checked: wrap, onCheckedChange: setWrap}));
 }

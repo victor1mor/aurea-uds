@@ -1,7 +1,8 @@
 // AUR-004 (auditoria da Codex, 10/12/2026): o `aurea.tokens.json` (a porta `@aurea-uds/tokens/json`) se anuncia como
-// DTCG, e as 102 referências dele (`{muted-foreground}`, `{brand-yellow}`…) dão o NOME da folha, não o caminho a partir
+// DTCG, e as referências dele (`{muted-foreground}`, `{brand-yellow}`…) dão o NOME da folha, não o caminho a partir
 // da raiz que o padrão resolve. Nenhuma resolve por caminho: `base.text-muted` aponta para `{muted-foreground}`, que só
-// existe dentro de cada tema. Um leitor genérico do formato não acha os 17 destinos.
+// existe dentro de cada tema. Um leitor genérico do formato não acha os destinos. (Eram 102 referências e 17 destinos;
+// com a saída das `oracle`, item 83, são 95 e 12.)
 //
 // A escolha (a de menor risco): DOCUMENTAR o perfil de referências da Aurea, sem mudar valor nem forma de nada. O perfil
 // mora no próprio arquivo (`$extensions["ui.aurea"].references`) e no README do pacote, e é a regra que o
@@ -11,7 +12,7 @@
 //   3. o `base`;
 //   4. no `base`, a folha que só existe por tema se resolve DENTRO de cada tema (o `var()` do CSS faz isso no uso).
 //
-// A prova: (a) a regra escrita resolve as 102 referências; (b) o valor que ela dá é o que o pacote publica no alvo
+// A prova: (a) a regra escrita resolve as referências todas; (b) o valor que ela dá é o que o pacote publica no alvo
 // nativo (`dist/aurea.tokens.native.js`), tema por tema, marca por marca; (c) o arquivo e o README dizem a regra.
 import {readdirSync, readFileSync} from "node:fs";
 import {join} from "node:path";
@@ -46,14 +47,14 @@ function resolver({caminho, alvo}: Ref): {passo: number, onde: string[][]} | nul
 }
 
 describe("AUR-004 — as referências do JSON de tokens seguem o perfil documentado", () => {
-  test("são 102 referências, e nenhuma resolve pelo caminho a partir da raiz (o que a auditoria mediu)", () => {
-    expect(referencias).toHaveLength(102);
+  test("são 95 referências, e nenhuma resolve pelo caminho a partir da raiz (o que a auditoria mediu)", () => {
+    expect(referencias).toHaveLength(95);
     const porCaminho = (r: Ref) => { try { return grupo(r.alvo.split("."))?.$value !== undefined; } catch { return false; } };
     expect(referencias.filter(porCaminho)).toEqual([]);
-    expect(new Set(referencias.map(r => r.alvo)).size).toBe(17);
+    expect(new Set(referencias.map(r => r.alvo)).size).toBe(12);
   });
 
-  test("a regra documentada resolve as 102, cada uma num dos quatro passos", () => {
+  test("a regra documentada resolve as 95, cada uma num dos quatro passos", () => {
     const passos: Record<number, number> = {};
     const sem: string[] = [];
     for (const r of referencias) {
@@ -62,7 +63,7 @@ describe("AUR-004 — as referências do JSON de tokens seguem o perfil document
       else passos[achou.passo] = (passos[achou.passo] ?? 0) + 1;
     }
     expect(sem).toEqual([]);
-    expect(passos).toEqual({1: 55, 2: 26, 3: 15, 4: 6});
+    expect(passos).toEqual({1: 53, 2: 26, 3: 15, 4: 1});
   });
 
   test("o valor que a regra dá é o que o pacote publica no alvo nativo, por tema e por marca", async () => {

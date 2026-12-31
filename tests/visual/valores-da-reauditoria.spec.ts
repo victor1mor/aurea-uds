@@ -123,8 +123,14 @@ test.describe("web", () => {
       });
     });
     const spans = new Set(medidas.map((m) => m.span));
-    for (const s of [1, 2, 3, 4, 6, 8, 9, 10, 11]) expect(spans.has(s), `span ${s} na régua`).toBe(true);
+    // Todos, e não uma amostra (AUR-030): o 5 e o 7 faltavam, e o texto promete todas as divisões.
+    for (let s = 1; s <= 11; s++) expect(spans.has(s), `span ${s} na régua`).toBe(true);
     for (const m of medidas) expect(Math.abs(m.largura - m.esperado), `span ${m.span}`).toBeLessThan(1);
+    // Cada divisão de duas colunas está na escolha de cima.
+    for (const par of ["6 + 6", "7 + 5", "8 + 4", "9 + 3", "10 + 2", "11 + 1"]) await expect(vivo.getByRole("radio", {name: par, exact: true})).toBeVisible();
+    await vivo.getByRole("radio", {name: "7 + 5", exact: true}).click();
+    await expect(vivo.getByText("Main · 7")).toBeVisible();
+    await expect(vivo.getByText("Side · 5")).toBeVisible();
     // A escolha de cima: "9 + 3".
     await vivo.getByRole("radio", {name: "9 + 3"}).click();
     await expect(vivo.getByText("Main · 9")).toBeVisible();

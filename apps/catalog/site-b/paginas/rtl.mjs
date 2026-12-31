@@ -96,7 +96,7 @@ export default function rtl(site, doc) {
         linhas: tabela.linhas.map((l, k) => l.map((c, j) => site.pedacos(c, `td${k}${j}`)))}),
       codigo(css.find(b => b.tipo === "codigo").codigo, {arquivo: "order.css", lingua: "css"})),
     secao("known-limit", "Honest", "Known limit",
-      aviso("warning", "warning", `${porExtenso(site.regrasDirRtl)} rules use :dir(rtl).`, ...site.pedacos(resto(limite, "selector:"), "k"))),
+      aviso("warning", `${porExtenso(site.regrasDirRtl)} rules use :dir(rtl).`, ...site.pedacos(resto(limite, "selector:"), "k"))),
     secao("react-native", "Native", "React Native", ...nativo.map((b, k) => bloco(b, `n${k}`))),
     secao("next-steps", "Keep going", "Next steps",
       links([["Styling", "The rest of the CSS rules.", "paint-brush", "teal", "./docs-styling.html"],

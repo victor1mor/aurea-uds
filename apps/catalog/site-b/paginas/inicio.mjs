@@ -18,14 +18,15 @@ export default function inicio(site) {
   const GitHub = props => h("svg", {...props, viewBox: "0 0 98 96", fill: "none"}, h("path", {d: DESENHO_GITHUB, className: "site-github-ink"}));
 
   // AS MARCAS do "Try it here": a cor e a tinta de cada uma, nos dois temas, tiradas dos TOKENS — fora de qualquer marca
-  // ligada na página (o defeito das bolinhas da bancada, 01/11/2026). A padrão se chama "Aurea", como no desenho aprovado.
+  // ligada na página (o defeito das bolinhas da bancada, 01/11/2026). A padrão se chama "Gold", o mesmo nome do Theming
+  // e do botão "Theme" (V27-58).
   const valor = t => {
     if (!t) return null;
     if (typeof t.$value === "string") { const nome = t.$value.slice(1, -1); return valor(tokensDoc.base[nome]); }
     return hexDoToken(t);
   };
   const corPadrao = valor(tokensDoc.base["brand-yellow"]), tintaPadrao = valor(tokensDoc.base["brand-yellow-ink"]);
-  const marcas = [{id: "", label: "Aurea", light: {color: corPadrao, ink: tintaPadrao}, dark: {color: corPadrao, ink: tintaPadrao}},
+  const marcas = [{id: "", label: "Gold", light: {color: corPadrao, ink: tintaPadrao}, dark: {color: corPadrao, ink: tintaPadrao}},
     ...Object.keys(tokensDoc.brand).filter(id => !id.startsWith("$")).map(id => {
       const b = tokensDoc.brand[id];
       const doTema = tema => ({color: valor(b[tema]?.primary ?? b.dark.primary),
@@ -37,7 +38,7 @@ export default function inicio(site) {
     h("div", {className: "inicio-palco-texto"},
       // O selo do que mudou: a versão na cápsula amarela e o "What's new", como no desenho.
       h("a", {className: "inicio-novo", href: "./releases.html"},
-        h(A.Badge, {tone: "primary", emphasis: "solid", className: "inicio-versao"}, `v${pacote.version}`),
+        h(A.Badge, {tone: "brand", emphasis: "solid", className: "inicio-versao"}, `v${pacote.version}`),
         h("span", null, "What's new"), h(A.Icon, {name: "arrow-right", size: "sm"})),
       h("h1", {className: "inicio-h1", id: "inicio-h1"}, "One design system.", h("span", null, "Web and native, one look.")),
       h("p", {className: "inicio-lede"}, "Aurea is a design system with two outputs: the web, in React and CSS, and mobile, in React Native. The look is one, and it does not change from one side to the other — with contrast measured in every theme."),

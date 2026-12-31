@@ -15,7 +15,7 @@ export function Example() {
   return (
     <div className="cluster" style={{justifyContent: "space-between"}}>
       <Switch label="Public API" defaultChecked />
-      <Status variant="online">live</Status>
+      <Status tone="online">live</Status>
     </div>
   );
 }

@@ -237,7 +237,7 @@
       "name": "fit",
       "type": "boolean",
       "default": "false",
-      "description": "The grid fits its box, without the 720px minimum that makes a wide table scroll sideways — the same fit as Table. For a grid of a few columns in a narrow column of text."
+      "description": "Kept for compatibility: the grid already fits its box by default, and scrolls sideways only when its content does not fit — the same as Table."
     },
     {
       "name": "hideableColumns",

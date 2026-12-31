@@ -7,6 +7,7 @@ import { HighlightStyle, syntaxHighlighting } from "@codemirror/language";
 import { tags as t } from "@lezer/highlight";
 import { basicSetup } from "codemirror";
 import { cx, useAureaStrings } from "./internal.js";
+import { juntarToque } from "./pure.js";
 export const aureaEditorTheme = /*@__PURE__*/ EditorView.theme({
     "&": { backgroundColor: "var(--surface-inset)", color: "var(--foreground)", border: "var(--border-width) solid transparent", borderRadius: "var(--radius-lg)", fontSize: "var(--text-xs)" },
     "&.cm-focused": { outline: "var(--focus-width) solid var(--focus-strong)", outlineOffset: "calc(-1 * var(--focus-width))" },
@@ -47,14 +48,15 @@ export const aureaHighlightStyle = /*@__PURE__*/ HighlightStyle.define([
     { tag: t.emphasis, fontStyle: "italic" },
     { tag: t.strikethrough, textDecoration: "line-through" },
 ]);
-export function CodeEditor({ defaultValue = "", onChange, extensions, readOnly = false, ariaLabel, className }) {
+export function CodeEditor({ defaultValue = "", onValueChange, onChange, extensions, readOnly = false, "aria-label": rotulo, ariaLabel, className }) {
     const s = useAureaStrings();
     const host = React.useRef(null);
     const view = React.useRef(null);
     const dyn = React.useRef(new Compartment());
-    const onChangeRef = React.useRef(onChange);
-    onChangeRef.current = onChange;
-    const label = ariaLabel ?? s.codeEditor;
+    const avisar = juntarToque(onValueChange, onChange);
+    const onChangeRef = React.useRef(avisar);
+    onChangeRef.current = avisar;
+    const label = rotulo ?? ariaLabel ?? s.codeEditor;
     const dynExt = () => [
         EditorState.readOnly.of(readOnly),
         EditorView.editable.of(!readOnly),

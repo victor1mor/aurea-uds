@@ -11,6 +11,8 @@ export interface FileInputProps {
     /** The chosen files (controlled): the field shows these, and onChange gets the new list. */
     value?: AureaFile[];
     /** Called with the whole list whenever a file is added or removed. A new row opens with the firm spring. On native, a removed row closes its height before it leaves, and onChange fires at the end of that close (at once with reduced motion). */
+    onValueChange?: (arquivos: AureaFile[]) => void;
+    /** @deprecated use `onValueChange`. Still works, as an alias; with both, both run. */
     onChange?: (arquivos: AureaFile[]) => void;
     /** MIME types or extensions, checked on drop too — not only in the picker dialog. */
     accept?: string | string[];
@@ -27,8 +29,12 @@ export interface FileInputProps {
     testID?: string;
 }
 /** The readable form of a file size in bytes, with a unit of B, KB, MB or GB, such as "1.5 KB". */
-export declare function formatarTamanho(bytes: number): string;
+export declare function formatSize(bytes: number): string;
+/** @deprecated Old name of `formatSize`. It still works; it is the same function. */
+export declare const formatarTamanho: typeof formatSize;
 /** Whether a file type matches an accept value such as "image/*". Without accept, or without a type, the answer is true. */
-export declare function aceitaTipo(mimeType: string | undefined, accept: string | string[] | undefined): boolean;
+export declare function matchesAccept(mimeType: string | undefined, accept: string | string[] | undefined): boolean;
+/** @deprecated Old name of `matchesAccept`. It still works; it is the same function. */
+export declare const aceitaTipo: typeof matchesAccept;
 /** Upload control with progress and validation. */
-export declare function FileInput({ value, onChange, accept, max, maxSize, disabled, addIcon, fileIcon, removeIcon, style, testID, }: FileInputProps): React.JSX.Element;
+export declare function FileInput({ value, onValueChange, onChange: onChangeAntigo, accept, max, maxSize, disabled, addIcon, fileIcon, removeIcon, style, testID, }: FileInputProps): React.JSX.Element;

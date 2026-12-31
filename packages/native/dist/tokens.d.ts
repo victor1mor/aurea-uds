@@ -39,4 +39,7 @@ export type AureaFontFamilies = {
     code: AureaFontInput;
     heading?: AureaFontInput;
 };
-export declare function resolverTokens(theme: AureaThemeName, density: AureaDensity, fontFamilies?: AureaFontFamilies, brand?: AureaBrand | null): AureaTokens;
+/** The token values for one theme and density, and a brand if you pass one: the same object useAureaTokens returns. */
+export declare function resolveTokens(theme: AureaThemeName, density: AureaDensity, fontFamilies?: AureaFontFamilies, brand?: AureaBrand | null): AureaTokens;
+/** @deprecated Old name of `resolveTokens`. It still works; it is the same function. */
+export declare const resolverTokens: typeof resolveTokens;

@@ -36,6 +36,8 @@ export type DatePickerProps = DatePickerBase & ({
     /** The starting date when you do not control it. */
     defaultValue?: Date | null;
     /** Called on every pick. A single date closes the calendar; a range closes on the second pick. */
+    onValueChange?: (d: Date) => void;
+    /** @deprecated use `onValueChange`. Still works, as an alias; with both, both run. */
     onChange?: (d: Date) => void;
 } | {
     /** Pick a range instead of one date. Every time the calendar opens, the first pick is one end and the second is the other, in any order — it does not stretch the range that was there. The panel grows out of the trigger; before the second click the band follows the pointer, and the ends glide between days. */
@@ -47,6 +49,8 @@ export type DatePickerProps = DatePickerBase & ({
     /** The starting date when you do not control it. */
     defaultValue?: DateRange | null;
     /** Called on every pick. A single date closes the calendar; a range closes on the second pick. */
+    onValueChange?: (r: DateRange) => void;
+    /** @deprecated use `onValueChange`. Still works, as an alias; with both, both run. */
     onChange?: (r: DateRange) => void;
 } | 
 {
@@ -59,6 +63,8 @@ export type DatePickerProps = DatePickerBase & ({
     /** The starting date when you do not control it. */
     defaultValue?: Date | null;
     /** Called on every pick. A single date closes the calendar; a range closes on the second pick. */
+    onValueChange?: (d: Date) => void;
+    /** @deprecated use `onValueChange`. Still works, as an alias; with both, both run. */
     onChange?: (d: Date) => void;
 });
 /** A field that opens a calendar to pick a date, or a range of dates. */

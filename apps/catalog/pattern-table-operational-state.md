@@ -12,6 +12,6 @@ import {Status, Table} from "@aurea-uds/react";
 import {Status} from "@aurea-uds/react";
 
 export function Example() {
-  return <td><Status variant="online">online</Status></td>;
+  return <td><Status tone="online">online</Status></td>;
 }
 ```

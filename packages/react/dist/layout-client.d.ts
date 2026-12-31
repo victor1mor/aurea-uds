@@ -4,7 +4,7 @@ import { type IconButtonProps } from "./actions.js";
 import { type HeaderVariant, type HeaderTab, type SidebarVariant, type SidebarScrollbar, type SidebarEntry, type SidebarCollapsible, type SidebarIndicator } from "./navigation.js";
 declare function AppShellSidebarToggle(props: Omit<IconButtonProps, "icon" | "label" | "onClick" | "variant" | "href" | "target" | "rel" | "download" | "fullWidth" | "grow" | "keepWidth" | "loading">): React.JSX.Element;
 /** Application frame: sidebar, topbar and main content. */
-export declare function AppShell({ brand, navigation, navItems, currentNavId, navLabel, topbar, topbarVariant, topbarDivider, topbarTabs, topbarCurrentTab, topbarTabsLabel, topbarTabsEnd, topbarActions, themeToggle, topbarBlurred, topbarScrollEffect, layout, sidebarVariant, sidebarScrollbar, sidebarFooter, sidebarCollapsed, sidebarCollapsible, sidebarToggle, sidebarShortcut, sidebarIndicator, sidebarPanel, sidebarContrast, defaultSidebarCollapsed, onSidebarCollapsedChange, contentVariant, highContrast, textSize, aside, asideLabel, asideVariant, children, className, ...props }: HTMLAttributes<HTMLDivElement> & RefAttributes<HTMLDivElement> & {
+export declare function AppShell({ brand, navigation, navItems, currentNavId, navLabel, header, headerVariant, headerDivider, headerTabs, headerCurrentTab, headerTabsLabel, headerTabsEnd, headerActions, headerBlurred, headerScrollEffect, themeToggle, topbar: barraAntiga, topbarVariant: varianteAntiga, topbarDivider: fioAntigo, topbarTabs: areasAntigas, topbarCurrentTab: areaAntiga, topbarTabsLabel: nomeAntigo, topbarTabsEnd: pontaAntiga, topbarActions: acoesAntigas, topbarBlurred: embacarAntigo, topbarScrollEffect: rolagemAntiga, layout, sidebarVariant, sidebarScrollbar, sidebarFooter, sidebarCollapsed, sidebarCollapsible, sidebarToggle, sidebarShortcut, sidebarIndicator, sidebarPanel, sidebarContrast, defaultSidebarCollapsed, onSidebarCollapsedChange, contentVariant, highContrast, textSize, aside, asideLabel, asideVariant, children, className, ...props }: HTMLAttributes<HTMLDivElement> & RefAttributes<HTMLDivElement> & {
     /** Logotype and product name. By default it lives at the top of the sidebar (a Sidebar.Brand fits there); with layout="app" or "docs" it lives in the topbar, beside the navigation toggle. */
     brand: ReactNode;
     /** The sidebar content, usually a <nav>. The shell never invents one, so the landmark and its label are yours. With no navigation, no navItems and no sidebarFooter, the shell draws no sidebar at all (no empty panel, no drawer or collapse button), the arrangement falls back to layout="app" and the content takes the full width — except when you pass layout="sidebar" yourself, where the sidebar holds the brand. */
@@ -15,33 +15,53 @@ export declare function AppShell({ brand, navigation, navItems, currentNavId, na
     currentNavId?: string;
     /** Accessible name of the <nav> built from navItems. Falls back to the sidebarLabel string. */
     navLabel?: string;
-    /** What sits in the topbar next to the brand: the page title, sections, search. What belongs at the far end goes in topbarActions. */
-    topbar?: ReactNode;
+    /** What sits in the topbar next to the brand: the page title, sections, search. What belongs at the far end goes in headerActions. */
+    header?: ReactNode;
     /** Skin of the topbar. flush removes the outer gap, and the sidebar rises to meet it; pill is a capsule that floats over the page, as wide as the block, and with layout="docs" the columns sit 28 apart. */
-    topbarVariant?: HeaderVariant;
+    headerVariant?: HeaderVariant;
     /** Passes Topbar's `divider` to the flush bar the shell builds. */
+    headerDivider?: boolean;
+    /** The second row of the bar on top: the site's areas, forwarded as the Header's tabs. */
+    headerTabs?: HeaderTab[];
+    /** The id of the current area, forwarded as the Header's currentTab. */
+    headerCurrentTab?: string;
+    /** The accessible name of the second row, forwarded as the Header's tabsLabel. */
+    headerTabsLabel?: string;
+    /** The end of the areas row (the Header's tabsEnd): the Web | Native switch of a documentation site. */
+    headerTabsEnd?: ReactNode;
+    /** The far end of the topbar, away from the brand and from header: the account, notifications. It is the Header's actions; the light/dark switch comes after it (themeToggle). With layout="sidebar" the content bar appears when this, header or themeToggle is there; with layout="docs" the drawer button stays last, after them. */
+    headerActions?: ReactNode;
+    /** The top bar's background blurs what scrolls under it — the Header's blurred, on flush and pill. */
+    headerBlurred?: boolean;
+    /** The top bar reacts to scrolling: once the page (the window or the shell's main) has scrolled past --space-4, solid makes the bar's background solid (the card color; headerBlurred stops blurring) and compact folds the bar to the smaller height of Header size="sm". The change springs; back at the top, it undoes. Without it, the bar does not change. Only in the AppShell: a standalone Header is plain markup and runs no code. */
+    headerScrollEffect?: "solid" | "compact";
+    /** @deprecated use `header`. Still works, as an alias; with both, `header` wins. */
+    topbar?: ReactNode;
+    /** @deprecated use `headerVariant`. Still works, as an alias; with both, `headerVariant` wins. */
+    topbarVariant?: HeaderVariant;
+    /** @deprecated use `headerDivider`. Still works, as an alias; with both, `headerDivider` wins. */
     topbarDivider?: boolean;
     /** Skin of the sidebar, forwarded to it. flush is the one exception this design system makes to its floating surfaces: the panel sits against the edges and takes the full height; it is the default of the default arrangement (layout="sidebar"). floating keeps the card radius and the margin around it. Without this prop the variant would be unreachable for anyone composing through the shell, which is the normal path. */
     sidebarVariant?: SidebarVariant;
-    /** The arrangement. sidebar (the default): the sidebar runs from the top to the bottom of the window with the brand at its top; the top bar sits over the content alone, at the same height as the brand, with the collapse button first and the light/dark switch last, its ends lined up with the edges of the content card. With nothing for the sidebar (no navItems, navigation or sidebarFooter) the default is app. app (the default of earlier versions): the bar spans the window with the brand, and the sidebar starts below it. docs is the one of a documentation site: one block of 1400 in the middle of the screen with the sidebar (220), the text and, from 1280 up, the table of contents (240 at the start of a 268 column); the bar on top is the small one, on the same block. Both columns start 16 below the bar and stop 32 above the bottom of the screen; inside the sidebar, 16 on both sides and 8 inside each item; the table of contents shows no scrollbar. From 768 up the sidebar is a column; below, it is a drawer that opens from the end of the bar, where its button goes (after the bar's actions). Below 1280 the table of contents is a sticky bar under the top bar, 40 high, with the name of the section in view; it opens the list as a drawer. On a phone the text keeps 24 from the edge and 32 below that bar. "sidebar": the sidebar runs from the top of the window to the bottom, with the brand at its top (the sidebar header); the topbar exists only when you pass `topbar` or `topbarActions`, and then it sits over the content column alone. With sidebarVariant, floating or flush. The collapse button is AppShell.SidebarToggle, beside the page title. */
+    /** The arrangement. sidebar (the default): the sidebar runs from the top to the bottom of the window with the brand at its top; the top bar sits over the content alone, at the same height as the brand, with the collapse button first and the light/dark switch last, its ends lined up with the edges of the content card. With nothing for the sidebar (no navItems, navigation or sidebarFooter) the default is app. app (the default of earlier versions): the bar spans the window with the brand, and the sidebar starts below it. docs is the one of a documentation site: one block of 1400 in the middle of the screen with the sidebar (220), the text and, from 1280 up, the table of contents (240 at the start of a 268 column); the bar on top is the small one, on the same block. Both columns start 16 below the bar and stop 32 above the bottom of the screen; inside the sidebar, 16 on both sides and 8 inside each item; the table of contents shows no scrollbar. From 768 up the sidebar is a column; below, it is a drawer that opens from the end of the bar, where its button goes (after the bar's actions). Below 1280 the table of contents is a sticky bar under the top bar, 40 high, with the name of the section in view; it opens the list as a drawer. On a phone the text keeps 24 from the edge and 32 below that bar. "sidebar": the sidebar runs from the top of the window to the bottom, with the brand at its top (the sidebar header); the topbar exists only when you pass `header` or `headerActions`, and then it sits over the content column alone. With sidebarVariant, floating or flush. The collapse button is AppShell.SidebarToggle, beside the page title. */
     layout?: "app" | "docs" | "sidebar";
     /** The fixed bottom of the sidebar (Sidebar footer): the person and the sign-out (Sidebar.User), a short list (Sidebar.Nav). Only the list in the middle scrolls. Works in every layout. */
     sidebarFooter?: ReactNode;
-    /** The second row of the bar on top: the site's areas, forwarded as the Header's tabs. */
+    /** @deprecated use `headerTabs`. Still works, as an alias; with both, `headerTabs` wins. */
     topbarTabs?: HeaderTab[];
-    /** The id of the current area, forwarded as the Header's currentTab. */
+    /** @deprecated use `headerCurrentTab`. Still works, as an alias; with both, `headerCurrentTab` wins. */
     topbarCurrentTab?: string;
-    /** The accessible name of the second row, forwarded as the Header's tabsLabel. */
+    /** @deprecated use `headerTabsLabel`. Still works, as an alias; with both, `headerTabsLabel` wins. */
     topbarTabsLabel?: string;
-    /** The end of the areas row (the Header's tabsEnd): the Web | Native switch of a documentation site. */
+    /** @deprecated use `headerTabsEnd`. Still works, as an alias; with both, `headerTabsEnd` wins. */
     topbarTabsEnd?: ReactNode;
-    /** The far end of the topbar, away from the brand and from topbar: the account, notifications. It is the Header's actions; the light/dark switch comes after it (themeToggle). With layout="sidebar" the content bar appears when this, topbar or themeToggle is there; with layout="docs" the drawer button stays last, after them. */
+    /** @deprecated use `headerActions`. Still works, as an alias; with both, `headerActions` wins. */
     topbarActions?: ReactNode;
-    /** The light/dark switch at the far end of the top bar (a ThemeToggle, after topbarActions). On by default. Pass false when the app already puts its own switch in the bar (otherwise there are two) or places it elsewhere, such as the person's menu. */
+    /** The light/dark switch at the far end of the top bar (a ThemeToggle, after headerActions). On by default. Pass false when the app already puts its own switch in the bar (otherwise there are two) or places it elsewhere, such as the person's menu. */
     themeToggle?: boolean;
-    /** The top bar's background blurs what scrolls under it — the Header's blurred, on flush and pill. */
+    /** @deprecated use `headerBlurred`. Still works, as an alias; with both, `headerBlurred` wins. */
     topbarBlurred?: boolean;
-    /** The top bar reacts to scrolling: once the page (the window or the shell's main) has scrolled past --space-4, solid makes the bar's background solid (the card color; topbarBlurred stops blurring) and compact folds the bar to the smaller height of Header size="sm". The change springs; back at the top, it undoes. Without it, the bar does not change. Only in the AppShell: a standalone Header is plain markup and runs no code. */
+    /** @deprecated use `headerScrollEffect`. Still works, as an alias; with both, `headerScrollEffect` wins. */
     topbarScrollEffect?: "solid" | "compact";
     /** The left sidebar's scrollbar, forwarded to it: hover (light, shown with the pointer over it, with focus inside and on touch screens) or visible (always on screen). */
     sidebarScrollbar?: SidebarScrollbar;

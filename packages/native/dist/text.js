@@ -38,7 +38,8 @@ const folha = criarFolha((t) => {
     tons.primary = { color: letraDoAmarelo(t) };
     return tons;
 });
-export function Text({ type, size, weight: pesoPedido, font: fontePedida, tone = "default", leading, italic = false, align, tracking: trackingPedido, numeric = false, shimmer = false, style, ...rest }) {
+export function Text({ type, size, weight: pesoPedido, font: fontePedida, tone: tomPedido = "default", leading, italic = false, align, tracking: trackingPedido, numeric = false, shimmer = false, style, ...rest }) {
+    const tone = tomPedido === "brand" ? "primary" : tomPedido;
     const t = useAureaTokens();
     const s = folha(t);
     const sobreAMarca = useSobreAMarca();

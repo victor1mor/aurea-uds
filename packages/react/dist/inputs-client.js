@@ -2,7 +2,7 @@
 import { Fragment as _Fragment, jsx as _jsx, jsxs as _jsxs } from "react/jsx-runtime";
 import { flushSync } from "react-dom";
 import React, { forwardRef } from "react";
-import { valorBase, peleDoEixo } from "./pure.js";
+import { juntarToque, valorBase, peleDoEixo } from "./pure.js";
 import { Combobox as BaseCombobox } from "@base-ui/react/combobox";
 import { Select as BaseSelect } from "@base-ui/react/select";
 import { Form as BaseForm } from "@base-ui/react/form";
@@ -24,6 +24,7 @@ import { IconButton, Toggle } from "./actions.js";
 import { useDestaqueQueDesliza, useAlturaComMola, useValorQueChega, useVistoQueSeDesenha, subirAoCampo, useDestaqueAcompanhaALargura } from "./vida-client.js";
 import { SeloQueTroca } from "./vida-conteudo-client.js";
 import { useDestaqueDoRadio, crescerDoGatilho, useSaltoComMola, useForcaNoLimite, useImpulso, useLarguraComMola } from "./vida-client.js";
+import { AlcaDeReordenar } from "./alca-de-reordenar.js";
 const no01 = (n) => Math.min(1, Math.max(0, n));
 let modalidade = "teclado";
 let ouvindoModalidade = false;
@@ -1341,7 +1342,7 @@ export function ListBox({ label, items, selectionMode = "single", value, default
         return _jsxs("div", { ref: n => { if (n)
                 refs.current.set(it.id, n);
             else
-                refs.current.delete(it.id); }, role: "option", "aria-selected": selectionMode === "none" ? undefined : escolhido, "aria-disabled": it.disabled || undefined, "aria-describedby": idDesc, tabIndex: it.id === alvo ? 0 : -1, className: cx("list-box-item", it.danger && "list-box-item-danger"), onClick: () => { if (!it.disabled) {
+                refs.current.delete(it.id); }, role: "option", "aria-selected": selectionMode === "none" ? undefined : escolhido, "aria-disabled": it.disabled || undefined, "aria-describedby": idDesc, tabIndex: it.id === alvo ? 0 : -1, className: cx("list-box-item", (it.destructive ?? it.danger) && "list-box-item-danger"), onClick: () => { if (!it.disabled) {
                 setAtivo(it.id);
                 escolher(it);
             } }, onKeyDown: e => aoTeclar(e, it), onFocus: () => { comFocoAqui.current = it.id; setAtivo(it.id); }, onBlur: () => { comFocoAqui.current = null; }, children: [it.icon && _jsx(Icon, { name: it.icon }), _jsxs("span", { className: "list-box-item-text", children: [_jsx("span", { className: "list-box-item-label", children: it.label }), it.description && _jsx("span", { className: "list-box-item-description", id: idDesc, children: it.description })] }), it.kbd && _jsx(Kbd, { className: "list-box-item-kbd", children: it.kbd }), escolhido && _jsx(Icon, { name: "check", className: "list-box-item-indicator" })] }, it.id);
@@ -1351,7 +1352,8 @@ export function ListBox({ label, items, selectionMode = "single", value, default
             : item(x)) });
 }
 const textoDaEtiqueta = (it) => it.textValue ?? (typeof it.label === "string" ? it.label : "");
-export function TagGroup({ label, labelHidden, description, errorMessage, items, selectionMode = "none", selectedKeys, defaultSelectedKeys, onSelectionChange, onRemove, size = "md", variant = "default", className, id }) {
+export function TagGroup({ label, labelHidden, description, error, errorMessage: errorMessageAntigo, items, selectionMode = "none", selectedKeys, defaultSelectedKeys, onSelectionChange, onRemove, size = "md", variant = "default", className, id }) {
+    const errorMessage = error ?? errorMessageAntigo;
     const s = useAureaStrings();
     const auto = React.useId();
     const [proprio, setProprio] = React.useState(defaultSelectedKeys ?? []);
@@ -1597,7 +1599,7 @@ export function OTPField({ length, value, defaultValue, onValueChange, mask, dis
     useAnelQueDesliza(raiz);
     return _jsx(BaseOTPField.Root, { ref: raiz, id: id, length: length, value: value, defaultValue: defaultValue, onValueChange: (v) => { setAtual(v); onValueChange?.(v); }, mask: mask, disabled: disabled, required: required, role: "group", "aria-label": label, className: cx("otp-field", className), children: Array.from({ length }, (_, i) => _jsxs(React.Fragment, { children: [_jsx(BaseOTPField.Input, { render: _jsx("input", { id: `${idCasa}-${i}`, "aria-label": `${s.otpDigit} ${i + 1}`, "aria-labelledby": rotuladoPor ? `${rotuladoPor} ${idCasa}-${i}` : undefined, "aria-describedby": descritoPor, "aria-invalid": invalido }), className: cx("input otp-slot", variant === "secondary" && "input-secondary") }), groupSize && groupSize > 0 && (i + 1) % groupSize === 0 && i < length - 1 ? _jsx(BaseOTPField.Separator, { className: "otp-separator" }) : null] }, i)) });
 }
-export function SegmentedControl({ items, value, onChange, label, fullWidth, size = "md", selectedStyle, wrap, orientation = "horizontal", justify = "start", disabled, className }) {
+export function SegmentedControl({ items, value, onValueChange, onChange, label, fullWidth, size = "md", selectedStyle, wrap, orientation = "horizontal", justify = "start", disabled, className }) {
     const s = useAureaStrings();
     const fila = React.useRef(null);
     useDeslize(fila, ".active", value);
@@ -1611,7 +1613,7 @@ export function SegmentedControl({ items, value, onChange, label, fullWidth, siz
     const miolo = (i) => i.icon || i.badge != null ? _jsxs(_Fragment, { children: [i.icon && _jsx(Icon, { name: i.icon, weight: i.value === value ? "fill" : "regular" }), i.label, selo(i)] }) : i.label;
     if (items.length > 0 && items.every(i => i.href != null))
         return _jsx("nav", { className: classe, "data-segment-style": selectedStyle, "aria-label": label ?? s.optionsLabel, children: items.map(i => i.disabled || disabled ? _jsx("button", { type: "button", "aria-disabled": "true", children: miolo(i) }, i.value) : _jsx("a", { href: i.href, className: i.value === value ? "active" : undefined, "aria-current": i.value === value ? "page" : undefined, children: miolo(i) }, i.value)) });
-    return _jsx(BaseRadioGroup, { ref: fila, className: classe, "data-segment-style": selectedStyle, "aria-label": label ?? s.optionsLabel, "aria-orientation": orientation === "vertical" ? "vertical" : undefined, value: value, disabled: disabled, onValueChange: v => onChange?.(String(v)), children: items.map(i => _jsx(BaseRadio.Root, { value: i.value, className: i.value === value ? "active" : undefined, disabled: i.disabled, nativeButton: true, render: _jsx("button", { type: "button" }), children: miolo(i) }, i.value)) });
+    return _jsx(BaseRadioGroup, { ref: fila, className: classe, "data-segment-style": selectedStyle, "aria-label": label ?? s.optionsLabel, "aria-orientation": orientation === "vertical" ? "vertical" : undefined, value: value, disabled: disabled, onValueChange: v => juntarToque(onValueChange, onChange)?.(String(v)), children: items.map(i => _jsx(BaseRadio.Root, { value: i.value, className: i.value === value ? "active" : undefined, disabled: i.disabled, nativeButton: true, render: _jsx("button", { type: "button" }), children: miolo(i) }, i.value)) });
 }
 const ehAgrupado = (items) => items != null && items.length > 0 && typeof items[0] === "object" && items[0] != null && "items" in items[0];
 const semRealceDoMouse = (e) => e.preventBaseUIHandler?.();
@@ -1792,7 +1794,7 @@ export function BlockEditor({ blocks, onReorder, onRemove, label, className, ...
         rowSelector: ".block-item", handleSelector: ".block-handle" });
     return _jsxs(_Fragment, { children: [_jsx("ol", { ref: r.ref, className: cx("block-editor", className), "aria-label": label ?? s.blockEditorLabel, ...props, children: blocks.map((b, i) => {
                     const kid = `${bid}k${i}`, hid = `${bid}h${i}`, rid = `${bid}r${i}`;
-                    return _jsxs("li", { className: "block-item", "data-grabbed": r.grabbed === i || undefined, children: [_jsxs("div", { className: "block-rail", children: [_jsxs("button", { type: "button", id: hid, className: "block-handle", "aria-labelledby": `${hid} ${kid}`, "aria-describedby": `${bid}ajuda`, "aria-pressed": r.grabbed === i, onKeyDown: e => r.onHandleKeyDown(e, i), onPointerDown: e => r.onHandlePointerDown(e, i), onPointerMove: r.onPointerMove, onPointerUp: r.onPointerUp, onPointerCancel: r.onPointerUp, children: [_jsx(Icon, { name: "dots-six" }), _jsx("span", { className: "sr-only", children: s.sortableHandle })] }), onRemove && _jsxs("button", { type: "button", id: rid, className: "block-remove", "aria-labelledby": `${rid} ${kid}`, onClick: () => onRemove(i), children: [_jsx(Icon, { name: "trash" }), _jsx("span", { className: "sr-only", children: s.blockRemove })] })] }), _jsx("div", { className: "block-body", children: b.children }), _jsxs("span", { id: kid, className: "sr-only", children: [b.kind ?? s.blockLabel, " ", i + 1, " ", s.positionOf, " ", n] })] }, b.id);
+                    return _jsxs("li", { className: "block-item", "data-grabbed": r.grabbed === i || undefined, children: [_jsxs("div", { className: "block-rail", children: [_jsxs(AlcaDeReordenar, { r: r, indice: i, total: n, id: hid, className: "block-handle", "aria-labelledby": `${hid} ${kid}`, "aria-describedby": `${bid}ajuda`, children: [_jsx(Icon, { name: "dots-six" }), _jsx("span", { className: "sr-only", children: s.sortableHandle })] }), onRemove && _jsxs("button", { type: "button", id: rid, className: "block-remove", "aria-labelledby": `${rid} ${kid}`, onClick: () => onRemove(i), children: [_jsx(Icon, { name: "trash" }), _jsx("span", { className: "sr-only", children: s.blockRemove })] })] }), _jsx("div", { className: "block-body", children: b.children }), _jsxs("span", { id: kid, className: "sr-only", children: [b.kind ?? s.blockLabel, " ", i + 1, " ", s.positionOf, " ", n] })] }, b.id);
                 }) }), _jsx("span", { id: `${bid}ajuda`, className: "sr-only", children: s.sortableHelp }), _jsx("div", { role: "status", "aria-live": "polite", className: "sr-only", children: r.announcement })] });
 }
 export function PasswordField({ className, size, defaultVisible = false, visible, onVisibleChange, id, leading, disabled, ...props }) {

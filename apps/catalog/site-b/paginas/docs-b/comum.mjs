@@ -45,9 +45,11 @@ export function docsB(site, doc, {arquivos = [], grupo = "Handbook"} = {}) {
   const p = (b, extra = "") => h("p", {key: k(), className: `intro-p docb-p ${extra}`.trim()}, ...pedacos(b.texto, k()));
   const lista = b => h(b.tipo, {key: k(), className: b.tipo === "ol" ? "docb-lista docb-lista-n" : "docb-lista"},
     ...b.itens.map(it => h("li", {key: k()}, h("span", null, ...pedacos(it, k())))));
-  // O código: o bloco com a cabeça do arquivo (a variação aprovada no item 6), sem cor e sem número de linha, como o desenho.
+  // O código: o bloco com a cabeça do arquivo (a variação aprovada no item 6), com as cores e sem número de linha — o mesmo
+  // em todo o site (V27-58). Sem cor: o comando de terminal e o bloco que o script da página reescreve (`composition-*`).
+  const cores = (lingua, extra) => lingua === "bash" || extra.startsWith("composition-") ? undefined : site.highlightCode;
   const codigo = (b, extra = "") => h(A.CodeBlock, {key: k(), className: `docb-codigo ${extra}`.trim(), filename: nomeDoArquivo.get(b) ?? "Code",
-    copyable: true, language: b.lingua}, b.codigo);
+    copyable: true, language: b.lingua, highlight: cores(b.lingua, extra)}, b.codigo);
   // A tabela: ~~a de linhas em cápsula (a variação aprovada no D-7.6), dentro do cartão do desenho~~ → a `DataGrid` (S-02,
   // o Victor, 05/11/2026: "tudo que existe no site de table vira datagrid"). O nome da tabela é o `label` da grade (o
   // leitor de tela ouve; não aparece, como a legenda escondida de antes).
@@ -55,7 +57,7 @@ export function docsB(site, doc, {arquivos = [], grupo = "Handbook"} = {}) {
     gradeDoSite({label: `${legenda} table`, cabecalho: b.cabecalho.map(c => typeof c === "string" ? c.replace(/`/g, "") : textoDe(c)),
       linhas: b.linhas.map(l => l.map(c => pedacos(c, k())))}));
   // O aviso: o `Alert` da Aurea, com o arranjo da Introduction (`intro-nota`).
-  const aviso = (b, variant = "info", title) => h(A.Alert, {appearance: "soft", key: k(), variant, className: "intro-nota docb-aviso", ...(title ? {title} : {})},
+  const aviso = (b, variant = "info", title) => h(A.Alert, {appearance: "soft", key: k(), tone: variant, className: "intro-nota docb-aviso", ...(title ? {title} : {})},
     ...pedacos(b.texto, k()));
   // Um bloco qualquer, do jeito de sempre. A caixa de exemplo (`::: demo`) sai: o desenho mostra o código dela, e a seção
   // mostra as peças vivas no lugar.
@@ -66,9 +68,18 @@ export function docsB(site, doc, {arquivos = [], grupo = "Handbook"} = {}) {
     : b.tipo === "h3" ? h("h3", {key: k(), id: b.id, className: "docb-h3"}, ...pedacos(b.texto, k()))
     : null;
   // Todos os blocos de uma lista; `troca(b)` devolve o que entra no lugar de um bloco (undefined = o de sempre).
-  const blocos = (lista_, {troca, legenda} = {}) => lista_.map(b => {
+  // O nome da tabela para o leitor de tela: a legenda da seção e o subtítulo de cima; com uma frase curta de abertura logo
+  // antes ("On the web:"), ela entra no nome, para duas tabelas da mesma seção não se chamarem igual. Sem nome, a montagem para.
+  const nomeDaTabela = (lista_, i, legenda) => {
+    const h3 = lista_.slice(0, i).findLast(b => b.tipo === "h3"), antes = lista_[i - 1];
+    const abre = antes?.tipo === "p" ? textoDe(antes.texto) : "";
+    const nome = [legenda, h3 && textoDe(h3.texto), /:$/.test(abre) && abre.length < 40 && abre.slice(0, -1)].filter(Boolean).join(": ");
+    if (!nome) throw new Error(`docs-b: tabela sem nome (passe a legenda): ${lista_[i].cabecalho.map(textoDe).join(" · ")}`);
+    return nome;
+  };
+  const blocos = (lista_, {troca, legenda} = {}) => lista_.map((b, i) => {
     const t = troca?.(b);
-    return t === undefined ? bloco(b, legenda) : t;
+    return t === undefined ? bloco(b, b.tipo === "tabela" ? nomeDaTabela(lista_, i, legenda) : legenda) : t;
   });
 
   // ── As partes da página ──────────────────────────────────────────────────────────────────────────────────────────
@@ -134,7 +145,7 @@ export function docsB(site, doc, {arquivos = [], grupo = "Handbook"} = {}) {
   // O texto em fonte de código numa cápsula.
   const mono = texto => cartao(h("span", {className: "docb-mono"}, texto), true);
   // A etiqueta amarela numa cápsula (o "chipy" do desenho): o selo primário cheio da Aurea, no arranjo da Introduction.
-  const amarela = (...filhos) => cartao(h(A.Badge, {variant: "primary", emphasis: "solid", size: "lg", className: "intro-razao docb-amarela"}, ...filhos), true);
+  const amarela = (...filhos) => cartao(h(A.Badge, {tone: "brand", emphasis: "solid", size: "lg", className: "intro-razao docb-amarela"}, ...filhos), true);
   // A frase curta: o forte e o fraco lado a lado.
   const frase = (forte, fraco) => cartao([h("span", {key: "f", className: "intro-mini intro-forte"}, forte),
     fraco ? h("span", {key: "m", className: "intro-mini"}, fraco) : null]);

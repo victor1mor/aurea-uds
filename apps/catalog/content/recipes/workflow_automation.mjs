@@ -31,7 +31,7 @@ function Automation() {
     setLinhas(ls => [...ls, ...novas]); setRodando(false);
   };
   return h(Tela, {icone: "flow-arrow", trilha: ["Automations"], id: "flow_invoices", titulo: "Invoice sync",
-    estado: h(A.Status, {variant: ligada ? "success" : "neutral"}, ligada ? "On" : "Off"),
+    estado: h(A.Status, {tone: ligada ? "success" : "neutral"}, ligada ? "On" : "Off"),
     propriedades: [["lightning", "On new invoice webhook"], ["clock", "Last run 08:14"], ["check", "183 runs, 2 failed"]],
     acoes: [
       h(A.Switch, {key: "s", label: "Enabled", checked: ligada, onChange: e => setLigada(e.target.checked)}),
@@ -64,7 +64,7 @@ export function Automation({flow, steps, edges, runLog, run}) {
   return (
     <Card>
       <header>
-        <Heading level={3}>{flow.name}</Heading> <Status variant={enabled ? "success" : "neutral"}>{enabled ? "On" : "Off"}</Status>
+        <Heading level={3}>{flow.name}</Heading> <Status tone={enabled ? "success" : "neutral"}>{enabled ? "On" : "Off"}</Status>
         <Switch label="Enabled" checked={enabled} onChange={e => setEnabled(e.target.checked)} />
         <Button variant="primary" leadingIcon="play" disabled={!enabled}
           onPress={async () => { const next = await run(); setLines(l => [...l, ...next]); }}>Run now</Button>

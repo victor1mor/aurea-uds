@@ -20,7 +20,7 @@ export function Example() {
     {id: "history", label: "History", content: "What changed, and when."},
   ];
 
-  return <Tabs label="Report" value={tab} onChange={setTab} tabs={tabs} />;
+  return <Tabs label="Report" value={tab} onValueChange={setTab} tabs={tabs} />;
 }
 ```
 
@@ -42,7 +42,7 @@ No track: a line under the list, and the chosen tab marked by the selected line.
 import {Tabs} from "@aurea-uds/react";
 
 export function Example() {
-  return <Tabs variant="secondary" label="Report" value={tab} onChange={setTab} tabs={tabs} panel="plain" />;
+  return <Tabs variant="secondary" label="Report" value={tab} onValueChange={setTab} tabs={tabs} panel="plain" />;
 }
 ```
 
@@ -54,7 +54,7 @@ disabled on a tab dims it and it does not open; the arrows still reach it, so it
 import {Tabs} from "@aurea-uds/react";
 
 export function Example() {
-  return <Tabs label="Report" value={tab} onChange={setTab} tabs={[...tabs, {id: "archive", label: "Archive", content: "…", disabled: true}]} />;
+  return <Tabs label="Report" value={tab} onValueChange={setTab} tabs={[...tabs, {id: "archive", label: "Archive", content: "…", disabled: true}]} />;
 }
 ```
 
@@ -68,9 +68,9 @@ import {Tabs} from "@aurea-uds/react";
 export function Example() {
   return (
     <>
-      <Tabs justify="start" label="Report" value={tab} onChange={setTab} tabs={tabs} />
-      <Tabs justify="center" label="Report" value={tab} onChange={setTab} tabs={tabs} />
-      <Tabs justify="end" label="Report" value={tab} onChange={setTab} tabs={tabs} />
+      <Tabs justify="start" label="Report" value={tab} onValueChange={setTab} tabs={tabs} />
+      <Tabs justify="center" label="Report" value={tab} onValueChange={setTab} tabs={tabs} />
+      <Tabs justify="end" label="Report" value={tab} onValueChange={setTab} tabs={tabs} />
     </>
   );
 }
@@ -90,7 +90,7 @@ export function Example() {
 
   return (
     <>
-      <Tabs label="Sign-up steps" value={tab} onChange={setTab} tabs={steps} loopFocus={wrap} />
+      <Tabs label="Sign-up steps" value={tab} onValueChange={setTab} tabs={steps} loopFocus={wrap} />
       <Switch label="Wrap around at the ends" checked={wrap} onCheckedChange={setWrap} />
     </>
   );
@@ -103,7 +103,8 @@ export function Example() {
 |---|---|---|---|
 | `tabs` | `Array<{id: string; label: ReactNode; content: ReactNode}>` | — | Tab and panel together, because they are one thing: a tab with no panel is a button. |
 | `value` | `string` | — | The id of the open tab. Controlled. |
-| `onChange` | `(id: string) => void` | — | Fires on click and on arrow keys. |
+| `onValueChange` | `(id: string) => void` | — | Fires on click and on arrow keys. |
+| `onChange` | `(id: string) => void` | — | Deprecated: use `onValueChange`. Still works, as an alias; with both, both run. |
 | `label` | `string` | "Tabs" | Accessible name of the tab list. |
 | `orientation` | `Responsive<'horizontal' \| 'vertical'>` | horizontal | Resolved at runtime and handed to the engine, which publishes data-orientation/aria-orientation and adapts the arrow keys. |
 | `activateOnFocus` | `boolean` | true | Automatic activation: the arrow switches the panel along with focus. Set false for the APG's manual pattern — the arrow moves focus and Enter/Space activates. Use false when switching a tab is expensive. |

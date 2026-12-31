@@ -3,13 +3,13 @@
   "_rule": "When this file and a component record disagree, this file wins: it comes from the compiler.",
   "schemaVersion": "1.0",
   "totals": {
-    "modules": 47,
-    "components": 163,
+    "modules": 48,
+    "components": 166,
     "hooks": 53,
     "literalAliases": 132,
-    "distinctProps": 483,
-    "publicComponents": 142,
-    "internalComponents": 21,
+    "distinctProps": 496,
+    "publicComponents": 144,
+    "internalComponents": 22,
     "internalHooks": 42
   },
   "_projection": "entryPoints: what each entry point of package.json exports (the import that works). internal: what no entry point exports — an implementation detail, outside the contract. On a component, entryPoints says where it is imported from, and members lists its compound members (Card.Header).",
@@ -34,6 +34,7 @@
         "BlockEditor",
         "BottomNav",
         "Breadcrumb",
+        "BREAKPOINTS",
         "Button",
         "ButtonGroup",
         "Card",
@@ -55,6 +56,7 @@
         "CommandPaletteShell",
         "ConfirmDialog",
         "Container",
+        "CONTAINER_BREAKPOINTS",
         "ContainerScope",
         "ContextMenu",
         "CostMeter",
@@ -462,6 +464,7 @@
   },
   "internal": {
     "components": [
+      "alca-de-reordenar#AlcaDeReordenar",
       "color#COLOR_CHANNELS",
       "escala#PONTOS_CONTAINER_DESC",
       "escala#PONTOS_DESC",
@@ -735,7 +738,7 @@
     },
     "DatePickerProps": {
       "module": "calendar",
-      "raw": "DatePickerBase & ({ range?: false; mode?: \"date\"; value?: Date | null; defaultValue?: Date | null; onChange?: (d: Date) => void; } | { range: true; mode?: \"date\"; value?: DateRange | null; defaultValue?: DateRange | null; onChange?: (r: DateRange) => void; } | { range?: false; mode: \"time\"; value?: Date | null; defaultValue?: Date | null; onChange?: (d: Date) => void; })",
+      "raw": "DatePickerBase & ({ range?: false; mode?: \"date\"; value?: Date | null; defaultValue?: Date | null; onValueChange?: (d: Date) => void; onChange?: (d: Date) => void; } | { range: true; mode?: \"date\"; value?: DateRange | null; defaultValue?: DateRange | null; onValueChange?: (r: DateRange) => void; onChange?: (r: DateRange) => void; } | { range?: false; mode: \"time\"; value?: Date | null; defaultValue?: Date | null; onValueChange?: (d: Date) => void; onChange?: (d: Date) => void; })",
       "union": null
     },
     "CodeLine": {
@@ -854,13 +857,14 @@
     },
     "AlertVariant": {
       "module": "feedback-client",
-      "raw": "\"neutral\" | \"info\" | \"success\" | \"warning\" | \"danger\" | \"accent\"",
+      "raw": "\"neutral\" | \"info\" | \"success\" | \"warning\" | \"danger\" | \"brand\" | \"accent\"",
       "union": [
         "neutral",
         "info",
         "success",
         "warning",
         "danger",
+        "brand",
         "accent"
       ]
     },
@@ -2612,7 +2616,7 @@
     },
     "BadgeVariant": {
       "module": "markup",
-      "raw": "\"neutral\" | \"primary\" | \"info\" | \"success\" | \"warning\" | \"danger\" | \"running\" | \"paused\" | \"offline\" | \"review\" | BadgeCategory",
+      "raw": "\"neutral\" | \"brand\" | \"primary\" | \"info\" | \"success\" | \"warning\" | \"danger\" | \"running\" | \"paused\" | \"offline\" | \"review\" | BadgeCategory",
       "union": null
     },
     "AvatarSize": {
@@ -2835,9 +2839,10 @@
     },
     "TimelineTone": {
       "module": "markup",
-      "raw": "\"neutral\" | \"primary\" | \"info\" | \"success\" | \"warning\" | \"danger\"",
+      "raw": "\"neutral\" | \"brand\" | \"primary\" | \"info\" | \"success\" | \"warning\" | \"danger\"",
       "union": [
         "neutral",
+        "brand",
         "primary",
         "info",
         "success",
@@ -2906,11 +2911,12 @@
     },
     "TypographyTone": {
       "module": "markup",
-      "raw": "\"default\" | \"muted\" | \"subtle\" | \"primary\" | \"link\" | \"danger\" | \"success\" | \"warning\" | \"info\"",
+      "raw": "\"default\" | \"muted\" | \"subtle\" | \"brand\" | \"primary\" | \"link\" | \"danger\" | \"success\" | \"warning\" | \"info\"",
       "union": [
         "default",
         "muted",
         "subtle",
+        "brand",
         "primary",
         "link",
         "danger",
@@ -5160,6 +5166,40 @@
       "clientDirective": false,
       "entryPoint": "@aurea-uds/react/agents"
     },
+    "alca-de-reordenar": {
+      "components": [
+        {
+          "name": "AlcaDeReordenar",
+          "kind": "function",
+          "propsType": null,
+          "props": [
+            {
+              "name": "r",
+              "optional": false,
+              "type": "ReorderState<E>",
+              "values": null
+            },
+            {
+              "name": "indice",
+              "optional": false,
+              "type": "number",
+              "values": null
+            },
+            {
+              "name": "total",
+              "optional": false,
+              "type": "number",
+              "values": null
+            }
+          ],
+          "entryPoints": [],
+          "internal": true
+        }
+      ],
+      "hooks": [],
+      "clientDirective": false,
+      "entryPoint": null
+    },
     "calendar": {
       "components": [
         {
@@ -5304,6 +5344,12 @@
               "name": "defaultValue",
               "optional": true,
               "type": "Date | null | DateRange | null | Date | null",
+              "values": null
+            },
+            {
+              "name": "onValueChange",
+              "optional": true,
+              "type": "(d: Date) => void | (r: DateRange) => void | (d: Date) => void",
               "values": null
             },
             {
@@ -5500,6 +5546,12 @@
               "values": null
             },
             {
+              "name": "onValueChange",
+              "optional": true,
+              "type": "(value: string) => void",
+              "values": null
+            },
+            {
               "name": "onChange",
               "optional": true,
               "type": "(value: string) => void",
@@ -5515,6 +5567,12 @@
               "name": "readOnly",
               "optional": true,
               "type": "boolean",
+              "values": null
+            },
+            {
+              "name": "\"aria-label\"",
+              "optional": true,
+              "type": "string",
               "values": null
             },
             {
@@ -5708,6 +5766,18 @@
               "name": "loadingAfter",
               "optional": true,
               "type": "boolean",
+              "values": null
+            },
+            {
+              "name": "onStartReached",
+              "optional": true,
+              "type": "() => void",
+              "values": null
+            },
+            {
+              "name": "onEndReached",
+              "optional": true,
+              "type": "() => void",
               "values": null
             },
             {
@@ -6212,6 +6282,12 @@
               "values": null
             },
             {
+              "name": "onValueChange",
+              "optional": true,
+              "type": "(date: Date | null) => void",
+              "values": null
+            },
+            {
               "name": "onChange",
               "optional": true,
               "type": "(date: Date | null) => void",
@@ -6302,6 +6378,12 @@
               "name": "defaultValue",
               "optional": true,
               "type": "string | null",
+              "values": null
+            },
+            {
+              "name": "onValueChange",
+              "optional": true,
+              "type": "(time: string | null) => void",
               "values": null
             },
             {
@@ -6473,6 +6555,24 @@
     "escala": {
       "components": [
         {
+          "name": "BREAKPOINTS",
+          "kind": "const",
+          "propsType": null,
+          "props": [],
+          "entryPoints": [
+            "@aurea-uds/react"
+          ]
+        },
+        {
+          "name": "CONTAINER_BREAKPOINTS",
+          "kind": "const",
+          "propsType": null,
+          "props": [],
+          "entryPoints": [
+            "@aurea-uds/react"
+          ]
+        },
+        {
           "name": "ESCALA",
           "kind": "const",
           "propsType": null,
@@ -6519,6 +6619,20 @@
           "propsType": null,
           "props": [
             {
+              "name": "tone",
+              "optional": true,
+              "type": "AlertVariant",
+              "values": [
+                "neutral",
+                "info",
+                "success",
+                "warning",
+                "danger",
+                "brand",
+                "accent"
+              ]
+            },
+            {
               "name": "variant",
               "optional": true,
               "type": "AlertVariant",
@@ -6528,6 +6642,7 @@
                 "success",
                 "warning",
                 "danger",
+                "brand",
                 "accent"
               ]
             },
@@ -6589,6 +6704,17 @@
           "kind": "function",
           "propsType": "BannerProps",
           "props": [
+            {
+              "name": "tone",
+              "optional": true,
+              "type": "Exclude<BannerVariant, \"consent\">",
+              "values": [
+                "info",
+                "success",
+                "warning",
+                "danger"
+              ]
+            },
             {
               "name": "variant",
               "optional": true,
@@ -6856,6 +6982,12 @@
               "values": null
             },
             {
+              "name": "onItemPress",
+              "optional": true,
+              "type": "(item: NotificationItem) => void",
+              "values": null
+            },
+            {
               "name": "onItemClick",
               "optional": true,
               "type": "(item: NotificationItem) => void",
@@ -6935,6 +7067,23 @@
           "kind": "function",
           "propsType": null,
           "props": [
+            {
+              "name": "tone",
+              "optional": true,
+              "type": "StatusVariant",
+              "values": [
+                "neutral",
+                "online",
+                "offline",
+                "busy",
+                "away",
+                "running",
+                "success",
+                "warning",
+                "danger",
+                "info"
+              ]
+            },
             {
               "name": "variant",
               "optional": true,
@@ -7102,6 +7251,12 @@
               "name": "value",
               "optional": true,
               "type": "readonly File[]",
+              "values": null
+            },
+            {
+              "name": "onValueChange",
+              "optional": true,
+              "type": "(files: File[]) => void",
               "values": null
             },
             {
@@ -8933,6 +9088,12 @@
               "values": null
             },
             {
+              "name": "onValueChange",
+              "optional": true,
+              "type": "(v: string) => void",
+              "values": null
+            },
+            {
               "name": "onChange",
               "optional": true,
               "type": "(v: string) => void",
@@ -9278,6 +9439,12 @@
               "values": null
             },
             {
+              "name": "error",
+              "optional": true,
+              "type": "ReactNode",
+              "values": null
+            },
+            {
               "name": "errorMessage",
               "optional": true,
               "type": "ReactNode",
@@ -9421,6 +9588,73 @@
               "optional": true,
               "type": "string",
               "values": null
+            },
+            {
+              "name": "header",
+              "optional": true,
+              "type": "ReactNode",
+              "values": null
+            },
+            {
+              "name": "headerVariant",
+              "optional": true,
+              "type": "HeaderVariant",
+              "values": [
+                "floating",
+                "flush",
+                "pill"
+              ]
+            },
+            {
+              "name": "headerDivider",
+              "optional": true,
+              "type": "boolean",
+              "values": null
+            },
+            {
+              "name": "headerTabs",
+              "optional": true,
+              "type": "HeaderTab[]",
+              "values": null
+            },
+            {
+              "name": "headerCurrentTab",
+              "optional": true,
+              "type": "string",
+              "values": null
+            },
+            {
+              "name": "headerTabsLabel",
+              "optional": true,
+              "type": "string",
+              "values": null
+            },
+            {
+              "name": "headerTabsEnd",
+              "optional": true,
+              "type": "ReactNode",
+              "values": null
+            },
+            {
+              "name": "headerActions",
+              "optional": true,
+              "type": "ReactNode",
+              "values": null
+            },
+            {
+              "name": "headerBlurred",
+              "optional": true,
+              "type": "boolean",
+              "values": null
+            },
+            {
+              "name": "headerScrollEffect",
+              "optional": true,
+              "type": "\"solid\" | \"compact\"",
+              "values": [
+                "solid",
+                "compact"
+              ]
             },
             {
               "name": "topbar",
@@ -9780,6 +10014,7 @@
               "type": "BadgeVariant",
               "values": [
                 "neutral",
+                "brand",
                 "primary",
                 "info",
                 "success",
@@ -9805,6 +10040,7 @@
               "type": "BadgeVariant",
               "values": [
                 "neutral",
+                "brand",
                 "primary",
                 "info",
                 "success",
@@ -10085,6 +10321,7 @@
               "type": "BadgeVariant",
               "values": [
                 "neutral",
+                "brand",
                 "primary",
                 "info",
                 "success",
@@ -10110,6 +10347,7 @@
               "type": "BadgeVariant",
               "values": [
                 "neutral",
+                "brand",
                 "primary",
                 "info",
                 "success",
@@ -10348,6 +10586,7 @@
                 "default",
                 "muted",
                 "subtle",
+                "brand",
                 "primary",
                 "link",
                 "danger",
@@ -10781,6 +11020,7 @@
                 "default",
                 "muted",
                 "subtle",
+                "brand",
                 "primary",
                 "link",
                 "danger",
@@ -11104,6 +11344,7 @@
                 "default",
                 "muted",
                 "subtle",
+                "brand",
                 "primary",
                 "link",
                 "danger",
@@ -11554,6 +11795,12 @@
               ]
             },
             {
+              "name": "loading",
+              "optional": true,
+              "type": "boolean",
+              "values": null
+            },
+            {
               "name": "isLoading",
               "optional": true,
               "type": "boolean",
@@ -11707,6 +11954,7 @@
                 "default",
                 "muted",
                 "subtle",
+                "brand",
                 "primary",
                 "link",
                 "danger",
@@ -12087,9 +12335,27 @@
               "values": null
             },
             {
+              "name": "selectedId",
+              "optional": true,
+              "type": "string | null",
+              "values": null
+            },
+            {
               "name": "selected",
               "optional": true,
               "type": "string",
+              "values": null
+            },
+            {
+              "name": "onEndReached",
+              "optional": true,
+              "type": "() => void",
+              "values": null
+            },
+            {
+              "name": "onReachEnd",
+              "optional": true,
+              "type": "() => void",
               "values": null
             },
             {
@@ -12141,12 +12407,6 @@
               "name": "loading",
               "optional": true,
               "type": "boolean",
-              "values": null
-            },
-            {
-              "name": "onReachEnd",
-              "optional": true,
-              "type": "() => void",
               "values": null
             },
             {
@@ -12710,6 +12970,15 @@
               ]
             },
             {
+              "name": "side",
+              "optional": true,
+              "type": "SidebarPlacement",
+              "values": [
+                "left",
+                "right"
+              ]
+            },
+            {
               "name": "placement",
               "optional": true,
               "type": "SidebarPlacement",
@@ -12833,6 +13102,18 @@
               ]
             },
             {
+              "name": "leading",
+              "optional": true,
+              "type": "ReactNode",
+              "values": null
+            },
+            {
+              "name": "trailing",
+              "optional": true,
+              "type": "ReactNode",
+              "values": null
+            },
+            {
               "name": "startContent",
               "optional": true,
               "type": "ReactNode",
@@ -12937,8 +13218,14 @@
               "values": null
             },
             {
+              "name": "onValueChange",
+              "optional": true,
+              "type": "(id: string) => void",
+              "values": null
+            },
+            {
               "name": "onChange",
-              "optional": false,
+              "optional": true,
               "type": "(id: string) => void",
               "values": null
             },

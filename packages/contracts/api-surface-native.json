@@ -4,11 +4,11 @@
   "schemaVersion": "1.0",
   "totals": {
     "modules": 41,
-    "components": 98,
-    "hooks": 52,
+    "components": 99,
+    "hooks": 54,
     "literalAliases": 76,
-    "distinctProps": 252,
-    "publicComponents": 81,
+    "distinctProps": 256,
+    "publicComponents": 82,
     "internalComponents": 17,
     "internalHooks": 44
   },
@@ -19,6 +19,7 @@
       "components": [
         "Accordion",
         "Alert",
+        "ALERT_ICONS",
         "AUREA_UNIVERSAL_STATES",
         "AureaProvider",
         "Avatar",
@@ -102,11 +103,13 @@
         "useAureaTokens",
         "useBottomNavSpace",
         "useCampo",
+        "useField",
         "useGrupoDeCampo",
+        "useInputGroup",
         "useReduceMotion",
         "useToast"
       ],
-      "otherValues": 12
+      "otherValues": 22
     },
     "@aurea-uds/native/system": {
       "module": "sistema",
@@ -123,7 +126,7 @@
         "FileInput"
       ],
       "hooks": [],
-      "otherValues": 2
+      "otherValues": 4
     },
     "@aurea-uds/native/icons": {
       "module": null,
@@ -301,7 +304,7 @@
     },
     "AureaBadgeTone": {
       "module": "display",
-      "raw": "TomDeCor | AureaBadgeCategory",
+      "raw": "TomDeCor | \"brand\" | AureaBadgeCategory",
       "union": null
     },
     "AureaBadgeEmphasis": {
@@ -2065,6 +2068,26 @@
       "raw": "Readonly<Partial<Record<IconName | `${PhosphorIconName}-fill` | `${BoldIconName}-bold`, AureaIconComponent>>>",
       "union": null
     },
+    "AureaGlifoCaminho": {
+      "module": "icon",
+      "raw": "AureaGlyphPath",
+      "union": null
+    },
+    "AureaGlifoCirculo": {
+      "module": "icon",
+      "raw": "AureaGlyphCircle",
+      "union": null
+    },
+    "AureaGlifoRetangulo": {
+      "module": "icon",
+      "raw": "AureaGlyphRect",
+      "union": null
+    },
+    "AureaGlifoDesenho": {
+      "module": "icon",
+      "raw": "AureaGlyphDrawing",
+      "union": null
+    },
     "AureaIconSize": {
       "module": "icon",
       "raw": "\"sm\" | \"md\" | \"lg\" | \"xl\"",
@@ -2348,6 +2371,11 @@
       "raw": "AureaFieldSize | \"display\"",
       "union": null
     },
+    "AureaSeparators": {
+      "module": "numero",
+      "raw": "{ decimal: string; group: string; }",
+      "union": null
+    },
     "AureaSeparadores": {
       "module": "numero",
       "raw": "{ decimal: string; grupo: string; }",
@@ -2361,7 +2389,7 @@
         "right"
       ]
     },
-    "AureaFilaJustify": {
+    "AureaRowJustify": {
       "module": "rolagem",
       "raw": "\"start\" | \"center\" | \"end\"",
       "union": [
@@ -2369,6 +2397,11 @@
         "center",
         "end"
       ]
+    },
+    "AureaFilaJustify": {
+      "module": "rolagem",
+      "raw": "AureaRowJustify",
+      "union": null
     },
     "AureaScreenEdge": {
       "module": "screen",
@@ -2431,11 +2464,12 @@
     },
     "AureaTextTone": {
       "module": "text",
-      "raw": "\"default\" | \"muted\" | \"subtle\" | \"primary\" | \"link\" | \"danger\" | \"success\" | \"warning\" | \"info\"",
+      "raw": "\"default\" | \"muted\" | \"subtle\" | \"brand\" | \"primary\" | \"link\" | \"danger\" | \"success\" | \"warning\" | \"info\"",
       "union": [
         "default",
         "muted",
         "subtle",
+        "brand",
         "primary",
         "link",
         "danger",
@@ -3023,6 +3057,12 @@
               "name": "value",
               "optional": true,
               "type": "AureaFile[]",
+              "values": null
+            },
+            {
+              "name": "onValueChange",
+              "optional": true,
+              "type": "(arquivos: AureaFile[]) => void",
               "values": null
             },
             {
@@ -3831,6 +3871,7 @@
                 "success",
                 "warning",
                 "danger",
+                "brand",
                 "red",
                 "orange",
                 "green",
@@ -3916,6 +3957,15 @@
                 "top-start",
                 "bottom-end",
                 "bottom-start"
+              ]
+            },
+            {
+              "name": "anchorShape",
+              "optional": true,
+              "type": "\"square\" | \"circle\"",
+              "values": [
+                "square",
+                "circle"
               ]
             },
             {
@@ -3963,6 +4013,7 @@
                 "success",
                 "warning",
                 "danger",
+                "brand",
                 "red",
                 "orange",
                 "green",
@@ -4048,6 +4099,15 @@
                 "top-start",
                 "bottom-end",
                 "bottom-start"
+              ]
+            },
+            {
+              "name": "anchorShape",
+              "optional": true,
+              "type": "\"square\" | \"circle\"",
+              "values": [
+                "square",
+                "circle"
               ]
             },
             {
@@ -4166,6 +4226,22 @@
           "kind": "function",
           "propsType": "StatusProps",
           "props": [
+            {
+              "name": "tone",
+              "optional": true,
+              "type": "AureaStatusVariant",
+              "values": [
+                "neutral",
+                "online",
+                "offline",
+                "busy",
+                "away",
+                "success",
+                "warning",
+                "danger",
+                "info"
+              ]
+            },
             {
               "name": "variant",
               "optional": true,
@@ -4425,6 +4501,12 @@
               "values": null
             },
             {
+              "name": "error",
+              "optional": true,
+              "type": "React.ReactNode",
+              "values": null
+            },
+            {
               "name": "errorMessage",
               "optional": true,
               "type": "React.ReactNode",
@@ -4634,6 +4716,12 @@
               "values": null
             },
             {
+              "name": "disabled",
+              "optional": true,
+              "type": "boolean",
+              "values": null
+            },
+            {
               "name": "isDisabled",
               "optional": true,
               "type": "boolean",
@@ -4702,6 +4790,12 @@
               ]
             },
             {
+              "name": "disabled",
+              "optional": true,
+              "type": "boolean",
+              "values": null
+            },
+            {
               "name": "isEnabled",
               "optional": true,
               "type": "boolean",
@@ -4742,6 +4836,12 @@
               "name": "children",
               "optional": true,
               "type": "React.ReactNode",
+              "values": null
+            },
+            {
+              "name": "loading",
+              "optional": true,
+              "type": "boolean",
               "values": null
             },
             {
@@ -4797,6 +4897,18 @@
           "kind": "function",
           "propsType": "AlertProps",
           "props": [
+            {
+              "name": "tone",
+              "optional": true,
+              "type": "AureaAlertVariant",
+              "values": [
+                "neutral",
+                "info",
+                "success",
+                "warning",
+                "danger"
+              ]
+            },
             {
               "name": "variant",
               "optional": true,
@@ -4863,6 +4975,15 @@
               "values": null
             }
           ],
+          "entryPoints": [
+            "@aurea-uds/native"
+          ]
+        },
+        {
+          "name": "ALERT_ICONS",
+          "kind": "const",
+          "propsType": null,
+          "props": [],
           "entryPoints": [
             "@aurea-uds/native"
           ]
@@ -5103,6 +5224,12 @@
               "name": "testID",
               "optional": true,
               "type": "string",
+              "values": null
+            },
+            {
+              "name": "loading",
+              "optional": true,
+              "type": "boolean",
               "values": null
             },
             {
@@ -5979,6 +6106,12 @@
               "values": null
             },
             {
+              "name": "labelHidden",
+              "optional": true,
+              "type": "boolean",
+              "values": null
+            },
+            {
               "name": "orientation",
               "optional": true,
               "type": "\"vertical\" | \"horizontal\"",
@@ -6035,6 +6168,12 @@
               "name": "value",
               "optional": true,
               "type": "string",
+              "values": null
+            },
+            {
+              "name": "onValueChange",
+              "optional": true,
+              "type": "(v: string) => void",
               "values": null
             },
             {
@@ -6132,6 +6271,12 @@
               "name": "value",
               "optional": true,
               "type": "string",
+              "values": null
+            },
+            {
+              "name": "onValueChange",
+              "optional": true,
+              "type": "(v: string) => void",
               "values": null
             },
             {
@@ -6400,6 +6545,8 @@
         }
       ],
       "hooks": [
+        "useField",
+        "useInputGroup",
         "useCampo",
         "useGrupoDeCampo"
       ],
@@ -6498,6 +6645,12 @@
               "values": null
             },
             {
+              "name": "gap",
+              "optional": true,
+              "type": "Gap",
+              "values": null
+            },
+            {
               "name": "align",
               "optional": true,
               "type": "AureaClusterAlign",
@@ -6539,6 +6692,12 @@
               "name": "minColumnWidth",
               "optional": true,
               "type": "number | AureaGridMin",
+              "values": null
+            },
+            {
+              "name": "gap",
+              "optional": true,
+              "type": "Gap",
               "values": null
             },
             {
@@ -6598,6 +6757,12 @@
                 "end",
                 "stretch"
               ]
+            },
+            {
+              "name": "gap",
+              "optional": true,
+              "type": "Gap",
+              "values": null
             },
             {
               "name": "justify",
@@ -6849,6 +7014,12 @@
               "name": "label",
               "optional": true,
               "type": "string",
+              "values": null
+            },
+            {
+              "name": "selectedId",
+              "optional": true,
+              "type": "string | null",
               "values": null
             },
             {
@@ -7253,6 +7424,18 @@
               ]
             },
             {
+              "name": "leading",
+              "optional": true,
+              "type": "React.ReactNode",
+              "values": null
+            },
+            {
+              "name": "trailing",
+              "optional": true,
+              "type": "React.ReactNode",
+              "values": null
+            },
+            {
               "name": "startContent",
               "optional": true,
               "type": "React.ReactNode",
@@ -7302,6 +7485,12 @@
               "name": "value",
               "optional": false,
               "type": "string",
+              "values": null
+            },
+            {
+              "name": "onValueChange",
+              "optional": true,
+              "type": "(id: string) => void",
               "values": null
             },
             {
@@ -7993,6 +8182,12 @@
               "values": null
             },
             {
+              "name": "onValueChange",
+              "optional": true,
+              "type": "(d: Date) => void",
+              "values": null
+            },
+            {
               "name": "onChange",
               "optional": true,
               "type": "(d: Date) => void",
@@ -8085,6 +8280,12 @@
               "name": "value",
               "optional": true,
               "type": "AureaPhoto[]",
+              "values": null
+            },
+            {
+              "name": "onValueChange",
+              "optional": true,
+              "type": "(fotos: AureaPhoto[]) => void",
               "values": null
             },
             {
@@ -8430,6 +8631,7 @@
                 "default",
                 "muted",
                 "subtle",
+                "brand",
                 "primary",
                 "link",
                 "danger",
@@ -8699,6 +8901,12 @@
               "name": "onClose",
               "optional": false,
               "type": "() => void",
+              "values": null
+            },
+            {
+              "name": "stack",
+              "optional": true,
+              "type": "LugarNaPilha",
               "values": null
             },
             {

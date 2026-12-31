@@ -19,6 +19,8 @@ export interface DateFieldProps extends Comum {
     /** The starting date when you do not control it. */
     defaultValue?: Date | null;
     /** Called with the date once day, month and year are all filled, and with null when one of them is erased. Like the browser's date input, it is called on each digit of the year, so it receives the years 2, 20 and 202 before 2026; the year is the one on screen, and two digits are not expanded (26 is the year 0026). While any part is being typed, the screen keeps what was typed (a day up to 31 in any month) and the app and the form get a date that exists (31 April arrives as the 30th); the day settles when the year gets its four digits, when focus leaves the field, or on the first up or down arrow, so 29 February 2024 stays 29 and 29 February 2023 ends at 28. When your app changes the value on its own to a date the field did not send, what was being typed starts over. */
+    onValueChange?: (date: Date | null) => void;
+    /** @deprecated use `onValueChange`. Still works, as an alias; with both, both run. */
     onChange?: (date: Date | null) => void;
 }
 /** A date typed in parts — day, month and year, in the order of the language. The arrows step a part and it rolls. */
@@ -29,6 +31,8 @@ export interface TimeFieldProps extends Comum {
     /** The starting time when you do not control it. */
     defaultValue?: string | null;
     /** Called with hh:mm once hour and minute are filled, and with null when one of them is erased. It is called on each digit: on a 24-hour clock, typing 10 over 14:30 sends 01:30 before 10:30. */
+    onValueChange?: (time: string | null) => void;
+    /** @deprecated use `onValueChange`. Still works, as an alias; with both, both run. */
     onChange?: (time: string | null) => void;
     /** Forces the 12-hour clock (with AM/PM) or the 24-hour one. */
     hourCycle?: 12 | 24;

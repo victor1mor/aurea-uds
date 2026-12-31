@@ -70,7 +70,7 @@ test("site B · o anel acompanha a leitura e o grupo dobra, no HTML puro", async
   await abrir(p, baseURL);
   const valor = () => p.locator(".toc-progress-value").textContent();
   expect(await valor()).toBe("0%");
-  await p.evaluate(() => window.scrollTo(0, (document.documentElement.scrollHeight - innerHeight) / 2));
+  await p.evaluate(() => window.scrollTo({top: (document.documentElement.scrollHeight - innerHeight) / 2, behavior: "instant"}));
   await expect.poll(valor).toBe("50%");
   const grupo = p.locator(".sidebar-group-toggle").first();
   await grupo.click();

@@ -1,6 +1,6 @@
 "use client";
 import { Fragment as _Fragment, jsx as _jsx, jsxs as _jsxs } from "react/jsx-runtime";
-import { peleDoEixo, proprio, reduzMovimento } from "./pure.js";
+import { juntarToque, peleDoEixo, proprio, reduzMovimento } from "./pure.js";
 import React from "react";
 import { Popover as BasePopover } from "@base-ui/react/popover";
 import { useDirection } from "@base-ui/react/direction-provider";
@@ -10,12 +10,12 @@ import { Button, IconButton, CloseButton } from "./actions.js";
 import { Dialog } from "./overlays.js";
 import { abrirAltura, fecharAltura, jaMexeu, podeAnimar, tempoDaFolha, useAlturaComMola, useSobeQuandoMuda, balancarSino, NumeroQueRola, useListaComSaida, passoDaCascata, useRegiaoQueRevela, chegarNaVertical, useRelogioDoAnel, subirDoBorrao } from "./vida-client.js";
 import { Skeleton, Badge, Switch, ProgressCircle } from "./markup.js";
-export function Status({ variant, state, children, className, ...props }) { const s = useAureaStrings(); const v = variant ?? (state ? (state === "offline" ? "offline" : stateSeverity(state)) : "neutral"); return _jsxs("span", { className: cx("status", v !== "neutral" && `status-${v}`, className), "data-state": state, ...props, children: [_jsx("i", { className: "status-dot", "aria-hidden": "true" }), _jsx("span", { className: "status-label", children: children ?? (state ? proprio(s.universalState, state) : null) })] }); }
+export function Status({ variant: variantAntigo, tone, state, children, className, ...props }) { const variant = tone ?? variantAntigo; const s = useAureaStrings(); const v = variant ?? (state ? (state === "offline" ? "offline" : stateSeverity(state)) : "neutral"); return _jsxs("span", { className: cx("status", v !== "neutral" && `status-${v}`, className), "data-state": state, ...props, children: [_jsx("i", { className: "status-dot", "aria-hidden": "true" }), _jsx("span", { className: "status-label", children: children ?? (state ? proprio(s.universalState, state) : null) })] }); }
 const ICONE_DA_VARIANTE = { neutral: "info", info: "info",
     success: "check-circle", warning: "warning", danger: "x-circle", accent: "info" };
-export function Alert({ variant, state, title, icon, onDismiss, action, appearance, children, className, ...props }) {
+export function Alert({ variant, tone, state, title, icon, onDismiss, action, appearance, children, className, ...props }) {
     const s = useAureaStrings();
-    const v = variant ?? (state ? stateSeverity(state) : "neutral");
+    const pedido = tone ?? variant ?? (state ? stateSeverity(state) : "neutral"), v = pedido === "brand" ? "accent" : pedido;
     const { ref: deFora, ...resto } = props;
     const mov = useAvisoQueSeMove(deFora, v);
     return _jsxs("div", { ref: mov.ref, className: cx("alert", `alert-${v}`, appearance === "soft" && "alert-soft", action != null && "alert-has-action", className), role: v === "danger" ? "alert" : "status", "data-state": state, ...resto, children: [_jsx(Icon, { name: icon ?? proprio(ICONE_DA_VARIANTE, v) ?? "info", weight: icon ? undefined : "fill" }), _jsxs("div", { children: [title && _jsx("strong", { children: title }), children ?? (state ? proprio(s.universalState, state) : null)] }), action != null && _jsx("div", { className: "alert-action", children: action }), onDismiss ? _jsx(CloseButton, { onClick: mov.dispensar(onDismiss) }) : _jsx("span", {})] });
@@ -50,8 +50,8 @@ export function Banner(props) {
     const s = useAureaStrings();
     if (props.variant === "consent")
         return _jsx(BannerConsent, { ...props });
-    const { variant, state, title, icon, onDismiss, children, className, categories: _c, value: _v, onConsent: _o, preferences: _p, progress, messages, interval, controls, countdown, onCountdownEnd, ...rest } = props;
-    const v = variant ?? (state ? stateSeverity(state) : "info");
+    const { variant, tone, state, title, icon, onDismiss, children, className, categories: _c, value: _v, onConsent: _o, preferences: _p, progress, messages, interval, controls, countdown, onCountdownEnd, ...rest } = props;
+    const v = tone ?? variant ?? (state ? stateSeverity(state) : "info");
     return _jsx(BannerSimples, { v: v, state: state, title: title, icon: icon, onDismiss: onDismiss, className: className, closeLabel: s.close, rest: rest, extra: { progress, messages, interval, controls, countdown, onCountdownEnd }, children: children ?? (state ? proprio(s.universalState, state) : null) });
 }
 const TOM_DO_ANEL = { info: "info", success: "success", warning: "warning", danger: "danger" };
@@ -137,7 +137,7 @@ function ContagemRegressiva({ ate, aoFim }) {
     const texto = `${d ? `${d}d ` : ""}${doisDigitos(h)}:${doisDigitos(m)}:${doisDigitos(ss)}`;
     return _jsx("span", { className: "banner-countdown", role: "timer", children: _jsx(NumeroQueRola, { children: texto }) });
 }
-function BannerConsent({ title, icon: _icon, state: _state, variant: _variant, onDismiss, categories = [], value, onConsent, preferences = "dialog", progress: _pr, messages: _m, interval: _i, controls: _ct, countdown: _cd, onCountdownEnd: _ce, children, className, ...props }) {
+function BannerConsent({ title, icon: _icon, state: _state, variant: _variant, tone: _tone, onDismiss, categories = [], value, onConsent, preferences = "dialog", progress: _pr, messages: _m, interval: _i, controls: _ct, countdown: _cd, onCountdownEnd: _ce, children, className, ...props }) {
     const s = useAureaStrings();
     const tituloId = React.useId();
     const inicial = React.useCallback(() => Object.fromEntries(categories.map(c => [c.id, c.required ? true : value?.[c.id] === true])), [categories, value]);
@@ -283,7 +283,7 @@ function LinhaDoAviso({ nova, saindo, ordem, lida, aoSair, children }) {
     }, [lida]);
     return _jsx("li", { ref: ref, "data-leaving": saindo || undefined, "aria-hidden": saindo || undefined, children: children });
 }
-export function NotificationCenter({ items, onItemClick, onMarkAllRead, label, icon = "bell", side = "bottom" }) {
+export function NotificationCenter({ items, onItemPress, onItemClick, onMarkAllRead, label, icon = "bell", side = "bottom" }) {
     const s = useAureaStrings();
     const portal = usePortalContainer();
     const title = label ?? s.notificationsLabel;
@@ -313,8 +313,9 @@ export function NotificationCenter({ items, onItemClick, onMarkAllRead, label, i
     }, [items, s.notificationNew]);
     const renderRow = (it) => {
         const body = _jsxs(_Fragment, { children: [_jsx("span", { className: "notification-dot", "aria-hidden": "true" }), _jsxs("span", { className: "notification-item-title", children: [it.icon && _jsx(Icon, { name: it.icon, size: "sm" }), !it.read && _jsxs("span", { className: "sr-only", children: [s.notificationUnread, " "] }), it.title] }), it.time && _jsx("span", { className: "notification-time", children: it.time }), it.description && _jsx("span", { className: "notification-item-desc", children: it.description })] });
-        return it.onPress || it.onClick || onItemClick
-            ? _jsx("button", { type: "button", className: "notification-item", "data-read": it.read || undefined, onClick: () => { it.onPress?.(); it.onClick?.(); onItemClick?.(it); }, children: body })
+        const aoTocarItem = juntarToque(onItemPress, onItemClick);
+        return it.onPress || it.onClick || aoTocarItem
+            ? _jsx("button", { type: "button", className: "notification-item", "data-read": it.read || undefined, onClick: () => { it.onPress?.(); it.onClick?.(); aoTocarItem?.(it); }, children: body })
             : _jsx("div", { className: "notification-item", "data-read": it.read || undefined, children: body });
     };
     const saindoPorId = new Map(comSaida.lista.filter(l => l.saindo).map(l => [l.item.id, l.ordem]));

@@ -121,10 +121,16 @@
       "description": "Help under the tags, in aria-describedby."
     },
     {
-      "name": "errorMessage",
+      "name": "error",
       "type": "ReactNode",
       "default": "—",
       "description": "The error under the tags, in aria-describedby."
+    },
+    {
+      "name": "errorMessage",
+      "type": "ReactNode",
+      "default": "—",
+      "description": "Deprecated: use `error`. Still works, as an alias; with both, `error` wins."
     },
     {
       "name": "size",

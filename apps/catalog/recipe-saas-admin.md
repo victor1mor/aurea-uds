@@ -27,7 +27,7 @@ const columns: ColumnDef<Member>[] = [
         <Text type="body-xs" tone="muted">{row.original.email}</Text>
       </>
     )},
-  {accessorKey: "state", header: "State", cell: ({getValue}) => <Status variant={tone[getValue()]}>{getValue()}</Status>},
+  {accessorKey: "state", header: "State", cell: ({getValue}) => <Status tone={tone[getValue()]}>{getValue()}</Status>},
   {accessorKey: "role", header: "Role"},
 ];
 
@@ -55,7 +55,7 @@ export function MembersAdmin({initial, seats}) {
       <header>
         <Avatar size="lg" tone="brand" emphasis="soft" fallback={<Icon name="users" />} />
         <Text type="body-xs" tone="muted">Settings › Workspace</Text> <Code>ws_acme</Code>
-        <Heading level={3}>Members</Heading> <Status variant="success">Team plan</Status>
+        <Heading level={3}>Members</Heading> <Status tone="success">Team plan</Status>
         <Text type="body-sm" tone="muted">{members.length} members · {selected} selected</Text>
         <Button variant="primary" leadingIcon="user-plus" onPress={() => setOpen(true)}>Invite member</Button>
       </header>
@@ -63,7 +63,7 @@ export function MembersAdmin({initial, seats}) {
 
       <Progress value={Math.round(used / seats * 100)} label="Seats in use" showLabel detail={`${used} of ${seats}`} />
 
-      <SegmentedControl label="Show" value={show} onChange={setShow}
+      <SegmentedControl label="Show" value={show} onValueChange={setShow}
         items={["All", "Active", "Invited", "Suspended"].map(v => ({value: v, label: v}))} />
 
       <DataGrid

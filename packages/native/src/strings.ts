@@ -36,8 +36,11 @@ export const AUREA_UNIVERSAL_STATES: readonly AureaUniversalState[] = [
  * Esperar não é problema — é o sistema funcionando e avisando. Estar `stale`, `partial`,
  * `degraded` ou `offline` é. Trocar isso faria a tela gritar onde deveria informar.
  */
-export const gravidadeDoEstado = (estado: AureaUniversalState): "info" | "warning" =>
+export const stateSeverity = (estado: AureaUniversalState): "info" | "warning" =>
   estado.startsWith("waiting_") ? "info" : "warning";
+
+/** @deprecated Nome antigo do `stateSeverity` (item 82, 30/12/2026). Continua valendo. */
+export const gravidadeDoEstado = stateSeverity;
 
 export interface AureaStrings {
   /** O que o `Spinner` diz para o leitor de tela quando não recebe rótulo. */

@@ -73,9 +73,9 @@ A sweep tabs through every component preview on this site and fails if a focused
 
 The minimum target is `--target-min`: 2.75rem, which is 44px at a 16px root.
 
-- **Web.** On a touch screen (`pointer: coarse`), buttons, pagination, the number field, media controls and navigation rows grow to at least 44px; tabs and segmented controls get a 44px track, with 36px options inside it. Small close and remove buttons keep their drawing and get an invisible 44px hit area around it.
+- **Web.** On a touch screen (`pointer: coarse`), buttons, fields, list options, pagination, media controls and navigation rows grow to at least 44px. Tabs keep their drawing and get a 44px hit area; a segmented control gets a 44px track, with 36px options inside it. Small close and remove buttons keep their drawing and get an invisible 44px hit area around it.
 - **Native.** `Button` and `IconButton` always keep a 44-point target, even when the drawing is smaller. The target is real layout, not an extended hit zone, so the screen reader sees it too. Native buttons, fields and selects are 48 tall by default (`--touch-control-h-md`, comfortable density).
-- **Smaller than 44.** Checkboxes, radios and switches follow their own drawing: on the web the row is about 22 to 24px with one line of text, on native a checkbox or radio on its own has a 36-point target and a switch is 24 points tall. On the web, form fields, list box and menu items and calendar days are 36px by default, and color swatches, carousel dots, slider thumbs and text links keep their own size.
+- **Smaller than 44.** Checkboxes, radios and switches follow their own drawing: on the web the row is about 22 to 24px with one line of text, on native a checkbox or radio on its own has a 36-point target and a switch is 24 points tall. On the web, menu items and calendar days are 36px by default, the boxes of `OTPField` are 40px, and color swatches, carousel dots, slider thumbs and text links keep their own size.
 
 ## Keyboard
 

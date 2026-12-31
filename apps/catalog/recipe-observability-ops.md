@@ -22,13 +22,13 @@ export function OnCall({incident, services, latency, events, tail}) {
   return (
     <Card>
       <header>
-        <Heading level={3}>{incident.service}</Heading> <Status variant="danger">Incident</Status>
+        <Heading level={3}>{incident.service}</Heading> <Status tone="danger">Incident</Status>
         {phase === "open" && <Button variant="primary" onPress={() => setPhase("ack")}>Acknowledge</Button>}
         {phase === "ack" && <Button variant="primary" onPress={() => setPhase("ok")}>Mitigate: roll back</Button>}
       </header>
       <Separator />
 
-      {phase !== "ok" && <Alert variant="danger" title={incident.title}>{incident.cause}</Alert>}
+      {phase !== "ok" && <Alert tone="danger" title={incident.title}>{incident.cause}</Alert>}
       <Card variant="inset"><KPI variant="plain" label="p95 latency" value={incident.p95} direction="up" tone="danger" /></Card>
       <Card variant="inset">
         <Chart label="p95 latency over the last 20 minutes">

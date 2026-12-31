@@ -6,23 +6,30 @@ import type { AureaTokens } from "./tokens.js";
 export type AureaFieldSize = "sm" | "md" | "lg";
 export declare const alturaDoTamanho: (t: AureaTokens, s: AureaFieldSize) => number;
 export declare const respiroDoTamanho: (t: AureaTokens, s: AureaFieldSize) => number;
-export declare const respiroDoGatilho: (t: AureaTokens, s: AureaFieldSize) => number;
+export declare const PONTA_DO_ICONE: (t: AureaTokens) => number;
+export declare const recuoDoBotaoNaPonta: (t: AureaTokens, borda: number) => number;
 type ContextoDeCampo = {
     label?: string;
     hint?: string;
+    invalid: boolean;
     invalido: boolean;
     disabled?: boolean;
     size: AureaFieldSize;
 };
 /** Reads the Field around a control: its label, hint, error and disabled state. Returns null outside a Field. Use it to build your own control. */
-export declare function useCampo(): ContextoDeCampo | null;
+export declare function useField(): ContextoDeCampo | null;
+/** @deprecated Old name of `useField`. It still works; it is the same hook. */
+export declare const useCampo: typeof useField;
 interface ContextoDeGrupo {
     size: AureaFieldSize;
     disabled: boolean;
+    onFocusChange: (v: boolean) => void;
     aoFocar: (v: boolean) => void;
 }
 /** Reads the InputGroup around a control: its size and disabled state, and the function that tells the group about focus. Returns null outside an InputGroup. */
-export declare function useGrupoDeCampo(): ContextoDeGrupo | null;
+export declare function useInputGroup(): ContextoDeGrupo | null;
+/** @deprecated Old name of `useInputGroup`. It still works; it is the same hook. */
+export declare const useGrupoDeCampo: typeof useInputGroup;
 export interface FieldProps extends ViewProps {
     /** REQUIRED. This is the accessible NAME of the control, and nothing else is. Clicking it focuses the control — Field wires htmlFor to the id it gives the child, so there is no id to keep in sync. */
     label?: string;
@@ -148,6 +155,8 @@ export interface RadioGroupProps extends ViewProps {
     invalid?: boolean;
     /** REQUIRED. The group's visible name — what the screen reader announces for the group. */
     label?: string;
+    /** Keeps the group name in the DOM but out of sight, as the Checkbox does: the options start at the top, without the 16 that separated them from the name. */
+    labelHidden?: boolean;
     /** vertical stacks the options with 16 before each; horizontal puts them in a row with 16 between them. */
     orientation?: "vertical" | "horizontal";
     /** Where the dot sits: start (the default) or end, at the end of the row with the name at the start — the native package's value. none removes it, only with variant="card", where the card itself shows the choice; the option is still a native radio inside. Native too. */
@@ -167,7 +176,7 @@ export interface RadioGroupItemProps extends Omit<PressableProps, "children" | "
     children?: React.ReactNode;
     style?: StyleProp<ViewStyle>;
 }
-declare function RaizDoGrupoDeRadio({ value, onValueChange, disabled, invalid, label, orientation, indicatorPlacement, variant, style, children, ...rest }: RadioGroupProps): React.JSX.Element;
+declare function RaizDoGrupoDeRadio({ value, onValueChange, disabled, invalid, label, labelHidden, orientation, indicatorPlacement, variant, style, children, ...rest }: RadioGroupProps): React.JSX.Element;
 declare function ItemDoGrupoDeRadio({ value, label, description, disabled, invalid, indicatorPlacement, icon, style, accessibilityLabel, children, ...rest }: RadioGroupItemProps): React.JSX.Element;
 /** A group of radio options with a label, a description and an error, that keeps the chosen value — vertical or horizontal. RadioGroup.Item is the Radio. The options can be wrapped in any box or in a component of the app: the group still names them, marks the chosen one and reports the change. The group's own spacing, card look and sliding highlight apply to its direct children only, so lay out wrapped options yourself. */
 export declare const RadioGroup: typeof RaizDoGrupoDeRadio & {
@@ -193,6 +202,8 @@ export interface SegmentedControlProps extends ViewProps {
     /** The selected value. Controlled by design — one of many always has an owner. */
     value?: string;
     /** Fires with the new value. Not needed when the items are links (href). */
+    onValueChange?: (v: string) => void;
+    /** @deprecated use `onValueChange`. Still works, as an alias; with both, both run. */
     onChange?: (v: string) => void;
     /** Accessible name of the set. */
     label?: string;
@@ -213,7 +224,7 @@ export interface SegmentedControlProps extends ViewProps {
 }
 export type AureaSegmentedControlSelectedStyle = "current" | "neutral" | "contrast" | "brand" | "ring" | "dot" | "emphasis";
 /** Choose one option from a compact inline set. */
-export declare function SegmentedControl({ items, value, onChange, label, disabled, justify, fullWidth, selectedStyle, size, wrap, orientation, style, ...rest }: SegmentedControlProps): React.JSX.Element;
+export declare function SegmentedControl({ items, value, onValueChange, onChange: onChangeAntigo, label, disabled, justify, fullWidth, selectedStyle, size, wrap, orientation, style, ...rest }: SegmentedControlProps): React.JSX.Element;
 export declare const indicadorDaEscolhida: (t: AureaTokens) => React.JSX.Element;
 export interface SelectProps {
     /** The list as data: { value, label, disabled? } or groups { label, items }. Use it instead of <option> children when the list comes from data. */
@@ -224,6 +235,8 @@ export interface SelectProps {
     }>;
     /** The chosen value, as a string. Without value, defaultValue or placeholder the first enabled option is chosen, which is what the native <select> did. */
     value?: string;
+    /** Called with the chosen value directly. */
+    onValueChange?: (v: string) => void;
     /** Called with an event-shaped object, so handlers written for the native <select> (reading e.target.value) keep working. */
     onChange?: (v: string) => void;
     /** Shown in the trigger while nothing is chosen. Giving one also stops the first option from being chosen by default. */
@@ -238,7 +251,7 @@ export interface SelectProps {
     testID?: string;
 }
 /** Choose a single value from a closed list, in the Aurea skin. */
-export declare function Select({ items, value, onChange, placeholder, disabled, size, chevron, style, testID, }: SelectProps): React.JSX.Element;
+export declare function Select({ items, value, onValueChange, onChange: onChangeAntigo, placeholder, disabled, size, chevron, style, testID, }: SelectProps): React.JSX.Element;
 export interface FormProps extends ViewProps {
     /** Fields and the submit button. The form only stacks them with breathing room — arranging beyond that is Stack and Grid's job, not a third way of doing layout. */
     children?: React.ReactNode;

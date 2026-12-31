@@ -105,7 +105,8 @@ export function ToastHost({ children, max = 3, duration = DURACAO_PADRAO, offset
                                 } }, a.id);
                         }) }) })) : null] }) }));
 }
-export function Toast({ toast, onClose, pilha }) {
+export function Toast({ toast, onClose, stack, pilha: pilhaAntiga }) {
+    const pilha = stack ?? pilhaAntiga;
     const t = useAureaTokens();
     const s = folha(t);
     const strings = useAureaStrings();

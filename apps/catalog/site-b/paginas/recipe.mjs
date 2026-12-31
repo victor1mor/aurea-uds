@@ -113,7 +113,7 @@ export default function recipe(site, id, arquetipo, i, ids) {
       acoes: site.acoesDaPagina(false, "md"),
       selos: h(Fragment, null,
         ...padroes.map(p => h(A.Badge, {key: p, size: "lg", className: "g1-selo-mono"}, p)),
-        h(A.Badge, {key: "n", size: "lg", tone: "primary", emphasis: "solid", className: "g1-selo-mono"}, `${usa.length} component${usa.length === 1 ? "" : "s"}`)),
+        h(A.Badge, {key: "n", size: "lg", tone: "brand", emphasis: "solid", className: "g1-selo-mono"}, `${usa.length} component${usa.length === 1 ? "" : "s"}`)),
       extra: caminho(site, ["Archetype", "Patterns", "Invariants"])}),
     ...secoesB.map(s => h(Fragment, {key: s.id}, s.node)),
     anteriorProximo(site, prev, next),

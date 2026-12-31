@@ -55,7 +55,7 @@ export function Example() {
 
   return (
     <>
-      <SegmentedControl label="Week" value={week} onChange={setWeek} items={weeks} />
+      <SegmentedControl label="Week" value={week} onValueChange={setWeek} items={weeks} />
       <Chart label={`Where visits go, ${week}`} particles={moving}>
         <Sankey data={{nodes, links: linksOf(week)}} nodePadding={24} />
       </Chart>

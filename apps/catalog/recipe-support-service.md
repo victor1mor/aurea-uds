@@ -39,14 +39,14 @@ export function Inbox({initialCases, initialThreads}) {
       <Button variant="link" aria-pressed={row.original.open} onPress={() => setOpenId(row.original.id)}>{row.original.subject}</Button>
     )},
     {accessorKey: "sla", header: "SLA", cell: ({row}) => <Badge tone={row.original.tone}>{row.original.sla}</Badge>},
-    {accessorKey: "state", header: "State", cell: ({row}) => <Status variant={variant[row.original.state]}>{label[row.original.state]}</Status>},
+    {accessorKey: "state", header: "State", cell: ({row}) => <Status tone={variant[row.original.state]}>{label[row.original.state]}</Status>},
   ], []);
 
   return (
     <Card>
-      <header><Heading level={3}>Inbox</Heading> <Status variant="warning">3 open</Status></header>
+      <header><Heading level={3}>Inbox</Heading> <Status tone="warning">3 open</Status></header>
       <Separator />
-      <SegmentedControl label="Queue" value={queue} onChange={setQueue} items={[{value: "All", label: "All"}, {value: "Open", label: "Open"}]} />
+      <SegmentedControl label="Queue" value={queue} onValueChange={setQueue} items={[{value: "All", label: "All"}, {value: "Open", label: "Open"}]} />
       <DataGrid
         label="Cases" data={cases.map(c => ({...c, open: c.id === openId}))} getRowId={c => c.id} filterable
         columns={columns}

@@ -7,6 +7,7 @@ import {cx, useAureaStrings, useReorder} from "./internal.js";
 import {Icon} from "./system.js";
 import {useLinhasQueDeslizam} from "./vida-dados-client.js";
 import {useColunaEmDestaque, useNumerosQueRolam, useVistosQueEntram} from "./vida-graficos-client.js";
+import {AlcaDeReordenar} from "./alca-de-reordenar.js";
 // GAR-12 e GAR-13 (08/10/2026): a TABELA DE COMPARAÇÃO é esta `Table` com quatro chaves a mais, e
 // não uma peça nova (regra do Victor: peça nova entra como variação; e *"uma chave para cada
 // coisa"*, escolha dele). A referência principal só tem o cabeçalho preso, feito à mão dentro de
@@ -30,7 +31,8 @@ export interface TableProps extends HTMLAttributes<HTMLTableElement>, RefAttribu
   stickyHeader?:boolean;
   /** GAR-12: a primeira coluna fica parada ao rolar de lado. */
   stickyFirstColumn?:boolean;
-  /** GAR-12: a tabela cabe na largura da caixa, sem o mínimo de 720 — a comparação de dois itens no celular. */
+  /** Desde o item 30 a tabela já cabe na caixa por padrão, e só rola de lado quando não cabe. O `fit` fica por compatibilidade (e vence um
+   *  mínimo que o app tenha posto na `.table`). */
   fit?:boolean;
   /** `rows` (o site B, 0.54.0 — a lista de membros da página inicial, aprovada pela bancada em 01/11/2026, o D-7.6): sem a
    *  caixa, cada linha é uma CÁPSULA de 54, 4 entre elas; com o mouse, o `--fill-1`; a linha com `data-selected`, o amarelo
@@ -99,12 +101,10 @@ export function SortableList({items,onReorder,label,className,...props}:Sortable
           {/* `aria-labelledby` aponta para a própria alça E para o rótulo da linha: sai
               "Reordenar, Segundo item, botão" sem obrigar o consumidor a mandar o texto duas
               vezes. O rótulo é ReactNode — extrair string dele seria adivinhar. */}
-          <button type="button" id={hid} className="sortable-handle" aria-labelledby={`${hid} ${lid}`}
-            aria-describedby={`${bid}ajuda`} aria-pressed={r.grabbed===i}
-            onKeyDown={e=>r.onHandleKeyDown(e,i)} onPointerDown={e=>r.onHandlePointerDown(e,i)}
-            onPointerMove={r.onPointerMove} onPointerUp={r.onPointerUp} onPointerCancel={r.onPointerUp}>
+          <AlcaDeReordenar r={r} indice={i} total={items.length} id={hid} className="sortable-handle" aria-labelledby={`${hid} ${lid}`}
+            aria-describedby={`${bid}ajuda`}>
             <Icon name="dots-six"/><span className="sr-only">{s.sortableHandle}</span>
-          </button>
+          </AlcaDeReordenar>
           <span id={lid} className="sortable-label">{it.label}</span>
         </li>;
       })}

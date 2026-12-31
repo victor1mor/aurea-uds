@@ -182,7 +182,8 @@ function ItemDeLado({ item, aberto, emPilha, onAbrir, testID }) {
                 : _jsx(ScrollView, { keyboardShouldPersistTaps: "handled", testID: testID ? `${testID}-content` : undefined, style: s.respostaDeLado, contentContainerStyle: s.recheioDeLado, children: resposta })) : null] }));
 }
 const AVISO_DE_ROLAGEM = 16;
-export function ScrollShadow({ children, orientation, visibility = "auto", isEnabled = true, variant = "surface", style, testID, }) {
+export function ScrollShadow({ children, orientation, visibility = "auto", disabled, isEnabled: isEnabledAntigo, variant = "surface", style, testID, }) {
+    const isEnabled = disabled === undefined ? isEnabledAntigo ?? true : !disabled;
     const t = useAureaTokens();
     const s = folha(t);
     const reduzir = useReduceMotion();
@@ -251,7 +252,8 @@ export function ScrollShadow({ children, orientation, visibility = "auto", isEna
     }
     return (_jsx(View, { testID: testID, style: [s.superficieDaLista, style], children: _jsxs(View, { style: s.miolo, children: [_jsx(NaSuperficie.Provider, { value: true, children: rolador }), fios] }) }));
 }
-function SkeletonGroupRaiz({ children, isLoading = true, isSkeletonOnly = false, animation = "pulse", style, testID, }) {
+function SkeletonGroupRaiz({ children, loading, isLoading: isLoadingAntigo, isSkeletonOnly = false, animation = "pulse", style, testID, }) {
+    const isLoading = loading ?? isLoadingAntigo ?? true;
     const fase = useFaseDoEsqueleto(isLoading && animation === "pulse");
     const contador = React.useRef(0);
     contador.current = 0;
@@ -280,7 +282,8 @@ function useToque(peca) {
 }
 const criarPressionavel = () => Animated.createAnimatedComponent(Pressable);
 let pressionavelAnimado = null;
-function PressableFeedbackRaiz({ children, isDisabled = false, animation = true, scale = ESCALA_PRESSIONADA, style, onLayout, onPressIn, onPressOut, accessibilityRole, accessibilityState, ...resto }) {
+function PressableFeedbackRaiz({ children, disabled, isDisabled: isDisabledAntigo, animation = true, scale = ESCALA_PRESSIONADA, style, onLayout, onPressIn, onPressOut, accessibilityRole, accessibilityState, ...resto }) {
+    const isDisabled = disabled ?? isDisabledAntigo ?? false;
     const s = folha(useAureaTokens());
     const reduzir = useReduceMotion();
     const [pressionado, setPressionado] = React.useState(false);

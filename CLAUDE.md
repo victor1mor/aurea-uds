@@ -282,6 +282,7 @@ Victor a versão mais nova no começo da sessão**: ela é atualizada pela sess�
 | `0.117.0` | Os doze primeiros consertos da verificação de prontidão da 1.0 (27/12/2026): o formulário, as listas de escolha pelo `value`, as datas no celular e o ano certo, o Parar da conversa, a mídia que troca de endereço, o teclado da `DataGrid`, o botão ocupado no foco, a fila de arquivos, os nomes no leitor de tela, a gaveta com letra aumentada e as três páginas do site que abriam cobertas — pedido #222. **Publicada em 29/12/2026** (entre 08:11 e 08:12, Brasília, medido no npm), pela publicação em etapa. |
 | `0.118.0` | A segunda parte dos consertos da verificação de prontidão da 1.0: na web, a `DataGrid` que fica na página e a caixa do cabeçalho que não trava (`isRowSelectable`), as opções do `RadioGroup` e do `CheckboxGroup` dentro de qualquer caixa, o `Field` na página de servidor, o foco do `Form` e o Esc da busca; no site, o Início, o Quick Start, os títulos, as caixas de exemplo, os Tokens e a Saúde — pedido #223. **Publicada em 29/12/2026** (entre 19:31 e 19:32, Brasília, medido no npm), pela publicação em etapa. |
 | `0.119.0` | A terceira parte dos consertos da verificação de prontidão da 1.0: `keywords` na `CommandPalette`, o botão de copiar opaco no `CodeBlock`, o foco que não some atrás do topo nem da `BottomNav`, o corpo das janelas que rola no Tab e o tipo do `onToggle` da `AutomationCard`; no site, o código que funciona colado, os exemplos parados, a busca por outras palavras, o celular, o texto público e as páginas menores — pedido #224. **Publicada em 30/12/2026** (entre 10:21 e 10:22, Brasília, medido no npm), pela publicação em etapa. |
+| `0.120.0` | A quarta parte dos consertos da verificação de prontidão da 1.0: na web, a letra de cada peça é dela, nada some no fundo, o espaço estreito, as peças em pé, o `Chart`, os nomes do nativo aceitos e o app que leva só o `Button` com 17 KB; no nativo, o `Stepper` deitado, o teclado, o VoiceOver e os detalhes que a web já tinha; os pacotes em inglês; no site, o que instalar, os guias, a página de Tokens e a de licenças — pedido #225. **Publicada em 31/12/2026** (entre 08:00 e 08:01, Brasília, medido no npm), pela publicação em etapa. |
 O detalhe de cada versão está no [`CHANGELOG.md`](CHANGELOG.md).
 
 **A fila inteira, com a pesquisa de como as referências fazem cada item, está fora do
@@ -1337,6 +1338,14 @@ referências). Peça ao Victor o documento de achados mais novo para conferir se
    trocar o assunto de um exemplo pede procurar quem o guarda; (4) a foto do site mostrou uma frase errada sobre o `Button` que nenhuma trava
    lê — olhar a foto inteira, e não só o pedaço que mudou. **Publicada em 30/12/2026** (entre 10:21 e 10:22, Brasília, medido no npm), pela
    publicação em etapa, da junção do pedido #224.
+110. **`0.120.0`, feita em 30/12/2026** em cinco sessões, cada uma com um lote de itens (41 ao todo), auditadas pela sessão-mãe, e uma mostra única
+   (*"Aprovo tudo"*). ⚠ **As regras novas:** publicar só do `main`, com a CI daquele commit verde (`scripts/conferir-publicacao.mjs`); e a prova
+   que rola a página usa rolagem instantânea, porque a Aurea rola suave e a medida no meio do caminho acusa a peça. ⚠ **As lições:** (1) a prova
+   nova que abre todas as páginas do celular achou dois defeitos que ninguém via: o número do `KPI countUp` quase invisível e o `Alert` que chega
+   depois, às vezes invisível — no `react-native-web`, o `onLayout` guarda a função de antes da medida; (2) três montagens falharam com o aviso
+   "completed": a saída do comando se confere sempre; (3) a sessão disse que a licença mandava manter um nome de fora, e não mandava: ler a
+   licença antes de pedir exceção; (4) dois alertas de segurança novos (`ws` e `js-yaml`) reprovaram a CI no meio do pedido, corrigidos por
+   override. **Publicada em 31/12/2026** (entre 08:00 e 08:01, Brasília, medido no npm), pela publicação em etapa, da junção do pedido #225.
 
 **Juntar (06/10/2026):** o Victor autorizou a sessão a juntar os pedidos #45, #43 e #44 quando a CI
 de cada um ficasse verde, nessa ordem. Autorização daquela noite, para aqueles pedidos; publicar
@@ -1870,6 +1879,9 @@ sessão não chega à outra; este arquivo chega. O que já estava nas seções a
   suporte, leve e acolhedor.
 - **Mesmo nome de prop na web e no nativo** (06/10/2026, mantido em 11/10/2026): vale o do nativo
   (`tone`, `appearance`); a web aceita o antigo como apelido. E `onPress` nos dois.
+- **Uma ideia, um nome** (31/12/2026, [ADR-0098](decisions/0098-os-nomes-que-a-1-0-congela.md)): peça nova usa `loading`, `disabled`, `error`,
+  `onValueChange`, `selectedId`, `destructive`, `side`, `leading`/`trailing`, `tone` e `"brand"`; nome público, em inglês. O antigo continua como
+  apelido, em desuso.
 - **Todo projeto deve lembrar a Apple** (06/10/2026); a referência principal é a nº 1.
 
 **Travas, pasta e autonomia**

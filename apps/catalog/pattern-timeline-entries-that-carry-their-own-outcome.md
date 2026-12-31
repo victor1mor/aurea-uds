@@ -14,8 +14,8 @@ import {Status, Timeline} from "@aurea-uds/react";
 export function Example() {
   return (
     <Timeline items={[
-      {title: <>Deploy <Status variant="success">succeeded</Status></>, time: "03:14"},
-      {title: <>Rollback <Status variant="warning">manual</Status></>, time: "04:02"},
+      {title: <>Deploy <Status tone="success">succeeded</Status></>, time: "03:14"},
+      {title: <>Rollback <Status tone="warning">manual</Status></>, time: "04:02"},
     ]} />
   );
 }

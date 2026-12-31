@@ -103,7 +103,7 @@ To size something of your own with the density, read the same tokens:
 
 ## Touch screens
 
-On a touch screen, buttons, pagination and navigation list rows are at least 44px tall, whatever the density, and tabs and segmented controls get a 44px track. The compact density does not change that. Form fields, checkboxes, radios and switches do not grow: see [what stays smaller than 44](./docs-accessibility.html#touch-targets).
+On a touch screen, buttons, fields, list options, pagination and navigation list rows are at least 44px tall, whatever the density, and tabs and segmented controls get a 44px track. The compact density does not change that. Checkboxes, radios and switches do not grow: see [what stays smaller than 44](./docs-accessibility.html#touch-targets).
 
 This minimum is the token `--target-min` (`2.75rem`).
 

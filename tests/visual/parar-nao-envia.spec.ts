@@ -470,7 +470,7 @@ test("button.click() em Parar no instante em que a resposta começa: para", asyn
 test("a resposta acaba com o foco em Parar e a página rolada para longe: a página não anda", async ({page}) => {
   const {botao, campo, porFora} = await abrir(page, "parar-no-clique", {rascunho: "", relogio: false});
   await botao.focus();
-  await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+  await page.evaluate(() => window.scrollTo({top: document.documentElement.scrollHeight, behavior: "instant"}));
   await page.waitForTimeout(100);
   const antes = await page.evaluate(() => window.scrollY);
   await expect(campo).not.toBeInViewport();

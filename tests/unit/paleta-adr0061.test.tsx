@@ -27,14 +27,16 @@ const bloco = (sel: string) => {
 };
 const valor = (b: string, nome: string) => b.match(new RegExp(`--${nome}:([^;]+);`))?.[1].trim();
 
+// Os quatro `-bg` do claro saíram da paleta no item 29 (a proposta, esperando a aprovação do Victor): o da paleta quase não se via
+// sobre o cartão. Quem mede o novo: `selo-claro-fundo.test.tsx`.
 const CLARO: Record<string, string> = {
   // os neutros do Zinco profundo (ADR-0083)
   background: "#f5f5f5", foreground: "#09090b", card: "#ffffff", border: "#e4e4e7",
   "muted-foreground": "#5e5e65", "border-strong": "#5e5e65",
-  success: "#107c10", "success-400": "#0e700e", "success-bg": "#f1faf1",
-  warning: "#f7630c", "warning-400": "#8a3707", "warning-bg": "#fff9f5",
-  destructive: "#c50f1f", "danger-400": "#b10e1c", "danger-bg": "#fdf3f4",
-  info: "#0078d4", "info-400": "#006cbf", "info-bg": "#f3f9fd",
+  success: "#107c10", "success-400": "#0e700e", "success-bg": "#e7f2e7",
+  warning: "#f7630c", "warning-400": "#8a3707", "warning-bg": "#feece2",
+  destructive: "#c50f1f", "danger-400": "#b10e1c", "danger-bg": "#f9e7e9",
+  info: "#0078d4", "info-400": "#006cbf", "info-bg": "#e8f3fb",
 };
 const ESCURO: Record<string, string> = {
   // os neutros do Zinco profundo (ADR-0083)

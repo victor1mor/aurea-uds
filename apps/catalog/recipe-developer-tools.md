@@ -24,7 +24,7 @@ export function Workbench({files, tree, runTests}) {
   return (
     <Card>
       <header>
-        <Heading level={3}>{open}</Heading> <Status variant={editing ? "warning" : "success"}>{editing ? "Editing" : "Saved"}</Status>
+        <Heading level={3}>{open}</Heading> <Status tone={editing ? "warning" : "success"}>{editing ? "Editing" : "Saved"}</Status>
         <Button variant="secondary" onPress={() => setEditing(e => !e)}>{editing ? "Done" : "Edit"}</Button>
         <Button variant="primary" leadingIcon="play" onPress={async () => { const next = await runTests(); setLines(l => [...l, ...next]); }}>Run tests</Button>
       </header>
@@ -32,7 +32,7 @@ export function Workbench({files, tree, runTests}) {
 
       <Card variant="inset">
         {editing
-          ? <CodeEditor key={open} defaultValue={files[open]} ariaLabel={`Edit ${open}`} />
+          ? <CodeEditor key={open} defaultValue={files[open]} aria-label={`Edit ${open}`} />
           : <CodeBlock key={open} filename={open} copyable lineNumbers>{files[open]}</CodeBlock>}
       </Card>
       <Card variant="outline"><LogStream lines={lines} /></Card>

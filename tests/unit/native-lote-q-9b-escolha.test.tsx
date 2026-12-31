@@ -6,7 +6,7 @@
 // é a bancada.
 // Provado contra o defeito, um de cada vez: sem a trava da vizinha a faixa cruza; sem o passo o
 // valor sai fracionado; sem a pergunta de "menos movimento" a bolinha e o cursor animam; com o X
-// dentro da parte que escolhe a estrutura reprova; com a casa de 48 × 48 a medida reprova; com o
+// dentro da parte que escolhe a estrutura reprova; com a casa oval de 44 × 48 a medida reprova; com o
 // colar ingênuo (só filtrar) o código colado depois de dois dígitos sai errado.
 import {act, render} from "@testing-library/react";
 import {describe, expect, it, vi} from "vitest";
@@ -305,12 +305,13 @@ const digitar = (texto: string) => act(() => { (campo().onChangeText as (s: stri
 const casas = (n = 6) => __instancias("View").filter((p) => String(p.testID ?? "").startsWith("o-casa-")).slice(-n);
 
 describe("OTPField · as medidas do nativo da referência, com a pele do campo", () => {
-  it("casas de 44 × 48 com 8 entre elas, em cápsula, com o fundo do `Input`", () => {
+  it("casas redondas de 48, com 8 entre elas, que encolhem quando não cabem, com o fundo do `Input`", () => {
     render(<Envolve><OTPField length={6} testID="o" /></Envolve>);
     expect(casas()).toHaveLength(6);
     const c = plano(casas()[0]);
-    expect([c.width, c.height]).toEqual([t.size.space10 + t.size.space1, t.size.touchControlHMd]);
-    expect([c.width, c.height]).toEqual([44, 48]);
+    // Sem altura escrita: ela sai da largura (o círculo continua círculo quando a casa encolhe).
+    expect([c.width, c.height, c.aspectRatio, c.flexShrink, c.minWidth]).toEqual([t.size.touchControlHMd, undefined, 1, 1, 0]);
+    expect(c.width).toBe(48);
     expect([c.borderWidth, c.borderColor, c.backgroundColor, c.borderRadius, c.borderCurve])
       .toEqual([t.size.borderWidth, "transparent", comOpacidade(t.color.foreground, 0.1), t.size.radiusControl, "continuous"]);
     const fila = plano(__instancias("View").find((p) => p.importantForAccessibility === "no-hide-descendants" && plano(p).gap !== undefined));

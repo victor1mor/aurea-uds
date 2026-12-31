@@ -12,7 +12,7 @@
 .tk-busca { flex:1 1 calc(var(--space-12) * 6); min-inline-size:0; }
 .tk-tema { display:inline-flex; align-items:center; gap:var(--space-2); margin-inline-start:auto; }
 .tk-tema-rotulo { font-family:var(--font-code); font-size:var(--text-xs); letter-spacing:var(--tracking-wider); text-transform:uppercase; color:var(--muted-foreground); }
-.tk-estado { margin:0 var(--space-2); font-family:var(--font-code); font-size:var(--text-xs); color:var(--muted-foreground); }
+.tk-estado { margin:0;font-family:var(--font-code); font-size:var(--text-xs); color:var(--muted-foreground); }
 
 /* As amostras: um escopo com o tema de "Values for" (o fundo é o da página daquele tema, para a cor se ler). */
 .tk-amostras { display:grid; gap:var(--space-4); padding:var(--space-4); border-radius:var(--radius-card); background:var(--background); color:var(--foreground); }
@@ -131,6 +131,6 @@
 }
 
 /* Texto a 200% (a CI, 03/11/2026: Firefox +38 e WebKit +11; e a 320 no Firefox, +15): a coluna das amostras encolhe com a
-   página, e o nome do tom ("warning-800") quebra em vez de alargar o botão. No tamanho normal, nada muda. */
+   página, e o nome do tom quebra em vez de alargar o botão. No tamanho normal, nada muda. */
 .tk-amostras { grid-template-columns:minmax(0, 1fr); }
 .tk-sec, .tk-grade-4 > * { min-inline-size:0; }

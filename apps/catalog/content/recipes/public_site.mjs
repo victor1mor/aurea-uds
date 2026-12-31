@@ -27,14 +27,14 @@ function Site() {
     setErro(null); setInscrito(true);
   };
   return h(Tela, {icone: "globe", trilha: ["Website", "Pages"], id: "/", titulo: "Home page",
-    estado: h(A.Status, {variant: publicada ? "success" : "warning"}, publicada ? "Published" : "Draft"),
+    estado: h(A.Status, {tone: publicada ? "success" : "warning"}, publicada ? "Published" : "Draft"),
     propriedades: [["clock", publicada ? "Published 09:30" : "Edited 09:24"], ["eye", "1.2k visits / day"], ["globe", "example.com"]],
     acoes: h(A.Button, {variant: "primary", leadingIcon: "cloud-arrow-up", disabled: publicada, onPress: () => setPublicada(true)}, publicada ? "Published" : "Publish"),
     lado: h(Propriedades, {titulo: "Page", itens: [{term: "Title", value: "Ship the interface"}, {term: "Language", value: "English"},
       {term: "Sections", value: "4"}, {term: "Sign-ups", value: inscrito ? "1 new" : "—"}]}),
     rodape: "One primary action per section. The page reads without JavaScript; the toggle and the form are the only parts that need it."},
     h(Grupo, {titulo: "Hero"},
-      h("div", null, h(A.Badge, {tone: "primary"}, "New")),
+      h("div", null, h(A.Badge, {tone: "brand"}, "New")),
       h(A.Heading, {level: 4}, "Ship the interface, not the argument about it."),
       h(A.Text, {tone: "muted"}, "One system, two themes, three densities — measured, not guessed."),
       h("div", {style: {display: "flex", flexWrap: "wrap", gap: "var(--space-2)"}},
@@ -43,16 +43,16 @@ function Site() {
     h(Grupo, {titulo: "Why"}, h("div", {style: tres}, ...MOTIVOS.map(([ic, t, d]) => h(A.Card, {key: t},
       h("div", {style: {display: "grid", gap: "var(--space-2)"}}, h(A.Icon, {name: ic}), h("strong", null, t), h(A.Text, {type: "body-sm", tone: "muted"}, d)))))),
     h(Grupo, {titulo: "Pricing"},
-      h(A.SegmentedControl, {label: "Billing", value: periodo, onChange: setPeriodo, items: [{value: "monthly", label: "Monthly"}, {value: "yearly", label: "Yearly · 2 months free"}]}),
+      h(A.SegmentedControl, {label: "Billing", value: periodo, onValueChange: setPeriodo, items: [{value: "monthly", label: "Monthly"}, {value: "yearly", label: "Yearly · 2 months free"}]}),
       h("div", {style: planos}, ...PLANOS.map(([nome, mes, ano, para, destaque]) => h(A.Card, {key: nome, style: linhasDoPlano},
         h("div", {style: {display: "flex", flexWrap: "wrap", alignContent: "flex-start", alignItems: "center", gap: "var(--space-2)"}},
           h("strong", {style: {display: "flex", alignItems: "center", minBlockSize: "var(--space-6)"}}, nome),
-          destaque ? h(A.Badge, {tone: "primary"}, "Popular") : null),
+          destaque ? h(A.Badge, {tone: "brand"}, "Popular") : null),
         h(A.Text, {type: "h3", numeric: true}, periodo === "monthly" ? `$${mes}` : `$${ano}`),
         h(A.Text, {type: "body-sm", tone: "muted"}, `${para} · per ${periodo === "monthly" ? "month" : "year"}`),
         h(A.Button, {variant: destaque ? "primary" : "secondary", size: "sm", href: "#start"}, mes ? "Start trial" : "Start free"))))),
     h(Grupo, {titulo: "Newsletter"}, inscrito
-      ? h(A.Alert, {variant: "success", title: "You are on the list"}, `We will write to ${email} once a month. Unsubscribing is one click.`)
+      ? h(A.Alert, {tone: "success", title: "You are on the list"}, `We will write to ${email} once a month. Unsubscribing is one click.`)
       : h("div", {style: {display: "flex", flexWrap: "wrap", gap: "var(--space-2)", alignItems: "flex-end"}},
         h("div", {style: {flex: "1 1 calc(var(--space-24) * 2)"}}, h(A.Field, {label: "Email", error: erro},
           h(A.Input, {type: "email", value: email, onChange: e => setEmail(e.target.value), placeholder: "name@example.com", "aria-invalid": erro ? "true" : undefined}))),
@@ -73,7 +73,7 @@ export function HomePage({plans, subscribe}) {
   return (
     <>
       <section>
-        <Badge tone="primary">New</Badge>
+        <Badge tone="brand">New</Badge>
         <Heading level={1}>Ship the interface, not the argument about it.</Heading>
         <Text tone="muted">One system, two themes, three densities.</Text>
         <Button variant="primary" trailingIcon="arrow-right" href="/start">Get started</Button>
@@ -81,11 +81,11 @@ export function HomePage({plans, subscribe}) {
       </section>
 
       <section>
-        <SegmentedControl label="Billing" value={period} onChange={setPeriod}
+        <SegmentedControl label="Billing" value={period} onValueChange={setPeriod}
           items={[{value: "monthly", label: "Monthly"}, {value: "yearly", label: "Yearly · 2 months free"}]} />
         {plans.map(p => (
           <Card key={p.name}>
-            <strong>{p.name}</strong> {p.recommended && <Badge tone="primary">Popular</Badge>}
+            <strong>{p.name}</strong> {p.recommended && <Badge tone="brand">Popular</Badge>}
             <Text type="h3" numeric>{period === "monthly" ? p.monthly : p.yearly}</Text>
             <Button variant={p.recommended ? "primary" : "secondary"} href="/start">Start trial</Button>
           </Card>
@@ -93,7 +93,7 @@ export function HomePage({plans, subscribe}) {
       </section>
 
       <section>
-        {done ? <Alert variant="success" title="You are on the list">We will write once a month.</Alert> : (
+        {done ? <Alert tone="success" title="You are on the list">We will write once a month.</Alert> : (
           <>
             <Field label="Email" error={error}>
               <Input type="email" value={email} onChange={e => setEmail(e.target.value)} aria-invalid={error ? "true" : undefined} />

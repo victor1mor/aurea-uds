@@ -164,7 +164,7 @@ test("AN-05 · a galeria carrega ao chegar no fim, escolhe em lote e diz 'Vídeo
   await expect(p.locator("#carregados")).toHaveText("120 de 2000 carregados");
   // O nome que o Chromium calcula, com os espaços do texto escondido.
   await expect(p.getByRole("button", {name: "Item 2 Vídeo, 0:32", exact: true})).toHaveCount(1);
-  await p.evaluate(() => window.scrollTo(0, 0));
+  await p.evaluate(() => window.scrollTo({top: 0, behavior: "instant"}));
   await p.getByRole("button", {name: "Escolher várias"}).click();
   await p.getByRole("button", {name: "Selecionar visíveis"}).click();
   await expect(p.locator("#escolhidas")).toHaveText("120 escolhida(s)");

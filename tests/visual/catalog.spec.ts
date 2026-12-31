@@ -34,12 +34,10 @@ for (const theme of ["dark", "light"] as const) {
       test(page.name, async ({page: p}) => {
         await p.setViewportSize({width: 1440, height: 1000});
         await p.goto(page.url);
-        // o tema vem no markup como dark; trocar exige esperar a transição de cor terminar,
-        // senão a captura pega valores interpolados e a baseline fica instável.
-        if (theme === "light") {
-          await p.evaluate(() => { document.documentElement.dataset.theme = "light"; });
-          await esperarTransicoes(p);
-        }
+        // o tema se diz nos dois casos (o site abre no tema do computador, V27-61); trocar exige esperar a transição de cor
+        // terminar, senão a captura pega valores interpolados e a baseline fica instável.
+        await p.evaluate((t) => { document.documentElement.dataset.theme = t; }, theme);
+        await esperarTransicoes(p);
         // O topo é sticky: quando o Playwright rola o recorte para dentro da tela, a barra passa
         // POR CIMA da primeira faixa dele e a captura muda conforme a posição de rolagem — 26px
         // de diferença que não vêm de mudança nenhuma. Mascarar a barra torna a captura

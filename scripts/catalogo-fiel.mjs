@@ -29,6 +29,12 @@ export const APELIDOS = {Chip: "Badge", Topbar: "Header"};
 // `tone` e `variant` (e o `color` do texto) são o MESMO eixo com dois nomes: o do nativo e o antigo da web. Um valor
 // mostrado por um deles vale para o outro.
 const MESMO_EIXO = ["tone", "variant", "color"];
+// O nome antigo, que continua funcionando mas o site não ensina mais (leva 8, itens 84 e 85): conta como mostrado quando o
+// nome novo aparece. Só vale se o eixo (ou a escala) tem também o nome novo.
+const VALOR_ANTIGO = {primary: "brand", accent: "brand"};
+// No celular, as peças em que o `variant` é o nome antigo do `tone`.
+const PINTA_PELO_TONE = ["Alert", "Status"];
+const PROP_ANTIGA = {AppShell: {topbarVariant: "headerVariant", topbarScrollEffect: "headerScrollEffect"}, Sidebar: {placement: "side"}};
 
 const esc = (s) => String(s).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
@@ -85,14 +91,17 @@ export async function medirCatalogo(raiz) {
     const padraoDa = Object.fromEntries((Array.isArray(f.props) ? f.props : []).map((p) => [p.name, semAspas(p.default)]));
     for (const [prop, valores] of Object.entries(eixos)) {
       if (!Array.isArray(valores)) continue;
-      const nomesDoEixo = MESMO_EIXO.includes(prop)
+      const novaProp = PROP_ANTIGA[f.name]?.[prop];
+      const nomesDoEixo = novaProp && eixos[novaProp] ? [prop, novaProp] : MESMO_EIXO.includes(prop)
         ? [prop, ...Object.keys(eixos).filter((o) => o !== prop && MESMO_EIXO.includes(o) && eixos[o].some((x) => valores.includes(x)))]
         : [prop];
       for (const v of valores) {
         total++;
-        if (nomesDoEixo.some((n) => aparece(pagina, n, v))) naPagina++;
+        const formas = VALOR_ANTIGO[v] && valores.includes(VALOR_ANTIGO[v]) ? [v, VALOR_ANTIGO[v]] : [v];
+        const mostra = (onde) => formas.some((x) => nomesDoEixo.some((n) => aparece(onde, n, x)));
+        if (mostra(pagina)) naPagina++;
         else if (padraoDa[prop] === String(v)) porPadrao++;
-        else if (nomesDoEixo.some((n) => aparece(padrao, n, v))) emPadrao++;
+        else if (mostra(padrao)) emPadrao++;
         else (faltam[f.name] ??= []).push(`${prop}=${v}`);
       }
     }
@@ -145,7 +154,11 @@ export function medirNativo(raiz, conteudo) {
     const codigo = (conteudo[n].examples || []).map((e) => e.code || "").join("\n");
     for (const p of peca[n].props) for (const v of p.values || []) {
       valores++;
-      if (aparece(codigo, p.name, v)) naPagina++;
+      // O nome antigo conta pelo novo (itens 84 e 85). Aqui sem a condição da web: a superfície commitada só ganha o
+      // `tone` e o `brand` na próxima versão, e o exemplo já escreve o nome novo.
+      const nomes = p.name === "variant" && PINTA_PELO_TONE.includes(n) ? ["variant", "tone"] : [p.name];
+      const formas = VALOR_ANTIGO[v] ? [v, VALOR_ANTIGO[v]] : [v];
+      if (formas.some((x) => nomes.some((nome) => aparece(codigo, nome, x)))) naPagina++;
       else (faltam[n] ??= []).push(`${p.name}=${v}`);
     }
   }

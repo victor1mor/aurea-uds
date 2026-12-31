@@ -21,7 +21,7 @@ export function Example() {
           <tr key={r.name}>
             <td><Checkbox label={`Select ${r.name}`} labelHidden /></td>
             <td>{r.name}</td>
-            <td><Status variant={r.state}>{r.state}</Status></td>
+            <td><Status tone={r.state}>{r.state}</Status></td>
             <td><Button variant="ghost" size="sm">Remove</Button></td>
           </tr>))}
         </tbody>

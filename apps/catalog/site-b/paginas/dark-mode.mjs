@@ -69,7 +69,7 @@ export default function darkMode(site, doc) {
   const evite = g.achar(st, "p", "Avoid fixed colors.");
   const [primeiro, ...resto] = evite.texto;
   const corte = primeiro.t.indexOf(". ") + 1;
-  const avisoEvite = h(A.Alert, {appearance: "soft", key: "evite", variant: "warning", className: "intro-nota docb-aviso", title: primeiro.t.slice(0, corte)},
+  const avisoEvite = h(A.Alert, {appearance: "soft", key: "evite", tone: "warning", className: "intro-nota docb-aviso", title: primeiro.t.slice(0, corte)},
     ...g.pedacos([{t: primeiro.t.slice(corte + 1)}, ...resto], "evite"));
 
   // READING THE THEME: os três parágrafos depois da tabela são a lista do desenho.
