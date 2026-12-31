@@ -90,7 +90,7 @@ There are four status colors: success, warning, danger and info. Each one has th
 - Text on the warning fill is the ink. Text on the other three fills is white.
 - Aurea Orange moves the warning to honey (`#F5A524`), so a warning never looks like the brand.
 - Text, icons and progress bars on the page use the `-400` role. Each theme sets it so it reads on its own surfaces.
-- **Never paint text with a full fill color.** In the dark theme, the fills used as text fall below 4.5:1.
+- **Never paint text with a full fill color.** As text, several of them fall below 4.5:1: success, info and danger in the dark theme, warning in the light one.
 
 ## Foreground
 
@@ -114,7 +114,7 @@ Surfaces float over the page: cards, dialogs, menus, panels.
 |---|---|
 | `--card` | Cards, dialogs and panels |
 | `--card-foreground` | Text on a card |
-| `--popover` | Menus, popovers and tooltips |
+| `--popover` | Menus and popovers. A [Tooltip](./tooltip.html) is inverted: it is filled with `--foreground`, and its text is `--background` |
 | `--popover-foreground` | Text on a popover |
 | `--surface-1` | The first level of surface. Same as `--card` |
 | `--surface-2` | The second level |
@@ -132,7 +132,7 @@ The dark sidebar (`Sidebar contrast`) carries the dark theme inside and paints `
 
 Fields (input, textarea, select, number field) have no border. In the light theme they are white with a soft shadow; in the dark theme they are filled with `--fill-2`. When the system asks for more contrast (`prefers-contrast: more`), they get a 3:1 outline, `--input-strong`.
 
-An invalid field turns its fill to `--danger-bg`, and its focus ring to `--danger-400`. No red line is drawn.
+An invalid field keeps its fill and gets a red border, `--danger-400`, the color of the error message. Its focus ring and its label turn the same red. A checked checkbox with an error is filled with `--destructive`.
 
 The `secondary` look of a field uses `--secondary` instead.
 
@@ -140,7 +140,7 @@ The `secondary` look of a field uses `--secondary` instead.
 
 `--border` is the color of the [Separator](./separator.html), a 1px drawn line between groups. It is a fill, not a border around a piece.
 
-The outline card is the only component with a border. Its line is the text color at 10%.
+Components draw no borders. The few lines that stay are listed in [Design Principles](./docs-design-principles.html).
 
 ## Category colors
 

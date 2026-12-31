@@ -55,6 +55,12 @@
       "description": "The image. Every <img> attribute is forwarded, srcset and sizes included — the point of this component is not to wrap them, it is to reserve the box around them. After a failure the stand-in stays while the address is the same, and also if you take the address away; a different address is loaded. To try the same address once more, give the image a new key. If your onError sets another address, stop after a few: each address that fails calls it again."
     },
     {
+      "name": "source",
+      "type": "string",
+      "default": "—",
+      "description": "The picture with the React Native name: the same as src, and it wins when both are given."
+    },
+    {
       "name": "alt",
       "type": "string",
       "default": "—",
@@ -94,7 +100,13 @@
       "name": "srcDark",
       "type": "string",
       "default": "—",
-      "description": "The capture for the dark theme. Under data-theme=\"dark\" this one shows, and under data-theme=\"light\" src does; with no data-theme on the page, the system theme decides. The hidden one is display:none, out of the accessibility tree, and lazy, so the browser does not fetch it. Each capture fails on its own: the stand-in shows only in the theme whose capture did not load, and when both fail there is a single stand-in. The dark capture does not take the srcSet of src. On native the same prop is sourceDark (the native Image takes source)."
+      "description": "The capture for the dark theme. Under data-theme=\"dark\" this one shows, and under data-theme=\"light\" src does; with no data-theme on the page, the system theme decides. The hidden one is display:none, out of the accessibility tree, and lazy, so the browser does not fetch it. Each capture fails on its own: the stand-in shows only in the theme whose capture did not load, and when both fail there is a single stand-in. The dark capture does not take the srcSet of src."
+    },
+    {
+      "name": "sourceDark",
+      "type": "string",
+      "default": "—",
+      "description": "The picture for the dark theme with the React Native name: the same as srcDark, and it wins when both are given."
     },
     {
       "name": "fallback",

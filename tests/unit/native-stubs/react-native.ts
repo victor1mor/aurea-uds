@@ -440,6 +440,7 @@ export const AccessibilityInfo = {
   isHighTextContrastEnabled: () => Promise.resolve(maisContraste),
   addEventListener: (_evento: string, _ouvinte: unknown) => ({remove: () => {}}),
   announceForAccessibility: (texto: string) => { __anuncios.push(texto); },
+  announceForAccessibilityWithOptions: (texto: string, _opcoes: {queue?: boolean}) => { __anuncios.push(texto); },
 };
 
 export const Image = criarPrimitivo("Image");

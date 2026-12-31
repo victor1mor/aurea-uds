@@ -1,0 +1,59 @@
+{
+  "react": {
+    "ESCALA": "The breakpoint widths in pixels, the same values as the --breakpoint-* tokens. Responsive props read this scale.",
+    "ESCALA_CONTAINER": "The breakpoints that container queries use (2xs to lg): the subset of ESCALA that a container can ask about.",
+    "buttonSkin": "The CSS classes that paint a button for a variant, or for an appearance and a tone. Use it to dress your own button element like Button. With no arguments it is the primary button.",
+    "spokenTime": "A time in seconds as words, such as \"4 minutes and 3 seconds\" (English only). MediaPlayer reads the position to screen readers with it.",
+    "aureaEditorTheme": "The CodeMirror theme of CodeEditor, built on Aurea tokens. Add it to your own CodeMirror editor to make it look the same.",
+    "aureaHighlightStyle": "The CodeMirror syntax colors of CodeEditor, built on Aurea tokens. Use it with syntaxHighlighting() in your own editor.",
+    "highlightLanguages": "The languages highlightCode colors. With any other one, it returns null and CodeBlock shows plain text."
+  },
+  "native": {
+    "AUREA_UNIVERSAL_STATES": "The universal states anything can be in (waiting, offline, stale, partial, degraded), besides loading and error.",
+    "ICONE_DA_VARIANTE": "The icon Alert shows for each variant when you do not pass one.",
+    "useCampo": "Reads the Field around a control: its label, hint, error and disabled state. Returns null outside a Field. Use it to build your own control.",
+    "useGrupoDeCampo": "Reads the InputGroup around a control: its size and disabled state, and the function that tells the group about focus. Returns null outside an InputGroup.",
+    "formatarContagem": "The number a badge shows: the count, or \"max+\" above max (99 by default).",
+    "gravidadeDoEstado": "How serious a universal state is: \"info\" for the waiting states, \"warning\" for the others.",
+    "aceitaTipo": "Whether a file type matches an accept value such as \"image/*\". Without accept, or without a type, the answer is true.",
+    "formatarTamanho": "The readable form of a file size in bytes, with a unit of B, KB, MB or GB, such as \"1.5 KB\".",
+    "Toast": "The card one toast is drawn on. ToastHost renders it for you: in an app, show toasts with useToast instead of mounting this."
+  },
+  "mensagens": {
+    "Aurea: o <Button share> copiou o link, mas não tem como avisar — ponha o <AureaProvider> em volta do app (ou carregue o aurea.js na página).": "Aurea: <Button share> copied the link but has no way to say so — wrap the app in <AureaProvider> (or load aurea.js on the page).",
+    "sem área de transferência": "no clipboard",
+    "Aurea: <Toggle> sem `children` visível e sem `label` não tem nome acessível — quem usa leitor de tela encontra um botão anônimo. Passe `label` quando o toggle for só ícone.": "Aurea: <Toggle> without visible `children` and without `label` has no accessible name — screen reader users find an unnamed button. Pass `label` when the toggle is icon-only.",
+    "DependencyGraph: layout=\\\"layered\\\", \\\"tree\\\" e \\\"radial\\\" precisam do pacote `elkjs` (peer opcional). Ficou a arrumação simples.": "DependencyGraph: layout=\\\"layered\\\", \\\"tree\\\" and \\\"radial\\\" need the `elkjs` package (optional peer). The simple layout was used.",
+    "DependencyGraph: `layer` só vale quando todo nó fora de contêiner tem um (e todo contêiner, ou um nó dentro dele). Ficou a arrumação sem faixas.": "DependencyGraph: `layer` only works when every node outside a container has one (and every container, or a node inside it). The layout without bands was used.",
+    "DependencyGraph: o arrumador recusou o mapa; ficou a arrumação simples.": "DependencyGraph: the layout engine rejected the graph; the simple layout was used.",
+    "DependencyGraph: o desvio de linhas precisa do pacote `@tisoap/react-flow-smart-edge` (peer opcional). As linhas que cruzam nós ficaram como estão.": "DependencyGraph: edge routing needs the `@tisoap/react-flow-smart-edge` package (optional peer). Edges that cross nodes were left as they are.",
+    "DependencyGraph: o mapa ainda não está na tela.": "DependencyGraph: the graph is not on screen yet.",
+    "DependencyGraph: toPng/toSvg precisam do pacote `modern-screenshot` (peer opcional).": "DependencyGraph: toPng/toSvg need the `modern-screenshot` package (optional peer).",
+    "Aurea ${peca}: use dentro de um PressableFeedback.": "Aurea ${peca}: use it inside a PressableFeedback.",
+    "Aurea Icon: \"${name}\" não está no registro. Importe-o pelo caminho profundo e ": "Aurea Icon: \"${name}\" is not in the registry. Import it from its deep path and ",
+    "acrescente ao registro:\\n": "add it to the registry:\\n",
+    "  import Glifo from \"@aurea-uds/native/icons/${name}\";\\n": "  import Glyph from \"@aurea-uds/native/icons/${name}\";\\n",
+    "  criarRegistroDeIcones({\"${name}\": Glifo, …})\\n": "  criarRegistroDeIcones({\"${name}\": Glyph, …})\\n",
+    "O barril \"@aurea-uds/native/icons\" existe mas NÃO é a forma documentada: ele traz ": "The \"@aurea-uds/native/icons\" barrel exists but is NOT the documented way: it brings ",
+    "todos os ícones ao grafo do bundler (ADR-0038, cláusula 1).": "every icon into the bundle.",
+    "Aurea: RadioGroup.Item fora de um RadioGroup não escolhe nada.": "Aurea: RadioGroup.Item outside a RadioGroup selects nothing.",
+    "Aurea NumberField: `notation: \\\"compact\\\"` está quebrado no motor nos dois sistemas ": "Aurea NumberField: `notation: \\\"compact\\\"` is broken in the engine on both systems ",
+    "(motor#768, motor#1035) e por isso é ignorado. Formate o número no app se precisar de ": "and is ignored. Format the number in the app if you need ",
+    "\\\"1,2 mi\\\" — e teste em aparelho, não no simulador.": "\\\"1.2M\\\" — and test it on a device, not the simulator.",
+    "${hook}: nenhum <AureaProvider> acima deste componente. No React Native não há cascata de ": "${hook}: no <AureaProvider> above this component. React Native has no style ",
+    "estilo, então sem provider não existe tema para ler — e um padrão silencioso aqui ": "cascade, so without the provider there is no theme to read — and a silent default here ",
+    "desenharia o app inteiro no tema errado sem nada acusar.": "would draw the whole app in the wrong theme with nothing saying so.",
+    "useToast() precisa de um <ToastHost> acima na árvore. ": "useToast() needs a <ToastHost> above it in the tree. ",
+    "Ponha <ToastHost> dentro do <AureaProvider>, envolvendo o app.": "Put <ToastHost> inside <AureaProvider>, around the app.",
+    "Aurea: a marca \"${brand}\" não existe nos tokens": "Aurea: the brand \"${brand}\" does not exist in the tokens"
+  },
+  "deprecated": {
+    "TopbarVariant": "`Topbar` is the old name of `Header`. The type still works; use `HeaderVariant`.",
+    "Topbar": "Old name of `Header`. It works the same; use `Header`.",
+    "BottomNavVariantLegacy": "The four old names. Use `variant` with `indicator`.",
+    "MenuItemDef": "Use `MenuEntry`. Kept because `MenuActionDef` is the old shape: code typed with `MenuItemDef` still compiles.",
+    "AureaTopbarVariant": "Old name of `AureaHeaderVariant`. It still works.",
+    "AureaTopbarInset": "Old name of `AureaHeaderInset`. It still works.",
+    "TopbarProps": "Old name of `HeaderProps`. It still works."
+  }
+}

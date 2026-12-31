@@ -1,7 +1,8 @@
 # ADR-0067 — O site segue a documentação da referência
 
 - **Data:** 13/10/2026
-- **Estado:** aceita · em construção na `0.32.0` (passo 11). **Ampliada em 17/10/2026** (lote T, `0.35.0`): o arranjo
+- **Trocada em parte:** o topo de duas linhas, a lateral sem caixa e a grade de 3 do "All Components" pela [ADR-0088](0088-o-site-b.md).
+- **Estado:** aceita · publicada na `0.32.0` (passo 11). **Ampliada em 17/10/2026** (lote T, `0.35.0`): o arranjo
   de documentação da referência, medido na página dela (a seção "Lote T", no fim).
 - **Origem:** três ordens do Victor, de 13/10/2026, olhando o rascunho da página nova na bancada.
   1. O molde do site: *"A, referencia é [a referência principal], com alguns elementos nosso para

@@ -43,7 +43,7 @@ export default {
       code: [
         '<FileInput label="Attachments" hint="PDF or PNG, up to 5 MB"',
         '  accept=".pdf,.png" maxSize={5 * 1024 * 1024} multiple',
-        "  onFilesChange={(files) => console.log(files)} />",
+        "  onChange={(files) => console.log(files)} />",
       ].join("\n"),
       render: () => h("div", {style: stack},
         h(FileInput, {label: "Attachments", hint: "PDF or PNG, up to 5 MB",
@@ -115,7 +115,7 @@ export default {
       code: `const [files, setFiles] = useState<File[]>([]);
 
 <FileInput label="Photos" hint="Images, up to 5 MB each" accept="image/*" multiple
-  maxSize={5 * 1024 * 1024} preview checksum onFilesChange={setFiles} />
+  maxSize={5 * 1024 * 1024} preview checksum onChange={setFiles} />
 <Text color="muted">{files.length ? \`\${files.length} ready to send.\` : "Nothing chosen yet."}</Text>`,
       render: () => h(FotosComConferencia),
     },

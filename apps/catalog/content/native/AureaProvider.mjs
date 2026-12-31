@@ -1,8 +1,9 @@
 // O AureaProvider do nativo no site (bloco 1, o 5-A — 23/10/2026). O site já põe um provedor em volta de todo exemplo
 // (`nativo/moldura.mjs`); aqui um SEGUNDO, numa caixa, mostra o que cada prop faz. Todo valor das props do tipo em exemplo.
 import {createElement as h, useState} from "react";
+import {View} from "react-native";
 import {
-  AureaProvider, Button, Card, DataState, NavList, Text, ptBR, useAureaTheme,
+  AureaProvider, Button, Card, DataState, NavList, Stack, Text, ptBR, useAureaTheme,
 } from "../../../../packages/native/dist/index.js";
 import {FONTES_NO_NAVEGADOR} from "../../nativo/moldura.mjs";
 import {cada} from "../_eixos.mjs";
@@ -13,13 +14,13 @@ const PROXIMA = {compact: "comfortable", comfortable: "spacious", spacious: "com
 // O que está dentro de cada caixa: o tema e a densidade que o provedor de perto entrega.
 function Amostra({trocar}) {
   const {theme, density, toggleTheme, setDensity} = useAureaTheme();
-  return h(Card, null,
-    h(Text, {weight: 600}, `theme ${theme}`),
-    h(Text, {tone: "muted"}, `density ${density}`),
+  // A pilha dá o vão (item 68 da prontidão): sem ela, sobrava só a folga do toque, e no espaçoso os botões grudavam.
+  return h(Card, null, h(Stack, null,
+    h(View, null, h(Text, {weight: 600}, `theme ${theme}`), h(Text, {tone: "muted"}, `density ${density}`)),
     ...(trocar
       ? [h(Button, {key: "t", size: "sm", onPress: toggleTheme}, "Switch theme"),
          h(Button, {key: "d", size: "sm", appearance: "outline", onPress: () => setDensity(PROXIMA[density])}, "Next density")]
-      : [h(Button, {key: "a", size: "sm", leadingIcon: "plus"}, "Add")]));
+      : [h(Button, {key: "a", size: "sm", leadingIcon: "plus"}, "Add")])));
 }
 
 // No navegador, as fontes do app são as faces do site — o `FONT_FAMILIES` do código, aqui.
@@ -138,10 +139,14 @@ function Controls() {
   const {theme, density, toggleTheme, setDensity} = useAureaTheme();
   return (
     <Card>
-      <Text weight={600}>theme {theme}</Text>
-      <Text tone="muted">density {density}</Text>
-      <Button size="sm" onPress={toggleTheme}>Switch theme</Button>
-      <Button size="sm" appearance="outline" onPress={() => setDensity(NEXT[density])}>Next density</Button>
+      <Stack>
+        <View>
+          <Text weight={600}>theme {theme}</Text>
+          <Text tone="muted">density {density}</Text>
+        </View>
+        <Button size="sm" onPress={toggleTheme}>Switch theme</Button>
+        <Button size="sm" appearance="outline" onPress={() => setDensity(NEXT[density])}>Next density</Button>
+      </Stack>
     </Card>
   );
 }`,

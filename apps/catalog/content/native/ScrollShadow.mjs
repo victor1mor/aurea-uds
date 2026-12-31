@@ -7,6 +7,8 @@ import {Badge, ScrollShadow, Text, useAureaTokens} from "../../../../packages/na
 import {cada} from "../_eixos.mjs";
 
 const grade = {display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(13rem, 1fr))", gap: "var(--space-4)", width: "100%", alignItems: "start"};
+// Duas listas: a grade de preencher deixaria colunas vazias à direita.
+const par = {...grade, gridTemplateColumns: "repeat(auto-fit, minmax(13rem, 18rem))", justifyContent: "center"};
 const DIAS = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday", "Next Monday", "Next Tuesday"];
 // A lista e a fila medem pelos tokens: a altura da janela é a do `space24` (96), e mostra três linhas de nove.
 // ⚠ O ScrollShadow entrega ao filho os avisos de rolagem (`onScroll`, `onLayout`, `onContentSizeChange`): os dois
@@ -63,7 +65,7 @@ ${LISTA}
       codigo: v => `<ScrollShadow orientation="${v}">\n${v === "horizontal" ? FILA : LISTA}\n</ScrollShadow>`,
       peca: v => h(ScrollShadow, {orientation: v}, v === "horizontal" ? horizontal(v) : vertical(v))}),
     cada({titulo: "Variants", descricao: "surface is the list on a card; plain has no box, for a list that already lives in one.",
-      valores: ["surface", "plain"], estilo: grade,
+      valores: ["surface", "plain"], estilo: par,
       codigo: v => `<ScrollShadow variant="${v}">\n${LISTA}\n</ScrollShadow>`,
       peca: v => h(ScrollShadow, {variant: v}, vertical(v))}),
     {

@@ -39,7 +39,9 @@ Nenhum pacote publicado (`@aurea-uds/*`) leva o logo: marca de terceiro não ent
 
 ## Código copiado
 
-**Nenhum.** A Aurea não tem linha de código copiada de outra biblioteca.
+**Nenhum.** A Aurea não tem linha de código copiada de outra biblioteca. O que vai **copiado sem mudança** são arquivos
+(fontes, desenhos de ícone, o `elk.bundled.js` do site e a marca do GitHub): estão no
+[`THIRD_PARTY_NOTICES.md`](../THIRD_PARTY_NOTICES.md), e o site publica o aviso de licenças dele (`third-party-licenses.txt`).
 
 Se um dia entrar código de terceiro — o que só acontece por ordem do Victor e com a licença
 conferida antes (o [`BUILDING.md`](BUILDING.md) §2 tem as licenças que cabem numa base

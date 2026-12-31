@@ -4,7 +4,7 @@
   "category": "Overlays",
   "layer": "Primitive",
   "maturity": "Stable",
-  "summary": "Raise a transient notification from anywhere inside AureaProvider.",
+  "summary": "Raise a transient notification from anywhere inside AureaProvider. add, update and the options of promise take duration (the React Native name) or timeout, in milliseconds; 0 never closes on its own.",
   "icon": "bell",
   "platforms": {
     "web": "stable",

@@ -26,7 +26,7 @@ function Player() {
   return h(Tela, {icone: "music-notes", trilha: ["Podcasts", "Design systems, measured"], id: tocando.id, titulo: tocando.label.split(" · ")[1],
     estado: h(A.Badge, {tone: "info"}, "Season 2"),
     propriedades: [["clock", tocando.length], ["queue", `${fila.length} in queue`], ["play-circle", "Resume at 12:31"]],
-    acoes: h(A.Button, {variant: "primary", leadingIcon: "play", disabled: !fila.length, onClick: proximo}, "Play next"),
+    acoes: h(A.Button, {variant: "primary", leadingIcon: "play", disabled: !fila.length, onPress: proximo}, "Play next"),
     lado: [
       h(Propriedades, {key: "r", titulo: "Listening", itens: [{term: "Resume at", value: "12:31"}, {term: "Speed", value: "1×"},
         {term: "Next up", value: fila[0]?.label.split(" · ")[1] ?? "—"}]}),
@@ -55,7 +55,7 @@ export function Player({episodes, chapters}) {
       <header>
         <Heading level={3}>{playing.title}</Heading> <Badge tone="info">Season 2</Badge>
         <Button variant="primary" leadingIcon="play" disabled={!queue.length}
-          onClick={() => { setPlaying(queue[0]); setQueue(q => [...q.slice(1), playing]); }}>Play next</Button>
+          onPress={() => { setPlaying(queue[0]); setQueue(q => [...q.slice(1), playing]); }}>Play next</Button>
       </header>
       <Separator />
 

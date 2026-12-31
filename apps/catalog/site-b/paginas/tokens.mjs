@@ -5,8 +5,9 @@
 // e não escrito aqui: assim ele é sempre o que a página está usando, no tema escolhido em "Values for".
 const COR = ["background", "foreground", "card", "secondary", "muted-foreground", "primary", "primary-foreground", "link",
   "destructive", "destructive-foreground", "border", "brand-yellow-ink"];
-const ESCALAS = [["Success", "success", [400, 500, 700]], ["Warning", "warning", [400, 500, 800]], ["Danger", "danger", [400, 500, 800]],
-  ["Info", "info", [400, 500, 800]]];
+// As cores de estado que o CSS usa: o fundo cheio e o `-400` (a letra, o ícone e a barra). Os passos 500, 700 e 800 da
+// escala ninguém lê; eles aparecem só na lista completa, no fim (item 90).
+const ESTADOS = ["success", "success-400", "warning", "warning-400", "destructive", "danger-400", "info", "info-400"];
 const RAIOS = ["xs", "sm", "md", "lg", "card", "sheet", "control"];
 const ESPACO = ["05", "1", "2", "3", "4", "5", "6", "7", "8", "10", "12", "16", "20", "24"];
 const LETRAS = ["xs", "sm", "base", "lg", "xl", "2xl", "3xl", "4xl", "5xl", "6xl", "7xl"];
@@ -20,12 +21,40 @@ const CAMADAS = ["z-base", "z-sticky", "z-dropdown", "z-drawer", "z-modal", "z-t
 const PESOS = [["regular", 400], ["medium", 500], ["semibold", 600], ["bold", 700], ["extrabold", 800]];
 const LINHAS = ["leading-tight", "leading-normal", "leading-relaxed", "opacity-disabled"];
 
+// TODOS OS NOMES (item 90): o CSS que o pacote publica é a lista, cada `--nome` que ele declara. Dark e Light são os da
+// marca padrão; o que só a densidade ou só algumas marcas declaram diz isso na última coluna.
+const todosOsTokens = css => {
+  const blocos = [...css.replace(/\/\*[\s\S]*?\*\//g, "").matchAll(/([^{}]*)\{([^{}]*)\}/g)].map(([, sel, corpo]) => ({sel: sel.trim(),
+    decl: new Map([...corpo.matchAll(/--([\w-]+)\s*:\s*([^;]+?)\s*(?=;|$)/g)].map(m => [m[1], m[2]]))}));
+  const de = sel => blocos.find(b => b.sel === sel)?.decl || new Map();
+  const raiz = de(":root"), escuro = de('[data-theme="dark"]'), claro = de('[data-theme="light"]');
+  const densidades = ["compact", "comfortable", "spacious"].map(d => [d, de(`[data-density="${d}"]`)]);
+  const marcas = blocos.map(b => ({id: /^\[data-brand="(\w+)"\]\[data-theme="(dark|light)"\]/.exec(b.sel), decl: b.decl}))
+    .filter(b => b.id).map(b => ({marca: b.id[1], tema: b.id[2], decl: b.decl}));
+  const curto = v => v.replace(/linear\([^)]*\)/g, "linear(…)");
+  const nomes = [...new Set(blocos.flatMap(b => [...b.decl.keys()]))];
+  return nomes.map(n => {
+    const dens = densidades.filter(([, d]) => d.has(n));
+    if (dens.length) { const v = dens.map(([d, m]) => `${d} ${m.get(n)}`).join(" · "); return {n, escuro: v, claro: v, so: "density"}; }
+    if (raiz.has(n) || escuro.has(n) || claro.has(n))
+      return {n, escuro: curto(escuro.get(n) ?? raiz.get(n) ?? ""), claro: curto(claro.get(n) ?? raiz.get(n) ?? ""), so: ""};
+    const donas = [...new Set(marcas.filter(m => m.decl.has(n)).map(m => m.marca))];
+    const valor = tema => {
+      const v = [...new Set(marcas.filter(m => m.tema === tema && m.decl.has(n)).map(m => curto(m.decl.get(n))))];
+      return v.length === 1 ? v[0] : "one per brand";
+    };
+    return {n, escuro: valor("dark"), claro: valor("light"),
+      so: donas.length > 4 ? `${donas.length} brands` : donas.map(m => m[0].toUpperCase() + m.slice(1)).join(", ")};
+  });
+};
+
 // Conta as folhas do arquivo de tokens (cada uma tem `$value`).
 const contar = no => Object.entries(no).reduce((n, [k, v]) => k.startsWith("$") || !v || typeof v !== "object" ? n : n + ("$value" in v ? 1 : contar(v)), 0);
 
 export default function tokens(site) {
-  const {h, Fragment, A, tokensDoc, hexDoToken, textoParaCopiar} = site;
+  const {h, Fragment, A, tokensDoc, tokensCss, hexDoToken, textoParaCopiar} = site;
   const total = contar(tokensDoc);
+  const tudo = todosOsTokens(tokensCss);
   // O `$type` de cada token, pelo nome da variável (o nome da folha é o da variável — `build-tokens.mjs`); o `$type` de um
   // grupo vale para os de dentro. O FILTRO DA LATERAL ("By $type", S-01, 05/11/2026) mostra só os do tipo escolhido.
   const tipos = new Map();
@@ -93,15 +122,10 @@ export default function tokens(site) {
         // A cor vai por `--tk-cor`: o CSS a pinta por dentro de uma moldura lisa, para ela se ver mesmo sendo a cor do cartão (item 46).
         h("div", {className: "tk-grade-4"}, ...COR.map(n => tk(n, h("span", {className: "tk-amostra", style: {"--tk-cor": `var(--${n})`}}))))),
       // Os nomes em `code`: não partem no hífen quando a frase quebra.
-      secao("status-scales", "02", "Status scales", `${ESCALAS.length} scales`, h(Fragment, null, "Components paint text and icons with the -400 step, which changes between dark and light. Fills use ",
+      secao("status-scales", "02", "Status colors", "4 states", h(Fragment, null, "Components paint text and icons with the -400 step, which changes between dark and light. Fills use ",
         h("code", null, "--success"), ", ", h("code", null, "--warning"), ", ", h("code", null, "--destructive"), " and ", h("code", null, "--info"),
         ": the same color in both themes, except ", h("code", null, "--destructive"), " in Ember."),
-        h("div", {className: "tk-grade-4 tk-escalas"}, ...ESCALAS.map(([titulo, base, passos]) => h(A.Card, {key: base, className: "tk-escala"},
-          h("div", {className: "tk-escala-topo"}, h("b", null, titulo), h("span", null, `${passos.length} steps`)),
-          h("div", {className: "tk-escala-passos"}, ...passos.map(p => h("button", {key: p, type: "button", className: "tk-passo", "data-tk": `${base}-${p}`, "data-tk-tipo": tipo(`${base}-${p}`),
-            "aria-label": `Copy var(--${base}-${p})`}, h("span", {className: "tk-passo-cor", style: {background: `var(--${base}-${p})`}}),
-            // Sem lugar, o nome quebra antes do hífen ("warning" / "-800"), nunca no meio da palavra.
-            h("code", null, base, h("wbr"), `-${p}`)))))))),
+        h("div", {className: "tk-grade-4"}, ...ESTADOS.map(n => tk(n, h("span", {className: "tk-amostra", style: {"--tk-cor": `var(--${n})`}}))))),
       secao("brands", "03", "Brands", `${marcas.length} brands`, "Every brand redefines the primary color and the roles built on it. Most keep Aurea's neutrals and status colors: Ember brings its own of both, and Orange changes the warning color. Press one to copy its data-brand.",
         h("div", {className: "tk-marcas"}, ...marcas.map(m => h(A.Card, {key: m.nome, variant: "interactive", lift: true, className: "tk tk-marca",
           render: h("button", {type: "button"}), "data-tk-copia": m.id ? `data-brand="${m.id}"` : "(no data-brand)", "data-tk-tipo": "color", "aria-label": `Copy the ${m.nome} brand`},
@@ -113,7 +137,7 @@ export default function tokens(site) {
       secao("type", "06", "Type", `${LETRAS.length} sizes · ${FONTES.length} families`, "",
         h(A.Card, {className: "tk-linhas"}, ...LETRAS.map(t => linha(`text-${t}`, h("span", {className: "tk-letra", style: {fontSize: `var(--text-${t})`}}, "One", h("span", {className: "tk-letra-resto"}, " look")), "tk-linha-letra"))),
         h("div", {className: "tk-grade-4"}, ...FONTES.map(f => tk(`font-${f}`, h("span", {className: "tk-aa", style: {fontFamily: `var(--font-${f})`}}, "Aa"), "tk-fonte")))),
-      secao("density", "07", "Controls and density", "3 densities", "Heights come from the density. On a touch screen every control floors at the touch height.",
+      secao("density", "07", "Controls and density", "3 densities", "Heights come from the density; the touch heights are for React Native. On a web touch screen, buttons and navigation rows grow to at least 44px.",
         h("span", {className: "segmented segmented-lg tk-densidade-seg", "data-segment-style": "emphasis", role: "group", "aria-label": "Density"},
           ...["compact", "comfortable", "spacious"].map(d => h("button", {key: d, type: "button", "data-tk-densidade": d,
             className: d === "comfortable" ? "active" : undefined, "aria-pressed": d === "comfortable" ? "true" : "false"}, d[0].toUpperCase() + d.slice(1)))),
@@ -146,12 +170,21 @@ export default function tokens(site) {
             h("h3", null, "Line height and opacity"),
             h("div", {className: "tk-camadas"}, ...LINHAS.map(n => h(A.Button, {key: n, variant: "tertiary", size: "lg", fullWidth: true, type: "button",
               className: "tk-camada", "data-tk": n, "data-tk-tipo": tipo(n)}, h("code", null, `--${n}`), h("span", {"data-tk-valor": n})))))))),
+      secao("all-tokens", "11", "All tokens", `${tudo.length} names`, h(Fragment, null, "Every CSS variable the tokens package declares, as written. ",
+        "Dark and Light show the default brand, Gold; a brand changes the primary color and the roles built on it."),
+        h("div", {className: "tk-todos"}, h(A.Table, {dividers: true},
+          h("thead", null, h("tr", null, ...["Token", "Dark", "Light", "Only in"].map(c => h("th", {key: c, scope: "col"}, c)))),
+          h("tbody", null, ...tudo.map(x => h("tr", {key: x.n},
+            h("td", null, h(A.Button, {variant: "ghost", size: "sm", type: "button", "data-tk": x.n, "data-tk-tipo": tipo(x.n),
+              "aria-label": `Copy var(--${x.n})`}, h("code", null, `--${x.n}`))),
+            h("td", null, h("code", null, x.escuro)), h("td", null, h("code", null, x.claro)), h("td", null, x.so))))))),
     h(A.Card, {className: "tk-vazio", "data-tk-vazio": "", hidden: true},
       h(A.EmptyState, {framed: true, icon: "magnifying-glass", titleAs: "h3", title: h("span", {"data-tk-vazio-titulo": ""}, "No token found"),
         description: "Try a shorter word: “space”, “text” or “radius”.",
         action: h(A.Button, {variant: "primary", type: "button", "data-tk-limpar": ""}, "Clear the search")})),
     textoParaCopiar(["# Tokens", "", `${total} tokens in DTCG format ($value / $type). The CSS is one output of this file, not the origin.`, "",
       "Color roles: " + COR.map(n => `\`--${n}\``).join(", "), "", "Radius: " + RAIOS.map(r => `\`--radius-${r}\``).join(", "), "",
-      "Space: " + ESPACO.map(s => `\`--space-${s}\``).join(", "), "", "Type: " + LETRAS.map(t => `\`--text-${t}\``).join(", ")].join("\n")));
+      "Space: " + ESPACO.map(s => `\`--space-${s}\``).join(", "), "", "Type: " + LETRAS.map(t => `\`--text-${t}\``).join(", "), "",
+      `All ${tudo.length} names: ` + tudo.map(x => `\`--${x.n}\``).join(", ")].join("\n")));
   return {node, toc: []};
 }

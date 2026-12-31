@@ -39,6 +39,14 @@ export function tempoDaFolha(el:Element,duracao:"fast"|"base"|"slow",curva:"stan
 export const podeAnimar=(el:Element|null|undefined):el is HTMLElement=>
   !!el&&typeof (el as HTMLElement).animate==="function"&&!reduzMovimento()&&!!molaDoToken(el,"smooth");
 
+/** Um quadro em passos pequenos: quantos, e de quanto. Vai o tempo DE VERDADE do quadro, para a mola terminar na hora
+ *  certa numa tela que desenha pouco; o passo nunca passa de 0,032 / 6 (a mola rígida não perde energia nem explode), e
+ *  o teto de 1 s é a aba que dormiu. */
+const fatiar=(ms:number):[passos:number,h:number]=>{
+  const dt=Math.min(1,ms/1000)||1/60,n=Math.max(6,Math.ceil(dt/(0.032/6)));
+  return [n,dt/n];
+};
+
 /**
  * Move um número de `de` até `para` com a mola `nome`, chamando `aoMudar(x, v)` a cada quadro. Devolve a função que para.
  * `v` é a velocidade de partida (em unidades por segundo): é ela que faz o trilho elástico voltar com a força da mão.
@@ -51,9 +59,8 @@ export function animarMola(de:number,para:number,nome:NomeDaMola,aoMudar:(x:numb
   const passo=(t:number)=>{
     if(!vivo)return;
     if(ult===null)ult=t;
-    const dt=Math.min(0.032,(t-ult)/1000)||1/60;ult=t;
-    // seis passos por quadro: a mola rígida (a firme) não perde energia nem explode num quadro lento
-    for(let i=0,h=dt/6;i<6;i++){const a=(-k*(x-para)-c*vel)/m;vel+=a*h;x+=vel*h}
+    const [n,h]=fatiar(t-ult);ult=t;
+    for(let i=0;i<n;i++){const a=(-k*(x-para)-c*vel)/m;vel+=a*h;x+=vel*h}
     if(Math.abs(vel)<eps*8&&Math.abs(x-para)<eps){aoMudar(para,0);aoFim?.();return}
     aoMudar(x,vel);
     id=requestAnimationFrame(passo);
@@ -407,10 +414,10 @@ export function useSliderElastico(raiz:React.RefObject<HTMLElement|null>,ativo:b
     const firme=MOLAS.firm,elastica=MOLAS.elastic;
     const passo=(t:number)=>{
       if(ult===null)ult=t;
-      const dt=Math.min(0.032,(t-ult)/1000)||1/60;ult=t;
+      const [n,h]=fatiar(t-ult);ult=t;
       const alvo=centroDaAlca();
       if(reduzMovimento()){ex=alvo;ev=0;rot=0;rv=0}
-      else for(let i=0,h=dt/6;i<6;i++){
+      else for(let i=0;i<n;i++){
         const f=-firme.stiffness*(ex-alvo)-firme.damping*ev;ev+=f*h;ex+=ev*h;
         const alvoRot=Math.max(-24,Math.min(24,-ev*0.035));
         const fr=-elastica.stiffness*(rot-alvoRot)-elastica.damping*rv;rv+=fr*h;rot+=rv*h;

@@ -2,14 +2,9 @@ import React, { type ReactNode } from "react";
 import { type AureaIcon } from "./system.js";
 import { type Borda } from "./graph-geometria.js";
 export type GraphOrientation = "horizontal" | "vertical";
-/**
- * `simple` (a de sempre, sem dependência), `layered` (camadas, com contêineres por dentro), `tree`
- * (árvore compacta) e `radial` (a raiz no centro, as linhas retas). As três últimas pedem o `elkjs`.
- */
 export type GraphLayout = "simple" | "layered" | "tree" | "radial";
 export type GraphEdgeShape = "curve" | "step";
 export type GraphPortSide = "top" | "right" | "bottom" | "left";
-/** Uma porta do nó: uma alça com nome e lado (MNT-14). A aresta liga nela por `fromPort`/`toPort`. */
 export interface GraphPort {
     id: string;
     side: GraphPortSide;
@@ -23,32 +18,18 @@ export interface GraphNodeItem {
     detail?: ReactNode;
     x?: number;
     y?: number;
-    /** O ícone do tipo, JUNTO do texto do tipo, nunca no lugar dele (MNT-07). Nome do sprite ou desenho do app. */
     icon?: AureaIcon;
-    /** O selo de quantidade no canto (MNT-09): "20". `countLabel` é o que o leitor de tela ouve ("20 estações"). */
     count?: number;
     countLabel?: string;
-    /** O selo de estado, no outro canto (MNT-16): a palavra, e o tom só reforça. */
     status?: {
         label: string;
         tone?: GraphTone;
     };
     ports?: GraphPort[];
-    /** A FAIXA do nó na arrumação `layered`: é ORDEM, não número — 0, 5 e 10 viram a 1ª, a 2ª e a 3ª, e nós com o mesmo
-     *  `layer` saem na mesma altura (MNT-27). Vale quando TODO nó fora de contêiner tem um; faltando em algum, o mapa sai
-     *  como sem `layer` e avisa uma vez no console. O contêiner entra na faixa dele (ou na menor dos nós de dentro), e
-     *  DENTRO dele o motor arruma sozinho: lá o `layer` não vale. */
     layer?: number;
-    /** O CONTÊINER deste nó (site, andar, rack): um só. O contêiner é um nó como os outros, e vira
-     *  a caixa em volta dos filhos, com o botão de fechar (MNT-16.6). VLAN não é contêiner: um
-     *  equipamento está em várias — ela é filtro e destaque (`hiddenIds`, `highlight`). */
     parentId?: string;
-    /** Começa FECHADO: o contêiner esconde o que tem dentro, e o nó com `collapsible` esconde a
-     *  subárvore. Fechado, ele mostra quantos guarda (MNT-16.4 e 16.7). */
     collapsed?: boolean;
-    /** Fixo no lugar: não arrasta, e "Reorganizar" não o move (MNT-13.4). */
     pinned?: boolean;
-    /** `cloud` desenha o nó como nuvem: Internet, nuvem pública, site remoto (MNT-16.5). */
     shape?: "box" | "cloud";
 }
 export type GraphEdgePattern = "solid" | "dashed" | "dotted" | "double";
@@ -60,35 +41,22 @@ export interface GraphEdgeItem {
     to: string;
     label?: string;
     animated?: boolean;
-    /** A porta de cada ponta (MNT-14); sem ela, o lado de sempre. */
     fromPort?: string;
     toPort?: string;
-    /** O nome da porta escrito na PONTA da linha, perto do nó (MNT-14.3). */
     sourceLabel?: string;
     targetLabel?: string;
-    /** O desenho do traço, que diz o que a linha é SEM depender de cor (MNT-08 e MNT-15). */
     pattern?: GraphEdgePattern;
     weight?: GraphEdgeWeight;
     mark?: GraphEdgeMark;
-    /** O ESTADO da ligação (MNT-26), como o selo do nó: a palavra e o tom. O tom pinta o traço; a palavra
-     *  entra na parte "Estado" da legenda, com a amostra na cor — quem não distingue a cor lê a palavra.
-     *  `mark` é o SINAL do estado no meio da linha (o × do "Caído"), ao lado da marca do tipo, para o
-     *  estado se ver também sem cor. O TIPO da ligação (cobre, fibra) continua no desenho, no `mark` da
-     *  linha e no `legend`: são duas coisas, e a legenda as mostra separadas (decisão do Victor, 12/10/2026). */
     status?: {
         label: string;
         tone?: GraphTone;
         mark?: GraphEdgeMark;
     };
-    /** Um número no meio da linha: os membros de uma agregação (LAG). */
     count?: number;
-    /** O nome do TIPO desta linha na parte "Tipo de ligação" da legenda automática (`legend`). */
     legend?: string;
-    /** Quando dois rótulos se encostam, fica o de prioridade MAIOR; no empate, o que vem antes na
-     *  lista (MNT-12.5). O nome da porta na ponta conta com a mesma prioridade da linha. */
     priority?: number;
 }
-/** A arrumação para o app guardar (MNT-13.6): onde cada nó está e quais estão fixos. */
 export interface GraphLayoutChange {
     positions: Record<string, {
         x: number;
@@ -97,116 +65,116 @@ export interface GraphLayoutChange {
     pinned: string[];
 }
 export type GraphAlign = Borda;
-/** O que o app pede ao mapa pelo `apiRef` (MNT-18 e MNT-19). */
 export interface DependencyGraphApi {
     fitView(): void;
     zoomIn(): void;
     zoomOut(): void;
     focus(id: string): void;
-    /** O mapa como arquivo do draw.io (`.drawio`), com as posições e as dobras de agora. */
     toDrawio(): string;
-    /** A foto do mapa inteiro, como `data:` URL. Pede o peer opcional `modern-screenshot`. */
     toPng(): Promise<string>;
     toSvg(): Promise<string>;
     undo(): void;
     redo(): void;
-    /** Alinha os nós escolhidos pela borda pedida. */
     align(edge: GraphAlign): void;
-    /** Deixa os vãos iguais entre os escolhidos (três ou mais). */
     distribute(axis: "horizontal" | "vertical"): void;
-    /** Volta à arrumação automática, menos os fixos. */
     relayout(): void;
-    /** A arrumação de agora, no mesmo formato do `onLayoutChange`. */
     getLayout(): GraphLayoutChange;
 }
 export interface DependencyGraphProps extends Omit<React.HTMLAttributes<HTMLDivElement>, "onSelect"> {
+    /** The vocabulary is ours, not the engine's. x and y are optional: without them a layered longest-path layout runs, because the engine positions nothing on its own and a graph with no coordinates piles every node at 0,0. A node can carry an `icon` (a sprite name or the app's own drawing) NEXT TO its kind, never instead of it; a `count` badge (with `countLabel` for the screen reader); a `status` badge (a word, with a tone that only reinforces it); `ports` (named handles on a chosen side); and a `layer`, the band the node sits in on the `layered` layout. `layer` is an ORDER, not an index: 0, 5 and 10 become the 1st, 2nd and 3rd band, and nodes with the same `layer` sit at the same height. It applies only when EVERY node outside a container has one (a container takes its own `layer`, or the smallest one inside it); with `layer` on only some nodes the map comes out as if there were none, and says so once in the console. INSIDE a container the engine arranges on its own: there `layer` does not apply (sending it there breaks the whole map, measured). Round 2: `parentId` puts the node inside a CONTAINER (site, floor, rack — one parent each; a VLAN is a filter, not a container, because one device sits in several); `collapsed` starts a container or a subtree closed; `pinned` keeps the node where it is; `shape: "cloud"` draws it as a cloud (Internet, public cloud, remote site). */
     nodes: GraphNodeItem[];
+    /** {from, to} — not {source, target}. Keeping our own words is what lets the engine be replaced without breaking anyone, the same reason Chart does not expose Recharts types. An edge can attach to ports (`fromPort`, `toPort`), write port names at its ends (`sourceLabel`, `targetLabel`), and say what it is without relying on color: `pattern` (solid, dashed, dotted, double), `weight` (regular, thick, heavy), `mark` in the middle (cross, dot, lock), a `count` (for example the members of a link aggregation) and a `legend` name — the KIND of link (copper, fibre). Its STATE is separate: `status` (`label`, `tone`, and an optional `mark` such as the cross of a down link), the same shape as a node's status badge. The tone colors the line and doubles its thickness (all three weights double together, so speed still reads between colored lines) — a hairline loses its color when the map is zoomed out. The word goes into the legend, so color is never the only signal. Round 2: `priority` decides which label stays when two labels touch (higher wins; on a tie, the earlier edge). */
     edges: GraphEdgeItem[];
+    /** Accessible name of the group. */
     label?: string;
+    /** Controlled selection. */
     selectedId?: string | null;
-    /** Escolher um nó chama com o id dele. Com um nó escolhido, clicar na área vazia do desenho ou apertar Esc
-     *  dentro do mapa chama com `null`, nos dois modos (MNT-35). */
+    /** Without it nodes are plain text instead of buttons — a control that does nothing does not get drawn. Called with the node id when a node is chosen, and with `null` when the selection is cleared: with a node selected, a click on the empty area of the canvas or Escape inside the map clears it, in both modes (dragging to pan does not). The screen reader hears "No node selected". */
     onSelect?: (id: string | null) => void;
+    /** Shows the connection handles. Off by default: a handle hanging off a read-only graph is an affordance lying — it promises a drag that goes nowhere. */
     connectable?: boolean;
+    /** Fires when someone draws a new edge. */
     onConnect?: (edge: {
         from: string;
         to: string;
         fromPort?: string;
         toPort?: string;
     }) => void;
+    /** Enables dragging and reports where the node landed. Whoever passes x and y back keeps the position; that is what lets a builder store what the person arranged without fighting the automatic layout. */
     onNodeMove?: (id: string, pos: {
         x: number;
         y: number;
     }) => void;
+    /** A canvas needs a definite height or it collapses. A CSS length, not a number — check 23. */
     height?: string;
+    /** On the canvas wrapper. */
     className?: string;
-    /** `vertical` desenha de cima para baixo: a linha entra por cima e sai por baixo (MNT-06). */
+    /** `vertical` draws top to bottom: edges enter a node from the top and leave from the bottom, and each layer is centered on the widest one, so the root sits in the middle. */
     orientation?: GraphOrientation;
-    /** `layered` arruma em camadas com o `elkjs` (peer opcional): menos cruzamento, raiz no topo (MNT-11). */
+    /** `layered` arranges the graph with elkjs (an optional peer): fewer crossings, balanced children, ports where the node draws them, children INSIDE their container, and right-angle routes with parallel lines kept apart. `tree` is a compact tree and `radial` puts the root in the center with straight lines. They arrive after the first paint; the simple layout stands until then. */
     layout?: GraphLayout;
-    /** O nó do topo, na arrumação `layered`. */
+    /** The node pinned to the first layer in the `layered` layout. */
     rootId?: string;
-    /** `step` desenha a linha em ângulo reto, com o canto arredondado (MNT-10). */
+    /** `step` draws edges at right angles, with the small radius at each bend. In the `layered` layout the route comes from elkjs and keeps parallel lines apart; after a manual arrangement, a line that would cross a node is routed around it by @tisoap/react-flow-smart-edge (an optional peer). Where a line crosses another, the one drawn later jumps over it. */
     edgeShape?: GraphEdgeShape;
-    /** As linhas entre o mesmo par viram uma só, com o número; o número abre e junta (MNT-12.4). */
+    /** Edges between the same two nodes (in either direction) collapse into one line with their count. The count is a button that expands them into separate lines and joins them again; its name says what it does and how many. */
     groupParallel?: boolean;
-    /** A visão geral no canto, com o retângulo da parte que está na tela (MNT-18.1). */
+    /** An overview in the corner, with the visible area marked. It can be dragged and zoomed. */
     minimap?: boolean;
-    /** Os botões de aproximar, afastar e caber na tela (MNT-18.1). */
+    /** Zoom in, zoom out and fit-to-screen buttons in the corner. */
     controls?: boolean;
-    /** A legenda das espécies de linha, montada sozinha pelo `legend` de cada aresta (MNT-15). */
+    /** A legend built from what is on the canvas, in two parts: the KIND of link (one row per distinct `legend` name, drawn without color) and its STATE (one row per distinct `status.label`, drawn in its tone). Each sample shows what all the lines in its row share — a fibre row stays double even when only some fibre lines are thick. With only one part, it is a single list without titles. */
     legend?: boolean;
-    /** A legenda ganha o botão "Legenda", parado no canto, que a abre e fecha; aberta, a lista sobe acima
-     *  dele; fechada, sobra só o botão (MNT-31). */
+    /** The legend gets a Legend button that stays in the bottom-left corner: open, the list rises above it; closed, only the button is left, and the devices in that corner show. The button says whether it is open (`aria-expanded`) and points to the list (`aria-controls`). */
     legendCollapsible?: boolean;
-    /** A legenda que fecha começa aberta. Ligado por padrão. */
+    /** Whether the collapsible legend starts open. Only applies with `legendCollapsible`. */
     defaultLegendOpen?: boolean;
-    /** O botão que esconde e mostra o minimapa, junto dos botões de zoom, em cima (MNT-31). */
+    /** The overview gets an Overview button beside the zoom buttons, at the top. The overview stays in its corner and only shows and hides. Without `controls`, the button stands alone in the top corner. It says whether the overview is shown (`aria-expanded`) and points to it (`aria-controls`). */
     minimapToggle?: boolean;
-    /** O minimapa com botão começa aberto. Ligado por padrão. */
+    /** Whether the overview with a button starts shown. Only applies with `minimapToggle`. */
     defaultMinimapOpen?: boolean;
-    /** Centraliza e marca este nó — o "ir até" de uma busca (MNT-18.2). */
+    /** Centres the canvas on this node and marks it — the 'go to' of a search. The mark is the brand border, not the keyboard focus ring. */
     focusId?: string | null;
-    /** Destaca um caminho (nós e arestas) e apaga o resto (MNT-18.3). */
+    /** Lights a path and dims everything else. Edges are matched by their `id`; without edge ids, an edge stays lit when both its ends are lit. */
     highlight?: {
         nodes?: string[];
         edges?: string[];
     } | null;
-    /** Com um nó escolhido, destaca ele e os vizinhos e apaga o resto (MNT-18.6). */
+    /** With a selected node, lights it, its neighbours and the edges between them, and dims the rest. */
     highlightNeighbors?: boolean;
-    /** Some com estes nós SEM refazer a arrumação: o resto fica onde estava (MNT-18.5). */
+    /** Hides these nodes and their edges WITHOUT re-running the layout: everything else stays exactly where it was. Filtering a map should not reshuffle it. */
     hiddenIds?: string[];
+    /** The pointer entered a node (its id) or left it (null) — for a summary card. */
     onNodeHover?: (id: string | null) => void;
+    /** Right click on a node, with the point on the screen — for a ContextMenu. The browser's own menu does not open. */
     onNodeContextMenu?: (id: string, point: {
         x: number;
         y: number;
     }) => void;
+    /** A click on an edge, or Enter on a focused edge. With it, edges show the pointer and take the Tab; without it they do neither, because nothing would answer. */
     onEdgeSelect?: (id: string) => void;
-    /** O texto do nó, independente do zoom (MNT-19.3). */
+    /** The text of the nodes and edge labels, independent of zoom. `lg` grows the node box in the same proportion, so names do not cut sooner. */
     textSize?: "md" | "lg";
-    /** Linhas e bordas no tom da letra, e mais grossas (MNT-19.3). */
+    /** Edges, labels and node borders in the text color, and the base line thickness doubles. Every weight and pattern is a multiple of the base, so they all follow. */
     highContrast?: boolean;
-    /** Os comandos do mapa para o app: caber, aproximar, ir até, e exportar (MNT-18 e MNT-19). */
+    /** Commands for the app: fitView(), zoomIn(), zoomOut(), focus(id), toDrawio() (a draw.io file with the current positions), toPng() and toSvg() (a data: URL; they need modern-screenshot). Round 2: undo(), redo(), align(edge), distribute(axis), relayout() and getLayout(). */
     apiRef?: React.Ref<DependencyGraphApi>;
-    /**
-     * O MODO DE ARRUMAR (MNT-13): arrastar na área vazia faz o laço; Shift soma à escolha; arrastar
-     * move todos os escolhidos; a barra alinha, distribui, fixa, reorganiza, desfaz e refaz; as setas
-     * movem os escolhidos (com Shift, quatro passos). Desligado, é o mapa de leitura.
-     */
+    /** The ARRANGE mode: dragging on empty canvas draws a lasso; Shift, Ctrl or Cmd add to the selection; dragging moves every selected node; a toolbar aligns, distributes, pins, rearranges, undoes and redoes; arrow keys move the selection (with Shift, four steps); Ctrl+Z, Ctrl+Shift+Z or Ctrl+Y, and Ctrl+A. The canvas pans with the middle or right button, or Space + drag. Off, it is the read-only map. */
     editable?: boolean;
-    /** A grade com encaixe do modo de arrumar. Ligada por padrão. */
+    /** The snapping grid of the arrange mode (16 px, `--space-4`), drawn as the background dots. */
     grid?: boolean;
-    /** A arrumação mudou (arraste, alinhar, fixar, reorganizar, desfazer): guardar é do app (MNT-13.6). */
+    /** The arrangement changed — a drag, align, distribute, pin, rearrange, undo or redo. It carries every node's position and the pinned ids; storing it is the app's job. Whoever passes the positions back as x/y keeps them. */
     onLayoutChange?: (layout: GraphLayoutChange) => void;
-    /** Os nós escolhidos no modo de arrumar. Com UM escolhido, o `onSelect` também é chamado. */
+    /** The selection of the arrange mode. With exactly one node selected, `onSelect` is called too. */
     onSelectionChange?: (ids: string[]) => void;
-    /** Os nós com subárvore ganham o botão de fechar e abrir (MNT-16.7). O contêiner sempre tem. */
+    /** Nodes with a subtree get the button to close and open it. A node's subtree is what can only be reached THROUGH it — with a redundant cable, an access switch does not vanish with one of its two cores. Containers always have the button. */
     collapsible?: boolean;
-    /** Um contêiner ou uma subárvore abriu ou fechou. */
+    /** A container or a subtree opened or closed. */
     onCollapseChange?: (id: string, collapsed: boolean) => void;
-    /** Desenha só o que está na tela (mapa muito grande, MNT-19.1). */
+    /** Renders only what is on screen — for a very large map. */
     visibleOnly?: boolean;
-    /** O trabalhador que arruma FORA da tela principal (MNT-19.1). A receita de cada empacotador está no README. */
+    /** A worker that runs elkjs off the main thread. The app provides it because each bundler creates workers its own way, and copying elkjs's worker into this package would redistribute it; the README has the recipe. */
     layoutWorker?: () => Worker;
 }
+/** Who depends on whom, on a canvas you can pan, zoom and build on. */
 export declare function DependencyGraph({ nodes, edges, label, selectedId, onSelect, connectable, onConnect, onNodeMove, height, className, orientation, layout, rootId, edgeShape, groupParallel, minimap, controls, legend, legendCollapsible, defaultLegendOpen, minimapToggle, defaultMinimapOpen, focusId, highlight, highlightNeighbors, hiddenIds, onNodeHover, onNodeContextMenu, onEdgeSelect, textSize, highContrast, apiRef, editable, grid, onLayoutChange, onSelectionChange, collapsible, onCollapseChange, visibleOnly, layoutWorker, style, onKeyDown, ...props }: DependencyGraphProps): React.JSX.Element;

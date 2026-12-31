@@ -38,7 +38,7 @@ function RevenueDashboard() {
     acoes: [
       h(A.SegmentedControl, {key: "p", label: "Period", value: periodo, onChange: setPeriodo,
         items: [{value: "7d", label: "7 days"}, {value: "30d", label: "30 days"}, {value: "90d", label: "90 days"}]}),
-      h(A.Button, {key: "e", variant: "secondary", leadingIcon: "download-simple", onClick: () => setExportado(periodo)}, `Export ${periodo}`)],
+      h(A.Button, {key: "e", variant: "secondary", leadingIcon: "download-simple", onPress: () => setExportado(periodo)}, `Export ${periodo}`)],
     rodape: exportado ? `Exported ${exportado} · all plans · all regions, as a CSV with the same numbers as the grid.`
       : `Export scope: ${periodo} · all plans · all regions. The grid carries the same numbers as the bars.`},
     h("div", {style: numeros}, ...kpis.map(([rotulo, valor, tendencia, dir]) =>
@@ -74,7 +74,7 @@ export function RevenueDashboard({periods, plans, onExport}) {
         <Heading level={3}>Revenue</Heading> <Status variant="success">Up to date</Status>
         <SegmentedControl label="Period" value={period} onChange={setPeriod}
           items={[{value: "7d", label: "7 days"}, {value: "30d", label: "30 days"}, {value: "90d", label: "90 days"}]} />
-        <Button variant="secondary" leadingIcon="download-simple" onClick={() => onExport(period)}>Export {period}</Button>
+        <Button variant="secondary" leadingIcon="download-simple" onPress={() => onExport(period)}>Export {period}</Button>
       </header>
       <Separator />
 

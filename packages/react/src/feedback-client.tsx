@@ -166,7 +166,7 @@ function BannerSimples({v,state,title,icon,onDismiss,className,closeLabel,rest,e
   const inicio=progress?<ProgressCircle size="sm" value={progress.value} min={0} max={progress.max} label={progress.label} tone={TOM_DO_ANEL[v]??"brand"}/>:icon?<Icon name={icon}/>:<span/>;
   const fechar=onDismiss?<CloseButton label={closeLabel} onClick={mov.dispensar(onDismiss)}/>:null;
   const fim=rev?.controles?<div className="banner-end">{rev.controles}{fechar}</div>:fechar??<span/>;
-  return <div ref={mov.ref} className={cx("banner",`banner-${v}`,className)} role={v==="danger"?"alert":"status"} data-state={state} {...(rev?rev.raiz:null)} {...outros}>{inicio}<div>{title&&<strong>{title}</strong>}{rev?rev.mensagem:children}{countdown!=null&&<ContagemRegressiva ate={countdown} aoFim={onCountdownEnd}/>}</div>{fim}</div>}
+  return <div ref={mov.ref} className={cx("banner",`banner-${v}`,className)} role={v==="danger"?"alert":"status"} data-state={state} {...(rev?rev.raiz:null)} {...outros}>{inicio}<div>{title&&<strong className="banner-title">{title}</strong>}{rev?rev.mensagem:children}{countdown!=null&&<ContagemRegressiva ate={countdown} aoFim={onCountdownEnd}/>}</div>{fim}</div>}
 
 // A BARRA DE ANÚNCIOS (o lote 150): uma mensagem de cada vez. A próxima sobe de baixo (a anterior, de cima), saindo do
 // borrão, e a altura da faixa acompanha com a mola suave. Cada mensagem fica `interval` ms, e o anel em volta da pausa conta

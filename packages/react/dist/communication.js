@@ -1,23 +1,16 @@
 "use client";
 import { Fragment as _Fragment, jsx as _jsx, jsxs as _jsxs } from "react/jsx-runtime";
-// Fase 9 (achado A5): este arquivo saiu do index.tsx de 970 linhas. Um módulo por categoria
-// do registry — a taxonomia já existia e é gateada. A ordem de import entre eles é um DAG:
-// internal → system → actions → feedback → inputs → navigation → layout → data-display → resto.
 import React from "react";
 import { cx, useAureaStrings } from "./internal.js";
 import { InputGroup, InputGroupAddon } from "./inputs.js";
 import { Icon } from "./system.js";
 import { IconButton } from "./actions.js";
 import { abrirAltura, jaMexeu, molaDoToken, podeAnimar, NumeroQueRola } from "./vida-client.js";
-// O lote 152: o texto que chega em pedaços e os detalhes que abrem com mola (a mesma base das peças de agente).
 import { TextoQueChega, useDetalhesQueAbrem } from "./vida-agentes-client.js";
 import { Avatar } from "./identity.js";
 import { Badge, Spinner } from "./feedback.js";
 import { formatSize, matchesAccept } from "./file-input.js";
-// A AN-02 põe álbum na mensagem com a `Gallery` que já existe. `media` mora no "resto" do DAG,
-// como este módulo, e não importa `communication` — não há ciclo.
 import { Gallery } from "./media.js";
-// O contêiner que rola é o ancestral com `overflow` de rolagem, ou a página.
 function rolador(el) {
     for (let p = el.parentElement; p; p = p.parentElement) {
         const o = getComputedStyle(p).overflowY;
@@ -27,9 +20,6 @@ function rolador(el) {
     return document.scrollingElement ?? document.documentElement;
 }
 const ehPagina = (sc) => sc === document.scrollingElement || sc === document.documentElement;
-// O topo da caixa que rola, na tela (0 quando quem rola é a página). A âncora se mede A PARTIR DELE (o lote 145, 04/12/2026
-// — o Victor, na bancada: "Bancada Aprovada"): medida na tela, a conta errava quando a caixa andava na tela entre a medida e
-// a correção (no banco estreito, a rodinha que entra fora da caixa a empurra 48, e a conversa saía do lugar dentro dela).
 const topoDaCaixa = (sc) => ehPagina(sc) ? 0 : sc.getBoundingClientRect().top;
 function useVigia(alvo, ligado, avisar, deps) {
     const cb = React.useRef(avisar);
@@ -43,7 +33,6 @@ function useVigia(alvo, ligado, avisar, deps) {
             cb.current?.(); }, { root: ehPagina(sc) ? null : sc });
         obs.observe(el);
         return () => obs.disconnect();
-        // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [ligado, ...deps]);
 }
 export function MessageList({ messages, label, className, hasMoreBefore, hasMoreAfter, loadingBefore, loadingAfter, onReachStart, onReachEnd, onOpenAttachment, onReact }) {
@@ -60,8 +49,6 @@ export function MessageList({ messages, label, className, hasMoreBefore, hasMore
     const [anuncio, setAnuncio] = React.useState("");
     const hasMoreAfterRef = React.useRef(hasMoreAfter);
     hasMoreAfterRef.current = hasMoreAfter;
-    // A posição de quem está no alto da tela, e se a última está à vista. Lida a cada rolagem e
-    // depois de cada troca: entre uma troca e outra, só a rolagem move as mensagens.
     const medir = React.useCallback(() => {
         const el = raiz.current;
         if (!el)
@@ -69,10 +56,6 @@ export function MessageList({ messages, label, className, hasMoreBefore, hasMore
         const sc = rolador(el), pag = ehPagina(sc);
         const alto = pag ? 0 : sc.getBoundingClientRect().top, baixo = pag ? window.innerHeight : sc.getBoundingClientRect().bottom;
         const itens = el.querySelectorAll("[data-message-id]");
-        // A âncora é a primeira que COMEÇA dentro da tela, e não a primeira que aparece: medido no banco
-        // em 04/10/2026, um álbum cortado no alto cresceu 480 px quando as fotos chegaram — para baixo
-        // dele —, o topo dele não andou, e a conversa inteira desceu sem a conta perceber. Se nenhuma
-        // começa na tela (uma mensagem maior que ela), vale a que está à vista.
         ancora.current = null;
         let vista;
         for (const it of Array.from(itens)) {
@@ -91,11 +74,6 @@ export function MessageList({ messages, label, className, hasMoreBefore, hasMore
         noFim.current = !ultimo || ultimo.getBoundingClientRect().bottom <= baixo + 1;
         ultimoTopo.current = sc.scrollTop;
     }, []);
-    // QUEM ESTÁ NO FIM SÓ SAI DO FIM SUBINDO (lote 141, 03/12/2026). O aviso de rolagem chega um quadro DEPOIS da rolagem; se
-    // nesse meio a lista cresceu de novo (a segunda foto do álbum termina de carregar logo depois da primeira), a medida via
-    // a última mensagem abaixo da tela e concluía "saiu do fim" — e o crescimento seguinte não acompanhava: a conversa
-    // abria 360 px acima da última. Medido no banco do Lote H com dois crescimentos seguidos: ficava a 372 do fim no
-    // Chromium e no WebKit. Crescer não rola; quem tira do fim é a pessoa subindo (o topo da rolagem diminui).
     const aoRolar = React.useCallback(() => {
         const el = raiz.current;
         if (!el)
@@ -122,7 +100,6 @@ export function MessageList({ messages, label, className, hasMoreBefore, hasMore
         const sc = rolador(el);
         const irAoFim = () => { sc.scrollTop = sc.scrollHeight; };
         const antes = ultimoAntes.current;
-        // Chegou mensagem no fim: a última de antes continua na lista, e não é mais a última.
         const ia = antes === undefined ? -1 : messages.findIndex(m => m.id === antes);
         const chegou = montou.current && ia >= 0 && ia < messages.length - 1;
         if (!montou.current) {
@@ -145,9 +122,7 @@ export function MessageList({ messages, label, className, hasMoreBefore, hasMore
         }
         ultimoAntes.current = ultimoId;
         medir();
-        // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [messages]);
-    // Quem estava no fim continua no fim; quem não estava mantém a mensagem do alto onde ela estava.
     const segurar = React.useCallback(() => {
         const el = raiz.current;
         if (!el)
@@ -162,18 +137,10 @@ export function MessageList({ messages, label, className, hasMoreBefore, hasMore
         }
         medir();
     }, [medir]);
-    // AS FAIXAS DAS PONTAS MUDAM DE ALTURA NA MESMA TROCA (lote 141, 03/12/2026). Ao pedir as antigas, a faixa de cima ganha a
-    // rodinha de "carregando" e cresce de 24 para 48, em cima de todas as mensagens; a posição só voltava no quadro seguinte,
-    // pelo vigia de tamanho, e quem lesse a página nesse meio via a conversa 24 px abaixo (a prova da AN-02, num computador
-    // carregado). Agora a posição se segura na mesma troca, como quando entram mensagens.
     React.useLayoutEffect(() => {
         if (janela && montou.current)
             segurar();
-        // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [loadingBefore, loadingAfter, hasMoreBefore, hasMoreAfter]);
-    // A ALTURA MUDA DEPOIS DE MONTAR — a fonte chega, a foto decodifica, o app troca um texto — e
-    // nenhuma rolagem acontece para avisar. Medido no banco em 04/10/2026: a conversa abria na #4992
-    // e não na última. Então se observa o tamanho da lista.
     React.useEffect(() => {
         const el = raiz.current;
         if (!janela || !el || typeof ResizeObserver === "undefined")
@@ -182,11 +149,6 @@ export function MessageList({ messages, label, className, hasMoreBefore, hasMore
         ro.observe(el);
         return () => ro.disconnect();
     }, [janela, segurar]);
-    // O BOTÃO "IR PARA A ÚLTIMA" (o lote 117, 27/11/2026 — o Victor: "aprovo todos"; a única referência com conversa o tem):
-    // redondo, no pé da conversa, e só quando a última mensagem saiu da tela por baixo. Vale quando a conversa rola dentro
-    // de uma caixa (a lista de mensagens de um app); com a página inteira rolando não aparece, porque flutuaria sobre a
-    // página toda. Ele não ocupa lugar (a caixa dele tem altura zero e fica presa ao pé da área que rola), então aparecer
-    // e sumir não mexe a conversa. Rolar até o fim é suave, e na hora para quem pede menos movimento.
     const [longe, setLonge] = React.useState(false);
     React.useEffect(() => {
         const el = raiz.current;
@@ -217,13 +179,8 @@ export function MessageList({ messages, label, className, hasMoreBefore, hasMore
         const sc = rolador(el);
         const menos = typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches;
         sc.scrollTo({ top: sc.scrollHeight, behavior: menos ? "auto" : "smooth" });
-        // O botão some quando a última chega à tela; o foco não fica perdido: vai para a conversa.
         el.focus({ preventScroll: true });
     };
-    // A MENSAGEM NOVA SOBE DO SEU LADO (o lote 138a, o 1.0-G): a que chega no fim da conversa, depois de montada, sobe 8 e
-    // cresce de 0,96 a partir do canto de baixo do lado dela (a sua, da direita; a dos outros, da esquerda), com a mola suave.
-    // Só o BALÃO se move: a caixa da mensagem (`[data-message-id]`) não, porque é por ela que a conversa sabe se está no fim
-    // e onde está a mensagem do alto (a conta da conversa longa, a AN-02, lê o lugar dela).
     const idsAntes = React.useRef(null);
     React.useLayoutEffect(() => {
         const antes = idsAntes.current;
@@ -234,7 +191,6 @@ export function MessageList({ messages, label, className, hasMoreBefore, hasMore
         const t = molaDoToken(el, "smooth");
         if (!t)
             return;
-        // só as que chegaram DEPOIS da última que já existia (as de cima, que a janela carrega, não sobem)
         let i = messages.length;
         while (i > 0 && !antes.has(messages[i - 1].id))
             i--;
@@ -245,8 +201,6 @@ export function MessageList({ messages, label, className, hasMoreBefore, hasMore
             b?.animate([{ translate: "0 var(--space-2)", scale: ".96", opacity: 0 }, { translate: "0 0", scale: "1", opacity: 1 }], t);
         }
     }, [messages]);
-    // AS PARTES QUE DOBRAM (o lote 152): o `<details>` dentro de uma mensagem (o raciocínio, o detalhe de uma ferramenta)
-    // abre pela altura com a mola suave, como os detalhes das peças de agente.
     useDetalhesQueAbrem(raiz);
     useVigia(topo, janela && !!hasMoreBefore && !loadingBefore, onReachStart, [messages.length]);
     useVigia(fim, janela && !!hasMoreAfter && !loadingAfter, onReachEnd, [messages.length]);
@@ -259,10 +213,6 @@ export function MessageList({ messages, label, className, hasMoreBefore, hasMore
                                                         onOpenAttachment(m, a); }) : undefined }), arquivos.length > 0 && _jsx("ul", { className: "file-list", "aria-label": s.chatAttachments, children: arquivos.map(a => _jsxs("li", { className: "file-item", children: [_jsx(Icon, { name: "file-text" }), a.href ? _jsx("a", { className: "file-name", href: a.href, download: a.name ?? true, children: a.name ?? a.href }) : _jsx("span", { className: "file-name", children: a.name }), a.bytes != null && _jsx("span", { className: "file-size", children: formatSize(a.bytes) })] }, a.id)) }), m.thinking != null && m.thinking !== false && _jsx("div", { className: "message-thinking", children: _jsx("span", { className: "text-shimmer", "aria-busy": "true", children: m.thinking === true ? s.agentState.thinking : m.thinking }) }), typeof m.body === "string" && m.streaming != null ? _jsx(TextoQueChega, { texto: m.body, ativo: m.streaming }) : m.body, !!m.reactions?.length && _jsx("div", { className: "message-reactions", role: "group", "aria-label": s.chatReactions, children: m.reactions.map(r => _jsx(Reacao, { reacao: r, aoApertar: onReact ? () => onReact(m, r) : undefined }, r.id)) }), m.status && _jsx("div", { className: "message-status", children: _jsxs(Badge, { variant: m.status.variant, children: [_jsx("i", { className: "status-dot" }), m.status.label] }) })] })] })] }, m.id);
                     }), janela && hasMoreAfter && _jsx("div", { ref: fim, className: "message-more", children: loadingAfter && _jsx(Spinner, {}) })] }), longe && _jsx("div", { className: "message-jump", children: _jsx(IconButton, { icon: "arrow-down", label: s.chatJumpToLatest, variant: "secondary", onPress: irParaAUltima }) }), janela && _jsx("span", { className: "sr-only", role: "status", "aria-live": "polite", children: anuncio })] });
 }
-// A LISTA DESLIZA PELA ALTURA NOVA (o lote 152): quem está no fim e recebe uma mensagem vê a conversa rolar até ela de uma
-// vez; agora as mensagens que já estavam à vista começam onde estavam e sobem a altura nova com a mola suave. Só o que está
-// DENTRO de cada mensagem se move (o balão, o retrato): a caixa da mensagem (`[data-message-id]`) não, porque é por ela que
-// a conversa longa sabe se está no fim e onde está a mensagem do alto.
 function deslizarPelaAltura(el, d, antes) {
     if (d < 1 || !antes || !podeAnimar(el))
         return;
@@ -282,12 +232,9 @@ function deslizarPelaAltura(el, d, antes) {
             f.animate([{ translate: `0 ${d}px` }, { translate: "0 0" }], t);
     }
 }
-// A REAÇÃO (o lote 152): uma pílula com o desenho e a contagem. A que chega cresce, saindo de 0,6; a contagem rola para o lado
-// em que andou. Com `onReact`, é um botão de ligar (`aria-pressed` diz se a pessoa reagiu); sem ele, só se mostra.
 function Reacao({ reacao: r, aoApertar }) {
     const el = React.useRef(null);
     React.useLayoutEffect(() => {
-        // a que nasce depois de a lista existir cresce; as que já estavam ao montar ficam paradas
         if (!jaMexeu() || !podeAnimar(el.current))
             return;
         const t = molaDoToken(el.current, "firm");
@@ -312,8 +259,6 @@ export function MessageComposer({ onSend, placeholder, label, icon, sendLabel, d
     const opcoes = attach === true ? {} : attach || undefined;
     const editandoId = editing?.id;
     const respondendoId = replyTo?.id;
-    // O texto antigo entra quando a edição COMEÇA (muda o id), e sai quando ela acaba — sem isso o
-    // texto da mensagem editada ficava no campo como rascunho de mensagem nova.
     const editouAntes = React.useRef(undefined);
     React.useEffect(() => {
         if (editandoId !== undefined) {
@@ -323,11 +268,9 @@ export function MessageComposer({ onSend, placeholder, label, icon, sendLabel, d
         else if (editouAntes.current !== undefined)
             setText("");
         editouAntes.current = editandoId;
-        // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [editandoId]);
     React.useEffect(() => { if (respondendoId !== undefined)
         campo.current?.focus(); }, [respondendoId]);
-    // As URLs das miniaturas vivem enquanto o anexo vive; desmontar solta todas (o FileInput faz igual).
     const anexosRef = React.useRef(anexos);
     anexosRef.current = anexos;
     React.useEffect(() => () => anexosRef.current.forEach(a => a.url && URL.revokeObjectURL(a.url)), []);
@@ -365,8 +308,6 @@ export function MessageComposer({ onSend, placeholder, label, icon, sendLabel, d
         if (vazio)
             return;
         const t = text.trim();
-        // O segundo argumento só vai quando o app usa uma prop nova: quem chamava `onSend(texto)` e
-        // conferia a chamada exata continua recebendo exatamente isso.
         if (!opcoes && replyTo == null && editing == null)
             onSend(t);
         else
@@ -375,7 +316,6 @@ export function MessageComposer({ onSend, placeholder, label, icon, sendLabel, d
         soltar(anexos);
         setAnexos([]);
         setRecusados([]);
-        // A SETA SOBE E UMA NOVA ENTRA (o lote 152): a cada envio, a seta do botão sai para cima e a próxima sobe de baixo.
         const seta = envio.current?.querySelector(".icon");
         if (podeAnimar(seta)) {
             const t = molaDoToken(seta, "firm");
@@ -395,9 +335,6 @@ export function MessageComposer({ onSend, placeholder, label, icon, sendLabel, d
             onCancelReply();
         }
     };
-    // A FAIXA QUE APARECE (o lote 138a, o 1.0-G): a citação de responder ou editar, e os anexos, abrem a altura com a mola
-    // suave quando aparecem depois de a pessoa mexer (a mesma `abrirAltura` do aviso). Fechar é na hora: quem tira a faixa
-    // é o app, e ele já foi para outra coisa.
     const faixa = React.useRef(null);
     const tinhaFaixa = React.useRef(false);
     const pararFaixa = React.useRef(null);
@@ -417,25 +354,14 @@ export function MessageComposer({ onSend, placeholder, label, icon, sendLabel, d
         : replyTo
             ? _jsxs("div", { className: "message-quote", children: [_jsx(Icon, { name: "arrow-bend-up-left", size: "sm" }), _jsxs("span", { className: "message-quote-text", children: [_jsxs("span", { className: "message-quote-title", children: [s.chatReplyTo, replyTo.author != null && _jsxs(_Fragment, { children: [" ", replyTo.author] })] }), _jsx("span", { className: "message-quote-body", children: replyTo.body })] }), onCancelReply && _jsx(IconButton, { variant: "ghost", size: "sm", icon: "x", label: s.chatReplyCancel, onClick: onCancelReply })] })
             : null;
-    // ENVIAR VIRA PARAR (o lote 152): enquanto a resposta é gerada, o botão é o de parar (o quadrado). A troca do desenho é a
-    // do ícone que se transforma, que o `IconButton` já faz (a forma velha sai e a nova entra crescendo). É o mesmo botão: o
-    // foco não se perde na troca.
     const envio = React.useRef(null);
     const parando = !!generating && !!onStop;
-    // PARAR NUNCA ENVIA: um aperto vale pelo que a pessoa VIA quando ele começou — o botão já pintado, quando o dedo ou a tecla
-    // desceu —, e não pelo que o botão virou no meio. (1) Trocou debaixo do dedo (a resposta acabou): nada. (2) O Enviar que está
-    // na tela há menos de meio segundo, no lugar do Parar: quem aperta ainda mirava o Parar, e não envia. (3) A segunda batida, a
-    // menos de meio segundo de um aperto que valeu, não para: o clique duplo em Enviar não derruba a resposta que acabou de
-    // pedir, nem o de Parar a seguinte. Fora disso, Parar para sempre. As horas são todas do mesmo relógio (o `timeStamp` do evento
-    // conta da janela onde o botão está, que pode ser outra).
     const visto = React.useRef({ parando, desde: -Infinity });
     const aperto = React.useRef(null);
     const valeu = React.useRef(-Infinity);
     const parouNaTecla = React.useRef(-Infinity);
     const peloPonteiro = React.useRef(false);
     const enterNoCampo = React.useRef(false);
-    // A hora em que o dedo ou a tecla DESCEU: com a página ocupada, o toque só é tratado depois. A idade do evento sai do relógio da
-    // janela onde o botão está; idade impossível (o relógio de mentira de um teste, a máquina que dormiu) não conta.
     const horaDe = (e) => { const idade = e ? (envio.current?.ownerDocument.defaultView?.performance.now() ?? 0) - e.timeStamp : 0; return performance.now() - (idade > 0 && idade < 5000 ? idade : 0); };
     const comecar = (tecla, e) => { const hora = horaDe(e); return aperto.current = { parando: visto.current.parando, cedo: hora - visto.current.desde < 500, hora, tecla }; };
     React.useLayoutEffect(() => {
@@ -445,8 +371,6 @@ export function MessageComposer({ onSend, placeholder, label, icon, sendLabel, d
         const id = janela.requestAnimationFrame(() => { visto.current = { parando, desde: performance.now() }; });
         return () => janela.cancelAnimationFrame(id);
     }, [parando]);
-    // O botão se apaga com o foco nele (parou ou enviou pelo teclado, ou a resposta acabou, e o campo está vazio): o foco vai ao
-    // campo, em vez de se perder. Pelo dedo ou pelo mouse, não: no celular, abriria o teclado.
     const apagado = !parando && (!!disabled || vazio);
     React.useLayoutEffect(() => {
         const b = envio.current;
@@ -456,7 +380,6 @@ export function MessageComposer({ onSend, placeholder, label, icon, sendLabel, d
     const apertar = (e) => {
         const comecou = aperto.current;
         aperto.current = null;
-        // O Enter no CAMPO: o navegador o entrega a este botão como um clique. Ele é um envio, e passa.
         const doCampo = enterNoCampo.current && e.detail === 0 && !comecou;
         enterNoCampo.current = false;
         if (doCampo && !parando)
@@ -472,8 +395,6 @@ export function MessageComposer({ onSend, placeholder, label, icon, sendLabel, d
             valeu.current = a.hora;
             return;
         }
-        // O app pode desligar o `generating` dentro do próprio clique, e o botão já seria `type="submit"` quando o navegador
-        // terminasse o clique. Vem antes do `onStop`, para valer mesmo se ele lançar um erro.
         e.preventDefault();
         if (a.hora - valeu.current < 500)
             return;
@@ -484,14 +405,11 @@ export function MessageComposer({ onSend, placeholder, label, icon, sendLabel, d
     };
     const noBotao = (e) => !!envio.current?.contains(e.target);
     const teclar = (e) => {
-        // A repetição do Enter segurado não envia nem aperta nada, esteja o foco onde estiver (o foco pode mudar com a tecla
-        // embaixo: uma edição que começa, o X de um anexo).
         if (e.repeat) {
             if (e.key === "Enter")
                 e.preventDefault();
             return;
         }
-        // Outra tecla no meio: já não é a segunda batida.
         if (e.key !== "Enter" && e.key !== " ") {
             parouNaTecla.current = -Infinity;
             return;
@@ -501,9 +419,7 @@ export function MessageComposer({ onSend, placeholder, label, icon, sendLabel, d
             comecar(true, e);
         }
         else if (e.target === campo.current) {
-            // Um aperto no botão que não virou clique (arrastado para fora, ou o foco saiu com o Espaço apertado) não vale mais.
             aperto.current = null;
-            // A segunda batida em Parar que cai no campo (o foco foi para ele) não envia nem escreve.
             if (horaDe(e) - parouNaTecla.current < 500 && (e.key === "Enter" || !text))
                 e.preventDefault();
             else

@@ -15,11 +15,23 @@
 // fechadas (`<details>`). No Firefox e no WebKit, a transição de quem está no conteúdo fechado começa e não anda
 // (`currentTime` parado em 0), e o `finished` dela nunca resolve — a varredura travou 15 minutos em cada um. O
 // `checkVisibility()` diz quem não está desenhado; ali não há cor para o axe medir.
+//
+// O mesmo vale para o que está fora da tela sob `content-visibility:auto` (31/12/2026, pedido #225): a lista de nomes da
+// página de tokens não é desenhada antes de chegar perto da tela, e no Firefox a troca de tema dela não anda. A varredura
+// parou 40 minutos ali. O `contentVisibilityAuto` conta esses como não desenhados.
 import type {Page} from "@playwright/test";
 
 export async function esperarTransicoes(page: Page): Promise<void> {
-  await page.evaluate(() => Promise.all(document.getAnimations()
-    .filter(a => a.effect && Number.isFinite(a.effect.getComputedTiming().endTime as number))
-    .filter(a => { const t = (a.effect as KeyframeEffect).target; return !t || t.checkVisibility(); })
-    .map(a => a.finished.catch(() => undefined))));
+  // Presa por 30 s, a espera reprova dizendo QUEM a prendeu: sem isso, a rodada ficava parada até o tempo do teste acabar.
+  const presas = await page.evaluate(async () => {
+    const alvo = (a: Animation) => (a.effect as KeyframeEffect | null)?.target ?? null;
+    const lista = document.getAnimations()
+      .filter(a => a.effect && Number.isFinite(a.effect.getComputedTiming().endTime as number))
+      .filter(a => { const t = alvo(a); return !t || t.checkVisibility({contentVisibilityAuto: true}); });
+    const prontas = Promise.all(lista.map(a => a.finished.catch(() => undefined))).then(() => true);
+    const acabou = await Promise.race([prontas, new Promise<boolean>(r => setTimeout(() => r(false), 30_000))]);
+    return acabou ? [] : lista.filter(a => a.playState !== "finished" && a.playState !== "idle").slice(0, 5)
+      .map(a => `${alvo(a)?.outerHTML.slice(0, 80)} (${a.playState}, ${a.currentTime})`);
+  });
+  if (presas.length) throw new Error(`transição que não termina:\n${presas.join("\n")}`);
 }

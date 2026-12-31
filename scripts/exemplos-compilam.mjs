@@ -59,16 +59,21 @@ export async function trechos() {
       dos(web, `content/${d}/${f}`, Array.isArray(v) ? v : (v?.examples || [v]));
     }
   }
-  const blocos = (lista, arquivo) => {
+  // `forcada`: o README de um pacote é do alvo dele, mesmo num trecho sem `import` (o `Field` do celular não é o da web).
+  const blocos = (lista, arquivo, forcada) => {
     const texto = readFileSync(join(raiz, arquivo), "utf8");
     for (const m of texto.matchAll(/^```(tsx|ts)\n([\s\S]*?)^```/gm)) {
       const linha = texto.slice(0, m.index).split("\n").length;
-      soma(/@aurea-uds\/native|from "react-native"/.test(m[2]) ? nativo : lista, `${arquivo}:${linha}`, m[2]);
+      soma(forcada || (/@aurea-uds\/native|from "react-native"/.test(m[2]) ? nativo : lista), `${arquivo}:${linha}`, m[2]);
     }
   };
   for (const f of readdirSync(join(C, "docs"))) blocos(web, `apps/catalog/content/docs/${f}`);
   blocos(web, "README.md");
   blocos(web, "skills/aurea-uds/SKILL.md");
+  // ITEM 91: a página de cada pacote no npm (os blocos `tsx`/`ts`).
+  for (const p of readdirSync(join(raiz, "packages"))) {
+    if (existsSync(join(raiz, "packages", p, "README.md"))) blocos(web, `packages/${p}/README.md`, p === "native" ? nativo : web);
+  }
   const ssr = join(raiz, "apps/catalog/.nativo/ssr.mjs");
   if (!existsSync(ssr)) throw new Error("falta apps/catalog/.nativo/ssr.mjs — rode o `pnpm build` (o build:catalog monta o nativo)");
   const {conteudo} = await import(pathToFileURL(ssr).href);

@@ -8,13 +8,13 @@ import {Button, Cluster, Toast, ToastHost, useToast} from "../../../../packages/
 import {cada} from "../_eixos.mjs";
 
 const nada = () => {};
-const coluna = {display: "grid", gap: "var(--space-3)", width: "min(24rem, 100%)"};
+const coluna = {display: "grid", gap: "var(--space-3)", width: "min(24rem, 100%)", justifyItems: "center"};
 // O app real recebe a medida do aparelho; aqui, na caixa do site, a borda segura é zero.
 const SEM_BORDA = {frame: {x: 0, y: 0, width: 0, height: 0}, insets: {top: 0, right: 0, bottom: 0, left: 0}};
 
 function Botoes() {
   const toast = useToast();
-  return h(Cluster, null,
+  return h(Cluster, {justify: "center"},
     h(Button, {tone: "brand", onPress: () => toast.add({type: "success", title: "Changes saved"})}, "Save"),
     h(Button, {appearance: "outline", onPress: () => toast.add({type: "danger", title: "Upload failed",
       description: "The file is over 20 MB."})}, "Upload"),

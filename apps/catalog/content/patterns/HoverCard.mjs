@@ -29,7 +29,7 @@ export default [
       <p className="muted">Data · joined March 2026</p>
     </div>
   </div>
-  <Badge variant="success">Available</Badge>
+  <Badge tone="success">Available</Badge>
 </HoverCard>`,
     render: () => h("p", null, "Reviewed by ",
       h(A.HoverCard, {trigger: h("a", {href: "#"}, "Analyst")},
@@ -46,13 +46,13 @@ export default [
     code: `<HoverCard side="top" trigger={<a href="/runs/8814">Run #8814</a>}>
   <strong>Nightly sweep</strong>
   <p className="muted">Finished 09:13 · 1m 48s · 0 errors</p>
-  <Badge variant="success">Succeeded</Badge>
+  <Badge tone="success">Succeeded</Badge>
 </HoverCard>`,
     render: () => h("p", null, "Triggered by ",
       h(A.HoverCard, {side: "top", trigger: h("a", {href: "#"}, "Run #8814")},
         h("strong", null, "Nightly sweep"),
         h("p", {className: "muted"}, "Finished 09:13 · 1m 48s · 0 errors"),
-        h(A.Badge, {variant: "success"}, "Succeeded")),
+        h(A.Badge, {tone: "success"}, "Succeeded")),
       "."),
   },
 ];

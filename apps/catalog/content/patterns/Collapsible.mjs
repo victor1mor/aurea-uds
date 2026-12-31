@@ -52,7 +52,7 @@ export default [
     uses: ["Collapsible", "Button"],
     code: `const [open, setOpen] = useState(false);
 
-<Button size="sm" variant="ghost" onClick={() => setOpen(o => !o)}>
+<Button size="sm" variant="ghost" onPress={() => setOpen(o => !o)}>
   {open ? "Collapse all" : "Expand all"}
 </Button>
 <Collapsible trigger="Environment" open={open} onOpenChange={setOpen}>

@@ -17,10 +17,10 @@ first in the DOM (a screen reader jumps straight to the content). No session
 bar — no `Avatar`/organization; the public doesn't authenticate. `Banner`
 only for a global notice (cookies, maintenance), never for a content gate.
 
-**ContentWorkbench** — the page being read is `.doc-main` with `.doc-section`;
-`.doc-nav` (table of contents) for long docs, `TreeView` as an outline when the
-page tree is deep. `CodeBlock` in code snippets; `Tabs`
-for variations (e.g. installation per package manager).
+**ContentWorkbench** — the page being read is `Prose`, under a `Header`; a
+`TableOfContents` for long docs, a `TreeView` when the page tree is deep.
+`CodeBlock` in code snippets; `Tabs` for variations (e.g. installation per
+package manager).
 
 **FormFlow** — conversion capture in `Field` + `Input`/`Select`/
 `Textarea`: contact, newsletter, "contact sales". Per-field validation
@@ -28,9 +28,11 @@ for variations (e.g. installation per package manager).
 
 ## Capabilities
 
-- **landing** — `.hero` + `.hero-meta`; CTA as a primary `Button`.
-- **docs** — ContentWorkbench with `.doc-nav`/`TreeView` outline.
-- **blog** — list in `DataList` (cards) → post in `.doc-main`.
+- **landing** — `Section variant="hero"` with its eyebrow, title,
+  description and actions; the CTA is a primary `Button`.
+- **docs** — ContentWorkbench with `TableOfContents` or a `TreeView`
+  outline.
+- **blog** — list in `DataList` (cards) → post in `Prose`.
 - **portfolio** — `.pattern-gallery` of items; each item opens a detail.
 - **search** — `SearchField` at the top; results in `DataList`; empty with an
   `EmptyState` that suggests terms, not just "nothing found".
@@ -41,7 +43,7 @@ for variations (e.g. installation per package manager).
 > "public content works without authentication"
 
 No public content depends on a session to render. No `Avatar`,
-no `.permission-row`, no login gate in the reading path. A CTA
+no role list, no login gate in the reading path. A CTA
 may LEAD to signup, but never block content already shown.
 
 > "reading order survives reflow"

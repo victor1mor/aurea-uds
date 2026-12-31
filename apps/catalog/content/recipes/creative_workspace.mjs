@@ -29,7 +29,7 @@ function Review() {
   return h(Tela, {icone: "palette", trilha: ["Projects", "Launch campaign"], id: "art_cover", titulo: "Cover · hero",
     estado: h(A.Status, {variant: aprovada ? "success" : "warning"}, aprovada ? `Approved · ${aprovada}` : "In review"),
     propriedades: [["user", "By Writer"], ["clock", `Viewing ${v.id}`], ["chat-circle", `${comentarios[versao].length} comment${comentarios[versao].length === 1 ? "" : "s"}`]],
-    acoes: h(A.Button, {variant: "primary", leadingIcon: "check", disabled: aprovada === versao, onClick: () => setAprovada(versao)}, `Approve ${versao}`),
+    acoes: h(A.Button, {variant: "primary", leadingIcon: "check", disabled: aprovada === versao, onPress: () => setAprovada(versao)}, `Approve ${versao}`),
     lado: [
       h(Grupo, {key: "v", titulo: "Versions"}, h(A.RadioGroup, {label: "Version", labelHidden: true, value: versao, onValueChange: setVersao},
         ...VERSOES.map(x => h(A.Radio, {key: x.id, value: x.id, label: x.label, description: x.time + (aprovada === x.id ? " · approved" : "")})))),
@@ -58,7 +58,7 @@ export function Review({art, versions, initialComments, approve}) {
     <Card>
       <header>
         <Heading level={3}>{art.name}</Heading> <Status variant={approved ? "success" : "warning"}>{approved ? "Approved" : "In review"}</Status>
-        <Button variant="primary" onClick={async () => { await approve(version); setApproved(version); }}>Approve {version}</Button>
+        <Button variant="primary" onPress={async () => { await approve(version); setApproved(version); }}>Approve {version}</Button>
       </header>
       <Separator />
 

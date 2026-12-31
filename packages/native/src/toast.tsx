@@ -60,7 +60,7 @@ import {CloseButton} from "./actions.js";
 import {canto, criarFolha, dentroDaBorda} from "./estilos.js";
 import {Icon, type AureaIcon} from "./icon.js";
 import {ICONE_DA_VARIANTE, type AureaAlertVariant} from "./feedback.js";
-import {useReduceMotion, driverNativo} from "./movimento.js";
+import {useReduceMotion, driverNativo, textoDeNo, useAnuncioNoIPhone} from "./movimento.js";
 import {comResistencia} from "./vida.js";
 import {Text} from "./text.js";
 import {AvisosContext, useAureaStrings, useAureaTokens} from "./theme.js";
@@ -305,6 +305,9 @@ export function Toast({toast, onClose, pilha}: {toast: AureaToast; onClose: () =
   const reduzir = useReduceMotion();
   const entrada = React.useRef(new Animated.Value(0)).current;
   const tipo = toast.type ?? "info";
+  // No iPhone a região viva não fala (item 65): o aviso que nasce é dito ao VoiceOver, o título e a descrição.
+  useAnuncioNoIPhone([textoDeNo(toast.title), textoDeNo(toast.description)].filter(Boolean).join(". "),
+    {urgente: tipo === "danger", aoNascer: true});
 
   // O AVISO SOBE COM MOLA (o lote 132, o par do da web): de 0,96 e 12 abaixo, com a mola suave (era a curva de quem abre,
   // em 280 ms); e o visto do sucesso SE DESENHA, da esquerda para a direita (do lado em que se lê), depois de o aviso

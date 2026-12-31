@@ -30,7 +30,7 @@ export function RevenueDashboard({periods, plans, onExport}) {
         <Heading level={3}>Revenue</Heading> <Status variant="success">Up to date</Status>
         <SegmentedControl label="Period" value={period} onChange={setPeriod}
           items={[{value: "7d", label: "7 days"}, {value: "30d", label: "30 days"}, {value: "90d", label: "90 days"}]} />
-        <Button variant="secondary" leadingIcon="download-simple" onClick={() => onExport(period)}>Export {period}</Button>
+        <Button variant="secondary" leadingIcon="download-simple" onPress={() => onExport(period)}>Export {period}</Button>
       </header>
       <Separator />
 

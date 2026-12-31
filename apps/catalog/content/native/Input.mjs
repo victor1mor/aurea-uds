@@ -18,6 +18,7 @@ export default {
   api: {
     ref: "The TextInput node inside, to focus by code (ref.current?.focus()) — how the keyboard's next key jumps to the next field. It arrives as a prop (React 19).",
     value: "The text, controlled. With onChangeText.",
+    label: "The name for the screen reader when the field has no visible label, as in NumberField. It is not drawn; without it, the label of the Field around.",
     defaultValue: "The starting text when you do not control it.",
     onChangeText: "Called with the new text on every change.",
     disabled: "The field cannot be edited, and the screen reader hears it as disabled. Inside a Field, the Field's disabled counts too.",

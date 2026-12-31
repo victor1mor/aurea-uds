@@ -3,76 +3,62 @@ import { type StyleProp, type ViewStyle } from "react-native";
 import { type AureaIcon, type AureaIconRegistry } from "./icon.js";
 export type AureaSliderOrientation = "horizontal" | "vertical";
 export interface SliderProps<V extends number | readonly number[] = number | readonly number[]> {
-    /** O rótulo. Obrigatório: é o nome das alças. `labelHidden` o tira da tela e deixa para o leitor de tela. */
+    /** REQUIRED. Names the thumbs. labelHidden keeps it for screen readers only. */
     label: React.ReactNode;
+    /** Hides the label from the screen, keeps it as the accessible name. */
     labelHidden?: boolean;
-    /** Um número, ou uma lista de dois para a faixa (duas alças). */
+    /** A number, or a list of two for a range (two thumbs). With channel, the color (hex or rgb()/hsl()/hsb()). */
     value?: V;
+    /** A number, or a list of two for a range (two thumbs). With channel, the color (hex or rgb()/hsl()/hsb()). */
     defaultValue?: V;
-    /** Chamado a cada passo, com o número (ou a lista, na faixa). */
+    /** Called on every step with the number (or the list). */
     onValueChange?: (value: V) => void;
-    /** Chamado ao soltar a alça, ao tocar no trilho e a cada passo do leitor de tela — o momento de salvar. */
+    /** Called when the thumb is released — the moment to save. After a quick release (a flick, not an adjustment) the thumb carries on a little with the smooth spring to the nearest step, and this is called once, at the end, with that value. */
     onValueCommitted?: (value: V) => void;
-    /** Padrões da web: 0, 100 e 1. */
+    /** The scale. */
     min?: number;
+    /** The scale. */
     max?: number;
+    /** The scale. */
     step?: number;
+    /** Vertical stacks value, track and label; its height is --range-vertical-size. */
     orientation?: AureaSliderOrientation;
+    /** Disables the slider. */
     disabled?: boolean;
-    /** As opções do `Intl.NumberFormat` do valor. Mesma prop da web e do `NumberField`. */
+    /** How the value is written (currency, percent…), by the platform's Intl. */
     format?: Intl.NumberFormatOptions;
-    /** O locale do `Intl`. Sem ele, o do aparelho. */
+    /** How the value is written (currency, percent…), by the platform's Intl. */
     locale?: string;
-    /** Mostrar o valor ao lado do rótulo. Padrão: sim. */
+    /** Shows the value next to the label. The digits roll when the value changes at once (a key, a click); while dragging they follow the finger. A value bubble also rises over the thumb while it is dragged or has keyboard focus (not on the elastic slider, which has its own tag). At either end, the key that would push past makes the thumb strain and spring back, and a click on the track carries the thumb there with the firm spring. */
     showValue?: boolean;
-    /** Com dois valores, o nome de cada alça, na ordem ("Mínimo", "Máximo"). */
+    /** With two values, each thumb's name, in order ("Minimum", "Maximum"). */
     thumbLabels?: readonly string[];
-    /** O SLIDER ELÁSTICO (o lote 124), o mesmo da web: puxar além da ponta estica o trilho como borracha, e ele volta com
-     *  a força do dedo; a alça incha na mão; a etiqueta do valor sobe sobre a alça e balança com a velocidade. Um valor só,
-     *  deitado. Com menos movimento, nada estica nem balança. */
+    /** The elastic slider: pulling past either end stretches the track like rubber, and it springs back with the release speed; the thumb swells under the finger; a value tag rises over the thumb and sways with the speed. One value, horizontal. With reduced motion, nothing stretches or sways. */
     elastic?: boolean;
     style?: StyleProp<ViewStyle>;
     testID?: string;
 }
-/**
- * O controle deslizante da referência: o trilho, o preenchimento e a alça em cápsula, com o rótulo
- * e o valor na linha de cima.
- *
- *     <Slider label="Volume" defaultValue={30} />
- *     <Slider label="Preço" value={faixa} onValueChange={setFaixa} min={0} max={1000} step={10}
- *             format={{style: "currency", currency: "BRL"}} locale="pt-BR" thumbLabels={["Mínimo", "Máximo"]} />
- *
- * Arrastar a alça move a partir de onde ela está; tocar no trilho leva a alça mais perto até ali (e
- * continua arrastando, como na web). Na faixa, uma alça não passa da outra — para nela, como na
- * referência. Cada alça é um elemento `adjustable`: o leitor de tela anuncia o valor formatado e
- * desliza um passo para cima ou para baixo (`increment`/`decrement`).
- */
+/** Drawn slider: label and value on top, a 20 track with the fill, a capsule thumb. One value or a range of two, horizontal or vertical, number formatted by Intl. */
 export declare function Slider<V extends number | readonly number[]>({ label, labelHidden, value, defaultValue, onValueChange, onValueCommitted, min, max, step, orientation, disabled, format, locale, showValue, thumbLabels, elastic, style, testID, }: SliderProps<V>): React.JSX.Element;
 export interface OTPFieldProps {
-    /** Quantas casas. Obrigatório, como na web: sem ele o campo não sabe quando está completo. */
+    /** REQUIRED. How many characters the code has. Without it the field cannot know when it is complete. */
     length: number;
+    /** Controlled or uncontrolled. The whole code as one string, not one value per box. */
     value?: string;
+    /** Controlled or uncontrolled. The whole code as one string, not one value per box. */
     defaultValue?: string;
+    /** Fires on every character, including when a full code is pasted at once. The typed character rises into its box; a pasted code rises in a wave, left to right. With mask, nothing rises. With reduced motion, nothing moves. When focus moves from one box to another, the focus ring glides from the old box to the new one with a spring. */
     onValueChange?: (value: string) => void;
-    /** Esconde os dígitos atrás de um ponto. */
+    /** Hides the characters, the way a password does. */
     mask?: boolean;
+    /** Standard form states, forwarded to every box. */
     disabled?: boolean;
-    /** O nome do campo para o leitor de tela. Dentro de um `Field`, vale o rótulo dele. */
+    /** Accessible name of the group — what the code is for. */
     label?: string;
     style?: StyleProp<ViewStyle>;
     testID?: string;
 }
-/**
- * O campo de código de uso único — a anatomia da referência: UM campo de texto invisível por cima
- * das casas, que só desenham. É ele que recebe o teclado, o colar e o código do SMS
- * (`textContentType="oneTimeCode"` no iPhone, `autoComplete="sms-otp"` no Android).
- *
- *     <Field label="Código enviado por SMS"><OTPField length={6} value={codigo} onValueChange={setCodigo} /></Field>
- *
- * A casa da vez ganha a borda do foco e o cursor que pisca (parado com "menos movimento"). Só
- * dígitos entram, como na web. Para o leitor de tela é um campo só, com o nome do `label` (ou do
- * `Field`); as casas ficam fora da árvore, para ele não ler cada dígito duas vezes.
- */
+/** One box per character, for a verification code the user types or pastes. */
 export declare function OTPField({ length, value, defaultValue, onValueChange, mask, disabled, label, style, testID }: OTPFieldProps): React.JSX.Element;
 export type AureaTagGroupSelectionMode = "none" | "single" | "multiple";
 export type AureaTagSize = "sm" | "md" | "lg";
@@ -80,30 +66,38 @@ export type AureaTagVariant = "default" | "surface";
 export interface AureaTagItem {
     id: string;
     label: React.ReactNode;
-    /** O texto do nome do X ("Remover Design"), quando o `label` não é texto. */
     textValue?: string;
-    /** O nome de um glifo do registro, ou o próprio desenho (R-11). */
     icon?: AureaIcon;
     disabled?: boolean;
 }
 export interface TagGroupProps {
-    /** O nome do grupo. `labelHidden` o tira da tela e deixa para o leitor de tela. */
+    /** REQUIRED. The group's name. labelHidden keeps it for screen readers only. */
     label: React.ReactNode;
+    /** Hides the label from the screen, not from screen readers. */
     labelHidden?: boolean;
+    /** Help under the tags, in aria-describedby. */
     description?: React.ReactNode;
+    /** The error under the tags, in aria-describedby. */
     errorMessage?: React.ReactNode;
+    /** REQUIRED. {id, label, textValue?, icon?, disabled?}. */
     items: readonly AureaTagItem[];
+    /** none: a list. single/multiple: each tag toggles (aria-pressed); the selected one is in the light yellow wash. */
     selectionMode?: AureaTagGroupSelectionMode;
+    /** The selected ids, controlled or not. A selected tag shows a check that draws in from left to right while the tag's width springs, and its neighbours glide along. */
     selectedKeys?: readonly string[];
+    /** The selected ids, controlled or not. A selected tag shows a check that draws in from left to right while the tag's width springs, and its neighbours glide along. */
     defaultSelectedKeys?: readonly string[];
+    /** Called with the new list. */
     onSelectionChange?: (keys: string[]) => void;
-    /** Com ele, cada etiqueta ganha o X. */
+    /** With it each tag gets the X, and Delete/Backspace remove the active one; the focus goes to the neighbour. The removed tag shrinks away where it was and the others glide to their new places; a new tag arrives from a blur. */
     onRemove?: (ids: string[]) => void;
+    /** 20, 24, 32 high. */
     size?: AureaTagSize;
+    /** The neutral fill, or the card fill (for a tag on a gray surface). */
     variant?: AureaTagVariant;
-    /** Registro local de ícones (o `x` e os das etiquetas), quando não há um em contexto. */
     icons?: AureaIconRegistry;
     style?: StyleProp<ViewStyle>;
     testID?: string;
 }
+/** A wrapping row of tags with a label: none, one or several can be selected, and each can be removed. */
 export declare function TagGroup({ label, labelHidden, description, errorMessage, items, selectionMode, selectedKeys, defaultSelectedKeys, onSelectionChange, onRemove, size, variant, icons, style, testID, }: TagGroupProps): React.JSX.Element;

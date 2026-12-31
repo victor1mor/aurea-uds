@@ -29,7 +29,7 @@ function Catalog() {
     propriedades: [["check-square", `${escolhidos.length} selected`], ["cloud-arrow-up", "Synced 09:04"], ["users", "Shared with 4"]],
     acoes: [
       h(A.SegmentedControl, {key: "v", label: "View", value: vista, onChange: setVista, items: [{value: "grid", label: "Grid", icon: "squares-four"}, {value: "list", label: "List", icon: "list"}]}),
-      h(A.Button, {key: "r", variant: "danger-ghost", leadingIcon: "trash", disabled: !escolhidos.length, onClick: () => setConfirmar(true)}, `Remove ${escolhidos.length || ""}`.trim())],
+      h(A.Button, {key: "r", variant: "danger-ghost", leadingIcon: "trash", disabled: !escolhidos.length, onPress: () => setConfirmar(true)}, `Remove ${escolhidos.length || ""}`.trim())],
     lado: item ? [
       h(A.Image, {key: "i", src: item.src, alt: item.alt, ratio: "3/2"}),
       h(Propriedades, {key: "p", titulo: item.caption, itens: [{term: "Type", value: item.kind}, {term: "Size", value: item.size}, {term: "Used in", value: "3 pages"}]})] : null,
@@ -39,7 +39,7 @@ function Catalog() {
         selected: atual, onSelect: setAtual})
       : h(DataGrid, {label: "Brand assets", data: itens, getRowId: i => i.id, selectable: true,
         rowSelection: Object.fromEntries(escolhidos.map(id => [id, true])), onRowSelectionChange: s => setEscolhidos(Object.keys(s).filter(k => s[k])),
-        columns: [{accessorKey: "caption", header: "Name", cell: ({row}) => h(A.Button, {variant: "link", onClick: () => setAtual(row.original.id)}, row.original.caption)},
+        columns: [{accessorKey: "caption", header: "Name", cell: ({row}) => h(A.Button, {variant: "link", onPress: () => setAtual(row.original.id)}, row.original.caption)},
           {accessorKey: "kind", header: "Type"}, {accessorKey: "size", header: "Size"}]}),
     h(A.ConfirmDialog, {open: confirmar, destructive: true, title: `Remove ${escolhidos.length} items?`, confirmLabel: "Remove", cancelLabel: "Keep them",
       description: "They leave the library. Pages that use them keep their own copy.", onConfirm: remover, onCancel: () => setConfirmar(false)}));
@@ -68,7 +68,7 @@ export function Catalog({initial, remove}) {
         <Heading level={3}>Brand assets</Heading> <Status variant="success">{items.length} items</Status>
         <SegmentedControl label="View" value={view} onChange={setView}
           items={[{value: "grid", label: "Grid", icon: "squares-four"}, {value: "list", label: "List", icon: "list"}]} />
-        <Button variant="danger-ghost" leadingIcon="trash" disabled={!selected.length} onClick={() => setConfirm(true)}>Remove</Button>
+        <Button variant="danger-ghost" leadingIcon="trash" disabled={!selected.length} onPress={() => setConfirm(true)}>Remove</Button>
       </header>
       <Separator />
 

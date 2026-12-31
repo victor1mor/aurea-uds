@@ -32,7 +32,7 @@
     "--weight-bold"
   ],
   "a11y": {
-    "role": "region",
+    "role": "group",
     "apg": "meter — spend inside a known range. aria-valuenow is clamped to the limit because a value outside the range is invalid in ARIA; the true spend, which may have overshot, is carried by aria-valuetext.",
     "keyboard": []
   },

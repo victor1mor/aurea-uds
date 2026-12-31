@@ -33,7 +33,7 @@ export function Example() {
           {isUniversal(view.state)
             ? <Status state={view.state} />
             : <Status variant={tone[view.state]}>{label[view.state]}</Status>}
-          {actions.map(a => <Button key={a} size="sm" onClick={() => send(a)}>{label[a]}</Button>)}
+          {actions.map(a => <Button key={a} size="sm" onPress={() => send(a)}>{label[a]}</Button>)}
         </div>
         <div role="group" aria-label="Filters"><Select value={view.filter} /* … */ /></div>
         <div role="group" aria-label="Segments"><Select value={view.segment} /* … */ /></div>

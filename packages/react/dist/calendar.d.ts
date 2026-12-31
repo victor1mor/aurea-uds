@@ -4,54 +4,62 @@ import { type Responsive } from "./pure.js";
 import { type IconName } from "./system.js";
 import type { FieldSize } from "./markup.js";
 export type CalendarProps = React.ComponentProps<typeof DayPicker> & {
+    /** Names the whole calendar, for when the month name is not enough to tell it apart — two of them side by side would both announce "August 2026". Inside a popover the trigger already says it, so leave it out. */
     label?: string;
 };
+/** Month grid for picking a day, a range, or several days. It draws no surface of its own: the card, popover or page that holds it gives it one. */
 export declare function Calendar({ label, className, classNames, ...props }: CalendarProps): React.JSX.Element;
 export interface DatePickerBase {
     minimumDate?: Date;
     maximumDate?: Date;
     disabled?: boolean;
     size?: Responsive<FieldSize>;
-    /** A língua do campo E do calendário: o objeto de `react-day-picker/locale` (`import {ptBR} from
-     *  "react-day-picker/locale"`), o mesmo que o `Calendar` recebe. Padrão: inglês, o padrão do motor. */
     locale?: DayPickerLocale;
-    /** Como a data vira texto no gatilho. Padrão: dia, mês curto e ano na língua do `locale` (sem ele, inglês). */
     format?: (d: Date) => string;
-    /** O texto do gatilho vazio. Padrão: a frase `datePlaceholder` (ou `dateRangePlaceholder` no intervalo). */
     placeholder?: string;
-    /** O ícone no fim do gatilho. Padrão: `calendar`; `false` tira. */
     icon?: IconName | false;
-    /** Vai no formulário como `aaaa-mm-dd`; no intervalo, `aaaa-mm-dd/aaaa-mm-dd` (o intervalo da ISO 8601). */
     name?: string;
     id?: string;
     className?: string;
     "aria-label"?: string;
     "aria-labelledby"?: string;
     "aria-describedby"?: string;
-    /** O inválido (0.65.0): o gatilho fica vermelho como os outros campos e o leitor de tela ouve "inválido". Dentro de
-     *  um `Field` com `error`, chega sozinho — o `Field` já o mandava, e o `DatePicker` jogava fora. */
     "aria-invalid"?: boolean | "true" | "false";
 }
 export type DatePickerProps = DatePickerBase & ({
+    /** Pick a range instead of one date. Every time the calendar opens, the first pick is one end and the second is the other, in any order — it does not stretch the range that was there. The panel grows out of the trigger; before the second click the band follows the pointer, and the ends glide between days. */
     range?: false;
+    /** time asks for the time instead of the date: the hour and minute typed in parts (the TimeField), with no calendar, and the value a Date as in the native package. */
     mode?: "date";
+    /** The chosen date (controlled). With range, {from, to}. null is empty, and it is how you clear the field from outside (a Clear button sets null). undefined clears it too once your app has sent a value; on the web, if your app never sent one, the component keeps what was picked in it. With range and a value your app controls, keep every change you receive, including the one that only has the start: if you store null or undefined instead, the second end never arrives, and if you keep the previous range, the second day comes paired with the previous start. When it changes, only the parts of the text that differ move: up for a later date or time, down for an earlier one. */
     value?: Date | null;
+    /** The starting date when you do not control it. */
     defaultValue?: Date | null;
+    /** Called on every pick. A single date closes the calendar; a range closes on the second pick. */
     onChange?: (d: Date) => void;
 } | {
+    /** Pick a range instead of one date. Every time the calendar opens, the first pick is one end and the second is the other, in any order — it does not stretch the range that was there. The panel grows out of the trigger; before the second click the band follows the pointer, and the ends glide between days. */
     range: true;
+    /** time asks for the time instead of the date: the hour and minute typed in parts (the TimeField), with no calendar, and the value a Date as in the native package. */
     mode?: "date";
+    /** The chosen date (controlled). With range, {from, to}. null is empty, and it is how you clear the field from outside (a Clear button sets null). undefined clears it too once your app has sent a value; on the web, if your app never sent one, the component keeps what was picked in it. With range and a value your app controls, keep every change you receive, including the one that only has the start: if you store null or undefined instead, the second end never arrives, and if you keep the previous range, the second day comes paired with the previous start. When it changes, only the parts of the text that differ move: up for a later date or time, down for an earlier one. */
     value?: DateRange | null;
+    /** The starting date when you do not control it. */
     defaultValue?: DateRange | null;
+    /** Called on every pick. A single date closes the calendar; a range closes on the second pick. */
     onChange?: (r: DateRange) => void;
 } | 
-/** `mode="time"` (o lote 139 — o nome do nativo): a HORA, digitada por partes (o `TimeField`), sem calendário. O valor
- *  é um `Date`: a hora e o minuto mudam, o dia fica o do `value` (ou o de hoje). */
 {
+    /** Pick a range instead of one date. Every time the calendar opens, the first pick is one end and the second is the other, in any order — it does not stretch the range that was there. The panel grows out of the trigger; before the second click the band follows the pointer, and the ends glide between days. */
     range?: false;
+    /** time asks for the time instead of the date: the hour and minute typed in parts (the TimeField), with no calendar, and the value a Date as in the native package. */
     mode: "time";
+    /** The chosen date (controlled). With range, {from, to}. null is empty, and it is how you clear the field from outside (a Clear button sets null). undefined clears it too once your app has sent a value; on the web, if your app never sent one, the component keeps what was picked in it. With range and a value your app controls, keep every change you receive, including the one that only has the start: if you store null or undefined instead, the second end never arrives, and if you keep the previous range, the second day comes paired with the previous start. When it changes, only the parts of the text that differ move: up for a later date or time, down for an earlier one. */
     value?: Date | null;
+    /** The starting date when you do not control it. */
     defaultValue?: Date | null;
+    /** Called on every pick. A single date closes the calendar; a range closes on the second pick. */
     onChange?: (d: Date) => void;
 });
+/** A field that opens a calendar to pick a date, or a range of dates. */
 export declare function DatePicker(props: DatePickerProps): React.JSX.Element;

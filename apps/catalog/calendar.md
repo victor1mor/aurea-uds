@@ -4,6 +4,12 @@ Month grid for picking a day, a range, or several days. It draws no surface of i
 
 ## Usage
 
+This component needs one more package:
+
+```bash
+pnpm add "react-day-picker@^10.0.1"
+```
+
 ```tsx
 import {Calendar} from "@aurea-uds/react/calendar";
 ```

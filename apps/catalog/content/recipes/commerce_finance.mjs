@@ -24,8 +24,8 @@ function Checkout() {
     estado: h(A.Status, {variant: tom}, rotulo),
     propriedades: [["user", "Curator"], ["credit-card", "Visa ending 4242"], ["clock", "Placed 09:02"]],
     acoes: estado === "pending"
-      ? h(A.Button, {variant: "primary", leadingIcon: "credit-card", onClick: pagar}, "Pay $261.60")
-      : estado === "paid" ? h(A.Button, {variant: "danger-ghost", leadingIcon: "arrow-counter-clockwise", onClick: () => setConfirmar(true)}, "Refund") : null,
+      ? h(A.Button, {variant: "primary", leadingIcon: "credit-card", onPress: pagar}, "Pay $261.60")
+      : estado === "paid" ? h(A.Button, {variant: "danger-ghost", leadingIcon: "arrow-counter-clockwise", onPress: () => setConfirmar(true)}, "Refund") : null,
     lado: [
       h(Propriedades, {key: "m", titulo: "Payment method", itens: [{term: "Card", value: "Visa ending 4242"}, {term: "Expires", value: "08/29"}, {term: "Country", value: "Portugal"}]}),
       h(Propriedades, {key: "i", titulo: "References", itens: [{term: "Order", value: id("ord_4812")},
@@ -66,9 +66,9 @@ export function Checkout({order}) {
         <Status variant={state === "paid" ? "success" : "warning"}>{state === "paid" ? "Paid" : "Payment pending"}</Status>
         {state === "pending" && (
           <Button variant="primary" leadingIcon="credit-card"
-            onClick={() => { setState("paid"); add(\`Charged \${order.total}\`, order.card); }}>Pay {order.total}</Button>
+            onPress={() => { setState("paid"); add(\`Charged \${order.total}\`, order.card); }}>Pay {order.total}</Button>
         )}
-        {state === "paid" && <Button variant="danger-ghost" onClick={() => setConfirm(true)}>Refund</Button>}
+        {state === "paid" && <Button variant="danger-ghost" onPress={() => setConfirm(true)}>Refund</Button>}
       </header>
       <Separator />
 

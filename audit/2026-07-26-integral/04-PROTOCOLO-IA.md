@@ -1,5 +1,8 @@
 # Protocolo de sessão para agentes · estado atual · próxima tarefa
 
+> ⚠ **História (30/12/2026).** O estado e a próxima tarefa daqui são de agosto de 2026. Como se trabalha hoje está no
+> [`CLAUDE.md`](../../CLAUDE.md) e no [`docs/BUILDING.md`](../../docs/BUILDING.md).
+
 > **CANÔNICO desde 30/07/2026** (Fase 10, tarefa T10.4). Deixou de ser proposta: o `CLAUDE.md`
 > aponta para cá na ordem de leitura obrigatória, e as Fases 1 a 9 foram executadas por ele.
 >

@@ -29,7 +29,7 @@ toast.promise(promise, {loading, success, error})`,
 function SaveButton() {
   const toast = useToast();
   return (
-    <Button onClick={() => toast.add({
+    <Button onPress={() => toast.add({
       title: "Saved",
       description: "Two files uploaded.",
       type: "success",
@@ -42,7 +42,7 @@ function SaveButton() {
 // useToast() only works under the provider — it is where the queue lives.
 export default () => <AureaProvider><SaveButton/></AureaProvider>;`,
     notes: [
-      ["The four types are the ones the skin paints", "AureaToastType is info · success · warning · danger, and each one has a rule in the core. The manager comes from Base UI, where type is a plain string — pass something else and you get a class with nothing behind it."],
+      ["The types are a closed list", "AureaToastType is info · success · warning · danger, and each one has a rule in the core. add and update also take loading and error, the names promise() uses. Any other word does not compile."],
       ["The queue is the engine's, not ours", "Stacking, timers, pause on hover and focus, and the live region are Base UI's. Aurea contributes the skin and the four types."],
       ["It is a hook, so it is client-side", "Calling it from a server component is the same error as any other hook. The toast is a reaction to something the user did."],
     ],
@@ -64,7 +64,7 @@ sidebar.id                   // the sidebar's id, for aria-controls`,
 function FocusMode() {
   const sidebar = useSidebar();
   if (!sidebar) return null;
-  return <Button onClick={() => sidebar.setCollapsed(true)}>Focus mode</Button>;
+  return <Button onPress={() => sidebar.setCollapsed(true)}>Focus mode</Button>;
 }
 
 export default () => (
@@ -95,7 +95,7 @@ function ThemeToggle() {
   // or the server and the client disagree and React complains about hydration.
   if (!theme) return null;
   return <IconButton icon={theme === "dark" ? "sun" : "moon"}
-                     label="Toggle theme" onClick={toggleTheme}/>;
+                     label="Toggle theme" onPress={toggleTheme}/>;
 }`,
     notes: [
       ["null is an answer, not a bug", "On the server the theme is unknown, and pretending otherwise produces a hydration mismatch. That is why there is no default value."],

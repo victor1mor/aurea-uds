@@ -13,7 +13,7 @@ import {Card, DataList, Grid} from "@aurea-uds/react";
 
 export function Example() {
   return (
-    <Grid min="sm">
+    <Grid minColumnWidth="sm">
       <Card>
         <h3>Display</h3>
         <DataList items={display} />

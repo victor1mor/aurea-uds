@@ -11,7 +11,7 @@ import {Button, ToastHost, useToast} from "../../../../packages/native/dist/inde
 // contra a janela e dá folga de baixo a toda caixa que nasce abaixo da dobra — medido aqui: 209 a mais numa barra
 // de baixo mais abaixo na página.
 const SEM_FOLGA = {top: 0, right: 0, bottom: 0, left: 0};
-const fila = {display: "flex", flexWrap: "wrap", alignItems: "center", gap: "var(--space-3)"};
+const fila = {display: "flex", flexWrap: "wrap", alignItems: "center", justifyContent: "center", gap: "var(--space-3)"};
 
 const Tela = ({altura = 300, children}) => h("div", {style: {width: "min(30rem, 100%)"}},
   h(SafeAreaInsetsContext.Provider, {value: SEM_FOLGA}, h("div", {style: {display: "flex", flexDirection: "column", position: "relative", height: altura}}, children)));

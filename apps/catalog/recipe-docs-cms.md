@@ -23,8 +23,8 @@ export function ArticleEditor({article, save, publish}) {
     <Card>
       <header>
         <Heading level={3}>{title}</Heading> <Status variant="warning">Draft</Status>
-        <Button variant="secondary" onClick={() => save({title, body, tags})}>Save draft</Button>
-        <Button variant="primary" onClick={() => publish({title, body, tags})}>Publish</Button>
+        <Button variant="secondary" onPress={() => save({title, body, tags})}>Save draft</Button>
+        <Button variant="primary" onPress={() => publish({title, body, tags})}>Publish</Button>
       </header>
       <Separator />
 

@@ -67,7 +67,10 @@ export default function componente(site, f, i) {
   const uso = porId("usage"), exemplosSec = porId("examples");
   const markdown = achar(raiz, e => e.props?.id === "page-markdown");
   // Do Usage de hoje: o bloco do import, a frase do exemplo principal, a caixa principal (`#preview`, viva) e os pontos.
-  const [codigoDoImport, ...resto] = filhos(uso).slice(1);
+  // O comando do que a peça pede a mais (item 80) vem antes do import.
+  const doUso = filhos(uso).slice(1);
+  const instalar = doUso.find(e => e.props?.className === "usage-instalar");
+  const [codigoDoImport, ...resto] = doUso.filter(e => e !== instalar);
   const frase = resto.find(e => e.type === "p");
   const caixa = resto.find(e => ehCaixa(e));
   const pontos = resto.find(e => e.type === "ul");
@@ -113,7 +116,7 @@ export default function componente(site, f, i) {
     return pedaco && pedaco.length <= 36 && /^[A-Z]/.test(pedaco) && !/[<>{}()[\]`=\/]/.test(pedaco) ? `${pedaco}.` : "Import it, then use it.";
   })();
   secoes.push({id: "usage", label: "Usage", node: secao(site, "usage", num(), "Usage", tituloDoUso,
-    h("div", {className: "comp-uso"}, codigoDoImport, frase ? h("p", {className: "comp-frase"}, descricaoPrincipal) : null, caixa,
+    h("div", {className: "comp-uso"}, instalar, codigoDoImport, frase ? h("p", {className: "comp-frase"}, descricaoPrincipal) : null, caixa,
       pontos ? h("ul", {className: "comp-pontos"}, ...filhos(pontos)) : null))});
 
   // 02 · Guidance: as sete seções de orientação, ainda sem texto, numa caixa só (ver `GUIAS`, acima).

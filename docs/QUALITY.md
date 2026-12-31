@@ -56,7 +56,7 @@ das duas coisas — a regra e uma asserção no `skin.spec.ts` que reprove se a 
 | 10b | Todo código TypeScript que o site, o README e a skill mostram **compila** contra o pacote montado: prop, valor, nome de ícone e peça que existem | `scripts/exemplos-compilam.mjs` (a trava 1, no bloco 1, 23/10/2026), na CI depois do build; ela se prova sozinha contra trechos plantados a cada execução |
 | 11 | Página no modelo do tipo, sem seção faltando | gerador + `catalog-sweep` ([ADR-0001](../decisions/0001-modelo-de-pagina-do-catalogo.md)) |
 | 12 | Preview **e** código existem — em todo tipo de item | check 17 |
-| 12b | **A prévia RODA: hidrata e responde ao toque/teclado.** Marcação morta não conta como prévia | pessoa, abrindo e interagindo — o gate ainda não existe (ver abaixo) |
+| 12b | **A prévia RODA: hidrata e responde ao toque/teclado.** Marcação morta não conta como prévia | `tests/visual/parte-viva.spec.ts` (toda caixa acende, sem erro); responder ao toque e ao teclado, pessoa |
 
 **O 12b é ordem do Victor, 20/08/2026, e vale para TODOS os componentes:** *"quero ver eles
 dinamicos, nada de coisa estatico pois eu não sei se funciona de verdade e não confio em sua
@@ -70,11 +70,8 @@ Print prova DESENHO; só a interação prova COMPORTAMENTO.
 O runtime existe desde a mesma data (`apps/catalog/assets/live.js`, IIFE clássico que roda até
 aberto por `file://`), então prévia estática deixou de ter desculpa de infraestrutura.
 
-**O gate que falta, escrito aqui para não virar lembrança:** hoje quem cobra é pessoa, e
-critério sem gate é intenção — está no topo deste documento. O controle certo varre as páginas
-com `embed`, confirma que a raiz hidratou (`__reactContainer$` no nó) e reprova quem ficou
-estático. `tests/visual/sidebar-responsive.spec.ts` já faz isso para UM componente; falta
-generalizar.
+**O gate existe desde 21/10/2026:** `tests/visual/parte-viva.spec.ts` acende toda caixa de prévia, das páginas da web
+e do nativo, e reprova a que fica parada. Que a peça RESPONDE ao toque e ao teclado continua com pessoa.
 
 ## Para ser `Stable`
 
@@ -106,7 +103,7 @@ grande contra um problema que já não existia. O critério é o comportamento, 
 | 24 | `pnpm audit --audit-level=high` limpo | CI |
 | 25 | Estado regerado (`STATE.md`) | check 13 |
 | 26 | Só `dist/` entra no tarball | `scripts/check-pack.mjs` (baseline versionado), na CI ([ADR-0010](../decisions/0010-distribuicao-npm-publico.md)) |
-| 26b | Publish pelo caminho da [ADR-0013](../decisions/0013-mecanica-de-publicacao-npm.md), sem token de longa duração no repositório | pessoa; `publishConfig.access` está nos seis pacotes |
+| 26b | Publish pelo caminho da [ADR-0013](../decisions/0013-mecanica-de-publicacao-npm.md), sem token de longa duração no repositório | pessoa; `publishConfig.access` está nos sete pacotes; hoje, pela publicação em etapa (`CLAUDE.md`, seção 4) |
 
 ## Para ACEITAR uma alteração
 

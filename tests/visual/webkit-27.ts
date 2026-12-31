@@ -4,13 +4,10 @@
 // 50128340366 e 50129217455), e nenhuma é defeito da peça: no Chromium e no Firefox as mesmas provas continuam cobradas
 // por inteiro. Quem tirar uma exceção daqui tem de ver a prova passar na rodada semanal do WebKit (`semanal.yml`).
 //
+// ~~As provas que contam quadros de uma animação também saíam (6 linhas, 8 provas).~~ O motivo estava errado: pelo registro
+// das rodadas, as cinco de animação já reprovavam no WebKit 26.5 (o anterior). A causa era a tela desenhar poucas vezes por
+// segundo com a tela em 2x; elas voltaram, medidas pelo `movimento.ts` (item 05, 30/12/2026).
 // Só o WebKit sai; os outros dois navegadores continuam medindo tudo.
-
-/** As provas que contam QUADROS de uma animação. */
-export const QUADROS_DO_WEBKIT_27 =
-  "WebKit 27.2 do Linux: durante estas animações a página deixa de desenhar quadros sozinha (o requestAnimationFrame fica " +
-  "300 ms a 30 s sem chamar). A peça anima: com uma foto da tela a cada passo, os valores do meio aparecem (a lateral: " +
-  "264, 245, 213, 181… 73). A contagem de quadros vale no Chromium e no Firefox.";
 
 /** A parte do `MediaEmbed` que confere a página DENTRO do quadro. */
 export const QUADRO_DO_VIDEO_NO_WEBKIT_27 =

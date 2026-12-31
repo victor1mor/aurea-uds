@@ -22,7 +22,7 @@ function MeterApp() {
   };
   const trocarRede = on => { setOnline(on); if (on) setLeituras(ls => ls.map(l => ({...l, enviada: true}))); };
   const itens = [{id: "list", label: "Readings", icon: "list"}, {id: "new", label: "New", icon: "plus"},
-    {id: "sync", label: "Sync", icon: online ? "cloud-check" : "cloud-slash", badge: fila.length ? h(A.Badge, {size: "xs", variant: "danger", emphasis: "solid"}, String(fila.length)) : undefined}];
+    {id: "sync", label: "Sync", icon: online ? "cloud-check" : "cloud-slash", badge: fila.length ? h(A.Badge, {size: "xs", tone: "danger", emphasis: "solid"}, String(fila.length)) : undefined}];
   const tela = {
     list: h("div", {style: pilha}, h(A.Heading, {level: 4}, "Readings"),
       ...[...leituras].reverse().map(l => h("div", {key: l.id, style: {display: "flex", justifyContent: "space-between", alignItems: "center", gap: "var(--space-2)"}},
@@ -32,7 +32,7 @@ function MeterApp() {
       !online ? h(A.Banner, {variant: "warning", title: "Offline"}, "Saved on this phone, queued to send.") : null,
       guardada ? h(A.Alert, {variant: "success", title: online ? "Sent" : "Saved"}, online ? "The reading reached the server." : "It will go out when the network returns.") : null,
       h(A.NumberField, {label: "Meter reading (m³)", value: valor, onValueChange: v => { setValor(v ?? 0); setGuardada(false); }, step: 0.1, min: 0}),
-      h(A.Button, {variant: "primary", fullWidth: true, leadingIcon: "check", onClick: guardar}, "Save reading")),
+      h(A.Button, {variant: "primary", fullWidth: true, leadingIcon: "check", onPress: guardar}, "Save reading")),
     sync: h("div", {style: pilha}, h(A.Heading, {level: 4}, "Sync"),
       fila.length ? h(A.TaskQueue, {label: "Waiting to send", tasks: fila.map(l => ({id: l.id, title: `${l.valor.toFixed(1)} m³ · ${l.hora}`, state: "queued"}))})
         : h(A.EmptyState, {icon: "cloud-check", title: "Nothing waiting", description: "Every reading reached the server."})),
@@ -47,7 +47,7 @@ function MeterApp() {
       h(A.Card, {variant: "inset", style: {inlineSize: "min(100%, 20rem)"}},
         h("div", {style: {display: "grid", gap: "var(--space-4)", minBlockSize: "calc(var(--space-24) * 4)", alignContent: "space-between"}},
           tela[parte],
-          h(A.BottomNav, {label: "Meter reader", current: parte, width: "full", items: itens.map(it => ({...it, onClick: () => setParte(it.id)}))})))));
+          h(A.BottomNav, {label: "Meter reader", current: parte, width: "full", items: itens.map(it => ({...it, onPress: () => setParte(it.id)}))})))));
 }
 
 export default {
@@ -68,7 +68,7 @@ export function MeterApp({online, save}) {
           <Heading level={1}>New reading</Heading>
           {!online && <Banner variant="warning" title="Offline">Saved on this phone, queued to send.</Banner>}
           <NumberField label="Meter reading (m³)" value={value} onValueChange={setValue} step={0.1} min={0} />
-          <Button variant="primary" fullWidth disabled={value === null} onClick={() => value !== null && (online ? save(value) : setQueue(q => [...q, value]))}>Save reading</Button>
+          <Button variant="primary" fullWidth disabled={value === null} onPress={() => value !== null && (online ? save(value) : setQueue(q => [...q, value]))}>Save reading</Button>
         </>
       )}
       {tab === "sync" && (queue.length
@@ -76,9 +76,9 @@ export function MeterApp({online, save}) {
         : <EmptyState icon="cloud-check" title="Nothing waiting" />)}
 
       <BottomNav label="Meter reader" current={tab} items={[
-        {id: "list", label: "Readings", icon: "list", onClick: () => setTab("list")},
-        {id: "new", label: "New", icon: "plus", onClick: () => setTab("new")},
-        {id: "sync", label: "Sync", icon: "cloud-slash", badge: queue.length ? <Badge size="xs" variant="danger" emphasis="solid">{queue.length}</Badge> : undefined, onClick: () => setTab("sync")},
+        {id: "list", label: "Readings", icon: "list", onPress: () => setTab("list")},
+        {id: "new", label: "New", icon: "plus", onPress: () => setTab("new")},
+        {id: "sync", label: "Sync", icon: "cloud-slash", badge: queue.length ? <Badge size="xs" tone="danger" emphasis="solid">{queue.length}</Badge> : undefined, onPress: () => setTab("sync")},
       ]} />
     </>
   );

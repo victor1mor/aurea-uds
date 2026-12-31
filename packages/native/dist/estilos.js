@@ -1,28 +1,8 @@
-// Aurea nativo — a fábrica de folhas de estilo, memoizada por (tema, densidade).
-//
-// EXISTE POR UMA MEDIÇÃO, não por gosto. O smoke test do Lote 0 rodou num Android em 03/09/2026
-// e a troca de tema custou **182 ms** e **161 ms** sobre 40 linhas. Passou o critério de 200 ms,
-// mas passou perto — e três coisas inflavam o número, uma delas de propósito: **o app chamava
-// `StyleSheet.create` a cada render**, para medir o pior caso.
-//
-// A ADR-0037 registrou a lição em uma frase: *"os componentes do Lote 1 não têm essa desculpa"*.
-// Este arquivo é essa frase virando código.
-//
-// COMO FUNCIONA, e por que não é só um `useMemo`: os estilos dependem do par (tema, densidade),
-// que tem **seis** combinações e muda raramente. Um `useMemo` por componente recalcularia a folha
-// uma vez por INSTÂNCIA; aqui a folha é calculada uma vez por COMBINAÇÃO e compartilhada por
-// todas as instâncias daquele componente. Vinte botões na tela produzem uma folha, não vinte.
-//
-// O cache não tem limite de tamanho, e isso é seguro por construção: a chave é
-// `${tema}:${densidade}`, então ele tem **teto de seis entradas por componente**. Não é cache de
-// dados do usuário; é uma tabela de seis linhas.
 import { Platform, StyleSheet } from "react-native";
 import { base } from "@aurea-uds/tokens/native";
 export function criarFolha(descrever) {
     const cache = new Map();
     return (t) => {
-        // A MARCA entra na chave (passo C, 28/10/2026): ela muda a cor sem mudar o par (tema, densidade), e a chave antiga
-        // devolveria a folha da marca de antes. São 2 temas × 3 densidades × 13 marcas: teto de 78 entradas por componente.
         const chave = `${t.theme}:${t.density}:${t.brand ?? ""}`;
         let folha = cache.get(chave);
         if (!folha) {
@@ -32,102 +12,27 @@ export function criarFolha(descrever) {
         return folha;
     };
 }
-/**
- * O `color-mix(in srgb, X 12%, transparent)` do CSS, traduzido.
- *
- * **Não há `color-mix` no React Native** — medido no interpretador de cor, o mesmo que a ADR-0027
- * já tinha atravessado a pé. O que existe é hex de OITO dígitos, e `#RRGGBBAA` com o alfa certo
- * dá o mesmo pixel sobre um fundo opaco. Cai para a cor crua se ela não for hex de seis, para
- * nunca produzir uma string que o RN descarte em silêncio.
- *
- * ⚠ **Ele morava dentro do `navigation.tsx` e mudou de casa em 17/09/2026**, quando o
- * `SegmentedControl` passou a precisar do mesmo cálculo para o fio do escolhido. Copiar a função
- * para o segundo arquivo é exatamente o defeito que o `CLAUDE.md` nomeia — *correção local é
- * proibida sem responder "quem mais tem esse problema?"*.
- *
- * ✅ **Sai pela porta da frente do pacote desde 24/09/2026 (R-07).** Até ali era ferramenta de
- * dentro, e o app que precisava de um fundo translúcido sobre a cor do tema (o círculo atrás de
- * um ícone) não tinha como escrevê-lo sem número à mão. O `check 39` cobra o teste dele.
- */
 export const comOpacidade = (cor, pct) => /^#[0-9a-fA-F]{6}$/.test(cor)
     ? cor + Math.round(Math.max(0, Math.min(1, pct)) * 255).toString(16).padStart(2, "0")
     : cor;
-/**
- * SEM LINHA (16/10/2026), a sugestão: o fundo TRANSLÚCIDO da cor do texto, que se separa de qualquer fundo atrás —
- * como o trilho desligado do switch da referência (o texto a 20%). Uma cor fixa acaba igual a alguma superfície, e foi
- * assim que as peças sumiram quando a linha saiu. Nível 1 = 6% (superfície de dentro), 2 = 10% (campo, botão de
- * contorno), 3 = 20% (marca do checkbox e do rádio, trilho do switch).
- */
 export const preenchimento = (t, nivel) => comOpacidade(t.color.foreground, nivel === 1 ? 0.06 : nivel === 2 ? 0.1 : 0.2);
-/**
- * O fundo do CAMPO. No CLARO, a cor do cartão com a sombra leve (`shadowSm`, a mesma da referência) — EM TODO LUGAR,
- * também dentro de uma superfície branca (ADR-0083, 26/10/2026: o Victor, "campos brancos e sem borda, na página e
- * dentro dos cartões"; dentro do cartão branco, quem separa o campo é a sombra). No ESCURO, o cinza de sempre
- * (`preenchimento(t, 2)`), sem sombra. Era o cinza dentro da superfície (ADR-0078): o `naSuperficie` continua no sinal
- * (o `Card`, a janela e a folha ainda ligam o contexto de `superficie.tsx`), sem mudar a cor.
- * Com "aumentar contraste" no sistema (`useMaisContraste`, em `contraste.ts`), o campo ganha o contorno de 3:1
- * (`inputStrong`): a única linha que essa preferência acende, como na web (ADR-0083). Quem chama põe este estilo logo
- * depois da pele do campo, antes dos estados (inválido, foco, desativado), que continuam vencendo.
- */
 export const fundoDeCampo = (t, _naSuperficie, maisContraste = false) => ({
     ...(t.theme === "light"
         ? { backgroundColor: t.color.card, boxShadow: [...t.shadowLayers.shadowSm] }
         : { backgroundColor: preenchimento(t, 2) }),
-    // Na Ember, o contorno é o laranja dela (`primary`), como na web — a Rodada 1 das decisões em bloco, 23/11/2026 (o Victor:
-    // "No laranja da Ember"). Só o campo: o cartão e o botão continuam no `inputStrong`.
     ...(maisContraste ? { borderColor: t.brand === "ember" ? t.color.primary : t.color.inputStrong } : null),
 });
-/**
- * O CAMPO COM ERRO (ADR-0094, 11/11/2026 — o Victor: "B como a referencia e Ember entra"): o fundo do campo NÃO muda; a
- * borda que já existe (transparente) fica vermelha, o `danger400` da frase de erro. É a única cor de borda de erro do
- * nativo, e a exceção nomeada ao "sem linha" (`sem-linha.test.tsx`). Quem chama põe depois do `fundoDeCampo` e do foco:
- * com o campo focado, a borda continua vermelha, como o anel vermelho da web.
- */
 export const contornoDeErro = (t) => ({ borderColor: t.color.danger400 ?? t.color.destructive });
-/**
- * A cor do FOCO do campo (no nativo, o foco é a borda): o amarelo da marca, nos dois temas — uma linha só, como na web
- * (ADR-0083, 26/10/2026). Com "aumentar contraste" no sistema, volta ao `focusStrong` (o grafite no claro).
- */
 export const focoDoCampo = (t, maisContraste = false) => 
-// A Ember fica fora do amarelo dos campos, como na web (a regra do foco do campo a exclui, e ela usa o `--focus-strong`
-// dela — o laranja escuro no claro, o laranja do botão no escuro). O nativo usava o primário e, na Ember clara, saía
-// diferente da web (o Victor, 04/11/2026: "Sim, segue a web").
 maisContraste || t.brand === "ember" ? t.color.focusStrong : t.color.primary;
-/**
- * A BORDA DE FOCO do campo (0.55.0 — o Victor, 04/11/2026, olhando o campo do nativo no site com duas linhas: "B, 2
- * pixels"): a cor do foco na espessura do `focusWidth` — o token do anel de foco da web, o mesmo que a casa ativa do
- * `OTPField` já usava. Quem tem recheio lateral passa o `respiro` dele, e recebe o recheio descontado do que a borda
- * engrossou: o texto não anda quando o campo ganha o foco. O texto no centro (o número) não precisa.
- */
 export const bordaDeFoco = (t, maisContraste = false, respiro) => ({
     borderColor: focoDoCampo(t, maisContraste),
     borderWidth: t.size.focusWidth,
-    // O recheio desconta a borda de foco INTEIRA (lote 126): o texto fica no `respiro`, com foco e sem foco.
     ...(respiro != null ? { paddingHorizontal: respiro - t.size.focusWidth } : null),
 });
-/**
- * A BORDA NÃO EMPURRA (lote 126, 30/11/2026, o mesmo conserto da web): a borda transparente do "sem linha" (ADR-0072)
- * fica — o foco e o erro pintam nela —, mas a espessura dela sai do recheio, e o que está dentro começa a `distancia` da
- * beirada, como o token diz (o campo a 12, como a referência), e não 1 depois.
- */
 export const dentroDaBorda = (t, distancia) => distancia - t.size.borderWidth;
-/**
- * No navegador (`react-native-web`), o campo de texto ganha também o anel de foco da web, por fora da borda — e o foco
- * sai com DUAS linhas (o Victor viu no site, 04/11/2026). No nativo o foco É a borda (`bordaDeFoco`): o anel sai. Só
- * entra no `TextInput` de uma peça que pinta a borda de foco, e SÓ no navegador: no telefone a Nova Arquitetura também
- * conhece `outlineStyle`, e lá não há anel nenhum para tirar.
- */
 export const semAnelDaWeb = () => (Platform.OS === "web" ? { outlineStyle: "none" } : {});
-/**
- * A marca DENTRO de um controle ligado — a bolinha do `Switch`, a alça do `Slider`, o visto do `Checkbox` e o ponto do
- * rádio: branca (ADR-0083, 26/10/2026, o Victor: "como na referência"); com "aumentar contraste" no sistema, a tinta.
- */
 export const marcaDoControle = (t, branca, maisContraste = false) => maisContraste ? t.color.brandYellowInk : branca;
-/**
- * A mesma mistura, OPACA: a cor da frente a `pct` sobre a do fundo. Para o que tem algo passando POR TRÁS (o traço dos
- * passos) ou cobre outra peça (as fotos sobrepostas) — translúcido, o que está atrás aparece. Hex de seis, como o
- * `comOpacidade`; fora disso devolve a cor da frente.
- */
 export const misturaOpaca = (frente, fundo, pct) => {
     const hex = /^#([0-9a-fA-F]{6})$/;
     const a = hex.exec(frente), b = hex.exec(fundo);
@@ -137,9 +42,6 @@ export const misturaOpaca = (frente, fundo, pct) => {
     return "#" + [0, 2, 4].map((i) => Math.round(canal(a[1], i) * pct + canal(b[1], i) * (1 - pct))
         .toString(16).padStart(2, "0")).join("");
 };
-// A mistura no OKLAB, a do `color-mix(in oklab, …)` da web (bloco 1, 23/10/2026). O `misturaOpaca` acima mistura canal
-// a canal, e a cor do meio sai outra: para a cor do escolhido, `#806314` por canal contra `#79602f` no oklab — este o mais
-// perto do que o navegador pinta na web (medido). Hex de seis; fora disso devolve a cor da frente.
 const linear = (c) => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4);
 const tela = (c) => (c <= 0.0031308 ? 12.92 * c : 1.055 * c ** (1 / 2.4) - 0.055);
 const paraOklab = (hex) => {
@@ -165,46 +67,14 @@ export const misturaNoOklab = (frente, fundo, pct) => {
     const a = paraOklab(frente), b = paraOklab(fundo);
     return doOklab([0, 1, 2].map((i) => a[i] * pct + b[i] * (1 - pct)));
 };
-/**
- * A COR DO ESCOLHIDO, a mesma da web: no claro, o GRAFITE do texto (ADR-0083, 26/10/2026 — o amarelo não vira letra no
- * claro; o fio amarelo de baixo marca o escolhido); no escuro, o destaque (o amarelo). Era a marca a 45% sobre o texto
- * (o "marrom", bloco 1, 23/10/2026), e antes o azul.
- */
 export const corDoEscolhido = (t) => t.theme === "light" ? t.color.foreground : t.color.primaryEmphasis;
-/**
- * A LETRA DO AMARELO, a do texto com `tone="primary"`: o destaque (`primaryEmphasis`) — no claro, o grafite do texto; no
- * escuro, o amarelo da marca, que já se lê (ADR-0083, 26/10/2026). Era, no claro, o amarelo misturado com o texto do
- * jeito da referência (80/150, decisão de 24/10/2026), que dava um marrom.
- */
 export const letraDoAmarelo = (t) => t.theme === "light" ? t.color.primaryEmphasis : t.color.primary;
-// ── AS CORES, passo B — os estilos novos (ADR-0084, 27/10/2026) ──────────────────────────────────────────────────────
-// Os mesmos estilos da web (`aurea.css`, a seção do passo B), escritos com os tokens: as cores saem do tema, e não de hex
-// na mão. Cada função devolve a pele de um estilo, ou `null` no padrão (a peça desenha o que sempre desenhou).
-/**
- * O ARO dos estilos de aro (o segmento `ring`, o item `ring`, o `white-ring` e o `bar-ring` da barra de baixo, e o ponto
- * `ring` da linha do tempo): 1,5 da largura de borda (2 no ponto), na cor pedida — uma SOMBRA POR DENTRO, como o
- * `inset 0 0 0 …` da web, e não borda: no React Native a borda ocupa lugar e a peça mudaria de medida ao ser escolhida. A
- * sombra por dentro existe desde a 0.76 (a versão mínima do pacote é a 0.82, desde o lote 146), e o `react-native-web` a traduz.
- * É linha, e por isso exceção nomeada à ADR-0072 (pela ADR-0084): o aro é o desenho que dá nome ao estilo, e só existe
- * quando o app o escolhe. Quem cobra que ele não escape daqui: `sem-linha.test.tsx`.
- */
 export const aroDoEstilo = (t, cor, vezes = 1.5) => ({ offsetX: 0, offsetY: 0, blurRadius: 0, spreadDistance: vezes * t.size.borderWidth, color: cor, inset: true });
-/**
- * OS ACABAMENTOS (ADR-0086, 28/10/2026), os mesmos da web — só quando o app escolhe.
- * O FIO (`ring`): em volta do fundo suave, o tom CHEIO a 30%, por dentro — uma largura de borda, pelo `aroDoEstilo`. Sem
- * tom (o neutro), a cor da letra, como o `currentColor` da web.
- */
 export const fioDoAcabamento = (t, tom, corDaLetra) => aroDoEstilo(t, comOpacidade(tom === "primary" || tom === "brand" ? t.color.primary : tom === "success" ? t.color.success
     : tom === "danger" ? t.color.destructive : tom === "info" ? t.color.info : tom === "warning" ? t.color.warning
         : corDaLetra, 0.3), 1);
-/** O BRILHO (`glow`): embaixo do botão principal, a cor dele a 40%, difusa — 4 para baixo e 14 de desfoque (12 + 2). */
 export const brilhoDoBotao = (t) => ({ offsetX: 0, offsetY: t.size.space1, blurRadius: t.size.space3 + t.size.space05, spreadDistance: 0,
     color: comOpacidade(t.color.primary, 0.4) });
-/**
- * A MARCA do estilo escolhido, para o navegador (`react-native-web`): o `dataSet` vira o mesmo atributo da web
- * (`data-current-style`, `data-segment-style`, `data-timeline-style`), e a varredura do site reconhece o estilo de aro como
- * na web. No aparelho o `dataSet` não existe e é ignorado — como a marca do cartão de contorno (`layout.tsx`).
- */
 export const marcaDoEstilo = (nome, valor) => valor ? { dataSet: { [nome]: valor } } : {};
 export const peleDoSegmento = (t, estilo) => {
     const neutra = { fundo: t.color.segment, letra: t.color.foreground, sombra: true, aro: null, ponto: false };
@@ -237,11 +107,6 @@ export const peleDoAtual = (t, estilo) => {
         default: return null;
     }
 };
-/**
- * O fundo de uma pele: a cor sólida e, no `brand-gradient`, o degradê por cima — `backgroundImage` no RN que já o tem
- * estável e `experimental_backgroundImage` nas versões de 0.76 em diante; onde nenhum existe, fica o amarelo cheio.
- * A SEGUNDA exceção à ADR-0007 (pela ADR-0084): só aqui, e só neste estilo.
- */
 export const fundoDaPele = (pele) => {
     if (!pele.degrade)
         return { backgroundColor: pele.fundo };
@@ -258,33 +123,9 @@ export const peleDoPonto = (t, estilo, ultimo) => {
         default: return null;
     }
 };
-/**
- * 🍎 O CANTO DO iOS — HER-01, 06/10/2026: todo canto arredondado do nativo passa por aqui.
- *
- * `borderCurve: "continuous"` é o canto do iPhone: a curva entra no lado aos poucos, em vez de
- * começar de repente como um quarto de círculo. A referência o põe em 24 peças; a
- * Aurea, até aqui, em nenhuma. Pela doc do React Native (tipos do 0.87.1), ele só vale no **iOS
- * 13+**: o Android ignora, e o navegador também — o `react-native-web` 0.21 passa a propriedade
- * adiante e o CSS não a conhece, sem erro. **No Android do Victor nada muda; no iPhone, muda.**
- *
- * ⚠ **Raio escrito fora daqui é defeito.** O `native-canto-continuo.test.tsx` lê o fonte do pacote
- * e reprova `borderRadius` (ou um dos quatro cantos) escrito à mão — a regra *"quem mais tem esse
- * problema?"* virando trava, para a próxima peça não nascer com o canto do Android no iPhone.
- */
 export const canto = (raio, curva = "continuous") => ({ borderRadius: raio, borderCurve: curva });
-/** Os dois cantos de CIMA — a folha que sobe de baixo (`BottomSheet`, a lista do `Select`). */
 export const cantosDeCima = (raio) => ({ borderTopLeftRadius: raio, borderTopRightRadius: raio, borderCurve: "continuous" });
-/** A BARRA DO GRÁFICO (a barra cheia do `KPI`): os dois cantos de cima em `raio` e os dois de baixo em `baixo`. */
 export const cantosDaBarra = (raio, baixo) => ({ borderTopLeftRadius: raio, borderTopRightRadius: raio, borderBottomLeftRadius: baixo, borderBottomRightRadius: baixo, borderCurve: "continuous" });
-/**
- * A PELE DO CARTÃO — o raio 22, o recheio, o fundo e a borda do `Card`; e a do cartão ESCOLHIDO
- * (`variant="selected"`): a borda do contorno da marca sobre o fundo `surface2`.
- *
- * ⚠ **Moravam dentro do `layout.tsx` e mudaram de casa em 06/10/2026**, quando o cartão de escolha
- * (CHK-01, `RadioGroup variant="card"`) passou a precisar da mesma pele: um cartão escolhido tem de
- * parecer o cartão escolhido que o app já usa, e não um parecido. Duas cópias dos números é o
- * defeito que o `CLAUDE.md` nomeia.
- */
 export const peleDoCartao = (t) => ({
     ...canto(t.size.radiusCard),
     padding: dentroDaBorda(t, t.size.cardPad),
@@ -292,93 +133,34 @@ export const peleDoCartao = (t) => ({
     borderWidth: t.size.borderWidth,
     borderColor: "transparent",
 });
-// Sem linha (16/10/2026): o escolhido era a linha da marca sobre o fundo de cima; sem linha, o aviso é o FUNDO, na cor
-// da marca a 12% — o mesmo da web (`.card-selected`).
 export const peleDoCartaoEscolhido = (t) => ({ borderColor: "transparent", backgroundColor: comOpacidade(t.color.primary, 0.12) });
-/**
- * A cor FORTE de um tom: o texto do selo, o ícone da moldura.
- *
- * ⚠ **Morava dentro do `Badge` e mudou de casa em 02/10/2026**, quando a moldura do ícone (R-15 e
- * R-18) passou a precisar da mesma cor por tom. Duas cópias do mapa é o defeito que o `CLAUDE.md`
- * nomeia — e o dia em que um tom novo entra numa só.
- */
 export const acentoDoTom = (t, tom) => tom === "primary" ? t.color.primaryEmphasis
     : tom === "info" ? t.color.info400 ?? t.color.info
         : tom === "success" ? t.color.success400 ?? t.color.success
             : tom === "warning" ? t.color.warning400 ?? t.color.warning
                 : tom === "danger" ? t.color.danger400 ?? t.color.destructive
                     : t.color.secondaryForeground;
-/**
- * A cor de LETRA (e de desenho sobre a tela) de um token de cor — ADR-0061. Os quatro tokens de
- * estado (`success`, `info`, `warning`, `destructive`) são o FUNDO cheio; quem escreve ou desenha
- * sobre a tela usa o par `-400` de cada tema. Qualquer outro token passa como está — e é por isso
- * que a lista é FECHADA: um `primary400` que nascesse amanhã não pode mudar o texto amarelo sem
- * ninguém pedir. Achado na 0.28.0: o `Text` com tom e a barra do `Progress` tinham ficado de fora.
- */
 const PAR_DE_LETRA = {
     success: "success400", info: "info400", warning: "warning400", destructive: "danger400",
 };
 export const letraDoToken = (t, token) => (PAR_DE_LETRA[token] ? t.color[PAR_DE_LETRA[token]] : undefined) ?? t.color[token];
-/**
- * O FUNDO CHEIO de um tom de estado e a letra em cima dele — o par do botão cheio (ADR-0061, 0.27.0):
- * o selo cheio é o botão cheio do mesmo tom. O `primary` enche com o PRIMÁRIO (o amarelo) e escreve com a
- * letra do botão amarelo (`primaryForeground`, a tinta cinza-escura). Até a ADR-0076 enchia com o acento,
- * que era o próprio amarelo nos dois temas; desde ela o acento do claro é o azul, e a tinta cinza no azul
- * mediria 1,99:1. O `neutral` não tem o par: `undefined`, e quem chama enche com o acento, como antes.
- */
 export const preenchimentoDoTom = (t, tom) => tom === "primary" ? [t.color.primary, t.color.primaryForeground]
     : tom === "success" ? [t.color.success, t.color.successForeground]
         : tom === "warning" ? [t.color.warning, t.color.warningForeground]
             : tom === "info" ? [t.color.info, t.color.infoForeground]
                 : tom === "danger" ? [t.color.destructive, t.color.destructiveForeground]
                     : undefined;
-/** O fundo SUAVE de um tom (`--<tom>-bg`). `primary` e `neutral` não têm token: `undefined`. */
 export const fundoDoTom = (t, tom) => tom === "info" ? t.color.infoBg
     : tom === "success" ? t.color.successBg
         : tom === "warning" ? t.color.warningBg
             : tom === "danger" ? t.color.dangerBg
                 : undefined;
-/**
- * 🔴 O FIO AMARELO DO ESCOLHIDO — o sinal único da casa para "este é o escolhido".
- *
- * O `aurea.css:1037-1039` põe este fio em TODOS os selecionados (`.is-selected`, botão alternado,
- * `.segmented button.active`, item ativo da lateral), e o comentário de lá diz por quê: *"Um
- * usuário aprende uma vez e reconhece em todo lugar (pedido do Victor, 24/07)."* Os três números
- * saem daquela linha, não daqui: altura 2 (fração de pixel borra), o recuo (abaixo), e o amarelo a
- * 75% (cheio ele grita mais que o próprio rótulo).
- *
- * ⚠ **Morava dentro do `SegmentedControl` e mudou de casa em 01/10/2026**, quando a aba de
- * `<Tabs variant="secondary">` (R-12) passou a precisar do mesmo fio. Copiar os números para o
- * segundo arquivo é o defeito que o `CLAUDE.md` nomeia. Quem desenha o fio, desenha este.
- *
- * ⚠ **0.75.0 (o achado 2 do 2-D, o Victor, 19/11/2026: *"Aprovo as três"*):** o recuo de 15 era um número escrito à
- * mão. Hoje só a aba `secondary` usa este fio, e a aba dela é QUADRADA: o fio vai de ponta a ponta (0), como na web
- * (`.tabs-secondary:not([data-orientation="vertical"]) .tab[data-active]::after { inset-inline:0 }`) e em 9 de 12
- * referências. Na cápsula da web, o recuo é o 16 (`--space-4`), junto com o texto.
- */
 export const fioDoEscolhido = (t) => ({
     position: "absolute", left: 0, right: 0, bottom: 0, height: 2,
     ...canto(t.size.radiusFull), backgroundColor: comOpacidade(t.color.primary, 0.75),
 });
-/**
- * A reação ao TOQUE de tudo que é alvo inteiro — hoje o `Button`, o `IconButton` e o `Card` com
- * `onPress`. Os números são os do core: `.btn:active { transform:scale(.97); opacity:.9 }` e
- * `.btn:disabled { opacity:var(--opacity-disabled) }` (0,5 desde o lote 134; era .45).
- *
- * ⚠ **Mora aqui desde 24/09/2026 (R-04)**, quando o `Card` passou a responder ao toque e a
- * decisão foi *"a mesma reação do `Button`"*. Copiar os três números para o `layout.tsx` faria
- * duas peças dizerem a mesma coisa em dois lugares — e a primeira que mudasse deixaria a outra
- * para trás. Mesma razão do `comOpacidade` acima, e pelo mesmo motivo **não sai pela porta da
- * frente do pacote**.
- *
- * ⚠ **Não é animação:** não há transição, o alvo SALTA para 0,97 enquanto o dedo está em cima.
- * Por isso ele não consulta `useReduceMotion` — não há movimento para parar.
- */
 export const REACAO_AO_TOQUE = {
     pressionado: { opacity: 0.9, transform: [{ scale: 0.97 }] },
-    // Lote 134 (01/12/2026): o desligado no token de desligado, 0,5 — era 0,45 escrito à mão, como o `.btn:disabled` da
-    // web, que mudou junto (pela maioria das referências que apagam pela transparência, 3 de 3). O token é o mesmo em
-    // todo tema e marca, então vem direto dos tokens de base.
     inerte: { opacity: base.opacityDisabled },
 };
 export function estadoAcessivel(estado, papel) {

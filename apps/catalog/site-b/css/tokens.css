@@ -43,14 +43,6 @@
   padding:var(--space-2);
   background:linear-gradient(var(--tk-cor), var(--tk-cor)) content-box, var(--fill-3); }
 
-.tk-escala.card { display:grid; gap:var(--space-3); }
-.tk-escala-topo { display:flex; justify-content:space-between; gap:var(--space-2); font-size:var(--text-sm); }
-.tk-escala-topo span { font-family:var(--font-code); font-size:var(--text-xs); color:var(--muted-foreground); }
-.tk-escala-passos { display:grid; grid-template-columns:repeat(3, minmax(0,1fr)); gap:var(--space-2); }
-.tk-passo { display:grid; gap:var(--space-1); padding:0; border:0; background:none; color:inherit; font:inherit; text-align:start; cursor:pointer; border-radius:var(--radius-md); }
-/* 56 de alto (--space-12 + --space-2), canto 10 (--radius-md; o desenho tem 14, sem token). */
-.tk-passo-cor { display:block; block-size:calc(var(--space-12) + var(--space-2)); border-radius:var(--radius-md); }
-.tk-passo code { font-family:var(--font-code); font-size:var(--text-xs); color:var(--muted-foreground); }
 
 .tk-marcas { display:grid; grid-template-columns:repeat(7, minmax(0,1fr)); gap:var(--space-3); }
 .tk-marca.card { align-items:center; text-align:center; gap:var(--space-2); }
@@ -104,8 +96,16 @@
 .tk-vazio[hidden] { display:none; }
 .tk-vazio .empty-title { font-family:var(--font-heading); font-size:var(--text-2xl); font-weight:var(--weight-bold); }
 
-/* As escalas em duas colunas: em quatro, "success-400" não cabia embaixo do tom e quebrava no meio. */
-.tk-escalas { grid-template-columns:repeat(2, minmax(0,1fr)); }
+
+/* A LISTA COMPLETA (item 90): o nome é um botão que copia; os valores longos (as sombras, as molas) quebram. */
+/* A lista fora da tela não é desenhada até chegar perto: sem isto, trocar o tema com as 247 fileiras levava 1,6 s. */
+.tk-todos { content-visibility:auto; contain-intrinsic-size:auto calc(var(--space-10) * 250); }
+.tk-todos td { vertical-align:top; }
+.tk-todos code { font-family:var(--font-code); font-size:var(--text-xs); }
+/* O valor quebra entre as palavras, numa coluna de 160 a 320: no celular a lista rola de lado dentro dela. */
+.tk-todos td:nth-child(2) code, .tk-todos td:nth-child(3) code { display:block; inline-size:max-content; min-inline-size:100%;
+  max-inline-size:calc(var(--space-10) * 8); white-space:normal; overflow-wrap:anywhere; }
+.tk-todos td:nth-child(2) code, .tk-todos td:nth-child(3) code { color:var(--muted-foreground); }
 @container (width <= 860px) { .tk-marcas { grid-template-columns:repeat(4, minmax(0,1fr)); } }
 @container (width <= 760px) {
   .tk-grade-4 { grid-template-columns:repeat(2, minmax(0,1fr)); }
@@ -113,7 +113,6 @@
   .tk-marcas, .tk-raios { grid-template-columns:repeat(3, minmax(0,1fr)); }
   .tk-pesos { grid-template-columns:repeat(3, minmax(0,1fr)); }
 }
-@container (width <= 640px) { .tk-escalas { grid-template-columns:minmax(0,1fr); } }
 @container (width <= 480px) {
   .tk-raios { grid-template-columns:repeat(2, minmax(0,1fr)); }
   /* No celular a linha vira duas: o nome e o valor em cima, a barra (ou a letra) embaixo. O valor não some. */
@@ -134,5 +133,4 @@
 /* Texto a 200% (a CI, 03/11/2026: Firefox +38 e WebKit +11; e a 320 no Firefox, +15): a coluna das amostras encolhe com a
    página, e o nome do tom ("warning-800") quebra em vez de alargar o botão. No tamanho normal, nada muda. */
 .tk-amostras { grid-template-columns:minmax(0, 1fr); }
-.tk-sec, .tk-grade-4 > *, .tk-passo { min-inline-size:0; }
-.tk-passo code { overflow-wrap:anywhere; }
+.tk-sec, .tk-grade-4 > * { min-inline-size:0; }

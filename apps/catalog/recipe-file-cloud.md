@@ -30,7 +30,7 @@ export function Files({folders, initialFiles, put}) {
   // What changes between renders goes on the row.
   const columns = useMemo(() => [
     {accessorKey: "name", header: "Name", cell: ({row}) => (
-      <Button variant="link" aria-pressed={row.original.selected} onClick={() => setSelected(row.original.id)}>{row.original.name}</Button>
+      <Button variant="link" aria-pressed={row.original.selected} onPress={() => setSelected(row.original.id)}>{row.original.name}</Button>
     )},
     {accessorKey: "size", header: "Size"},
     {accessorKey: "state", header: "State", cell: ({row}) => <Status variant={variant[row.original.state]}>{label[row.original.state]}</Status>},

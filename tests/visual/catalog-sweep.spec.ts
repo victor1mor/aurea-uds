@@ -9,6 +9,7 @@ import {allowed, required, SELECTOR, pageType} from "../../scripts/page-model.mj
 import {esperarTransicoes} from "./esperar-transicoes";
 import {abrir} from "./abrir-pagina";
 import {BLOCOS, ancorasNoBloco, emBlocos, pisoDoBloco} from "./blocos";
+import {conferirConhecidos} from "./defeitos-conhecidos";
 
 // VARREDURA de TODAS as páginas do catálogo. O gate de screenshot cobre uma página por TIPO; a
 // auditoria de 26/07/2026 provou que isso não basta — rolagem lateral em 320px, violação de
@@ -35,9 +36,45 @@ const avisar = (texto: string) => {
   console.log(`::warning::${texto}`);
 };
 
+// OS EXEMPLOS FECHADOS (item 97, 30/12/2026): os exemplos das páginas de peça nascem num `<details>` fechado, e o que
+// não se vê o axe e a medida da fonte pulam. Abrem-se todos (sem o `name`, que faria abrir um fechar o outro).
+async function abrirExemplos(page: import("@playwright/test").Page) {
+  const abriu = await page.evaluate(() => {
+    const fechados = [...document.querySelectorAll<HTMLDetailsElement>("details:not([open])")];
+    for (const d of fechados) { d.removeAttribute("name"); d.open = true; }
+    return fechados.length;
+  });
+  // e espera a parte viva das caixas perto da tela (a mesma margem do `live/vivo.tsx`): a troca da peça desenhada pela
+  // viva não pode cair no meio da medida
+  await page.waitForFunction(() => [...document.querySelectorAll<HTMLElement>("[data-vivo]")].every((c) => {
+    const r = c.getBoundingClientRect();
+    return !!c.dataset.ligada || !(r.width > 0 && r.bottom > -300 && r.top < innerHeight + 300 && r.right > 0 && r.left < innerWidth);
+  }), undefined, {timeout: 15_000});
+  if (abriu) await esperarTransicoes(page);
+}
+
 // A escala de pontos de quebra travada pelo gate do projeto, mais os dois extremos reais de celular.
 const WIDTHS = [320, 375, 640, 768, 1024, 1280, 1536];
 const AXE = caminhoDoAxe;
+// AS CORES DAS PÁGINAS DO CELULAR: o React Native anima a cor por código, quadro a quadro, e o `getAnimations()` não a vê. Na
+// CI (30/12/2026) o botão da Ember foi lido no fim da troca de tema: #f76601 e 3,06, em vez do #f76500 e 3,08 de parado. A
+// medida espera as cores ficarem iguais por três leituras seguidas (até 5 s).
+async function esperarCoresDoNativo(page: import("@playwright/test").Page) {
+  await page.evaluate(async () => {
+    const cores = () => [...document.querySelectorAll(".nativo-previa *")].map((e) => {
+      const s = getComputedStyle(e); return s.color + s.backgroundColor; }).join();
+    let antes = "", iguais = 0;
+    for (let k = 0; k < 50 && iguais < 3; k++) {
+      const agora = cores();
+      iguais = agora === antes ? iguais + 1 : 0;
+      antes = agora;
+      await new Promise((r) => setTimeout(r, 100));
+    }
+  });
+}
+
+// O AXE TAMBÉM NO CELULAR (item 97): a rodada semanal mede a 375 além de 1280.
+const LARGURAS_AXE = process.env.AUREA_SEMANAL ? [1280, 375] : [1280];
 
 // EM BLOCOS (lote 129, 01/12/2026): cada teste abaixo roda uma vez por bloco de páginas (`blocos.ts`), para o `--shard`
 // da CI espalhar a varredura por várias máquinas. Dentro do bloco, `PAGES` é a lista do bloco — o corpo dos testes é o
@@ -109,6 +146,8 @@ test.describe(`catálogo · varredura de todas as páginas · bloco ${k + 1}/${B
         const achados: {painel: number; classe: string; w: number; h: number}[] = [];
         document.querySelectorAll(".demo-panel").forEach((painel, i) => {
           painel.querySelectorAll("*").forEach(el => {
+            // A linha comprida de código não cobre nada: rola dentro do `<pre>`, que é medido como os outros.
+            if (el.parentElement?.closest("pre")) return;
             const r = el.getBoundingClientRect();
             if (r.width >= vp.w * 0.9 && r.height >= vp.h * 0.9)
               achados.push({painel: i, classe: (el.className || el.tagName).toString(),
@@ -267,16 +306,19 @@ test.describe(`catálogo · varredura de todas as páginas · bloco ${k + 1}/${B
 
   for (const theme of ["dark", "light"] as const) {
     test(`axe sem violação em todas as páginas · tema ${theme}`, async ({page}) => {
-      test.setTimeout(ORCAMENTO_AXE);
+      test.setTimeout(ORCAMENTO_AXE * LARGURAS_AXE.length);
       const falhas: string[] = [];
-      for (const f of PAGES) {
+      for (const largura of LARGURAS_AXE) for (const f of PAGES) {
+        await page.setViewportSize({width: largura, height: 720});
         await abrir(page, url(f), avisar);
+        await abrirExemplos(page);
         if (theme === "light") {
           await page.evaluate(() => { document.documentElement.dataset.theme = "light"; });
           // a transição de cor do core interpola; medir antes de ela TERMINAR lê cor
           // intermediária e inventa violação de contraste que não existe. Tempo fixo não serve:
           // na CI do pedido #23 o WebKit passou dos 250ms (ver `esperar-transicoes.ts`).
           await esperarTransicoes(page);
+          if (f.startsWith("native-")) await esperarCoresDoNativo(page);
         }
         await page.addScriptTag({path: AXE});
         const v = await page.evaluate(async () => {
@@ -299,13 +341,53 @@ test.describe(`catálogo · varredura de todas as páginas · bloco ${k + 1}/${B
           const daEmber = (x: any, n: any) => x.id === "color-contrast" && n.any.some((a: any) =>
             a.data?.fgColor === "#ffffff" && a.data?.bgColor === "#f76500" && a.data?.contrastRatio === 3.08);
           return r.violations.flatMap((x: any) => x.nodes.filter((n: any) => !daEmber(x, n))
-            .map((n: any) => `${x.id} · ${n.html.slice(0, 60)}`));
+            .map((n: any) => {
+              // As cores que o axe leu: sem elas, uma acusação que só aparece na CI não diz a causa.
+              const cor = n.any.find((c: any) => c.data?.contrastRatio)?.data;
+              return `${x.id} · ${n.html.slice(0, 60)}${cor ? ` [${cor.fgColor} em ${cor.bgColor}, ${cor.contrastRatio}]` : ""}`;
+            }));
         });
-        for (const one of v) falhas.push(`${f}: ${one}`);
+        for (const one of v) falhas.push(`${f}${largura === 1280 ? "" : ` @${largura}`}: ${one}`);
       }
-      expect(falhas, `violações axe (${theme}):\n${falhas.join("\n")}`).toEqual([]);
+      conferirConhecidos("axe", falhas.map((x) => ({chave: x, texto: `(${theme}) ${x}`})), PAGES);
     });
   }
+
+  // A FONTE, ONDE O TEXTO ESTÁ (item 97, 30/12/2026). A prova antiga lia a fonte do `<pre>` do bloco de código, e o texto
+  // mora no `<code>`, que o navegador pinta em `monospace`: a prova passava e a foto guardava o erro. Aqui, todo texto à
+  // vista de toda página, com os exemplos abertos, sai na Inter, na Sora ou na IBM Plex Mono (ADR-0077).
+  test("cada texto sai na Inter, na Sora ou na IBM Plex Mono — ADR-0077", async ({page}) => {
+    const falhas = new Map<string, Set<string>>();
+    let medidos = 0;
+    for (const f of PAGES) {
+      await abrir(page, url(f), avisar);
+      await abrirExemplos(page);
+      await page.evaluate(() => document.fonts.ready);
+      const r = await page.evaluate(() => {
+        const out: string[] = [];
+        let n = 0;
+        const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+        for (let t = w.nextNode(); t; t = w.nextNode()) {
+          if (!t.textContent!.trim()) continue;
+          const e = t.parentElement!;
+          if (e.closest("script,style,noscript,template,.sr-only")) continue;
+          if (!e.getClientRects().length || getComputedStyle(e).visibility === "hidden") continue;
+          n++;
+          const fam = getComputedStyle(e).fontFamily.split(",")[0].trim().replace(/["']/g, "");
+          // as páginas do nativo desenham as mesmas três fontes com os nomes do pacote do nativo
+          if (/^(Inter|Sora|IBM Plex Mono)$|^Aurea-(Inter|Sora|PlexMono)-\d{3}i?$/.test(fam)) continue;
+          const onde = e.closest("code") && e.closest(".code-block") ? ".code-block code" : `${e.tagName.toLowerCase()}.${[...e.classList].slice(0, 2).join(".")}`;
+          out.push(`${onde} → ${fam}`);
+        }
+        return {out, n};
+      });
+      medidos += r.n;
+      for (const x of r.out) (falhas.get(x) ?? falhas.set(x, new Set()).get(x)!).add(f);
+    }
+    expect(medidos, "nenhum texto medido").toBeGreaterThan(pisoDoBloco(20000, PAGES, TODAS));
+    conferirConhecidos("fonte", [...falhas].map(([x, p]) => ({chave: x, texto: `${x} (${p.size} páginas: ${[...p].slice(0, 5).join(", ")})`})),
+      PAGES);
+  });
 
   // UMA LINHA SÓ NO FOCO (ADR-0059, 08/10/2026). O Victor mostrou o campo focado com a borda
   // amarela por dentro e o anel amarelo por fora: a regra global afastava o anel 2px de TODA peça,
@@ -945,7 +1027,7 @@ test.describe("catálogo · contratos do modelo de página", () => {
     // O rodapé do site B (0.54.0), o mesmo das outras páginas: a frase e os três links.
     const rodape = page.locator("footer.site-rodape");
     await expect(rodape).toContainText("Open source under Apache-2.0.");
-    await expect(rodape.getByRole("link")).toHaveText(["Changelog", "License", "GitHub"]);
+    await expect(rodape.getByRole("link")).toHaveText(["Changelog", "License", "Third-party licenses", "GitHub"]);
     await expect(rodape.getByRole("link", {name: "GitHub"})).toHaveAttribute("href", "https://github.com/victor1mor/aurea-uds");
   });
 

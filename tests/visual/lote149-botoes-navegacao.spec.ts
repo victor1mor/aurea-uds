@@ -5,18 +5,13 @@
 // pulavam, o grupo da lateral abria de uma vez, a contagem trocava parada, os números das páginas pulavam, as etapas não
 // tinham quadro, o topo não reagia à rolagem e o índice não tinha a linha da leitura.
 import {expect, test, type Page} from "@playwright/test";
+import {porQuadro, TELA_1X, gravarAnimacoes, declaradas} from "./movimento";
+
+test.use(TELA_1X);
 
 const BANCO = "/apps/keyboard-probe/out/botoes-navegacao.html";
 const abrir = async (page: Page, q = "") => { await page.goto(`${BANCO}${q}`, {waitUntil: "networkidle"}); await page.waitForTimeout(200); };
 
-/** Amostra uma leitura a cada quadro, por `ms`, a partir de agora. */
-function porQuadro<T>(page: Page, ms: number, ler: string): Promise<T[]> {
-  return page.evaluate(([ms, ler]) => new Promise<T[]>((ok) => {
-    const f = new Function(`return (${ler})`) as () => T; const v: T[] = []; const t0 = performance.now();
-    const passo = () => { v.push(f()); performance.now() - t0 < Number(ms) ? requestAnimationFrame(passo) : ok(v); };
-    requestAnimationFrame(passo);
-  }), [String(ms), ler] as const);
-}
 const distintos = (v: unknown[]) => new Set(v.map((x) => JSON.stringify(x))).size;
 /** Os quadros-chave das animações que começaram nos elementos de `seletor` (e nos de dentro, e nos pseudoelementos). */
 const animacoes = (page: Page, seletor: string) => page.evaluate((s) => [...document.querySelectorAll(s)]
@@ -48,7 +43,7 @@ for (const [nome, q] of [["Gold, claro", "?tema=light"], ["Ember, escuro", "?tem
       await page.locator('[data-teste="desligar-circulo"]').click();
       await page.waitForTimeout(1200);
       // parado, nada escrito na peça (a largura com mola do lote 124 deixa o atributo vazio, `style=""`)
-      expect(await circulo.getAttribute("style") ?? "").toBe("");
+      await expect.poll(async () => await circulo.getAttribute("style") ?? "").toBe("")
     });
 
     test("botão: o tom muda com a mola suave, e a seta sai para a frente", async ({page}) => {
@@ -84,13 +79,14 @@ for (const [nome, q] of [["Gold, claro", "?tema=light"], ["Ember, escuro", "?tem
     });
 
     test("busca: as linhas que ficam deslizam, e o destaque mora na lista", async ({page}) => {
+      // o que a peça DECLARA (a `animate()` dela): com poucos quadros, o deslizar já acabou na hora de ler
+      await gravarAnimacoes(page);
       await abrir(page, q);
       await page.locator('[data-teste="abrir-busca"]').click();
       await page.waitForTimeout(400);
       expect(await page.locator(".command-list > .menu-highlight").count()).toBe(1);
       await page.keyboard.type("ar");
-      const a = await animacoes(page, ".command-item");
-      expect(a.some((k) => /"translate":"0px \d/.test(k))).toBe(true);
+      await expect.poll(async () => (await declaradas(page, ".command-item")).some((k) => /"translate":"0px \d/.test(k))).toBe(true);
     });
 
     test("lateral: o grupo fecha pela altura, a contagem rola, os itens reordenam e o título do painel sobe", async ({page}) => {
@@ -130,7 +126,7 @@ for (const [nome, q] of [["Gold, claro", "?tema=light"], ["Ember, escuro", "?tem
       expect(h1).toBeGreaterThan(h0);
       expect(distintos(hs)).toBeGreaterThan(4);
       expect(Math.max(...hs)).toBeLessThanOrEqual(Math.ceil(h1) + 1);
-      expect(await quadro.getAttribute("style")).toBeNull();
+      await expect.poll(async () => await quadro.getAttribute("style")).toBeNull()
     });
   });
 }

@@ -78,7 +78,7 @@ export default [
     name: "A spec sheet in groups",
     description: "A long list of facts reads better cut by subject. Each group is a card with its own title and its own list; the grid lays the cards side by side and stacks them on a phone. No group component to learn — the parts already exist.",
     uses: ["Grid", "Card", "DataList"],
-    code: `<Grid min="sm">
+    code: `<Grid minColumnWidth="sm">
   <Card>
     <h3>Display</h3>
     <DataList items={display} />
@@ -92,7 +92,7 @@ export default [
     <DataList items={ports} />
   </Card>
 </Grid>`,
-    render: () => h("div", {style: {width: "min(760px,100%)"}}, h(A.Grid, {min: "sm"},
+    render: () => h("div", {style: {width: "min(760px,100%)"}}, h(A.Grid, {minColumnWidth: "sm"},
       ...[
         {title: "Display", items: [{term: "Size", value: "14 in"}, {term: "Pixels", value: "2560 × 1600"}, {term: "Touch", value: "Yes"}]},
         {title: "Battery", items: [{term: "Life", value: "12 hours"}, {term: "Charger", value: "65 W"}]},

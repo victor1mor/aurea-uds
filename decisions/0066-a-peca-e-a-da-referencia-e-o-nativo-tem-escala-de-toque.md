@@ -1,7 +1,7 @@
 # ADR-0066 — A peça é a da referência, quase idêntica; e o nativo tem a escala de toque
 
 - **Data:** 11/10/2026
-- **Estado:** aceita · em construção na `0.32.0`.
+- **Estado:** aceita · publicada na `0.32.0`.
 - **Origem:** duas ordens do Victor, de 11/10/2026.
   1. *"tem que ser quase identico a [a referência principal] so add nossas caracteriscas"* (o nome
      da biblioteca não se escreve aqui, pela regra do `CLAUDE.md` §2), com o alcance esclarecido no

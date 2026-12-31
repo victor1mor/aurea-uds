@@ -16,13 +16,11 @@ builds and artifacts. Every output correlates; a dangerous command shows its sco
 of the current path (repo › folder › file). `CommandPaletteShell` to jump
 to a file/command. `Banner` for the environment state (broken build, offline).
 
-**ResourceWorkbench** — the project tree in a `TreeView`
-(`.file-list`/`.file-item`); `Tabs` for open file tabs;
-`.usage-bars`/`.health-matrix` for workspace resources.
+**ResourceWorkbench** — the project tree in a `TreeView`; `Tabs` for open
+file tabs; `Progress` and `HealthMatrix` for workspace resources.
 
-**ContentWorkbench** — the editor in `.doc-main`; `CodeBlock` for
-viewing; `Tabs` Edit ⟷ Preview. (The editor's React API is
-Phase 5 step 3 — CodeMirror; here the recipe composes its slot.)
+**ContentWorkbench** — `CodeEditor` in the main column; `CodeBlock` for
+viewing; `Tabs` Edit ⟷ Preview.
 
 **RunSession** — terminal, tests and builds are runs: `LogStream` per
 run, `.invocation`/`.trace` per command, a `Badge` for state
@@ -36,7 +34,7 @@ revert in a `Dialog` with scope. `Timeline` of the build/deploy history.
 
 - **workspace** — `AppShell` + `TreeView`; multiple projects via `Select`.
 - **files** — `.file-list`/`.file-item`; open in a tab (`Tabs`).
-- **editor** — CodeEditor slot (Phase 5.3); `CodeBlock` for reading.
+- **editor** — `CodeEditor`; `CodeBlock` for reading.
 - **terminal** — interactive `LogStream`; command and output in the same flow.
 - **tests** — a run with a passed/failed `Badge`; a failure opens the snippet.
 - **builds** — `Progress` + `LogStream`; an artifact at the end.

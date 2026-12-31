@@ -2,6 +2,7 @@ import {defineConfig} from "vite";
 import react from "@vitejs/plugin-react";
 // AUR-016: com `AUREA_SITE_PACOTES`, a Aurea vem do pacote instalado; sem ela, do checkout, como sempre.
 import {aureaInstalada} from "../../scripts/aurea-instalada.mjs";
+import {licencasDoSite} from "../../scripts/licencas-do-site.mjs";
 
 // O RUNTIME DAS PRÉVIAS (18/08/2026). Até aqui o catálogo era HTML morto — medido antes de escrever
 // uma linha: zero `createRoot` em `assets/catalog.js`. Este bundle é o que HIDRATA as prévias.
@@ -21,7 +22,7 @@ import {aureaInstalada} from "../../scripts/aurea-instalada.mjs";
 // locais. O formato IIFE força o bundle único e conserva o enxerto progressivo sem servidor,
 // manifesto, dependência ou segundo runtime.
 export default defineConfig({
-  plugins: [aureaInstalada(), react()],
+  plugins: [aureaInstalada(), react(), licencasDoSite("live")],
   base: "./",
   build: {
     // O teto subiu com a parte viva em toda caixa (21/10/2026): os exemplos de partida entraram, e o arquivo foi a

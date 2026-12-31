@@ -1,6 +1,3 @@
-// GERADO por scripts/build-tokens.mjs, de aurea.tokens.json. NÃO EDITAR À MÃO.
-// As molas da Aurea (o lote 124): a física (rigidez, amortecimento, massa), o tempo até parar, em ms, e a curva `linear()`
-// do CSS com a forma dela. Os mesmos números do `--spring-*` da folha e do `t.spring` do nativo.
 export const MOLAS = {
     "smooth": {
         "mass": 1,

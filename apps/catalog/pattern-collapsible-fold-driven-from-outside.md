@@ -17,7 +17,7 @@ export function Example() {
 
   return (
     <>
-      <Button size="sm" variant="ghost" onClick={() => setOpen(o => !o)}>
+      <Button size="sm" variant="ghost" onPress={() => setOpen(o => !o)}>
         {open ? "Collapse all" : "Expand all"}
       </Button>
       <Collapsible trigger="Environment" open={open} onOpenChange={setOpen}>

@@ -152,9 +152,9 @@ export function ThemeButtons() {
   const {setTheme} = useTheme();
   return (
     <>
-      <Button onClick={() => setTheme("light")}>Light</Button>
-      <Button onClick={() => setTheme("dark")}>Dark</Button>
-      <Button onClick={() => setTheme("system")}>System</Button>
+      <Button onPress={() => setTheme("light")}>Light</Button>
+      <Button onPress={() => setTheme("dark")}>Dark</Button>
+      <Button onPress={() => setTheme("system")}>System</Button>
     </>
   );
 }

@@ -36,7 +36,7 @@ export function Inbox({initialCases, initialThreads}) {
   // What changes between renders goes on the row.
   const columns = useMemo(() => [
     {accessorKey: "subject", header: "Case", cell: ({row}) => (
-      <Button variant="link" aria-pressed={row.original.open} onClick={() => setOpenId(row.original.id)}>{row.original.subject}</Button>
+      <Button variant="link" aria-pressed={row.original.open} onPress={() => setOpenId(row.original.id)}>{row.original.subject}</Button>
     )},
     {accessorKey: "sla", header: "SLA", cell: ({row}) => <Badge tone={row.original.tone}>{row.original.sla}</Badge>},
     {accessorKey: "state", header: "State", cell: ({row}) => <Status variant={variant[row.original.state]}>{label[row.original.state]}</Status>},
@@ -54,8 +54,8 @@ export function Inbox({initialCases, initialThreads}) {
       <Card variant="outline">
         <MessageList label={`Case ${current.id}`} messages={threads[current.id]} />
         <MessageComposer label={`Reply to ${current.customer}`} onSend={text => reply(current.id, text)} />
-        <Button variant="danger-ghost" onClick={() => setState(current.id, "escalated")}>Escalate</Button>
-        <Button appearance="soft" tone="brand" leadingIcon="check" onClick={() => setState(current.id, "resolved")}>Resolve</Button>
+        <Button variant="danger-ghost" onPress={() => setState(current.id, "escalated")}>Escalate</Button>
+        <Button appearance="soft" tone="brand" leadingIcon="check" onPress={() => setState(current.id, "resolved")}>Resolve</Button>
       </Card>
     </Card>
   );

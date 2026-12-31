@@ -1180,7 +1180,7 @@ export function Form({errors,onSubmit,children,className,...props}:Omit<React.Fo
 export interface InputProps extends Omit<InputHTMLAttributes<HTMLInputElement>,"size">,RefAttributes<HTMLInputElement>{formatOnBlur?:(value:string)=>string;size?:Responsive<FieldSize>;
   /** 0.32.0, a da referência: `secondary` é o fundo neutro, para o campo dentro de um cartão. */
   variant?:FieldVariant}
-export const Input=forwardRef<HTMLInputElement,InputProps>(function Input({className,formatOnBlur,size,variant,onBlur,onChange,...props},ref){
+export const Input=/*@__PURE__*/forwardRef<HTMLInputElement,InputProps>(function Input({className,formatOnBlur,size,variant,onBlur,onChange,...props},ref){
 return <input ref={ref} className={cx("input",peleDoEixo("input",size),variant==="secondary"&&"input-secondary",className)} onChange={onChange} onBlur={e=>{
   if(formatOnBlur){
     const formatado=formatOnBlur(e.currentTarget.value);
@@ -2567,7 +2567,7 @@ const itemDoSelect=(o:SelectOption)=><BaseSelect.Item key={o.value} value={o.val
   <span className="combobox-check" aria-hidden="true"><BaseSelect.ItemIndicator><Icon name="check" size="sm"/></BaseSelect.ItemIndicator></span>
   <BaseSelect.ItemText>{o.label}</BaseSelect.ItemText>
 </BaseSelect.Item>;
-export const Select=forwardRef<HTMLButtonElement,SelectProps>(function Select({items,children,value,defaultValue,onChange,onValueChange,placeholder,name,required,disabled,size,chevron,className,...props},ref){
+export const Select=/*@__PURE__*/forwardRef<HTMLButtonElement,SelectProps>(function Select({items,children,value,defaultValue,onChange,onValueChange,placeholder,name,required,disabled,size,chevron,className,...props},ref){
   const portal=usePortalContainer();
   const lista=items??opcoesDosFilhos(children);
   const planas=lista.flatMap(i=>ehGrupoDoSelect(i)?i.items:[i]);

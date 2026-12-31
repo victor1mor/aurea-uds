@@ -69,6 +69,7 @@ export function Example() {
 | Prop | Type | Default | Description |
 |---|---|---|---|
 | `src` | `string` | — | The picture. A broken URL falls back instead of showing the browser's broken-image glyph — measured, it did not before. |
+| `source` | `string` | — | The picture with the React Native name: the same as src, and it wins when both are given. |
 | `alt` | `string` | "" | Empty by default, because an avatar usually sits beside the name it stands for and repeating it is noise. Fill it when the avatar is the only identification. |
 | `fallback` | `ReactNode` | — | What shows with no src, or when src fails: initials, an icon, anything. Without it the circle is empty, which is a legitimate placeholder. |
 | `size` | `sm \| md \| lg` | md | Token scale, not pixels. It shares --control-h-* with the controls, so an avatar next to a button of the same size lines up by construction, and density reaches it. |

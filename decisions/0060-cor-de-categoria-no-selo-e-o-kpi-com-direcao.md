@@ -1,7 +1,7 @@
 # ADR-0060 — Cor de categoria no selo, e o KPI com direção
 
 - **Data:** 09/10/2026
-- **Estado:** aceita · executada na `0.26.0` (ainda não publicada).
+- **Estado:** aceita · executada na `0.26.0` (publicada).
 - **Origem:** o Lote L, três pedidos de um consumidor da web (um site de notícias): GAR-07 (cores
   no selo, com nomes universais), GAR-09 (KPI com tendência) junto com a MNT-04 (KPI sem caixa),
   e GAR-10 (caixa de resumo). Escolhas do Victor, depois de ver como a referência principal faz:

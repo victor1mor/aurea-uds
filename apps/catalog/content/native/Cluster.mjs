@@ -38,7 +38,7 @@ export default {
       description: "The row wraps by default. wrap={false} keeps everything on one line; here the box around it cuts what does not fit.",
       code: ["<Cluster>", "<Cluster wrap={false}>"].map((abre) => `${abre}\n`
         + ["Design", "Research", "Writing", "Review", "Launch"].map((n) => `  <Badge>${n}</Badge>`).join("\n") + "\n</Cluster>").join("\n"),
-      render: () => h("div", {style: coluna}, ...[true, false].map((quebra) => h("div", {key: String(quebra)},
+      render: () => h("div", {style: {...coluna, justifyItems: "center"}}, ...[true, false].map((quebra) => h("div", {key: String(quebra)},
         caixa(h(Cluster, quebra ? null : {wrap: false},
           ...["Design", "Research", "Writing", "Review", "Launch"].map((n) => h(Badge, {key: n}, n))), "16rem")))),
     },

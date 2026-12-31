@@ -12,7 +12,7 @@ function Grupo({nome, opcoes, inicial = opcoes[0].id}) {
     ...opcoes.map(({id, ...props}) => h(Radio, {key: id, ...props,
       checked: escolhido === id, onChange: () => setEscolhido(id)})));
 }
-const largo = (filho) => h("div", {style: {width: "min(26rem, 100%)"}}, filho);
+const largo = (filho) => h("div", {style: {width: "fit-content", maxWidth: "min(26rem, 100%)"}}, filho);
 
 export default {
   install: 'import {Radio} from "@aurea-uds/native";',

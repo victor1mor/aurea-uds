@@ -1,20 +1,7 @@
 "use client";
 import { Fragment as _Fragment, jsx as _jsx } from "react/jsx-runtime";
-// AS PEÇAS DE AGENTE COM VIDA — o lote 138c (o 1.0-G, a onda 3; ADR-0096). As dez peças de agente já existiam; aqui mora só a
-// parte que se mexe quando o dado MUDA depois de montado (a tarefa que chega, o passo novo, o evento novo, a linha que muda de
-// lugar, o estado que troca, o detalhe que abre). Em repouso o HTML é o de antes; na primeira vez, nada se move; com menos
-// movimento, ou sem a folha da Aurea, também não (`podeAnimar`, a mesma pergunta das outras peças com vida).
-//
-// ⚠ Diferente da tabela e da árvore (o lote 138b), aqui NÃO se espera a pessoa mexer na página (`jaMexeu`): o painel de um
-// agente recebe o dado sozinho, ao vivo — como a conversa (`MessageList`), em que a mensagem nova sobe sem ninguém clicar.
-// O que já está na tela ao montar continua parado.
-//
-// O brilho de "trabalhando" (o `shimmer`) NÃO entra aqui: é do `Text`, e mora noutro lote.
-//
-// Um arquivo só deste lote, e não o fim do `vida-client.tsx`, porque outros lotes acrescentam lá ao mesmo tempo.
 import React, { useLayoutEffect, useRef } from "react";
 import { abrirAltura, molaDoToken, podeAnimar, subirDoBorrao, tempoDaFolha } from "./vida-client.js";
-/** Junta o `ref` de quem usa a peça com o `ref` de dentro (o React 19 passa o `ref` como prop). */
 export function juntarRef(...refs) {
     return (el) => { for (const r of refs) {
         if (typeof r === "function")
@@ -24,26 +11,13 @@ export function juntarRef(...refs) {
     } };
 }
 const DESLIZE = "aurea-agente-linha";
-/**
- * A LISTA QUE RECEBE (a fila de tarefas, os passos de uma execução, o fluxo de eventos, o livro da memória, o uso por
- * modelo). A cada desenho, guarda o lugar de cada item (`offsetTop`, que não sente a animação) e compara com o do desenho
- * seguinte:
- *   • o item que CONTINUA e mudou de lugar desliza do lugar de antes até o novo, com a mola firme (a ordem nova, o filtro
- *     que fecha os vãos, o item que chegou em cima e empurrou os outros);
- *   • o item NOVO chega como `chegada` diz; com `pisca`, o fundo dele acende no tom do estado e apaga uma vez
- *     (`data-arrived`, o CSS desenha).
- * Só com até 200 itens (ler o lugar de mil a cada desenho custaria mais do que o movimento vale), e só quando algum item
- * continua (trocar a lista inteira não anima).
- */
 export function useListaQueRecebe(ref, seletor, chegada, pisca = false, 
-/** O lote 152: de onde o item novo sai (o campo em que a pessoa escreveu). Sem ele, a chegada de sempre. */
 origem) {
     const antes = useRef(null);
     useLayoutEffect(() => {
         const raiz = ref.current;
         if (!raiz)
             return;
-        // a cópia que voa (o lote 152) não é item da lista
         const todas = raiz.querySelectorAll(`${seletor}:not([data-copia])`);
         if (todas.length > 200) {
             antes.current = null;
@@ -94,11 +68,6 @@ origem) {
         }
     });
 }
-/**
- * O DETALHE QUE ABRE (o passo da execução, a origem da memória, o porquê do recado). Quando um `<details>` de dentro abre,
- * ele cresce da altura do resumo até a inteira, com a mola suave; a seta do resumo gira no CSS. Fechar é na hora, como a
- * pasta da árvore. O `<details>` continua o do navegador: teclado e leitor de tela não mudam.
- */
 export function useDetalhesQueAbrem(ref) {
     useLayoutEffect(() => {
         const raiz = ref.current;
@@ -125,20 +94,14 @@ export function useDetalhesQueAbrem(ref) {
                 paradas.delete(d); };
             a.finished.then(limpar, limpar);
         };
-        // o `toggle` não sobe pela árvore: escuta-se na captura
         raiz.addEventListener("toggle", aoAbrir, true);
         return () => { raiz.removeEventListener("toggle", aoAbrir, true); paradas.forEach(a => a.cancel()); };
     }, []);
 }
-/**
- * O ESTADO QUE TROCA (o `AgentStatus`, a célula da `HealthMatrix`). Quando o rótulo muda, o texto novo sobe do borrão e a
- * largura do estado acompanha com a mola suave. `ref` é o `.status` inteiro; o texto é o `.status-label` dele.
- */
 export function useEstadoQueTroca(ref, rotulo) {
     const antes = useRef(rotulo);
     const largura = useRef(null);
     const parar = useRef(null);
-    // a largura de antes se lê no desenho, quando o rótulo muda (o HTML ainda é o velho): a mesma lição do `useLarguraComMola`
     if (rotulo !== antes.current && ref.current)
         largura.current = ref.current.getBoundingClientRect().width;
     useLayoutEffect(() => {
@@ -158,7 +121,6 @@ export function useEstadoQueTroca(ref, rotulo) {
         parar.current = el.animate([{ width: `${w0}px`, overflow: "clip" }, { width: `${w1}px`, overflow: "clip" }], mola);
     }, [rotulo]);
 }
-/** A DECISÃO QUE APARECE (o `HumanApproval`): quando o pedido é decidido, o resultado sobe do borrão no lugar dos botões. */
 export function useDecisaoQueSobe(ref, decisao) {
     const antes = useRef(decisao);
     useLayoutEffect(() => {
@@ -169,12 +131,6 @@ export function useDecisaoQueSobe(ref, decisao) {
         subirDoBorrao(ref.current?.querySelector(":scope > .alert"));
     }, [decisao]);
 }
-// ━━ O LOTE 152 (o 1.0-G: os agentes, a conversa e os blocos de página; ADR-0096) ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-/**
- * A LINHA QUE SAI DO CAMPO (o `MemoryLedger` com `enterFrom`). O espaço da linha nova abre com a mola suave e, por cima dele,
- * uma CÓPIA da linha sai do lugar do campo e desliza até o lugar dela (só posição), também com a mola suave; ao pousar, some
- * e fica a linha de verdade. A cópia é `aria-hidden` e não recebe o ponteiro.
- */
 function voarDaOrigem(lista, linha, origem) {
     const mola = molaDoToken(lista, "smooth");
     const rl = lista.getBoundingClientRect(), rd = linha.getBoundingClientRect(), ro = origem.getBoundingClientRect();
@@ -193,18 +149,12 @@ function voarDaOrigem(lista, linha, origem) {
         lista.style.position = "relative";
     lista.append(copia);
     const a = copia.animate([{ translate: inicio, opacity: 1 }, { translate: fim, opacity: 1, offset: .85 }, { translate: fim, opacity: 0 }], mola);
-    // a linha de verdade fica por baixo, apagada, até a cópia pousar
     const b = linha.animate([{ opacity: 0 }, { opacity: 0, offset: .8 }, { opacity: 1 }], mola);
     const limpar = () => { copia.remove(); b.cancel(); if (posicao === "static")
         lista.style.removeProperty("position"); if (!lista.getAttribute("style"))
         lista.removeAttribute("style"); };
     a.finished.then(limpar, limpar);
 }
-/**
- * OS PONTOS QUE SE APAGAM (o `EventStream` com `unread`). Quando dois ou mais eventos deixam de ser não lidos de uma vez
- * ("marcar todos como lidos"), uma linha fina desce pela lista e cada ponto se apaga quando ela passa por ele. Os pontos
- * de antes são lidos no desenho (o DOM ainda é o velho) e voltam como cópias, que se apagam e saem.
- */
 export function usePontosQueSeApagam(ref, naoLidos) {
     const ultima = useRef(null);
     const antes = useRef(null);
@@ -247,11 +197,6 @@ export function usePontosQueSeApagam(ref, naoLidos) {
         }
     }, [naoLidos]);
 }
-/**
- * OS CONECTORES QUE SE DESENHAM (o `TraceTimeline` com `connectors`). Cada passo de dentro (`depth` > 0) se liga ao passo de
- * quem ele saiu por uma linha que desce do trilho do pai até o começo da barra dele. O comprimento se mede a cada desenho
- * (a distância entre os dois trilhos). O conector de um passo que CHEGOU se desenha de cima para baixo, por recorte.
- */
 export function useConectoresDoRastro(ref, ligado) {
     const vistos = useRef(null);
     useLayoutEffect(() => {
@@ -282,11 +227,6 @@ export function useConectoresDoRastro(ref, ligado) {
         vistos.current = agora;
     });
 }
-/**
- * O DESTAQUE QUE ANDA (a `HealthMatrix` com `selectedId`). Quando o escolhido muda, um fundo só sai da célula de antes e
- * desliza até a nova, com a mola firme (posição e tamanho); durante a viagem, a célula escolhida não pinta o próprio fundo
- * (`data-gliding` na grade).
- */
 export function useDestaqueDaSaude(ref, escolhido) {
     const ultimo = useRef(null);
     const antes = useRef(null);
@@ -316,16 +256,11 @@ export function useDestaqueDaSaude(ref, escolhido) {
         a.finished.then(limpar, limpar);
     }, [escolhido]);
 }
-/** O sentido em que o número andou (1 subiu, -1 desceu, 0 não se sabe), pelos algarismos do texto. */
 function sentidoDoNumero(de, para) {
     const n = (v) => typeof v === "number" ? v : typeof v === "string" && /\d/.test(v) ? parseFloat((/-\s*\d/.test(v) ? "-" : "") + v.replace(/[^\d.]/g, "")) : NaN;
     const a = n(de), b = n(para);
     return Number.isFinite(a) && Number.isFinite(b) && a !== b ? (b > a ? 1 : -1) : 0;
 }
-/**
- * O RÓTULO QUE ENTRA (o `KPI`). Quando o rótulo muda, ele chega do lado em que o número andou — de baixo, se subiu; de cima,
- * se desceu (sem número, de baixo) —, saindo do borrão, com a mola suave. Desenha o mesmo `<span className="muted">`.
- */
 export function RotuloQueEntra({ chave, valor, children }) {
     const ref = useRef(null);
     const antes = useRef({ chave, valor });
@@ -343,12 +278,6 @@ export function RotuloQueEntra({ chave, valor, children }) {
     }, [chave]);
     return _jsx("span", { ref: ref, className: "muted", children: children });
 }
-/**
- * O TEXTO QUE CHEGA EM PEDAÇOS (a mensagem da `MessageList` com `streaming`). Enquanto a resposta chega, o texto que já está
- * na tela fica parado e cada pedaço novo (o que o app acrescentou desde o último desenho) entra numa caixa própria que só
- * esmaece, no tempo rápido da folha. Quando a resposta termina (`ativo` falso), volta a ser o texto inteiro — o HTML
- * parado é o de antes. Se o texto novo não continua o de antes (o app trocou a resposta), recomeça sem esmaecer.
- */
 export function TextoQueChega({ texto, ativo }) {
     const [pedacos, setPedacos] = React.useState([texto]);
     const ultimo = useRef(texto);
@@ -367,7 +296,6 @@ export function TextoQueChega({ texto, ativo }) {
         else
             setPedacos([texto]);
     }, [texto, ativo]);
-    // os pedaços somam o texto; se o desenho chegou antes do efeito, vale o texto inteiro
     if (!ativo)
         return _jsx(_Fragment, { children: texto });
     const partes = pedacos.join("") === texto ? pedacos : [texto];

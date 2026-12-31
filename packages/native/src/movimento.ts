@@ -60,6 +60,42 @@ export function driverNativo(podeNoAparelho = true): boolean {
   return podeNoAparelho && Platform.OS !== "web";
 }
 
+// ── O RECADO AO LEITOR DE TELA NO iPHONE (item 65, 30/12/2026) ──────────────────────────────────────────────────────────
+// `accessibilityLiveRegion` é só do Android: no iPhone o VoiceOver não fala nada quando o aviso aparece ou muda. Lá quem
+// fala é o recado ao sistema. No Android e no navegador a região viva já fala, e um recado a mais falaria duas vezes.
+
+/** O texto que há dentro de um nó, para o recado. Peça própria que guarda o texto em outra prop não é lida. */
+export function textoDeNo(no: React.ReactNode): string {
+  const juntar = (n: React.ReactNode): string => {
+    if (typeof n === "string" || typeof n === "number") return String(n);
+    if (Array.isArray(n)) return n.map(juntar).filter(Boolean).join(" ");
+    if (React.isValidElement<{children?: React.ReactNode}>(n)) return juntar(n.props.children);
+    return "";
+  };
+  return juntar(no).replace(/\s+/g, " ").trim();
+}
+
+/** Diz ao VoiceOver: o urgente corta o que ele está lendo; o resto espera a vez. */
+export function anunciarNoIPhone(texto: string, urgente = false): void {
+  if (Platform.OS !== "ios" || !texto) return;
+  if (urgente) AccessibilityInfo.announceForAccessibility(texto);
+  else AccessibilityInfo.announceForAccessibilityWithOptions(texto, {queue: true});
+}
+
+/**
+ * O par da região viva no iPhone: fala quando o texto MUDA. O que já está lá na primeira vez só fala com `aoNascer`.
+ * O mesmo texto redesenhado (o app que escreve o nó na própria linha) não fala de novo.
+ */
+export function useAnuncioNoIPhone(texto: string, {urgente = false, aoNascer = false}: {urgente?: boolean; aoNascer?: boolean} = {}): void {
+  const dito = React.useRef<string | null>(null);
+  React.useEffect(() => {
+    if (dito.current === texto) return;
+    const primeira = dito.current === null;
+    dito.current = texto;
+    if (!primeira || aoNascer) anunciarNoIPhone(texto, urgente);
+  }, [texto, urgente, aoNascer]);
+}
+
 // ── O APP JÁ ESTÁ NA TELA? (o lote 150, o par do `jaMexeu` da web) ──────────────────────────────────────────────────────
 // O que já está na tela quando o app abre não "aparece": o aviso que nasce com a primeira tela fica parado, e o que chega
 // depois (o erro do formulário, o aviso de salvo) abre a altura. Quem marca é o `AureaProvider`: um quadro depois de ele

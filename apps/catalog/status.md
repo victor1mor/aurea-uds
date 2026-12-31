@@ -42,7 +42,7 @@ export function Example() {
   return (
     <>
       <Status variant="online">Deployed</Status>
-      <Badge variant="success">v1.7.0</Badge>
+      <Badge tone="success">v1.7.0</Badge>
     </>
   );
 }

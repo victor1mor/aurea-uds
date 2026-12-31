@@ -110,7 +110,13 @@ export interface DatePickerProps {
   /** Como a data vira texto no gatilho. Padrão: o formato do aparelho — a data, ou a hora e os minutos no `mode="time"`. */
   format?: (d: Date) => string;
   placeholder?: string;
+  /** O desenho no fim do gatilho. Padrão: o calendário na data e nenhum na hora; `false` tira. */
   icon?: AureaIcon | false;
+  /**
+   * O nome para o leitor de tela quando o campo não tem rótulo à vista (GAR-23, item 69), como no `NumberField`. Não
+   * aparece na tela. Sem a prop, vale o rótulo do `Field` em volta.
+   */
+  label?: string;
   style?: StyleProp<ViewStyle>;
   testID?: string;
 }
@@ -134,8 +140,10 @@ export interface DatePickerProps {
  */
 export function DatePicker({
   value: doApp, onChange, mode = "date", minimumDate, maximumDate, disabled, size,
-  format, placeholder, icon = "calendar", style, testID,
+  format, placeholder, icon: iconeDado, label, style, testID,
 }: DatePickerProps) {
+  // Item 63: no `mode="time"` sem `icon`, nenhum desenho (como o campo de hora da web); era o de calendário.
+  const icon = iconeDado ?? (mode === "time" ? undefined : "calendar");
   // O calendário, o relógio e o seletor do aparelho não recebem `null`: daqui para baixo, o vazio é um só.
   const value = doApp ?? undefined;
   const t = useAureaTokens();
@@ -212,7 +220,7 @@ export function DatePicker({
   // parada de Tab, com o foco à vista, e o Enter e o Espaço abrem.
   if (Platform.OS === "web") {
     return (
-      <SeletorNoNavegador mode={mode} pele={pele} rotulo={campo?.label} texto={value ? texto : vazio} descricao={campo?.hint}
+      <SeletorNoNavegador mode={mode} pele={pele} rotulo={label ?? campo?.label} texto={value ? texto : vazio} descricao={campo?.hint}
         invalido={!!campo?.invalido} inativo={!!inativo} value={value} minimumDate={minimumDate} maximumDate={maximumDate}
         onChange={onChange} testID={testID}>
         {conteudo}
@@ -227,7 +235,7 @@ export function DatePicker({
         onPress={inativo ? undefined : abrir}
         disabled={inativo}
         accessibilityRole="button"
-        accessibilityLabel={campo?.label}
+        accessibilityLabel={label ?? campo?.label}
         accessibilityHint={campo?.hint}
         accessibilityValue={{text: value ? texto : undefined}}
         {...estadoAcessivel({disabled: !!inativo})}

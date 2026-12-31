@@ -3,7 +3,7 @@
 import {createElement as h, useState} from "react";
 import {Field, OTPField, Text} from "../../../../packages/native/dist/index.js";
 
-const largura = {width: "min(24rem, 100%)"};
+const largura = {width: "fit-content", maxWidth: "min(24rem, 100%)"};
 
 // O controlado: a linha de baixo mostra o que chegou.
 function Codigo() {
@@ -39,13 +39,14 @@ export default {
       title: "Length and name",
       description: "length sets the boxes; label names it when there is no Field around.",
       code: `<OTPField length={4} label="Card PIN" />`,
-      render: () => h(OTPField, {length: 4, label: "Card PIN"}),
+      // As casas não esticam (alignSelf do nativo): a `div` as deixa no meio da caixa.
+      render: () => h("div", null, h(OTPField, {length: 4, label: "Card PIN"})),
     },
     {
       title: "Masked",
       description: "mask hides each digit behind a dot.",
       code: `<OTPField length={4} label="Card PIN" mask defaultValue="2580" />`,
-      render: () => h(OTPField, {length: 4, label: "Card PIN", mask: true, defaultValue: "2580"}),
+      render: () => h("div", null, h(OTPField, {length: 4, label: "Card PIN", mask: true, defaultValue: "2580"})),
     },
     {
       title: "Error",
@@ -59,7 +60,7 @@ export default {
     {
       title: "Disabled",
       code: `<OTPField length={6} label="Code sent by SMS" disabled />`,
-      render: () => h(OTPField, {length: 6, label: "Code sent by SMS", disabled: true}),
+      render: () => h("div", null, h(OTPField, {length: 6, label: "Code sent by SMS", disabled: true})),
     },
   ],
 };

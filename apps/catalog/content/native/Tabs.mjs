@@ -5,7 +5,7 @@ import {Tabs, Text} from "../../../../packages/native/dist/index.js";
 import {cada} from "../_eixos.mjs";
 
 const largura = {width: "min(28rem, 100%)"};
-const larga = {display: "grid", gap: "var(--space-6)", width: "100%"};
+const larga = {display: "grid", gap: "var(--space-6)", width: "100%", justifyItems: "center"};
 
 const ABAS = [
   {id: "summary", label: "Summary", content: "Revenue rose 12% this month."},

@@ -28,10 +28,8 @@
   ],
   "a11y": {
     "role": "dialog",
-    "apg": "dialog (modal) + combobox",
+    "apg": "dialog (modal)",
     "keyboard": [
-      "ArrowDown",
-      "Enter",
       "Escape"
     ]
   },

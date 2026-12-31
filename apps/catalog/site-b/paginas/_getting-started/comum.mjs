@@ -38,15 +38,17 @@ export function ferramentas(site) {
   const p = (texto, chave, extra = {}) => h("p", {key: chave, className: "intro-p gs-p", ...extra}, ...site.pedacos(texto, `${chave}-`));
   // Os blocos de uma seção, com a pele do desenho. `arquivos`: o nome de cada bloco de código, na ordem; `pular`: os tipos
   // que a página desenha por conta própria (a tabela de uma seção que vira cartões, por exemplo).
-  const corpo = (blocos, {arquivos = [], chave = "b", pular = [], tabela = null} = {}) => {
+  const corpo = (blocos, {arquivos = [], chave = "b", pular = [], tabela = null, legenda} = {}) => {
     let k = 0;
     return blocos.filter(b => !pular.includes(b.tipo)).map((b, n) => {
       const id = `${chave}${n}`;
       if (b.tipo === "p") return p(b.texto, id);
-      if (b.tipo === "ul" || b.tipo === "ol") return h(b.tipo, {key: id, className: `gs-lista gs-${b.tipo}`},
+      // A bolinha numerada é desenhada pelo CSS (`counter`): a lista que começa em 4 acerta o contador junto.
+      if (b.tipo === "ul" || b.tipo === "ol") return h(b.tipo, {key: id, className: `gs-lista gs-${b.tipo}`,
+        ...(b.inicio ? {start: b.inicio, style: {counterReset: `gs-ol ${b.inicio - 1}`}} : {})},
         ...b.itens.map((it, j) => h("li", {key: j}, h("span", null, ...site.pedacos(it, `${id}-${j}-`)))));
       if (b.tipo === "codigo") return h(Fragment, {key: id}, codigo(b.codigo, arquivos[k++], b.lingua));
-      if (b.tipo === "tabela") return tabela ? tabela(b, id) : tabelaB(b, id);
+      if (b.tipo === "tabela") return tabela ? tabela(b, id) : tabelaB(b, id, legenda);
       return null;
     });
   };

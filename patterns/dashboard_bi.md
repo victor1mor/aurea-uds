@@ -16,11 +16,9 @@ data row.
 segment) lives in the shell's context header, not inside each
 chart.
 
-**AnalyticsWorkbench** — a row of `KPI` at the top (`.pattern-kpis`);
-charts with `.chart`/`.chart-line`/`.chart-area` + `.legend`.
-`SegmentedControl` for the time range (7d/30d/90d); a pair of
-native `Input type="date"` for a custom range (step 5 decision:
-platform before library).
+**AnalyticsWorkbench** — a row of `KPI` at the top, in a `Grid`; charts in
+`Chart` (line, area or bar) with `ChartLegend`. `SegmentedControl` for the
+time range (7d/30d/90d); a `DatePicker` with `range` for a custom one.
 
 **CollectionWorkbench** — the drilldown ends in a `DataGrid`: clicking a
 point/segment opens the list of rows behind the number, with the same

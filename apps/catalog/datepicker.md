@@ -4,6 +4,12 @@ DatePicker is a field that opens the calendar. One date closes it on the pick; w
 
 ## Usage
 
+This component needs one more package:
+
+```bash
+pnpm add "react-day-picker@^10.0.1"
+```
+
 ```tsx
 import {DatePicker} from "@aurea-uds/react/calendar";
 ```

@@ -3,74 +3,63 @@ import { type StyleProp, type ViewStyle } from "react-native";
 import { type AureaIcon } from "./icon.js";
 import { type AureaFieldSize } from "./inputs.js";
 export interface DatePickerProps {
-    /** `null` e `undefined` são o campo vazio (o `null` é o nome da web para "o app limpou"). */
+    /** The chosen date (controlled). With range, {from, to}. null is empty, and it is how you clear the field from outside (a Clear button sets null). undefined clears it too once your app has sent a value; on the web, if your app never sent one, the component keeps what was picked in it. With range and a value your app controls, keep every change you receive, including the one that only has the start: if you store null or undefined instead, the second end never arrives, and if you keep the previous range, the second day comes paired with the previous start. When it changes, only the parts of the text that differ move: up for a later date or time, down for an earlier one. */
     value?: Date | null;
+    /** Called on every pick. A single date closes the calendar; a range closes on the second pick. */
     onChange?: (d: Date) => void;
-    /** Padrão: a data de hoje, quando o diálogo abre sem valor. */
+    /** time asks for the time instead of the date: the hour and minute typed in parts (the TimeField), with no calendar, and the value a Date as in the native package. */
     mode?: "date" | "time";
+    /** Days before it are disabled, and the calendar does not go back past its month. */
     minimumDate?: Date;
+    /** Days after it are disabled, and the calendar does not go past its month. */
     maximumDate?: Date;
+    /** The trigger does not open. */
     disabled?: boolean;
+    /** The field height, the same scale as Select and Input. */
     size?: AureaFieldSize;
-    /** Como a data vira texto no gatilho. Padrão: o formato do aparelho — a data, ou a hora e os minutos no `mode="time"`. */
+    /** How a date is written on the trigger. The default is day, short month and year in the language of locale — English without it, the same on the server and in the browser. */
     format?: (d: Date) => string;
+    /** The text of the empty trigger. With range, strings.dateRangePlaceholder. */
     placeholder?: string;
+    /** The icon at the end of the trigger; false removes it. */
     icon?: AureaIcon | false;
+    label?: string;
     style?: StyleProp<ViewStyle>;
     testID?: string;
 }
-/**
- * O campo de data — **a nossa pele, o calendário DELES**.
- *
- * ⚠ **E isso é a decisão, não uma concessão.** A Aurea desenha o gatilho (mesma altura, mesma
- * borda e o mesmo raio do `Input`), e o que abre é o **diálogo do sistema**. Data é um controle
- * que o Android e o iOS fazem melhor e que a pessoa já sabe usar — reimplementá-lo daria um
- * calendário com a nossa cor e o comportamento errado em nove casos de borda (fuso, calendário
- * não gregoriano, entrada por teclado, TalkBack).
- *
- * ⚠ **As duas plataformas têm APIs DIFERENTES**, e isso não é detalhe de implementação — é o que
- * o componente existe para esconder:
- *
- *     Android  ->  `DateTimePickerAndroid.open({...})`  IMPERATIVO, o diálogo é do sistema
- *     iOS      ->  `<RNDateTimePicker>`                 DECLARATIVO, vira um nó na árvore
- *
- * Um app que não soubesse disso escreveria o caminho do Android e veria nada acontecer no iPhone.
- */
-export declare function DatePicker({ value: doApp, onChange, mode, minimumDate, maximumDate, disabled, size, format, placeholder, icon, style, testID, }: DatePickerProps): React.JSX.Element;
+/** A field that opens a calendar to pick a date, or a range of dates. */
+export declare function DatePicker({ value: doApp, onChange, mode, minimumDate, maximumDate, disabled, size, format, placeholder, icon: iconeDado, label, style, testID, }: DatePickerProps): React.JSX.Element;
 export type AureaPhoto = {
     uri: string;
     width?: number;
     height?: number;
-    /**
-     * Quando a foto foi TIRADA, lida do EXIF (R-23). Só vem com a prop `exif`, e fica vazia quando
-     * a foto não traz a data — a que passou por um aplicativo de mensagens, por exemplo, perde o EXIF no caminho.
-     */
     takenAt?: Date;
 };
 export interface PhotoInputProps {
+    /** The photos chosen. */
     value?: AureaPhoto[];
+    /** Called with the new list. */
     onChange?: (fotos: AureaPhoto[]) => void;
-    /** Quantas fotos cabem. Padrão: 1 — o plano do consumidor pede um anexo por lançamento. */
+    /** How many photos; the add button goes away at the limit. */
     max?: number;
-    /**
-     * De onde vem a foto. Padrão `camera`, que é o que o plano do consumidor pede.
-     * `library` abre a galeria; quem quiser os dois desenha dois gatilhos.
-     */
+    /** camera takes a photo; library picks from the gallery, several at once. */
     source?: "camera" | "library";
+    /** Turns it off. */
     disabled?: boolean;
-    /** Levar às configurações do app quando a pessoa negou e o sistema não pergunta mais. */
+    /** Offers to open the settings when the permission was denied. */
     offerSettings?: boolean;
-    /** Avisado quando a permissão foi negada — o app pode querer contar uma história própria. */
+    /** Called when the person denies the camera or the gallery. */
     onPermissionDenied?: () => void;
-    /**
-     * Lê do EXIF a data em que a foto foi tirada e a entrega em `takenAt` (R-23). Desligado por
-     * padrão: ler o EXIF custa (no iPhone, a foto que está no iCloud desce inteira) e o app só
-     * paga quando precisa. Da galeria, é o que põe na ordem certa a foto que sobe dias depois.
-     */
+    /** Reads the date the photo was taken (takenAt). */
     exif?: boolean;
+    /** The drawing of the add button. */
     addIcon?: AureaIcon | false;
+    /** The drawing of the remove button. */
     removeIcon?: AureaIcon;
+    /** Extra style. */
     style?: StyleProp<ViewStyle>;
+    /** The id for tests. */
     testID?: string;
 }
+/** Takes or picks photos on the phone, shows them as square thumbnails that open large, with a remove button outside each one. Native only. */
 export declare function PhotoInput({ value, onChange, max, source, disabled, offerSettings, onPermissionDenied, exif, addIcon, removeIcon, style, testID, }: PhotoInputProps): React.JSX.Element;

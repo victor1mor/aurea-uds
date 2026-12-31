@@ -27,7 +27,7 @@ export function AgentConsole({run, turns, spans, spend}) {
         <Text type="body-xs" tone="muted">Agent runs</Text> <Code>{run.id}</Code>
         <Heading level={3}>{run.title}</Heading>
         <AgentStatus state={state} />
-        <Button variant="danger-ghost" leadingIcon="x" disabled={state !== "paused"} onClick={deny}>Cancel run</Button>
+        <Button variant="danger-ghost" leadingIcon="x" disabled={state !== "paused"} onPress={deny}>Cancel run</Button>
       </header>
       <Separator />
 

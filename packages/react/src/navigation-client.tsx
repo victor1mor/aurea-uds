@@ -1169,7 +1169,9 @@ export interface NavListItem{id:string;label:ReactNode;description?:ReactNode;va
   /** O link do roteador do app (M-01). Linha com `render` é linha com destino: leva a seta, como a com `href`. */
   render?:ReactElement;
   /** A foto da linha (AN-04) — o mesmo formato do `ChatMessage.avatar`. Toma o lugar do `icon`. */
-  avatar?:{src?:string;fallback?:ReactNode};
+  avatar?:{src?:string;
+    /** O endereço com o nome do nativo (item 74): o mesmo que `src`, e vence quando os dois vêm. */
+    source?:string;fallback?:ReactNode};
   /** Os sinais ao lado do `value` (AN-04): fixada, silenciada. Pequenos e apagados, cada um com nome. */
   indicators?:NavListIndicator[];
   /** A cor de categoria do círculo do ícone, no `size="lg"` (as cores do `Badge`). */
@@ -1195,7 +1197,7 @@ return <ul className={cx("nav-list",grande&&"nav-list-lg",className)} {...props}
 {items.map(it=>{
 const icone=it.icon&&(grande?<span className="nav-list-tile" data-tone={it.tone}><Icon name={it.icon}/></span>:<Icon name={it.icon}/>);
 const miolo=<>
-{it.avatar?<Avatar src={it.avatar.src} fallback={it.avatar.fallback}/>:icone}
+{it.avatar?<Avatar src={it.avatar.source??it.avatar.src} fallback={it.avatar.fallback}/>:icone}
 <span className="nav-list-text">
 <span className="nav-list-label">{it.label}</span>
 {it.description!=null&&<span className="nav-list-description">{it.description}</span>}

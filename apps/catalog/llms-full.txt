@@ -9,7 +9,7 @@ On the web, the interactive behavior comes from [Base UI](https://base-ui.com): 
 
 ## Why Aurea?
 
-**Readable first.** Contrast is measured by tests in both themes, focus is always visible, and touch targets are at least 44px on touch screens. Text uses Inter, titles use Sora, and code uses IBM Plex Mono.
+**Readable first.** Contrast is measured by tests in both themes, focus is always visible, and buttons are at least 44px tall on touch screens. Text uses Inter, titles use Sora, and code uses IBM Plex Mono.
 
 **One look, two platforms.** The web and the native packages share the same tokens. A button on a phone and a button in a browser have the same color, shape and spacing.
 
@@ -26,7 +26,7 @@ On the web, the interactive behavior comes from [Base UI](https://base-ui.com): 
 - Floating, independent surfaces. Cards, dialogs and panels have a 22px radius; the bottom sheet has 32px.
 - Buttons with text, fields, filters and tabs are capsules.
 - The primary color is a yellow that stays the same in light and dark.
-- No borders around components: pieces are set apart by fill. The one exception is the outline card.
+- No borders around components: pieces are set apart by fill. The few lines that stay are listed in [Design Principles](./docs-design-principles.html).
 - Icons from Phosphor, with the filled form on the selected item.
 
 ## The packages
@@ -224,7 +224,7 @@ Aurea is a design system for React on the web and React Native. It follows the p
 
 ### 1. Accessible by measure, not by promise
 
-Every component is checked for contrast, focus and keyboard use, and that choice shapes the rest of the system. Focus is always visible. Touch targets are at least 44px. Contrast is measured in the browser, not estimated.
+Every component is checked for contrast, focus and keyboard use, and that choice shapes the rest of the system. Focus is always visible. On a touch screen, buttons and navigation rows are at least 44px. Contrast is measured in the browser, not estimated.
 
 Where the identity and legibility pull in different directions, the trade-off is written down, with its numbers. See [Accessibility](./docs-accessibility.html).
 
@@ -263,12 +263,29 @@ What a line used to separate is separated by a fill instead. The fills are the t
 
 Fields are the one exception in the light theme: a field is white, with a soft shadow (`--shadow-sm`), on the page and inside white surfaces too (the Aurea Ember brand keeps the translucent fill inside them). In the dark theme a field keeps the translucent fill, with no shadow.
 
-Two lines remain, by decision:
+A few lines stay, by decision. This is the whole list.
 
-- the outline card, `Card variant="outline"`, with a light line;
-- the full-width line under the area tabs of a site header (`Header` with `tabs` and `divider`).
+Always drawn, as a light line:
 
-The focus ring is not a border. It stays.
+- around the outline card, `Card variant="outline"`;
+- under the area tabs of a site header, across the whole width (`Header` with `tabs` and `divider`);
+- under a row of `Tabs variant="secondary"`;
+- between the sections of a `ListBox`;
+- in `Prose`: the `hr`, the table rows and the bar of a quote;
+- under the header of the `NotificationCenter`;
+- above the legal line of a footer (`Section variant="footer"`);
+- above the actions in the mobile menu of the `Header`.
+
+Drawn only when you ask for it:
+
+- between the rows of a `Table` or a `DataGrid` with `dividers` (not in the Aurea Ember brand).
+
+Drawn to say something, or to be seen:
+
+- the red border of an invalid field;
+- with more contrast, an outline on the fields (`prefers-contrast: more`, or `data-contrast="high"`), and on cards and buttons (`data-contrast="high"` only).
+
+Some styles you pick draw a ring, such as `selectedStyle="ring"` on a `SegmentedControl`, and an `AvatarGroup` rings the picture under the pointer. The focus ring is not a border. It stays.
 
 ### 5. The yellow does not change
 
@@ -311,7 +328,7 @@ Presentation is CSS first. When a prop changes semantics, keyboard or ARIA (for 
 
 ### 8. One API across web and native
 
-Props that exist on both targets have the same name and the same values. `tone`, `appearance` and `size` mean the same thing in `@aurea-uds/react` and `@aurea-uds/native`.
+Props that exist on both targets have the same name. React Native may accept fewer values than the web; the page of each component lists them. `tone`, `appearance` and `size` mean the same thing in `@aurea-uds/react` and `@aurea-uds/native`.
 
 ```tsx
 // Web
@@ -493,7 +510,7 @@ Load the fonts **before** the core. Plain HTML does not understand package names
 </html>
 ```
 
-`aurea.min.css` is the minified stylesheet, the same file `@aurea-uds/core/css` serves. The readable copy, with comments, ships next to it as `dist/aurea.css`.
+`aurea.min.css` is the minified stylesheet, the same file `@aurea-uds/core/css` serves. The readable copy ships next to it as `dist/aurea.css`.
 
 With a bundler, use the entry points instead: `import "@aurea-uds/fonts/css"` and `import "@aurea-uds/core/css"`.
 
@@ -573,24 +590,25 @@ From `1.0` on, Aurea follows [Semantic Versioning](https://semver.org) without t
 - Thirteen brands: the default Aurea Gold, Aurea Ember and eleven more palettes. A brand changes color only; the yellow of the default brand stays fixed.
 - Server Components support, proven on every check by two apps that are built from the packages: one in Next.js, one in Vite.
 - On every change, the accessibility sweep of every page in both themes, the size checks and the right-to-left checks run in three browser engines: Chromium, Firefox and WebKit.
+- Every browser test runs in continuous integration: on every change in Chromium, and every week in all three engines.
+- Accessibility measured against WCAG 2.2, which Aurea aims to meet at level AA. The sweep checks the WCAG 2.0, 2.1 and 2.2 rules, and every component is checked with forced colors and with reduced motion. Five of the six criteria that 2.2 adds have no automated rule; the known gaps are on the [Accessibility](./docs-accessibility.html) page.
+- Short motion that explains a change, on touch and on state changes, still when the system asks for reduced motion.
+- A written rule for what counts as public API and how a name marked for removal keeps working, on the [Versioning](./docs-versioning.html) page.
+- Every package published with build provenance, and a minified stylesheet.
+- The native package tested on Android devices and in an iOS simulator. It has not been run on a physical iPhone.
 - Pixel snapshots of the site.
 - A check that installs the published packages in a clean folder and builds them on both sides of the server and client boundary.
 - A props table on the component pages, checked against the TypeScript types.
 
 ## Before 1.0
 
-1. **Finish the open requests.** The requests from apps that use Aurea today are worked through first.
-2. **The same components on the web and in React Native.** What one side has and the other lacks is closed, in both directions, with the same names.
-3. **Review every component, variant by variant.** Anatomy, sizes, states and keyboard behavior are checked one component at a time, and corrected where they fall short.
-4. **Accessibility measured against WCAG 2.2.** Aurea aims at WCAG 2.2 AA. The automated sweep checks the WCAG 2.0, 2.1 and 2.2 rules; five of the six criteria that 2.2 adds have no automated rule, and the sweep does not check them. Every component is also checked with forced colors and with reduced motion. The known gaps are on the [Accessibility](./docs-accessibility.html) page.
-5. **Motion that explains a change.** Components respond to touch and to state changes with short motion, and keep still when the system asks for reduced motion.
-6. **A written stability rule.** What counts as public API, and how long a name marked for removal keeps working.
-7. **Every browser test in continuous integration.** Today it runs the accessibility sweep, the size, right-to-left and snapshot checks; the other browser tests run before each release, and move into it.
-8. **Lighter packages with proven origin.** Build provenance on every package, a smaller stylesheet, and styles and icons that can be loaded in parts.
-9. **Run the native package on iOS devices.** It has been tested on Android devices; iPhone runs come before `1.0`.
-10. **A release candidate used by real apps** for some weeks before `1.0`.
-11. **An independent audit.** Everything is reviewed by someone who did not write the code, and what the audit finds is fixed before the release.
-12. **A final visual review** of every page, in both themes.
+1. **The same names on web and React Native.** Where a component exists on both sides, it and the props they share have the same names.
+2. **Review every component, variant by variant.** Anatomy, sizes, states and keyboard behavior are checked one component at a time, and corrected where they fall short.
+3. **A release candidate used by real apps** for some weeks before `1.0`.
+4. **An independent audit.** Everything is reviewed by someone who did not write the code, and what the audit finds is fixed before the release.
+5. **A final visual review** of every page, in both themes.
+
+Left for after `1.0`: loading styles and icons in parts, components that exist on only one of the two platforms, and new requests.
 
 ## Decided not to build
 
@@ -599,7 +617,7 @@ From `1.0` on, Aurea follows [Semantic Versioning](https://semver.org) without t
 
 ## Ask for something
 
-Missing a component or a feature? [Open an issue](https://github.com/victor1mor/aurea-uds/issues). Every issue is read; what makes sense joins the queue, with no promised date.
+Missing a component or a feature? [Open an issue](https://github.com/victor1mor/aurea-uds/issues). Every issue is read; what makes sense joins the queue after `1.0`, with no promised date.
 </page>
 
 <page url="https://aureauds.dev/docs-versioning.html">
@@ -788,7 +806,17 @@ These names are older than the current ones but are not deprecated for removal. 
 - `MenuItemDef`, the old type of a menu item, now `MenuEntry`;
 - the `BottomNav` variants `flat`, `surface`, `pill` and `dock`, now `variant` with `indicator`;
 - `onClick` on the web, which works the same as `onPress`;
-- `onChange` on the web `Switch`, which still receives the input event; `onCheckedChange` receives true or false, on the web and in React Native.
+- `onChange` on the web `Switch`, which still receives the input event; `onCheckedChange` receives true or false, on the web and in React Native;
+- `variant` on the web `Badge` and `Chip`, which works the same as `tone`, the React Native name; with both, `tone` wins;
+- `min` on `Grid`, the old name of `minColumnWidth`;
+- `fill="brand"` on `Card`, the same card as `variant="brand"`. The new name asks for an `action` and is not clickable as a whole, so a yellow card that is a link or only decoration keeps `fill`;
+- `onFilesChange` on `FileInput`, which works the same as `onChange`;
+- `level` on the web `Heading` and `size` on the web `Paragraph`, which work the same as `type`, the React Native name (`type="h2"`, `type="body-sm"`); with both, `type` wins;
+- `weight` as a word on the web `Text`, which works the same as the number (`bold` is `700`), the React Native form;
+- `src` on `Avatar`, on `Image` and on the `NavList` avatar, and `srcDark` on `Image`, the same as `source` and `sourceDark`, the React Native names; with both, `source` wins;
+- `timeout` in the web `useToast`, the same as `duration`, the React Native name;
+- `name` on the React Native `IconButton`, the same as `icon`, the web name;
+- `fullWidth` on the React Native `NumberField`, which changes nothing: the field already fills the line.
 
 ## After 1.0
 
@@ -888,7 +916,7 @@ There are four status colors: success, warning, danger and info. Each one has th
 - Text on the warning fill is the ink. Text on the other three fills is white.
 - Aurea Orange moves the warning to honey (`#F5A524`), so a warning never looks like the brand.
 - Text, icons and progress bars on the page use the `-400` role. Each theme sets it so it reads on its own surfaces.
-- **Never paint text with a full fill color.** In the dark theme, the fills used as text fall below 4.5:1.
+- **Never paint text with a full fill color.** As text, several of them fall below 4.5:1: success, info and danger in the dark theme, warning in the light one.
 
 ## Foreground
 
@@ -912,7 +940,7 @@ Surfaces float over the page: cards, dialogs, menus, panels.
 |---|---|
 | `--card` | Cards, dialogs and panels |
 | `--card-foreground` | Text on a card |
-| `--popover` | Menus, popovers and tooltips |
+| `--popover` | Menus and popovers. A [Tooltip](./tooltip.html) is inverted: it is filled with `--foreground`, and its text is `--background` |
 | `--popover-foreground` | Text on a popover |
 | `--surface-1` | The first level of surface. Same as `--card` |
 | `--surface-2` | The second level |
@@ -930,7 +958,7 @@ The dark sidebar (`Sidebar contrast`) carries the dark theme inside and paints `
 
 Fields (input, textarea, select, number field) have no border. In the light theme they are white with a soft shadow; in the dark theme they are filled with `--fill-2`. When the system asks for more contrast (`prefers-contrast: more`), they get a 3:1 outline, `--input-strong`.
 
-An invalid field turns its fill to `--danger-bg`, and its focus ring to `--danger-400`. No red line is drawn.
+An invalid field keeps its fill and gets a red border, `--danger-400`, the color of the error message. Its focus ring and its label turn the same red. A checked checkbox with an error is filled with `--destructive`.
 
 The `secondary` look of a field uses `--secondary` instead.
 
@@ -938,7 +966,7 @@ The `secondary` look of a field uses `--secondary` instead.
 
 `--border` is the color of the [Separator](./separator.html), a 1px drawn line between groups. It is a fill, not a border around a piece.
 
-The outline card is the only component with a border. Its line is the text color at 10%.
+Components draw no borders. The few lines that stay are listed in [Design Principles](./docs-design-principles.html).
 
 ## Category colors
 
@@ -1061,20 +1089,20 @@ Components never hold a color or a size of their own. They read the tokens. Chan
 
 ## How it works
 
-Three attributes switch the tokens. Each one is independent of the others.
+Three attributes switch the look. Each one is independent of the others.
 
 | Attribute | Values | What it changes |
 |---|---|---|
-| `data-theme` | `light`, `dark` | Every color role |
+| `data-theme` | `light`, `dark` | Every color role and the shadows |
 | `data-density` | `compact`, `comfortable`, `spacious` | Control heights, table rows, card padding |
 | `data-brand` | `ember`, `sun`, `honey`, `orange`, `magenta`, `violet`, `indigo`, `cobalt`, `cyan`, `turquoise`, `emerald`, `lime` | The color palette, in both themes |
 
-Everything else (type, space, radius, motion, shadows) is set once on `:root` and is the same in every theme, density and brand.
+Two more attributes are reading modes: `data-text="lg"` makes the letters and the medium control larger, and `data-contrast="high"` brings quiet text closer to the text color and outlines fields, cards and buttons. Everything else (space, radius, motion) is set once on `:root` and is the same in every theme, density and brand.
 
 Each group of tokens is emitted under its own selector:
 
 ```css
-:root { /* type, space, radius, motion: the same everywhere */ }
+:root { /* space, radius, motion: the same everywhere */ }
 [data-theme="dark"] { /* the dark color roles */ }
 [data-theme="light"] { /* the light color roles */ }
 [data-density="compact"] { /* the compact sizes */ }
@@ -1153,7 +1181,7 @@ Aurea ships thirteen palettes. The default needs no attribute; the other twelve 
 | Brand | `data-brand` | Primary | Text on the primary |
 |---|---|---|---|
 | Aurea Gold | none (the default) | `#F0B100` | dark |
-| Aurea Ember | `ember` | orange | white |
+| Aurea Ember | `ember` | orange | white in light, dark in dark |
 | Aurea Sun | `sun` | `#FACC15` | dark |
 | Aurea Honey | `honey` | `#F5A524` | dark |
 | Aurea Orange | `orange` | `#FF7A1A` | dark |
@@ -1258,7 +1286,7 @@ export function App() {
 
 ## Variables reference
 
-Every token, with its value in each theme, brand and density, is on the [Tokens](./tokens.html) page.
+Every token, with its value in the dark and light themes and in each density, is on the [Tokens](./tokens.html) page.
 </page>
 
 <page url="https://aureauds.dev/docs-dark-mode.html">
@@ -1411,9 +1439,9 @@ export function ThemeButtons() {
   const {setTheme} = useTheme();
   return (
     <>
-      <Button onClick={() => setTheme("light")}>Light</Button>
-      <Button onClick={() => setTheme("dark")}>Dark</Button>
-      <Button onClick={() => setTheme("system")}>System</Button>
+      <Button onPress={() => setTheme("light")}>Light</Button>
+      <Button onPress={() => setTheme("dark")}>Dark</Button>
+      <Button onPress={() => setTheme("system")}>System</Button>
     </>
   );
 }
@@ -1484,7 +1512,7 @@ Like on the web, the native provider saves nothing. Store the choice yourself an
 
 Style Aurea with props first, then with a class name, plain CSS and the tokens.
 
-Aurea ships one stylesheet, `@aurea-uds/core/css` (the minified `dist/aurea.min.css`; a readable copy with comments, `dist/aurea.css`, ships next to it). Every component draws itself with class names from it. You change the look in four ways, from the most to the least preferred: props, a class name, your own CSS, and the tokens.
+Aurea ships one stylesheet, `@aurea-uds/core/css` (the minified `dist/aurea.min.css`; a readable copy, `dist/aurea.css`, ships next to it). Every component draws itself with class names from it. You change the look in four ways, from the most to the least preferred: props, a class name, your own CSS, and the tokens.
 
 ## Start with props
 
@@ -1561,7 +1589,7 @@ In Aurea every color, radius, font size and space comes from a token. The tokens
 
 One rule of the system applies to your CSS as well:
 
-- **No lines.** Components draw no visible border; the `outline` card and the `Header` divider are the only lines — and the 3:1 outline of fields, which appears only when the system asks for more contrast (`prefers-contrast: more`). A piece that needs to stand out from the page gets a translucent fill (`--fill-1`, `--fill-2`, `--fill-3`) instead of an outline; in the light theme, a field is white with a soft shadow instead, everywhere (`--field-fill`, `--field-lift`). The focus ring stays.
+- **No lines.** Components draw no visible border. The few lines that stay are listed in [Design Principles](./docs-design-principles.html). A piece that needs to stand out from the page gets a translucent fill (`--fill-1`, `--fill-2`, `--fill-3`) instead of an outline; in the light theme, a field is white with a soft shadow instead, everywhere (`--field-fill`, `--field-lift`). The focus ring stays.
 
 All tokens, with their values in each theme, are on the [Tokens](./tokens.html) page. To change the tokens themselves, see [Theming](./docs-theming.html).
 
@@ -1678,11 +1706,11 @@ The React package does not need this script.
 
 The motion Aurea ships, the tokens behind it, and how it stops when the user asks for less movement.
 
-Aurea moves little, and only to explain a change: a window that opens, a button that is pressed, something that is still loading. All of it is plain CSS in the core stylesheet. There is no animation library to install.
+Aurea moves little, and only to explain a change: a window that opens, a button that is pressed, something that is still loading. Most of it is plain CSS in the core stylesheet; the pieces that measure or follow something, like a number that rolls or a slider that stretches, run a little JavaScript inside `@aurea-uds/react`. There is no animation library to install.
 
 ## Built-in motion
 
-These components move on their own:
+These are the main ones; many other pieces move the same way when something changes:
 
 | What | How it moves |
 |---|---|
@@ -2007,7 +2035,7 @@ import {Input, Select} from "@aurea-uds/react/inputs";
 
 The categories are `actions`, `inputs`, `navigation`, `overlays`, `disclosure`, `feedback`, `data-display`, `identity`, `media`, `code`, `communication`, `layout`, `system` and `agents`. The package is tree-shaken either way. The categories help you read and adopt Aurea one area at a time.
 
-Six heavier modules live only on their own entry point, so you install their engine only if you use them: `code-editor`, `data-grid`, `qrcode`, `calendar`, `chart` and `graph`.
+Heavier modules live only on their own entry point, so you install their engine only if you use them: `code-editor`, `code-highlight`, `data-grid`, `qrcode`, `calendar`, `chart`, `graph` and `graph-worker`.
 
 ## Next steps
 
@@ -2066,9 +2094,9 @@ export function DensityButtons() {
   const {setDensity} = useAureaTheme();
   return (
     <>
-      <Button onClick={() => setDensity("compact")}>Compact</Button>
-      <Button onClick={() => setDensity("comfortable")}>Comfortable</Button>
-      <Button onClick={() => setDensity("spacious")}>Spacious</Button>
+      <Button onPress={() => setDensity("compact")}>Compact</Button>
+      <Button onPress={() => setDensity("comfortable")}>Comfortable</Button>
+      <Button onPress={() => setDensity("spacious")}>Spacious</Button>
     </>
   );
 }
@@ -2117,7 +2145,7 @@ To size something of your own with the density, read the same tokens:
 
 ## Touch screens
 
-On a touch screen, buttons, tabs, segmented controls, pagination and navigation list rows are at least 44px tall, whatever the density. The compact density never makes a target smaller than a finger.
+On a touch screen, buttons, pagination and navigation list rows are at least 44px tall, whatever the density, and tabs and segmented controls get a 44px track. The compact density does not change that. Form fields, checkboxes, radios and switches do not grow: see [what stays smaller than 44](./docs-accessibility.html#touch-targets).
 
 This minimum is the token `--target-min` (`2.75rem`).
 
@@ -2441,7 +2469,7 @@ Aurea measures its accessibility instead of promising it. This page lists what t
 | Type | Inter for text, Sora for titles, IBM Plex Mono for code and values | the fonts package |
 | Contrast | measured in the browser, in both themes | axe on every page, a contrast matrix for buttons |
 | Focus | one visible ring, 2px, on every focusable piece | a sweep that tabs through every preview |
-| Touch | 44px targets on touch screens and on native | geometry tests, native unit tests |
+| Touch | 44px targets for buttons and navigation rows; fields, boxes and switches are smaller | geometry tests, native unit tests |
 | Keyboard | behavior from Base UI, focus order follows the document | engine and focus-order tests |
 | Screen readers | names, states and descriptions wired by the components | axe, native state tests |
 | Motion | animations stop when the system asks for less motion | a global CSS rule, a native hook |
@@ -2472,17 +2500,17 @@ Contrast is checked on the color the browser actually paints, after every token 
 
 Aurea has a few documented gaps against WCAG and one documented loss for readers with low vision. All are deliberate project decisions, made with the numbers in front of them.
 
-**1. Field boundaries.** Aurea draws no lines (see [Design Principles](./docs-design-principles.html)). Fields and controls are separated from the page by a fill instead of a border. In the light theme, a field on the page is white with a soft shadow: its fill measures 1.09:1 against the page, and the shadow draws the edge. Inside a white surface, and in the dark theme, fields keep a translucent fill. That boundary measures 1.34:1 for fields and 1.92:1 for controls in the dark theme, and 1.21:1 and 1.49:1 in the light theme. WCAG 1.4.11 asks for 3:1, so fields do not meet it.
+**1. Field boundaries.** Aurea draws no lines (see [Design Principles](./docs-design-principles.html)). Fields and controls are told apart from what is behind them by a fill, not by a border. In the light theme a field is white with a soft shadow: its fill measures 1.09:1 against the page and 1.00:1 inside a white card, where only the shadow draws the edge. Aurea Ember keeps a translucent fill there, at 1.22:1. In the dark theme a field has a translucent fill: 1.24:1 on the page and 1.33:1 inside a card. A checkbox, a radio or a switch that is off measures 1.57:1 in the light theme, and 1.73:1 to 1.85:1 in the dark one. WCAG 1.4.11 asks for 3:1, so they do not meet it.
 
 **2. Letters that look alike.** The text font is Inter, set without its disambiguation alternates (`ss02`). The capital `I` and the lowercase `l` are the same straight stroke, and the zero differs from the letter `O` only by its width. Titles, in Sora, behave the same way. WCAG does not ask for a particular typeface, but readers with low vision lose a help the previous typeface gave them. What still protects them is the rest of this page: contrast measured in both themes, a visible focus, 44px targets, and pages that do not scroll sideways with text at 200%.
 
 **3. White and yellow marks on the yellow.** In Aurea Gold, the marks inside a chosen control (the switch thumb, the checkbox mark, the radio dot) are white on the yellow: 1.91:1. Fields show their focus in the yellow, 1.75:1 on the page in the light theme; with the system's "increase contrast" on, it turns graphite. And `currentStyle="brand-white"` on the bottom bar draws white on the yellow, 1.91:1 — it is a style you choose, never the default.
 
-**4. The Aurea Ember primary button in the light theme.** Its label is white on the brand's orange (`#f76500`): 3.08:1, below the 4.5:1 that WCAG asks of text. Aurea Ember keeps the colors of the system it was made for, where the button is drawn this way; the brand's own dark text would measure 5.35:1 and black 6.82:1, and neither is used. The other brands are not affected.
+**4. Aurea Ember in the light theme.** The label of its primary button is white on the brand's orange (`#f76500`): 3.08:1, below the 4.5:1 that WCAG asks of text. Aurea Ember keeps the colors of the system it was made for, where the button is drawn this way; the brand's own dark text would measure 5.35:1 and black 6.82:1, and neither is used. Its links are the same orange: 3.08:1 on a card and 2.94:1 on the page. Its filled danger color, with white text, measures 4.03:1. The other brands are not affected.
 
-Accent text in the light theme passes: since v0.45.0 the yellow is never text there. Accent text and links are the text color.
+Accent text in the light theme passes: since v0.45.0 the yellow is never text there. Accent text and links are the text color, except for the links of Aurea Ember (4 above).
 
-If your product must meet WCAG AA in full, account for the field boundaries — and, with Aurea Ember, for its primary button.
+If your product must meet WCAG AA in full, account for the field boundaries — and, with Aurea Ember, for its primary button, its links and its danger fill.
 
 ## Focus
 
@@ -2500,8 +2528,9 @@ A sweep tabs through every component preview on this site and fails if a focused
 
 The minimum target is `--target-min`: 2.75rem, which is 44px at a 16px root.
 
-- **Web.** On a touch screen (`pointer: coarse`), buttons, tabs, segmented controls, pagination, media controls and navigation rows grow to at least 44px. Small close and remove buttons keep their drawing and get an invisible 44px hit area around it.
+- **Web.** On a touch screen (`pointer: coarse`), buttons, pagination, the number field, media controls and navigation rows grow to at least 44px; tabs and segmented controls get a 44px track, with 36px options inside it. Small close and remove buttons keep their drawing and get an invisible 44px hit area around it.
 - **Native.** `Button` and `IconButton` always keep a 44-point target, even when the drawing is smaller. The target is real layout, not an extended hit zone, so the screen reader sees it too. Native buttons, fields and selects are 48 tall by default (`--touch-control-h-md`, comfortable density).
+- **Smaller than 44.** Checkboxes, radios and switches follow their own drawing: on the web the row is about 22 to 24px with one line of text, on native a checkbox or radio on its own has a 36-point target and a switch is 24 points tall. On the web, form fields, list box and menu items and calendar days are 36px by default, and color swatches, carousel dots, slider thumbs and text links keep their own size.
 
 ## Keyboard
 
@@ -3753,6 +3782,7 @@ export function Example() {
 | Prop | Type | Default | Description |
 |---|---|---|---|
 | `src` | `string` | — | The picture. A broken URL falls back instead of showing the browser's broken-image glyph — measured, it did not before. |
+| `source` | `string` | — | The picture with the React Native name: the same as src, and it wins when both are given. |
 | `alt` | `string` | "" | Empty by default, because an avatar usually sits beside the name it stands for and repeating it is noise. Fill it when the avatar is the only identification. |
 | `fallback` | `ReactNode` | — | What shows with no src, or when src fails: initials, an icon, anything. Without it the circle is empty, which is a legitimate placeholder. |
 | `size` | `sm \| md \| lg` | md | Token scale, not pixels. It shares --control-h-* with the controls, so an avatar next to a button of the same size lines up by construction, and density reaches it. |
@@ -3848,9 +3878,9 @@ import {Badge} from "@aurea-uds/react";
 export function Example() {
   return (
     <>
-      <Badge variant="success">Ready</Badge>
-      <Badge variant="success" emphasis="outline">Ready</Badge>
-      <Badge variant="success" emphasis="solid">Ready</Badge>
+      <Badge tone="success">Ready</Badge>
+      <Badge tone="success" emphasis="outline">Ready</Badge>
+      <Badge tone="success" emphasis="solid">Ready</Badge>
     </>
   );
 }
@@ -3897,7 +3927,7 @@ import {Badge, Icon} from "@aurea-uds/react";
 export function Example() {
   return (
     <>
-      <Badge size="sm" dot variant="success">Online</Badge>
+      <Badge size="sm" dot tone="success">Online</Badge>
       <Badge size="md" image="/ana.jpg" imageAlt="">Ana</Badge>
       <Badge size="lg" trailing={<Icon name="arrow-right" />}>Next</Badge>
     </>
@@ -3915,9 +3945,9 @@ import {Badge} from "@aurea-uds/react";
 export function Example() {
   return (
     <>
-      <Badge count={5} emphasis="solid" variant="danger" />
-      <Badge count={100} emphasis="solid" variant="danger" />
-      <Badge count={1000} max={999} emphasis="solid" variant="danger" />
+      <Badge count={5} emphasis="solid" tone="danger" />
+      <Badge count={100} emphasis="solid" tone="danger" />
+      <Badge count={1000} max={999} emphasis="solid" tone="danger" />
     </>
   );
 }
@@ -3932,7 +3962,7 @@ import {Badge, IconButton} from "@aurea-uds/react";
 
 export function Example() {
   return (
-    <Badge anchor="top-end" anchorShape="circle" count={8} emphasis="solid" variant="danger">
+    <Badge anchor="top-end" anchorShape="circle" count={8} emphasis="solid" tone="danger">
       <IconButton icon="bell" label="Notifications, 8 unread" />
     </Badge>
   );
@@ -3948,7 +3978,7 @@ import {Avatar, Badge} from "@aurea-uds/react";
 
 export function Example() {
   return (
-    <Badge anchor="bottom-end" anchorShape="circle" dot variant="success">
+    <Badge anchor="bottom-end" anchorShape="circle" dot tone="success">
       <Avatar alt="Ana Prado" fallback="AP" />
     </Badge>
   );
@@ -4308,7 +4338,7 @@ export function Example() {
   const items: SidebarItem[] = [
     {id: "tasks", label: "Tasks", icon: "list-checks", href: "/"},
     {id: "reports", label: "Reports", icon: "chart-bar", href: "/reports",
-      badge: <Badge size="xs" variant="danger" emphasis="solid">3</Badge>},
+      badge: <Badge size="xs" tone="danger" emphasis="solid">3</Badge>},
     {id: "team", label: "Team", icon: "users-three", href: "/team"},
     {id: "me", label: "Profile", icon: "user", href: "/me"},
   ];
@@ -4472,9 +4502,9 @@ export function Example() {
       label="Main router"
       current={route}
       items={[
-        {id: "tasks", label: "Tasks", icon: "list-checks", onClick: () => go("/")},
-        {id: "reports", label: "Reports", icon: "chart-bar", onClick: () => go("/reports")},
-        {id: "team", label: "Team", icon: "users-three", onClick: () => go("/team")},
+        {id: "tasks", label: "Tasks", icon: "list-checks", onPress: () => go("/")},
+        {id: "reports", label: "Reports", icon: "chart-bar", onPress: () => go("/reports")},
+        {id: "team", label: "Team", icon: "users-three", onPress: () => go("/team")},
       ]}
     />
   );
@@ -4749,7 +4779,7 @@ The muted letter, one step smaller: a secondary control that sits beside the mai
 import {Button} from "@aurea-uds/react";
 
 export function Example() {
-  return <Button size="sm" variant="ghost" quiet leadingIcon="paint-bucket">Theme</Button>;
+  return <Button size="sm" variant="tertiary" quiet leadingIcon="paint-bucket">Theme</Button>;
 }
 ```
 
@@ -5101,14 +5131,14 @@ export function Example() {
 | `loading` | `boolean` | false | Shows the spinner in place of the leading icon, sets aria-busy and blocks interaction. The label stays. On the web a busy button KEEPS FOCUS: it is aria-disabled, not disabled, and the component blocks every activation (click, Enter, Space, form submission, onPress, onHoldConfirm and whatever a menu or dialog trigger puts on it); hover and focus still reach a Tooltip. In tests, expect aria-disabled="true", not toBeDisabled(). Only the server-rendered HTML, before React hydrates, uses disabled. On native the same: the spinner takes the icon color and size, the press is blocked and the screen reader hears busy. |
 | `loadingText` | `string \| false` | — | The label while busy. Without it, the label stays, as always. With a string, it takes the place of the children while loading ("Saving…"): only the letters that change rise in, and the width follows on a spring. false: the label leaves and the button folds into a circle with only the spinner (the width springs to the height); the screen reader still hears the button's name. No effect with fullWidth or grow. Web and native. |
 | `disabled` | `boolean` | false | Native disabled: the control leaves the tab order entirely. With href it becomes aria-disabled, since a link has no disabled state. USE IT WHEN THERE IS NOTHING TO EXPLAIN — measured on 2026-08-13, a disabled button cannot be focused, so a Tooltip hung on it is never read by anyone navigating with a keyboard, and wrapping it in a span (what other libraries document) fixes the pointer and not the keyboard, because the span comes in at tabIndex -1. |
-| `aria-disabled` | `boolean` | — | Inert but REACHABLE: the control keeps its place in the tab order and announces itself as disabled, and this component blocks activation — click, Enter, Space, pointer and mouse handlers, and the arrow keys and typing a menu or select trigger listens to; Tab, Escape and the side arrows still pass. The attribute is semantics only, so leaving it to the browser would announce "disabled" on a button that still acts. Use it when there IS a why to tell, and put the why in a Tooltip, which now reaches. There is no permission component in Aurea and there will not be one: hiding an action is {can ? … : …} in your own code, and hiding a button is not security. |
-| `leadingIcon` | `AureaIcon` | — | Glyph before the label — a name from the allowlist, or the app’s own drawing (a component that returns its <svg>), as Icon and IconButton take. |
+| `aria-disabled` | `boolean` | — | Inert but REACHABLE: the control keeps its place in the tab order and announces itself as disabled, and this component blocks activation — click, Enter, Space, pointer and mouse handlers, and the arrow keys and typing a menu or select trigger listens to; Tab, Escape and the side arrows still pass. The attribute is semantics only, so leaving it to the browser would announce "disabled" on a button that still acts. Use it when there IS a why to tell, and put the why in a Tooltip, which now reaches. To hide an action the user cannot take, or show it inert with the reason, use AccessGate (web). Hiding a button is not security. |
+| `leadingIcon` | `AureaIcon` | — | Glyph before the label — an icon name, as on the Icons page, or the app’s own drawing (a component that returns its <svg>), as Icon and IconButton take. |
 | `trailingIcon` | `AureaIcon` | — | Glyph after the label — a name, or the app’s own drawing, as leadingIcon. |
 | `leading` | `ReactNode` | — | A free slot before the label, ahead of `leadingIcon`: the logo of a service (“Sign in with …”), an image from the app. Aurea does not tint what goes in, so a third-party mark keeps its own color. The same name as on native. |
 | `trailing` | `ReactNode` | — | The same free slot after the label, after `trailingIcon`: a count, a badge. |
 | `type` | `button \| submit \| reset` | button | Deliberately not submit: a Cancel inside a form must not fire the main action. |
 | `fullWidth` | `boolean` | false | Stretches to the container. Only the width changes — the pill radius is invariant. |
-| `quiet` | `boolean` | false | Less weight: muted text one step smaller (12 on sm) — a site header's tool button. The box and the background stay the appearance's. |
+| `quiet` | `boolean` | false | Less weight: muted text one step smaller (12 on sm) — a site header's tool button. The box and the background stay the appearance's: use it with tertiary, ghost or outline, not with the primary button, where muted letters cannot be read on the brand color. |
 | `kbd` | `string \| string[]` | — | Shortcut shown as a Kbd inside the button and announced with aria-keyshortcuts. A list (["Ctrl", "K"]) shows one key cap per key and announces the combination (Control+K). |
 | `onPress` | `(e: MouseEvent) => void` | — | The press — the same name on the web and on native. It runs on a click and on Enter and Space. onClick still works, as an alias; with both, both run, onPress first. A disabled or loading button runs neither. |
 | `grow` | `boolean` | false | In a row (Cluster), takes an equal share with the other buttons that also grow. `fullWidth` asks for the whole line instead. |
@@ -5371,6 +5401,12 @@ Month grid for picking a day, a range, or several days. It draws no surface of i
 
 ## Usage
 
+This component needs one more package:
+
+```bash
+pnpm add "react-day-picker@^10.0.1"
+```
+
 ```tsx
 import {Calendar} from "@aurea-uds/react/calendar";
 ```
@@ -5442,7 +5478,7 @@ export function Example() {
 
 ### Variants
 
-base is the floating surface, with the small surface shadow (every card has it, except inset, outline and brand); interactive answers the pointer; inset sinks into the page; outline is the one card with a line; selected and danger mark a state; contrast is the dark theme inside the card; brand is the card in the brand color, always with its button (action), the same as fill="brand" (the native name).
+base is the floating surface, with the small surface shadow (every card has it, except inset, outline and brand); interactive answers the pointer; inset sinks into the page; outline is the one card with a line; selected and danger mark a state; contrast is the dark theme inside the card; brand is the card in the brand color, always with its button (action), the same card as fill="brand"; variant is the React Native name.
 
 ```tsx
 import {Button, Card} from "@aurea-uds/react";
@@ -5583,7 +5619,7 @@ export function Example() {
   const [plan, setPlan] = useState("");
 
   return (
-    <Grid min="xs">
+    <Grid minColumnWidth="xs">
       {[["Starter", "$0"], ["Team", "$12"], ["Business", "$29"]].map(([name, price]) => (
         <Card key={name} variant="interactive" lift render={<button type="button" onClick={() => setPlan(name)} />}>
           <Stack gap="tight">
@@ -5715,6 +5751,12 @@ Sized, named surface that hosts a Recharts chart wearing Aurea tokens.
 
 ## Usage
 
+This component needs one more package:
+
+```bash
+pnpm add "recharts@^3.10.1"
+```
+
 ```tsx
 import {Chart} from "@aurea-uds/react/chart";
 ```
@@ -5788,6 +5830,12 @@ Which color is which series, as a plain list under the chart.
 
 ## Usage
 
+This component needs one more package:
+
+```bash
+pnpm add "recharts@^3.10.1"
+```
+
 ```tsx
 import {Chart, ChartLegend} from "@aurea-uds/react/chart";
 ```
@@ -5820,7 +5868,7 @@ export function Example() {
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
-| `payload` | `Array<{value, color}>` | the series, in the engine's order | The entries to list. Worth passing: as of recharts 3.10.1 the engine sorts its own payload alphabetically by dataKey, so the legend does not follow the order the series were declared in. This prop is the way to fix that from the outside. |
+| `payload` | `Array<{value, color}>` | the series, in the engine's order | The entries to list. Without it, the legend lists the series of the chart in the order they are declared. Pass it to choose the entries or their order yourself. |
 | `verticalAlign` | `"top" \| "bottom"` | "bottom" | Which side of the drawing the list sits on. |
 | `…Legend` | `LegendProps` | none | Everything else goes to the engine's Legend. `content` is the exception: it is what this component IS. |
 </page>
@@ -5831,6 +5879,12 @@ export function Example() {
 Values under the pointer, on the same tooltip surface as the rest of Aurea.
 
 ## Usage
+
+This component needs one more package:
+
+```bash
+pnpm add "recharts@^3.10.1"
+```
 
 ```tsx
 import {Chart, ChartTooltip} from "@aurea-uds/react/chart";
@@ -6662,6 +6716,12 @@ Read-only code display, with line numbers and syntax colors when you pass the hi
 
 ## Usage
 
+Code colors, with highlight={highlightCode}, need these packages (plain code needs none):
+
+```bash
+pnpm add "@codemirror/language@^6.12.4" "@codemirror/legacy-modes@^6.5.5" "@lezer/css@^1.3.9" "@lezer/highlight@^1.2.3" "@lezer/html@^1.3.13" "@lezer/javascript@^1.5.6" "@lezer/json@^1.0.3"
+```
+
 ```tsx
 import {CodeBlock} from "@aurea-uds/react";
 ```
@@ -6797,6 +6857,12 @@ export function Example() {
 Editable code surface.
 
 ## Usage
+
+This component needs these packages:
+
+```bash
+pnpm add "codemirror@^6.0.2" "@codemirror/state@^6.7.1" "@codemirror/view@^6.43.6" "@codemirror/language@^6.12.4" "@lezer/highlight@^1.2.3"
+```
 
 ```tsx
 import {CodeEditor} from "@aurea-uds/react/code-editor";
@@ -7234,7 +7300,7 @@ export function Example() {
   return (
     <>
       <Field label="Accent"><ColorField value={color} onValueChange={setColor} /></Field>
-      <Button onClick={() => setColor("#0485f7")}>Reset</Button>
+      <Button onPress={() => setColor("#0485f7")}>Reset</Button>
     </>
   );
 }
@@ -7989,7 +8055,7 @@ export function Example() {
 
   return (
     <>
-      <Button leadingIcon="magnifying-glass" kbd="⌘K" onClick={() => setOpen(true)}>Search</Button>
+      <Button leadingIcon="magnifying-glass" kbd="⌘K" onPress={() => setOpen(true)}>Search</Button>
       
       <CommandPalette open={open} onClose={() => setOpen(false)} items={[
         {id: "button", label: "Button", icon: "squares-four", group: "Components", run: () => location.assign("/button")},
@@ -8142,7 +8208,7 @@ export function Example() {
 
   return (
     <>
-      <Button leadingIcon="magnifying-glass" onClick={() => setOpen(true)}>Open palette</Button>
+      <Button leadingIcon="magnifying-glass" onPress={() => setOpen(true)}>Open palette</Button>
       
       <CommandPaletteShell open={open} query={query} onQueryChange={setQuery} onClose={() => setOpen(false)}>
         <div className="menu">
@@ -8187,7 +8253,7 @@ export function Example() {
 
   return (
     <>
-      <Button variant="danger" onClick={() => setOpen(true)}>Delete article</Button>
+      <Button variant="danger" onPress={() => setOpen(true)}>Delete article</Button>
       
       <ConfirmDialog
         open={open}
@@ -8481,6 +8547,12 @@ export function Example() {
 Interactive grid with navigation, sort and selection.
 
 ## Usage
+
+This component needs one more package:
+
+```bash
+pnpm add "@tanstack/react-table@^9.3.1"
+```
 
 ```tsx
 import {DataGrid} from "@aurea-uds/react/data-grid";
@@ -8946,6 +9018,12 @@ DatePicker is a field that opens the calendar. One date closes it on the pick; w
 
 ## Usage
 
+This component needs one more package:
+
+```bash
+pnpm add "react-day-picker@^10.0.1"
+```
+
 ```tsx
 import {DatePicker} from "@aurea-uds/react/calendar";
 ```
@@ -9119,6 +9197,18 @@ export function Example() {
 Who depends on whom, on a canvas you can pan, zoom and build on.
 
 ## Usage
+
+The map needs React Flow 12 (version 13 is not supported yet):
+
+```bash
+pnpm add "@xyflow/react@^12.11.3"
+```
+
+Optional: elkjs for the layered, tree and radial layouts, modern-screenshot for PNG and SVG export, smart-edge for edges that go around nodes:
+
+```bash
+pnpm add "elkjs@^0.12.0" "modern-screenshot@^4.7.0" "@tisoap/react-flow-smart-edge@^5.0.0"
+```
 
 ```tsx
 import {DependencyGraph} from "@aurea-uds/react/graph";
@@ -9365,7 +9455,7 @@ export function Example() {
 
   return (
     <>
-      <Button variant="danger" onClick={() => setOpen(true)}>Delete project</Button>
+      <Button variant="danger" onPress={() => setOpen(true)}>Delete project</Button>
       
       <Dialog
         open={open}
@@ -9373,8 +9463,8 @@ export function Example() {
         title="Delete project"
         icon="trash"
         iconTone="danger"
-        footer={<><Button variant="tertiary" onClick={() => setOpen(false)}>Cancel</Button>
-          <Button variant="danger" onClick={() => setOpen(false)}>Delete</Button></>}
+        footer={<><Button variant="tertiary" onPress={() => setOpen(false)}>Cancel</Button>
+          <Button variant="danger" onPress={() => setOpen(false)}>Delete</Button></>}
       >
         This removes every component and token in it. It cannot be undone.
       </Dialog>
@@ -9591,7 +9681,7 @@ export function Example() {
 
   return (
     <>
-      <Button onClick={() => setOpen(true)}>Edit member</Button>
+      <Button onPress={() => setOpen(true)}>Edit member</Button>
       
       <Drawer open={open} onClose={() => setOpen(false)} title="Edit member" side="right"
         footer={<Button variant="primary">Save</Button>}>
@@ -10229,7 +10319,7 @@ export function Example() {
   return (
     <FileInput label="Attachments" hint="PDF or PNG, up to 5 MB"
       accept=".pdf,.png" maxSize={5 * 1024 * 1024} multiple
-      onFilesChange={(files) => console.log(files)} />
+      onChange={(files) => console.log(files)} />
   );
 }
 ```
@@ -10350,7 +10440,7 @@ export function Example() {
   return (
     <>
       <FileInput label="Photos" hint="Images, up to 5 MB each" accept="image/*" multiple
-        maxSize={5 * 1024 * 1024} preview checksum onFilesChange={setFiles} />
+        maxSize={5 * 1024 * 1024} preview checksum onChange={setFiles} />
       <Text color="muted">{files.length ? `${files.length} ready to send.` : "Nothing chosen yet."}</Text>
     </>
   );
@@ -10710,7 +10800,7 @@ export function Example() {
 
   return (
     <>
-      <Grid min="lg">
+      <Grid minColumnWidth="lg">
         {products.map((p) => (
           <Card key={p.name}>
             <Text weight="semibold">{p.name}</Text>
@@ -10956,6 +11046,27 @@ export function Example() {
 
 ## Examples
 
+### The React Native names
+
+type takes the names of the native package: h2 is the same as level 2. Use the one your team already writes; type wins when both are given.
+
+```tsx
+import {Heading} from "@aurea-uds/react";
+
+export function Example() {
+  return (
+    <>
+      <Heading type="h1">Heading, h1</Heading>
+      <Heading type="h2">Heading, h2</Heading>
+      <Heading type="h3">Heading, h3</Heading>
+      <Heading type="h4">Heading, h4</Heading>
+      <Heading type="h5">Heading, h5</Heading>
+      <Heading type="h6">Heading, h6</Heading>
+    </>
+  );
+}
+```
+
 ### Weights
 
 The role keeps its size; weight only changes how heavy it reads. extrabold (800) is for a cover title.
@@ -11048,6 +11159,7 @@ export function Example() {
 | Prop | Type | Default | Description |
 |---|---|---|---|
 | `level` | `1 \| 2 \| 3 \| 4 \| 5 \| 6` | 1 | The heading level: it renders h1…h6 and takes that role's size (4xl down to base, semibold, tight leading). There is no separate size prop — the level is the design. |
+| `type` | `"h1" … "h6"` | — | The level with the React Native name: type="h2" is the same as level={2}. It wins when both are given. |
 | `color` | `"default" \| "muted"` | "default" | Two colors only: the text color or the muted one. A closed list protects contrast — both pass AA on every Aurea surface. |
 | `tone` | `"default" \| "muted" \| "subtle" \| "primary" \| "link" \| "danger" \| "success" \| "warning" \| "info"` | — | The text color, with the names of the native Text. The native Heading takes color instead (default or muted). link is for a real link only: the text color with the yellow highlighter behind it on the light theme, the yellow underlined on the dark one — both say "tap here". For emphasis that is not a link, use primary: the text color on the light theme, where the yellow is never text, and the yellow on the dark one, with nothing under it. The state colors are the -400 pair. It wins over color when both are given. |
 | `weight` | `"normal" \| "medium" \| "semibold" \| "bold" \| "extrabold"` | — (the role's own) | Overrides the weight of the role. Headings are semibold and body text is regular by default. "extrabold" (800, --weight-extrabold) is for a cover title; the default title weight is still semibold. |
@@ -11664,7 +11776,7 @@ export function Example() {
 | Prop | Type | Default | Description |
 |---|---|---|---|
 | `label` | `string` | — | REQUIRED. Becomes aria-label: an icon with no text has no accessible name without it. |
-| `icon` | `AureaIcon` | — | Glyph, from the contract's allowlist — or the app's own drawing (a component that returns its <svg>), as Icon takes. Same name on native, where `name` is also accepted (the older name). |
+| `icon` | `AureaIcon` | — | Glyph, an icon name as on the Icons page — or the app's own drawing (a component that returns its <svg>), as Icon takes. Same name on native, where `name` is also accepted (the older name). |
 | `variant` | `ButtonVariant \| danger-soft` | ghost | Same variants as Button. Ghost by default, so a row of them stays quiet. `secondary` is the neutral fill with the emphasis label (the brand color in the dark theme, the text color in the light one); `tertiary` the neutral fill with the plain label. |
 | `appearance` | `solid \| outline \| ghost \| link \| nav \| soft` | ghost | Inherited from Button. How much weight the box carries; the default here is ghost. |
 | `tone` | `neutral \| brand \| danger \| success \| warning \| info` | neutral | Inherited from Button. What the color means; every combination exists. |
@@ -11748,13 +11860,15 @@ export function Example() {
 | Prop | Type | Default | Description |
 |---|---|---|---|
 | `src` | `string` | — | The image. Every <img> attribute is forwarded, srcset and sizes included — the point of this component is not to wrap them, it is to reserve the box around them. After a failure the stand-in stays while the address is the same, and also if you take the address away; a different address is loaded. To try the same address once more, give the image a new key. If your onError sets another address, stop after a few: each address that fails calls it again. |
+| `source` | `string` | — | The picture with the React Native name: the same as src, and it wins when both are given. |
 | `alt` | `string` | — | Accessible name. It survives the broken state: the fallback box keeps role="img" with this text, which is what the browser's broken-image glyph throws away. With alt="" the picture is decoration: the stand-in is not announced as an image, and what you put in fallback is still read. |
 | `ratio` | `string` | auto | CSS aspect-ratio, as text: "16/9", "1/1", "4/5". This is the layout-shift fix — without a reserved box the image measures zero until it loads and the page jumps. Leave it off when you pass width and height, because then the browser already knows the intrinsic ratio. |
 | `fit` | `cover \| contain` | cover | cover fills the reserved box and crops; contain shows the whole picture inside it and drops the background, which is what an enlarged photo wants. |
 | `render` | `ReactElement` | — | Swap the <img> for someone else's — typically the framework's own optimised Image. Ours keeps the skin and the reserved box; theirs keeps the CDN, the srcset generation and the loader. Same render prop the engine uses elsewhere in this library. |
 | `loading` | `lazy \| eager` | lazy | Defaulted, not forced. An image above the fold should be eager — a lazy hero delays the largest paint. |
 | `frame` | `"phone"` | — | The capture inside a phone frame — GENERIC on purpose, with no island, notch or buttons: a manufacturer's marketing rules forbid simulating its device, and the Aurea carries no third-party marks. The frame follows the theme (card surface, border, medium shadow) and has the sheet's corner (--radius-sheet); the inner corner follows it. With a frame, className and style go to the FRAME (size and placement); ratio (default 9/19.5) goes to the capture. |
-| `srcDark` | `string` | — | The capture for the dark theme. Under data-theme="dark" this one shows, and under data-theme="light" src does; with no data-theme on the page, the system theme decides. The hidden one is display:none, out of the accessibility tree, and lazy, so the browser does not fetch it. Each capture fails on its own: the stand-in shows only in the theme whose capture did not load, and when both fail there is a single stand-in. The dark capture does not take the srcSet of src. On native the same prop is sourceDark (the native Image takes source). |
+| `srcDark` | `string` | — | The capture for the dark theme. Under data-theme="dark" this one shows, and under data-theme="light" src does; with no data-theme on the page, the system theme decides. The hidden one is display:none, out of the accessibility tree, and lazy, so the browser does not fetch it. Each capture fails on its own: the stand-in shows only in the theme whose capture did not load, and when both fail there is a single stand-in. The dark capture does not take the srcSet of src. |
+| `sourceDark` | `string` | — | The picture for the dark theme with the React Native name: the same as srcDark, and it wins when both are given. |
 | `fallback` | `ReactNode` | — | What shows in place of an image that did not load. Without it, the image drawing over the reserved box. The box keeps the alt as its name for the screen reader. The same prop as the native package. |
 | `fallbackIcon` | `AureaIcon \| false` | "image" | The drawing of the stand-in: a sprite name, the app's own drawing, or false for an empty box. The same prop as the native package. |
 </page>
@@ -11984,7 +12098,7 @@ export function Example() {
       </InputGroup>
       <InputGroup disabled>
         <Input defaultValue="you@acme.dev" aria-label="E-mail" />
-        <InputGroupAddon side="end" layout="inline"><Button variant="ghost" size="sm" onClick={copy}>Copy</Button></InputGroupAddon>
+        <InputGroupAddon side="end" layout="inline"><Button variant="ghost" size="sm" onPress={copy}>Copy</Button></InputGroupAddon>
       </InputGroup>
     </>
   );
@@ -12213,7 +12327,7 @@ import {Grid, KPI} from "@aurea-uds/react";
 
 export function Example() {
   return (
-    <Grid min="sm">
+    <Grid minColumnWidth="sm">
       <KPI countUp label="Customers" value="12,480" />
       <KPI countUp label="Revenue" value="$98.3k" />
       <KPI countUp label="Satisfaction" value="97%" />
@@ -12275,7 +12389,7 @@ export function Example() {
 | Prop | Type | Default | Description |
 |---|---|---|---|
 | `label` | `ReactNode` | — | What is being measured. Sits above the number, in muted text. |
-| `value` | `ReactNode` | — | The number itself, already formatted — the component does not format. To keep a currency symbol on the same line as the number in a narrow column, join them with a no-break space (U+00A0): `value={"R$\u00a012,400"}`. `Intl.NumberFormat` with `style: "currency"` already puts one there. A text or number value rolls when it changes: each digit turns the way the number moved, and the columns stop from left to right. At rest it is the same text. |
+| `value` | `ReactNode` | — | The number itself, already formatted — the component does not format. To keep a currency symbol on the same line as the number in a narrow column, join them with a no-break space (U+00A0): `value={"R$\u00a012,400"}`. `Intl.NumberFormat` with `style: "currency"` already puts one there. A text or number value rolls when it changes: each digit turns the way the number moved, and the columns stop from left to right. At rest it is the same text. It never splits a number: in a narrow card the letters shrink to fit, down to the text size. A number that is still too long for the card needs a wider card or a shorter format, such as 12.3B. |
 | `trend` | `ReactNode` | — | The change, as a node and not a number: the sign, the unit and the wording belong to the domain, not to a card. |
 | `direction` | `up \| down \| flat` | — | Where the number went. Draws the arrow (trend-up, trend-down, minus), colors the trend and puts a word in front of it for screen readers — so the direction never depends on color alone. |
 | `tone` | `success \| danger \| neutral` | from direction | The color of the trend. By default up is success, down is danger and flat is neutral; set it when going up is bad (cost, errors). Without direction it paints nothing: color never travels alone. |
@@ -12653,7 +12767,7 @@ export function Example() {
 | Prop | Type | Default | Description |
 |---|---|---|---|
 | `src` | `string` | — | The media. Any <video> attribute is accepted and forwarded. Changing it sets the time back to zero and the button back to "Play"; with autoPlay the new one starts on its own. Changing kind while it plays does the same, and the volume stays, as does mute unless muted changes along with it. |
-| `kind` | `video \| audio` | video | Audio swaps the picture for a placeholder with the title, and drops the full-screen button — there is nothing to enlarge. |
+| `kind` | `video \| audio` | video | Audio swaps the picture for a placeholder with the title, and drops the full-screen button — there is nothing to enlarge. The title sits above the controls, and a player too short for both grows (`--media-h` is a minimum). |
 | `title` | `ReactNode` | — | Shown over the video and used as the accessible name of the control group when it is a string. It deliberately shadows the HTML title attribute: a tooltip on a player is not what you want. |
 | `subtitle` | `ReactNode` | — | Second line under the title. |
 | `poster` | `string` | — | Still frame before playback. Video only. |
@@ -12683,7 +12797,7 @@ export function Example() {
       </div>
       <div className="media-overlay-title">
         <div><strong>Camera 3</strong><span>Loading dock</span></div>
-        <Badge variant="danger">on air</Badge>
+        <Badge tone="danger">on air</Badge>
       </div>
       <div className="media-controls">
         <div className="media-control-row">
@@ -13349,9 +13463,9 @@ export function Example() {
   return (
     <Card>
       <NavList items={[
-        {id: "export", label: "Export data", description: "Sends a copy by email", icon: "download", onClick: startExport},
+        {id: "export", label: "Export data", description: "Sends a copy by email", icon: "download", onPress: startExport},
         {id: "beta", label: "Beta features", description: "Not on your plan", icon: "lightning", disabled: true},
-        {id: "out", label: "Sign out", icon: "sign-out", onClick: signOut},
+        {id: "out", label: "Sign out", icon: "sign-out", onPress: signOut},
       ]} />
     </Card>
   );
@@ -13397,7 +13511,7 @@ export function Example() {
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
-| `items` | `NavListItem[]` | — | The rows, as data — the house idiom, the same one Sidebar, BottomNav, Timeline and Breadcrumb use. Each item is {id, label, description?, value?, icon?, avatar?, indicators?, href?, onPress?, onClick?, disabled?}. onClick is an alias of onPress. `description` is the second line and it is optional on purpose: a settings row often needs it ("Notifications" / "Push, email") and a plain destination row does not. `value` is the trailing accessory and takes any node, so Badge, Status or plain text compose in without this component knowing about them. `href` decides the element AND the chevron: with it the row is a link and gets the arrow, without it the row is a button and carries none — an arrow promises the row opens something. `disabled` forces the button form and marks it aria-disabled. An item may carry render (a ReactElement, your router's link) instead of href — it receives the item's skin, the current-page state and the item's content. `avatar` ({src?, fallback?}, the same shape as ChatMessage.avatar) puts a photo at the start of the row, in place of the icon. `indicators` ([{icon, label}]) are small muted signs before the value — pinned, muted — and each label is read by the screen reader, not drawn. |
+| `items` | `NavListItem[]` | — | The rows, as data — the house idiom, the same one Sidebar, BottomNav, Timeline and Breadcrumb use. Each item is {id, label, description?, value?, icon?, avatar?, indicators?, href?, onPress?, onClick?, disabled?}. onClick is an alias of onPress. `description` is the second line and it is optional on purpose: a settings row often needs it ("Notifications" / "Push, email") and a plain destination row does not. `value` is the trailing accessory and takes any node, so Badge, Status or plain text compose in without this component knowing about them. `href` decides the element AND the chevron: with it the row is a link and gets the arrow, without it the row is a button and carries none — an arrow promises the row opens something. `disabled` forces the button form and marks it aria-disabled. An item may carry render (a ReactElement, your router's link) instead of href — it receives the item's skin, the current-page state and the item's content. `avatar` ({src?, fallback?}, the same shape as ChatMessage.avatar) puts a photo at the start of the row, in place of the icon. `indicators` ([{icon, label}]) are small muted signs before the value — pinned, muted — and each label is read by the screen reader, not drawn. avatar takes src, or source (the React Native name), and fallback. |
 | `size` | `"md" \| "lg"` | "md" | lg is the large list (the phone menu): a 56 capsule row (a 40 circle and 8 above and below), 16 between the circle and the name, 18 semibold letters; the 20 icon sits in a 40 circle tinted by the item's tone. |
 | `items[].tone` | `BadgeCategory` | — | With lg: the category color of the icon circle (the Badge colors); without it, the neutral circle. |
 | `items[].current` | `boolean` | false | The row of the page you are on: aria-current="page" and the --fill-2 fill; with currentLabel, its badge replaces the arrow. |
@@ -13842,6 +13956,24 @@ export function Example() {
 
 ## Examples
 
+### The React Native names
+
+type takes the names of the native package: body, body-sm and body-xs are the sizes base, sm and xs. It wins when both are given.
+
+```tsx
+import {Paragraph} from "@aurea-uds/react";
+
+export function Example() {
+  return (
+    <>
+      <Paragraph type="body">A paragraph in body.</Paragraph>
+      <Paragraph type="body-sm">A paragraph in body-sm.</Paragraph>
+      <Paragraph type="body-xs">A paragraph in body-xs.</Paragraph>
+    </>
+  );
+}
+```
+
 ### Weights
 
 The role keeps its size; weight only changes how heavy it reads. extrabold (800) is for a cover title.
@@ -13934,6 +14066,7 @@ export function Example() {
 | Prop | Type | Default | Description |
 |---|---|---|---|
 | `size` | `"base" \| "sm" \| "xs"` | "base" | Body text at 16, 14 or 12px, all with a 1.5 line height. |
+| `type` | `"body" \| "body-sm" \| "body-xs"` | — | The size with the React Native name: body, body-sm and body-xs are base, sm and xs. It wins when both are given. |
 | `color` | `"default" \| "muted"` | "default" | Two colors only: the text color or the muted one. A closed list protects contrast — both pass AA on every Aurea surface. |
 | `tone` | `"default" \| "muted" \| "subtle" \| "primary" \| "link" \| "danger" \| "success" \| "warning" \| "info"` | — | The text color, with the names of the native Text. The native Paragraph takes color instead (default or muted). link is for a real link only: the text color with the yellow highlighter behind it on the light theme, the yellow underlined on the dark one — both say "tap here". For emphasis that is not a link, use primary: the text color on the light theme, where the yellow is never text, and the yellow on the dark one, with nothing under it. The state colors are the -400 pair. It wins over color when both are given. |
 | `weight` | `"normal" \| "medium" \| "semibold" \| "bold" \| "extrabold"` | — (the role's own) | Overrides the weight of the role. Headings are semibold and body text is regular by default. "extrabold" (800, --weight-extrabold) is for a cover title; the default title weight is still semibold. |
@@ -14382,6 +14515,12 @@ export function Example() {
 Scannable QR code rendered as a styled SVG with Aurea soft geometry.
 
 ## Usage
+
+This component needs one more package:
+
+```bash
+pnpm add "qr@^0.7.0"
+```
 
 ```tsx
 import {QRCode} from "@aurea-uds/react/qrcode";
@@ -15734,7 +15873,7 @@ export function Example() {
           label="Components"
           current="button"
           items={[
-            {id: "button", label: "Button", icon: "plus", href: "../button.html", badge: <Badge variant="primary">12</Badge>},
+            {id: "button", label: "Button", icon: "plus", href: "../button.html", badge: <Badge tone="primary">12</Badge>},
             {id: "navlist", label: "NavList", icon: "list-bullets", href: "../navlist.html"},
             {id: "sidebar", label: "Sidebar", icon: "layout", href: "../sidebar.html"},
           ]}
@@ -17118,7 +17257,7 @@ export function Example() {
   return (
     <>
       <Status variant="online">Deployed</Status>
-      <Badge variant="success">v1.7.0</Badge>
+      <Badge tone="success">v1.7.0</Badge>
     </>
   );
 }
@@ -17258,10 +17397,10 @@ import {Stepper} from "@aurea-uds/react";
 export function Example() {
   return (
     <Stepper variant="path" label="Before 1.0" startContent="0.x" endContent="1.0" items={[
-      {label: "Finish the open requests", onClick: () => {}},
-      {label: "Review every component", state: "active", onClick: () => {}},
-      {label: "Run on iOS devices", onClick: () => {}},
-      {label: "An independent audit", onClick: () => {}},
+      {label: "Finish the open requests", onPress: () => {}},
+      {label: "Review every component", state: "active", onPress: () => {}},
+      {label: "Run on iOS devices", onPress: () => {}},
+      {label: "An independent audit", onPress: () => {}},
     ]} />
   );
 }
@@ -17324,7 +17463,7 @@ export function Example() {
 | `items[].disabled` | `boolean` | false | A step that cannot be opened yet: dimmed, with the not-allowed cursor, and a click does nothing. A step with onPress or href becomes a <button aria-disabled> (a disabled link does not exist in HTML) and stays in the Tab order. The same name on native. |
 | `label` | `string` | the provider's "Steps" | Accessible name of the whole list. |
 | `variant` | `"default" \| "path" \| "bar"` | "default" | path: a path you choose on — 50 dots (--control-h-xl) on the card with the small shadow, numbers in the code font, one 8 rail (--fill-2) end to end, the chosen step inverted and 56; the labels stay for screen readers; under a 30rem container, four per row and no rail. bar: progress in parts — each step is a 12 part of the bar, 6 apart, the link or button of its step, green when done; the label stays for screen readers. |
-| `orientation` | `"horizontal" \| "vertical"` | "horizontal" | vertical: one step under the other, for a narrow column — the dot on the start side, the label beside it (--space-3), the optional note under the label, --space-6 between steps, and the connecting line running down between the dots (yellow when the next step is done or current). Only with variant="default"; path and bar keep their own layout. The horizontal default does not change. |
+| `orientation` | `"horizontal" \| "vertical"` | "horizontal" | vertical: one step under the other, for a narrow column — the dot on the start side, the label beside it (--space-3), the optional note under the label, --space-6 between steps, and the connecting line running down between the dots (yellow when the next step is done or current). Only with variant="default"; path and bar keep their own layout. On native, when a horizontal step name is wider than its column (a phone), only the current step name is drawn, under the row; the other names stay for the screen reader. |
 | `startContent / endContent` | `ReactNode` | — | path: the two ends that do not click (the start one in the brand yellow). bar: the name before the bar (600) and the count after it (code font, role=status, announced when it changes). |
 | `className` | `string` | — | Merged onto the outermost element, after the Aurea skin — your class wins on a tie. |
 | `doneIcon` | `AureaIcon \| false` | "check" | The drawing of a finished step: a sprite name or the app's own drawing. false shows the number. The path variant always shows the number. The same prop as the native package. |
@@ -18212,7 +18351,7 @@ export function Example() {
 | `type` | `"body" \| "body-sm" \| "body-xs" \| "code" \| "h1" … "h6"` | "body" | The role. The list is closed on purpose: pick "h2" or "body-sm", never a pixel size. Only the look changes — the element stays a span, so a visual h2 is not a heading for a screen reader (use Heading for that). |
 | `color` | `"default" \| "muted"` | "default" | Two colors only: the text color or the muted one. A closed list protects contrast — both pass AA on every Aurea surface. |
 | `tone` | `"default" \| "muted" \| "subtle" \| "primary" \| "link" \| "danger" \| "success" \| "warning" \| "info"` | — | The text color with the native package's name — the same names on web and native. link is for a real link only: the text color with the yellow highlighter behind it on the light theme, the yellow underlined on the dark one — both say "tap here". For emphasis that is not a link, use primary: the text color on the light theme, where the yellow is never text, and the yellow on the dark one, with nothing under it. The state colors are the -400 pair. It wins over color when both are given. |
-| `weight` | `"normal" \| "medium" \| "semibold" \| "bold" \| "extrabold"` | — (the role's own) | Overrides the weight of the role. Headings are semibold and body text is regular by default. "extrabold" (800, --weight-extrabold) is for a cover title; the default title weight is still semibold. |
+| `weight` | `"normal" \| "medium" \| "semibold" \| "bold" \| "extrabold" \| 400 \| 500 \| 600 \| 700 \| 800` | — (the role's own) | Overrides the weight of the role. Headings are semibold and body text is regular by default. "extrabold" (800, --weight-extrabold) is for a cover title; the default title weight is still semibold. The numbers are the React Native ones: 400 normal, 500 medium, 600 semibold, 700 bold, 800 extrabold. |
 | `align` | `"auto" \| "start" \| "center" \| "end" \| "justify" \| "left" \| "right"` | "auto" | Text alignment. auto (the default) adds nothing and the text follows its container. start and end follow the writing direction, so the same value mirrors in RTL; left and right are the side of the screen, as on native. |
 | `font` | `"ui" \| "heading" \| "code"` | — (the role's own) | The font family, with the native name: ui is Inter, heading is Sora, code is IBM Plex Mono. It wins over the role's font. |
 | `leading` | `"none" \| "tight" \| "normal" \| "relaxed"` | — (the role's own) | The line height, with the native names and values. It wins over the role's line height. |
@@ -18663,8 +18802,6 @@ export function Example() {
 - Icon only needs a name: pass label. Without visible children and without label the component writes to the console, because an anonymous button is a dead end for a screen reader.
 
 - It is not a Switch and not a Checkbox. A switch is a setting that applies immediately; a checkbox is a form field that gets submitted; a toggle is an action that stays on.
-
-- `Button` also accepts a `pressed` prop. It is DEPRECATED since 0.4.0 and goes away in 1.0 — it only paints and announces, and you keep the state. Twelve reference libraries were read in August 2026 and none of them puts the pressed state on the plain button.
 
 ## Examples
 
@@ -19871,7 +20008,7 @@ export function Example() {
       <IconButton
         icon={theme === "light" ? "moon" : "sun"}
         label={theme === "light" ? "Switch to dark" : "Switch to light"}
-        onClick={toggleTheme}
+        onPress={toggleTheme}
       />
     </>
   );
@@ -20052,7 +20189,7 @@ function FocusMode() {
   const sidebar = useSidebar();
   if (!sidebar) return null;
   return (
-    <Button onClick={sidebar.toggle}>
+    <Button onPress={sidebar.toggle}>
       {sidebar.collapsed ? "Show the sidebar" : "Hide the sidebar"}
     </Button>
   );
@@ -20111,7 +20248,7 @@ export function Example() {
     <IconButton
       icon={theme === "light" ? "moon" : "sun"}
       label={theme === "light" ? "Switch to dark" : "Switch to light"}
-      onClick={toggleTheme}
+      onPress={toggleTheme}
     />
   );
 }
@@ -20121,7 +20258,7 @@ export function Example() {
 <page url="https://aureauds.dev/usetoast.html">
 # useToast
 
-Raise a transient notification from anywhere inside AureaProvider.
+Raise a transient notification from anywhere inside AureaProvider. add, update and the options of promise take duration (the React Native name) or timeout, in milliseconds; 0 never closes on its own.
 
 ## Usage
 
@@ -21029,7 +21166,7 @@ import {Badge} from "@aurea-uds/react";
 import {Badge} from "@aurea-uds/react";
 
 export function Example() {
-  return <Badge variant="primary">v1.7.0</Badge>;
+  return <Badge tone="primary">v1.7.0</Badge>;
 }
 ```
 </page>
@@ -21051,10 +21188,10 @@ import {Badge} from "@aurea-uds/react";
 export function Example() {
   return (
     <>
-      <Badge variant="success">Stable</Badge>
-      <Badge variant="info">Ready</Badge>
-      <Badge variant="warning">Draft</Badge>
-      <Badge variant="danger">Deprecated</Badge>
+      <Badge tone="success">Stable</Badge>
+      <Badge tone="info">Ready</Badge>
+      <Badge tone="warning">Draft</Badge>
+      <Badge tone="danger">Deprecated</Badge>
     </>
   );
 }
@@ -21123,10 +21260,10 @@ import {Badge, Icon} from "@aurea-uds/react";
 export function Example() {
   return (
     <>
-      <Badge variant="blue" leading={<Icon name="code" />}>Engineering</Badge>
-      <Badge variant="violet" leading={<Icon name="palette" />}>Design</Badge>
-      <Badge variant="orange" leading={<Icon name="megaphone" />}>Marketing</Badge>
-      <Badge variant="green" leading={<Icon name="coins" />}>Finance</Badge>
+      <Badge tone="blue" leading={<Icon name="code" />}>Engineering</Badge>
+      <Badge tone="violet" leading={<Icon name="palette" />}>Design</Badge>
+      <Badge tone="orange" leading={<Icon name="megaphone" />}>Marketing</Badge>
+      <Badge tone="green" leading={<Icon name="coins" />}>Finance</Badge>
     </>
   );
 }
@@ -21150,9 +21287,9 @@ import {Badge} from "@aurea-uds/react";
 export function Example() {
   return (
     <>
-      <Badge variant="teal">Research</Badge>
-      <Badge variant="teal" emphasis="solid">Research</Badge>
-      <Badge variant="teal" emphasis="outline">Research</Badge>
+      <Badge tone="teal">Research</Badge>
+      <Badge tone="teal" emphasis="solid">Research</Badge>
+      <Badge tone="teal" emphasis="outline">Research</Badge>
     </>
   );
 }
@@ -21666,7 +21803,7 @@ import {Badge, Button} from "@aurea-uds/react";
 import {Badge, Button} from "@aurea-uds/react";
 
 export function Example() {
-  return <Button variant="secondary">Inbox <Badge variant="primary">12</Badge></Button>;
+  return <Button variant="secondary">Inbox <Badge tone="primary">12</Badge></Button>;
 }
 ```
 </page>
@@ -22312,7 +22449,7 @@ export function Example() {
     <Card variant="contrast">
       <div className="cluster" style={{justifyContent:"space-between"}}>
         <strong>Storage</strong>
-        <Badge size="xs" variant="success">HEALTHY</Badge>
+        <Badge size="xs" tone="success">HEALTHY</Badge>
       </div>
       <p>412 GB</p>
     </Card>
@@ -22857,7 +22994,7 @@ export function Example() {
 
   return (
     <>
-      <Button size="sm" variant="ghost" onClick={() => setOpen(o => !o)}>
+      <Button size="sm" variant="ghost" onPress={() => setOpen(o => !o)}>
         {open ? "Collapse all" : "Expand all"}
       </Button>
       <Collapsible trigger="Environment" open={open} onOpenChange={setOpen}>
@@ -23012,7 +23149,7 @@ export function Example() {
   return (
     <>
       <Stack align="center">
-        <Button kbd={["Ctrl", "J"]} onClick={openPalette}>Open palette</Button>
+        <Button kbd={["Ctrl", "J"]} onPress={openPalette}>Open palette</Button>
         <p role="status">Page: {page}, theme: {theme}</p>
       </Stack>
       
@@ -23068,7 +23205,7 @@ export function Example() {
   return (
     <>
       <Stack align="center">
-        <Button onClick={openPalette}>Search for “theme”</Button>
+        <Button onPress={openPalette}>Search for “theme”</Button>
         <p role="status">Page: {page}, theme: {theme}</p>
       </Stack>
       
@@ -23124,7 +23261,7 @@ export function Example() {
   return (
     <>
       <Stack align="center">
-        <Button onClick={openPalette}>Search for “invoice”</Button>
+        <Button onPress={openPalette}>Search for “invoice”</Button>
         <p role="status">Page: {page}, theme: {theme}</p>
       </Stack>
       
@@ -23304,7 +23441,7 @@ import {Card, DataList, Grid} from "@aurea-uds/react";
 
 export function Example() {
   return (
-    <Grid min="sm">
+    <Grid minColumnWidth="sm">
       <Card>
         <h3>Display</h3>
         <DataList items={display} />
@@ -23425,15 +23562,15 @@ export function Example() {
 
   return (
     <>
-      <Button appearance="outline" tone="danger" onClick={() => setOpen(true)}>Delete project</Button>
+      <Button appearance="outline" tone="danger" onPress={() => setOpen(true)}>Delete project</Button>
       
       <Dialog
         open={open}
         onClose={() => setOpen(false)}
         title="Delete this project?"
         footer={<>
-          <Button variant="ghost" onClick={() => setOpen(false)}>Cancel</Button>
-          <Button appearance="solid" tone="danger" onClick={remove}>Delete</Button>
+          <Button variant="ghost" onPress={() => setOpen(false)}>Cancel</Button>
+          <Button appearance="solid" tone="danger" onPress={remove}>Delete</Button>
         </>}
       >
         Every run, dataset and share link goes with it. This cannot be undone.
@@ -23738,7 +23875,7 @@ export function Example() {
       icon="magnifying-glass"
       title="No members match “curator”"
       description="Check the spelling, or clear the filter to see all 9 members."
-      action={<Button variant="outline" onClick={clear}>Clear filter</Button>}
+      action={<Button variant="outline" onPress={clear}>Clear filter</Button>}
     />
   );
 }
@@ -23897,7 +24034,7 @@ export function Example() {
       accept=".pdf,.png"
       maxSize={5 * 1024 * 1024}
       multiple
-      onFilesChange={setFiles}
+      onChange={setFiles}
     />
   );
 }
@@ -23987,7 +24124,7 @@ export function Example() {
           <p className="muted">Data · joined March 2026</p>
         </div>
       </div>
-      <Badge variant="success">Available</Badge>
+      <Badge tone="success">Available</Badge>
     </HoverCard>
   );
 }
@@ -24013,7 +24150,7 @@ export function Example() {
     <HoverCard side="top" trigger={<a href="/runs/8814">Run #8814</a>}>
       <strong>Nightly sweep</strong>
       <p className="muted">Finished 09:13 · 1m 48s · 0 errors</p>
-      <Badge variant="success">Succeeded</Badge>
+      <Badge tone="success">Succeeded</Badge>
     </HoverCard>
   );
 }
@@ -24613,7 +24750,7 @@ import {Card, Grid, KPI} from "@aurea-uds/react";
 export function Example() {
   return (
     <Card>
-      <Grid min="xs">
+      <Grid minColumnWidth="xs">
         <KPI variant="plain" label="Runs" value="1,284" trend="+12%" direction="up" />
         <KPI variant="plain" label="Success rate" value="98.7%" trend="+0.4pt" direction="up" />
         <KPI variant="plain" label="P95 latency" value="1.8s" trend="−4%" direction="down" tone="success" />
@@ -24856,7 +24993,7 @@ export function Example() {
     <MediaPlayerShell>
       <div className="media-overlay-title">
         <div><strong>Studio A</strong><span>1080p · 30 fps</span></div>
-        <Badge variant="danger">on air</Badge>
+        <Badge tone="danger">on air</Badge>
       </div>
       <div className="media-controls">
         <div className="media-control-row">
@@ -25964,7 +26101,7 @@ export function Example() {
 <page url="https://aureauds.dev/pattern-stepper-going-back-to-a-finished-step.html">
 # Going back to a finished step
 
-`onClick` turns a step into a real button — but only where going back is allowed. Leaving the unreached steps inert is the point: a stepper whose every step is clickable is a tab list wearing the wrong clothes.
+`onPress` turns a step into a real button — but only where going back is allowed. Leaving the unreached steps inert is the point: a stepper whose every step is clickable is a tab list wearing the wrong clothes.
 
 ## Usage
 
@@ -25978,8 +26115,8 @@ import {Stepper} from "@aurea-uds/react";
 export function Example() {
   return (
     <Stepper label="Checkout" items={[
-      {label: "Cart", state: "done", onClick: () => goTo(0)},
-      {label: "Address", state: "done", onClick: () => goTo(1)},
+      {label: "Cart", state: "done", onPress: () => goTo(0)},
+      {label: "Address", state: "done", onPress: () => goTo(1)},
       {label: "Payment", state: "active"},
       {label: "Review"},
     ]} />
@@ -26093,7 +26230,7 @@ export function Example() {
   return (
     <div className="cluster" style={{justifyContent: "space-between"}}>
       <Switch label="Audit log" disabled />
-      <Badge variant="primary">Scale</Badge>
+      <Badge tone="primary">Scale</Badge>
     </div>
   );
 }
@@ -27211,7 +27348,7 @@ export function Example() {
           <Card key={p.name} style={{display: "grid", gridTemplateRows: "subgrid", gridRow: "span 4", rowGap: "var(--space-4)"}}>
             <div style={{display: "flex", flexWrap: "wrap", alignContent: "flex-start", alignItems: "center", justifyContent: "space-between", gap: "var(--space-2)"}}>
               <strong style={{display: "flex", alignItems: "center", minBlockSize: "var(--space-6)"}}>{p.name}</strong>
-              {p.recommended && <Badge variant="primary">Recommended</Badge>}
+              {p.recommended && <Badge tone="primary">Recommended</Badge>}
             </div>
             <p style={{margin: 0}}><strong style={{fontSize: "var(--text-xl)"}}>{p.price}</strong><span className="muted"> / seat / month</span></p>
             <DataList items={[{term: "Seats", value: p.seats}, {term: "Support", value: p.support}]} />
@@ -27297,7 +27434,7 @@ export function Example() {
       {actions.length > 0 &&
         <div role="group" aria-label="Actions">
           <Toolbar label="Run actions">
-            {actions.map(a => <ToolbarButton key={a} onClick={() => send(a)}>{label[a]}</ToolbarButton>)}
+            {actions.map(a => <ToolbarButton key={a} onPress={() => send(a)}>{label[a]}</ToolbarButton>)}
           </Toolbar>
         </div>}
     </div>
@@ -27348,7 +27485,7 @@ export function Example() {
       {actions.length > 0 &&
         <div role="group" aria-label="Decision">
           <Toolbar label="Review decision">
-            {actions.map(a => <ToolbarButton key={a} onClick={() => send(a)}>{label[a]}</ToolbarButton>)}
+            {actions.map(a => <ToolbarButton key={a} onPress={() => send(a)}>{label[a]}</ToolbarButton>)}
           </Toolbar>
         </div>}
     
@@ -27415,7 +27552,7 @@ export function Example() {
       {actions.length > 0 &&
         <div role="group" aria-label="Actions">
           <Toolbar label="Workbench actions">
-            {actions.map(a => <ToolbarButton key={a} onClick={() => send(a)}>{label[a]}</ToolbarButton>)}
+            {actions.map(a => <ToolbarButton key={a} onPress={() => send(a)}>{label[a]}</ToolbarButton>)}
           </Toolbar>
         </div>}
     </div>
@@ -27460,7 +27597,7 @@ export function Example() {
           {isUniversal(view.state)
             ? <Status state={view.state} />
             : <Status variant={tone[view.state]}>{label[view.state]}</Status>}
-          {actions.map(a => <Button key={a} size="sm" onClick={() => send(a)}>{label[a]}</Button>)}
+          {actions.map(a => <Button key={a} size="sm" onPress={() => send(a)}>{label[a]}</Button>)}
         </div>
         <div role="group" aria-label="Filters"><Select value={view.filter} /* … */ /></div>
         <div role="group" aria-label="Segments"><Select value={view.segment} /* … */ /></div>
@@ -27625,7 +27762,7 @@ export function Example() {
           <DataList items={readings.map(r => ({
             term: r.name, value: `${r.value} · ${r.at} · ${r.quality}`}))} />
           {/* "live telemetry can be paused" — and the control says which way it is */}
-          <Button onClick={toggleLive}>{paused ? "Resume live" : "Pause live"}</Button>
+          <Button onPress={toggleLive}>{paused ? "Resume live" : "Pause live"}</Button>
         </div>
       </div>
     
@@ -27782,7 +27919,7 @@ export function Example() {
     <div className="stack">
       {/* the palette adds by BUTTON: in a drag-only palette, whoever cannot drag builds nothing */}
       <div role="group" aria-label="Palette" className="cluster">
-        {kinds.map(k => <Button key={k} leadingIcon="plus" onClick={() => add(k)}>{k}</Button>)}
+        {kinds.map(k => <Button key={k} leadingIcon="plus" onPress={() => add(k)}>{k}</Button>)}
         <Status variant={tone[flow.state]}>{label[flow.state]}</Status>
       </div>
     
@@ -27828,7 +27965,7 @@ export function Example() {
         <div role="group" aria-label="Actions">
           <Toolbar label="Builder actions">
             <ToolbarButton>Undo</ToolbarButton><ToolbarButton>Redo</ToolbarButton>
-            {actions.map(a => <ToolbarButton key={a} onClick={() => send(a)}>{label[a]}</ToolbarButton>)}
+            {actions.map(a => <ToolbarButton key={a} onPress={() => send(a)}>{label[a]}</ToolbarButton>)}
           </Toolbar>
         </div>
       </div>
@@ -27887,7 +28024,7 @@ export function HomePage({plans, subscribe}) {
             <Field label="Email" error={error}>
               <Input type="email" value={email} onChange={e => setEmail(e.target.value)} aria-invalid={error ? "true" : undefined} />
             </Field>
-            <Button variant="primary" onClick={async () => {
+            <Button variant="primary" onPress={async () => {
               if (!email.includes("@")) return setError("Type an email like name@example.com.");
               await subscribe(email); setDone(true);
             }}>Subscribe</Button>
@@ -27926,8 +28063,8 @@ export function ArticleEditor({article, save, publish}) {
     <Card>
       <header>
         <Heading level={3}>{title}</Heading> <Status variant="warning">Draft</Status>
-        <Button variant="secondary" onClick={() => save({title, body, tags})}>Save draft</Button>
-        <Button variant="primary" onClick={() => publish({title, body, tags})}>Publish</Button>
+        <Button variant="secondary" onPress={() => save({title, body, tags})}>Save draft</Button>
+        <Button variant="primary" onPress={() => publish({title, body, tags})}>Publish</Button>
       </header>
       <Separator />
 
@@ -28014,7 +28151,7 @@ export function MembersAdmin({initial, seats}) {
         <Text type="body-xs" tone="muted">Settings › Workspace</Text> <Code>ws_acme</Code>
         <Heading level={3}>Members</Heading> <Status variant="success">Team plan</Status>
         <Text type="body-sm" tone="muted">{members.length} members · {selected} selected</Text>
-        <Button variant="primary" leadingIcon="user-plus" onClick={() => setOpen(true)}>Invite member</Button>
+        <Button variant="primary" leadingIcon="user-plus" onPress={() => setOpen(true)}>Invite member</Button>
       </header>
       <Separator />
 
@@ -28036,8 +28173,8 @@ export function MembersAdmin({initial, seats}) {
       />
 
       <Dialog open={open} onClose={() => setOpen(false)} title="Invite a member" size="sm"
-        footer={<><Button variant="ghost" onClick={() => setOpen(false)}>Cancel</Button>
-          <Button variant="primary" onClick={invite}>Send invite</Button></>}>
+        footer={<><Button variant="ghost" onPress={() => setOpen(false)}>Cancel</Button>
+          <Button variant="primary" onPress={invite}>Send invite</Button></>}>
         <Field label="Email" hint="They get a link that expires in 7 days.">
           <Input type="email" value={email} onChange={e => setEmail(e.target.value)} />
         </Field>
@@ -28091,7 +28228,7 @@ export function RevenueDashboard({periods, plans, onExport}) {
         <Heading level={3}>Revenue</Heading> <Status variant="success">Up to date</Status>
         <SegmentedControl label="Period" value={period} onChange={setPeriod}
           items={[{value: "7d", label: "7 days"}, {value: "30d", label: "30 days"}, {value: "90d", label: "90 days"}]} />
-        <Button variant="secondary" leadingIcon="download-simple" onClick={() => onExport(period)}>Export {period}</Button>
+        <Button variant="secondary" leadingIcon="download-simple" onPress={() => onExport(period)}>Export {period}</Button>
       </header>
       <Separator />
 
@@ -28160,7 +28297,7 @@ export function Catalog({initial, remove}) {
         <Heading level={3}>Brand assets</Heading> <Status variant="success">{items.length} items</Status>
         <SegmentedControl label="View" value={view} onChange={setView}
           items={[{value: "grid", label: "Grid", icon: "squares-four"}, {value: "list", label: "List", icon: "list"}]} />
-        <Button variant="danger-ghost" leadingIcon="trash" disabled={!selected.length} onClick={() => setConfirm(true)}>Remove</Button>
+        <Button variant="danger-ghost" leadingIcon="trash" disabled={!selected.length} onPress={() => setConfirm(true)}>Remove</Button>
       </header>
       <Separator />
 
@@ -28215,7 +28352,7 @@ export function Player({episodes, chapters}) {
       <header>
         <Heading level={3}>{playing.title}</Heading> <Badge tone="info">Season 2</Badge>
         <Button variant="primary" leadingIcon="play" disabled={!queue.length}
-          onClick={() => { setPlaying(queue[0]); setQueue(q => [...q.slice(1), playing]); }}>Play next</Button>
+          onPress={() => { setPlaying(queue[0]); setQueue(q => [...q.slice(1), playing]); }}>Play next</Button>
       </header>
       <Separator />
 
@@ -28265,7 +28402,7 @@ export function Automation({flow, steps, edges, runLog, run}) {
         <Heading level={3}>{flow.name}</Heading> <Status variant={enabled ? "success" : "neutral"}>{enabled ? "On" : "Off"}</Status>
         <Switch label="Enabled" checked={enabled} onChange={e => setEnabled(e.target.checked)} />
         <Button variant="primary" leadingIcon="play" disabled={!enabled}
-          onClick={async () => { const next = await run(); setLines(l => [...l, ...next]); }}>Run now</Button>
+          onPress={async () => { const next = await run(); setLines(l => [...l, ...next]); }}>Run now</Button>
       </header>
       <Separator />
 
@@ -28314,8 +28451,8 @@ export function Workbench({files, tree, runTests}) {
     <Card>
       <header>
         <Heading level={3}>{open}</Heading> <Status variant={editing ? "warning" : "success"}>{editing ? "Editing" : "Saved"}</Status>
-        <Button variant="secondary" onClick={() => setEditing(e => !e)}>{editing ? "Done" : "Edit"}</Button>
-        <Button variant="primary" leadingIcon="play" onClick={async () => { const next = await runTests(); setLines(l => [...l, ...next]); }}>Run tests</Button>
+        <Button variant="secondary" onPress={() => setEditing(e => !e)}>{editing ? "Done" : "Edit"}</Button>
+        <Button variant="primary" leadingIcon="play" onPress={async () => { const next = await runTests(); setLines(l => [...l, ...next]); }}>Run tests</Button>
       </header>
       <Separator />
 
@@ -28369,7 +28506,7 @@ export function Files({folders, initialFiles, put}) {
   // What changes between renders goes on the row.
   const columns = useMemo(() => [
     {accessorKey: "name", header: "Name", cell: ({row}) => (
-      <Button variant="link" aria-pressed={row.original.selected} onClick={() => setSelected(row.original.id)}>{row.original.name}</Button>
+      <Button variant="link" aria-pressed={row.original.selected} onPress={() => setSelected(row.original.id)}>{row.original.name}</Button>
     )},
     {accessorKey: "size", header: "Size"},
     {accessorKey: "state", header: "State", cell: ({row}) => <Status variant={variant[row.original.state]}>{label[row.original.state]}</Status>},
@@ -28434,7 +28571,7 @@ export function Chat({channels, threads: initialThreads, mentions}) {
       <Separator />
 
       <MessageList label={`Conversation in ${channel}`} messages={threads[channel]} />
-      <Button appearance="soft" tone="brand" size="sm" onClick={() => setReplyTo(threads[channel].at(-1))}>Reply</Button>
+      <Button appearance="soft" tone="brand" size="sm" onPress={() => setReplyTo(threads[channel].at(-1))}>Reply</Button>
       <MessageComposer label={`Message ${channel}`} attach onSend={send} replyTo={replyTo} onCancelReply={() => setReplyTo(null)} />
 
       <div>
@@ -28477,9 +28614,9 @@ export function Checkout({order}) {
         <Status variant={state === "paid" ? "success" : "warning"}>{state === "paid" ? "Paid" : "Payment pending"}</Status>
         {state === "pending" && (
           <Button variant="primary" leadingIcon="credit-card"
-            onClick={() => { setState("paid"); add(`Charged ${order.total}`, order.card); }}>Pay {order.total}</Button>
+            onPress={() => { setState("paid"); add(`Charged ${order.total}`, order.card); }}>Pay {order.total}</Button>
         )}
-        {state === "paid" && <Button variant="danger-ghost" onClick={() => setConfirm(true)}>Refund</Button>}
+        {state === "paid" && <Button variant="danger-ghost" onPress={() => setConfirm(true)}>Refund</Button>}
       </header>
       <Separator />
 
@@ -28549,7 +28686,7 @@ export function Booking({slotsFor, timeZone, today}) {
       </div>
       <Separator />
       <footer>
-        <Button variant="primary" disabled={!name || booked} onClick={() => setBooked(true)}>Confirm booking</Button>
+        <Button variant="primary" disabled={!name || booked} onPress={() => setBooked(true)}>Confirm booking</Button>
       </footer>
     </Card>
   );
@@ -28587,14 +28724,14 @@ export function Route({stops}: {stops: Stop[]}) {
       <header>
         <Heading level={3}>Harbour loop</Heading> <Status variant="running">On the road</Status>
         {done < stops.length && (
-          <Button variant="primary" onClick={() => setDone(d => d + 1)}>Mark {stops[done].stop} as delivered</Button>
+          <Button variant="primary" onPress={() => setDone(d => d + 1)}>Mark {stops[done].stop} as delivered</Button>
         )}
       </header>
       <Separator />
 
       <Card variant="inset"><KPI variant="plain" label="Next stop ETA" value={stops[done]?.eta ?? "—"} /></Card>
       <Stepper label="Route stops"
-        items={stops.map((s, i) => ({label: s.stop, optional: s.eta, onClick: () => setSelected(s.id),
+        items={stops.map((s, i) => ({label: s.stop, optional: s.eta, onPress: () => setSelected(s.id),
           state: i < done ? "done" : i === done ? "active" : "default"}))} />
       <DataGrid label="Stops" fit data={stops} getRowId={s => s.id}
         columns={[{accessorKey: "stop", header: "Stop"}, {accessorKey: "address", header: "Address"}, {accessorKey: "eta", header: "ETA"}]} />
@@ -28636,13 +28773,13 @@ export function Device({fleet, limit, calibrate}) {
     <Card>
       <header>
         <Heading level={3}>{d.place}</Heading> <Status variant={d.temp > limit ? "warning" : "success"}>{d.state}</Status>
-        <Button variant="danger-ghost" leadingIcon="gauge" onClick={() => setConfirm(true)}>Calibrate</Button>
+        <Button variant="danger-ghost" leadingIcon="gauge" onPress={() => setConfirm(true)}>Calibrate</Button>
       </header>
       <Separator />
 
       {d.alert && !acknowledged && (
         <Alert variant="warning" title={`Temperature above ${limit} °C`}
-          action={<Button variant="secondary" size="sm" onClick={() => setAcknowledged(true)}>Acknowledge</Button>} />
+          action={<Button variant="secondary" size="sm" onPress={() => setAcknowledged(true)}>Acknowledge</Button>} />
       )}
       <Card variant="inset"><KPI variant="plain" label="Temperature" value={`${d.temp} °C`} tone={d.temp > limit ? "danger" : "neutral"} /></Card>
       <Progress value={d.temp / 90 * 100} label="Temperature against the scale" showLabel detail={`limit ${limit} °C`} />
@@ -28695,7 +28832,7 @@ export function AgentConsole({run, turns, spans, spend}) {
         <Text type="body-xs" tone="muted">Agent runs</Text> <Code>{run.id}</Code>
         <Heading level={3}>{run.title}</Heading>
         <AgentStatus state={state} />
-        <Button variant="danger-ghost" leadingIcon="x" disabled={state !== "paused"} onClick={deny}>Cancel run</Button>
+        <Button variant="danger-ghost" leadingIcon="x" disabled={state !== "paused"} onPress={deny}>Cancel run</Button>
       </header>
       <Separator />
 
@@ -28777,7 +28914,7 @@ export function Pipeline({initial}) {
     <Card>
       <header>
         <Heading level={3}>Q4 pipeline</Heading> <Status variant="info">On track</Status>
-        <Button variant="primary" leadingIcon="plus" onClick={() => setOpen(true)}>New deal</Button>
+        <Button variant="primary" leadingIcon="plus" onPress={() => setOpen(true)}>New deal</Button>
       </header>
       <Separator />
       <Card variant="inset">
@@ -28786,7 +28923,7 @@ export function Pipeline({initial}) {
       <DataGrid label="Deals" data={deals} columns={columns} getRowId={d => d.id} filterable selectable
         bulkActions={[{id: "won", label: "Mark as won", icon: "check", onAction: markWon}]} />
       <Dialog open={open} onClose={() => setOpen(false)} title="New deal" size="sm"
-        footer={<Button variant="primary" onClick={() => { setDeals(d => [...d, {...draft, id: crypto.randomUUID()}]); setOpen(false); }}>Add deal</Button>}>
+        footer={<Button variant="primary" onPress={() => { setDeals(d => [...d, {...draft, id: crypto.randomUUID()}]); setOpen(false); }}>Add deal</Button>}>
         <Field label="Deal"><Input value={draft.deal} onChange={e => setDraft({...draft, deal: e.target.value})} /></Field>
         <NumberField label="Amount" value={draft.amount} onValueChange={amount => setDraft({...draft, amount: amount ?? 0})}
           format={{style: "currency", currency: "USD", maximumFractionDigits: 0}} />
@@ -28827,7 +28964,7 @@ export function Lesson({lessons, parts, question}) {
       <header>
         <Heading level={3}>Lesson {done + 1} · {lessons[done]}</Heading> <Status variant="info">In progress</Status>
         <Button variant="primary" disabled={!checked || !right}
-          onClick={() => { setDone(d => d + 1); setAnswer(""); setChecked(false); }}>Mark as complete</Button>
+          onPress={() => { setDone(d => d + 1); setAnswer(""); setChecked(false); }}>Mark as complete</Button>
       </header>
       <Separator />
 
@@ -28836,7 +28973,7 @@ export function Lesson({lessons, parts, question}) {
       <RadioGroup label={question.text} value={answer} onValueChange={v => { setAnswer(v); setChecked(false); }}>
         {question.options.map(o => <Radio key={o.value} value={o.value} label={o.label} />)}
       </RadioGroup>
-      <Button appearance="soft" tone="brand" disabled={!answer} onClick={() => setChecked(true)}>Check the answer</Button>
+      <Button appearance="soft" tone="brand" disabled={!answer} onPress={() => setChecked(true)}>Check the answer</Button>
       {checked && <Alert variant={right ? "success" : "warning"} title={right ? "Right" : "Not quite"}>{question.why}</Alert>}
 
       <div>
@@ -28885,7 +29022,7 @@ export function Today({initial}) {
       <Field label="Task">
         <Input value={draft} onChange={e => setDraft(e.target.value)} onKeyDown={e => e.key === "Enter" && add()} />
       </Field>
-      <Button variant="primary" leadingIcon="plus" onClick={add}>Add</Button>
+      <Button variant="primary" leadingIcon="plus" onPress={add}>Add</Button>
       {tasks.map(t => (
         <Checkbox key={t.id} label={t.label} checked={t.done}
           onChange={e => setTasks(ts => ts.map(x => x.id === t.id ? {...x, done: e.target.checked} : x))} />
@@ -28929,7 +29066,7 @@ export function MeterApp({online, save}) {
           <Heading level={1}>New reading</Heading>
           {!online && <Banner variant="warning" title="Offline">Saved on this phone, queued to send.</Banner>}
           <NumberField label="Meter reading (m³)" value={value} onValueChange={setValue} step={0.1} min={0} />
-          <Button variant="primary" fullWidth disabled={value === null} onClick={() => value !== null && (online ? save(value) : setQueue(q => [...q, value]))}>Save reading</Button>
+          <Button variant="primary" fullWidth disabled={value === null} onPress={() => value !== null && (online ? save(value) : setQueue(q => [...q, value]))}>Save reading</Button>
         </>
       )}
       {tab === "sync" && (queue.length
@@ -28937,9 +29074,9 @@ export function MeterApp({online, save}) {
         : <EmptyState icon="cloud-check" title="Nothing waiting" />)}
 
       <BottomNav label="Meter reader" current={tab} items={[
-        {id: "list", label: "Readings", icon: "list", onClick: () => setTab("list")},
-        {id: "new", label: "New", icon: "plus", onClick: () => setTab("new")},
-        {id: "sync", label: "Sync", icon: "cloud-slash", badge: queue.length ? <Badge size="xs" variant="danger" emphasis="solid">{queue.length}</Badge> : undefined, onClick: () => setTab("sync")},
+        {id: "list", label: "Readings", icon: "list", onPress: () => setTab("list")},
+        {id: "new", label: "New", icon: "plus", onPress: () => setTab("new")},
+        {id: "sync", label: "Sync", icon: "cloud-slash", badge: queue.length ? <Badge size="xs" tone="danger" emphasis="solid">{queue.length}</Badge> : undefined, onPress: () => setTab("sync")},
       ]} />
     </>
   );
@@ -28986,7 +29123,7 @@ export function Inbox({initialCases, initialThreads}) {
   // What changes between renders goes on the row.
   const columns = useMemo(() => [
     {accessorKey: "subject", header: "Case", cell: ({row}) => (
-      <Button variant="link" aria-pressed={row.original.open} onClick={() => setOpenId(row.original.id)}>{row.original.subject}</Button>
+      <Button variant="link" aria-pressed={row.original.open} onPress={() => setOpenId(row.original.id)}>{row.original.subject}</Button>
     )},
     {accessorKey: "sla", header: "SLA", cell: ({row}) => <Badge tone={row.original.tone}>{row.original.sla}</Badge>},
     {accessorKey: "state", header: "State", cell: ({row}) => <Status variant={variant[row.original.state]}>{label[row.original.state]}</Status>},
@@ -29004,8 +29141,8 @@ export function Inbox({initialCases, initialThreads}) {
       <Card variant="outline">
         <MessageList label={`Case ${current.id}`} messages={threads[current.id]} />
         <MessageComposer label={`Reply to ${current.customer}`} onSend={text => reply(current.id, text)} />
-        <Button variant="danger-ghost" onClick={() => setState(current.id, "escalated")}>Escalate</Button>
-        <Button appearance="soft" tone="brand" leadingIcon="check" onClick={() => setState(current.id, "resolved")}>Resolve</Button>
+        <Button variant="danger-ghost" onPress={() => setState(current.id, "escalated")}>Escalate</Button>
+        <Button appearance="soft" tone="brand" leadingIcon="check" onPress={() => setState(current.id, "resolved")}>Resolve</Button>
       </Card>
     </Card>
   );
@@ -29044,7 +29181,7 @@ export function Record({record}) {
       <header>
         <Heading level={3}>{record.name}</Heading>
         <Status variant={deleted ? "danger" : "success"}>{deleted ? "Deleted" : "Retention active"}</Status>
-        <Button variant="danger-ghost" leadingIcon="trash" disabled={deleted} onClick={() => setOpen(true)}>Delete record</Button>
+        <Button variant="danger-ghost" leadingIcon="trash" disabled={deleted} onPress={() => setOpen(true)}>Delete record</Button>
       </header>
       <Separator />
       {deleted && <Banner variant="danger" title="This record was deleted">The audit log keeps the fact.</Banner>}
@@ -29053,7 +29190,7 @@ export function Record({record}) {
         {id: "audit", label: "Audit log", content: <Timeline items={log} />},
       ]} />
       <Dialog open={open} onClose={() => setOpen(false)} title="Delete this record?" icon="warning" iconTone="danger"
-        footer={<Button variant="danger" disabled={!understood} onClick={remove}>Delete record</Button>}>
+        footer={<Button variant="danger" disabled={!understood} onPress={remove}>Delete record</Button>}>
         <Text>It cannot be undone, and it is logged with your name.</Text>
         <Checkbox label="I understand the consequence" checked={understood} onChange={e => setUnderstood(e.target.checked)} />
       </Dialog>
@@ -29088,7 +29225,7 @@ export function Review({art, versions, initialComments, approve}) {
     <Card>
       <header>
         <Heading level={3}>{art.name}</Heading> <Status variant={approved ? "success" : "warning"}>{approved ? "Approved" : "In review"}</Status>
-        <Button variant="primary" onClick={async () => { await approve(version); setApproved(version); }}>Approve {version}</Button>
+        <Button variant="primary" onPress={async () => { await approve(version); setApproved(version); }}>Approve {version}</Button>
       </header>
       <Separator />
 
@@ -29136,8 +29273,8 @@ export function OnCall({incident, services, latency, events, tail}) {
     <Card>
       <header>
         <Heading level={3}>{incident.service}</Heading> <Status variant="danger">Incident</Status>
-        {phase === "open" && <Button variant="primary" onClick={() => setPhase("ack")}>Acknowledge</Button>}
-        {phase === "ack" && <Button variant="primary" onClick={() => setPhase("ok")}>Mitigate: roll back</Button>}
+        {phase === "open" && <Button variant="primary" onPress={() => setPhase("ack")}>Acknowledge</Button>}
+        {phase === "ack" && <Button variant="primary" onPress={() => setPhase("ok")}>Mitigate: roll back</Button>}
       </header>
       <Separator />
 
@@ -29154,7 +29291,7 @@ export function OnCall({incident, services, latency, events, tail}) {
       </Card>
       <Card variant="inset"><HealthMatrix label="Services" entries={services} /></Card>
       <Card variant="outline">
-        <Button appearance="soft" tone="brand" size="sm" onClick={() => setPaused(p => !p)}>{paused ? "Resume live tail" : "Pause live tail"}</Button>
+        <Button appearance="soft" tone="brand" size="sm" onPress={() => setPaused(p => !p)}>{paused ? "Resume live tail" : "Pause live tail"}</Button>
         <LogStream lines={tail} />
       </Card>
 
@@ -29165,6 +29302,68 @@ export function OnCall({incident, services, latency, events, tail}) {
     </Card>
   );
 }
+```
+</page>
+
+<page url="https://aureauds.dev/release-v0-120-0.html">
+# v0.120.0
+
+Each component keeps its own text size, nothing fades into the background it sits on, native details catch up with the web, and importing only the Button costs a quarter of what it did.
+
+## ⚠ May break compilation
+
+- `@aurea-uds/native`: `AureaStrings` gains `holdToConfirm`. If you build the whole object with this type, add it.
+- `@aurea-uds/react`: `type` in `useToast` accepts only `info`, `success`, `warning`, `danger`, `loading` and `error`. Any text used to compile, and the toast came out with no color or icon.
+- `@aurea-uds/contracts`: the fields of `api-surface.json` and `api-surface-native.json` have English names, and `referencePreset` is gone from the contract.
+
+## Added
+
+- `@aurea-uds/react` accepts the native names next to its own: `type` on `Heading` and `Paragraph`, a number in `weight` on `Text`, `source` on `Avatar`, `Image` and the photo of `NavList`, and `duration` in `useToast`.
+- `@aurea-uds/native`: `label` on `Input`, `PasswordField` and `DatePicker`, the name a screen reader says when there is no visible label.
+- `@aurea-uds/react` and `@aurea-uds/native` resolve through `require`, so Jest finds them.
+
+## Fixed
+
+- `@aurea-uds/core`: fields, `Tabs`, `SegmentedControl`, `Stepper` and `TreeView` keep their own text size, 14, wherever they are placed. Fields stay at 16 on phones.
+- `@aurea-uds/core`: tracks, tags, badges, keys and code are visible on a gray card, and so is an `Alert` inside a card or a dialog.
+- `@aurea-uds/core`: the selected day of `Calendar`, the red button and `Collapsible` stay readable under the mouse.
+- `@aurea-uds/core`: in narrow spaces, `MemoryLedger`, `InterAgentMessage`, `DataList`, `MediaPlayer` and `MultiCombobox` no longer overlap, and the number of `KPI` shrinks to fit.
+- `@aurea-uds/core`: vertical `Tabs`, the vertical color track of `Slider` and vertical `Toolbar` groups have the right shape.
+- `@aurea-uds/core`: bars meant to be compared start at the same point in `ModelUsage` and `TraceTimeline`, and `CodeBlock` uses IBM Plex Mono.
+- `@aurea-uds/react`: `Chart` shows the first and last names of the axis in full, and its legend follows the order of the series.
+- `@aurea-uds/react`: `CostMeter`, `ModelUsage`, `ToolPermission` and `EventStream` are groups for screen readers, not repeated page regions.
+- `@aurea-uds/react`: an app that imports only `Button` ships 17 KB compressed instead of 67 KB, not counting React.
+- `@aurea-uds/native`: step names no longer touch in a horizontal `Stepper`. When only one fits, it is the step with an error, or the current one.
+- `@aurea-uds/native`: with the keyboard open the first tap counts, and `Dialog`, `ConfirmDialog` and `Drawer` move up with it.
+- `@aurea-uds/native`: on iOS, windows close with the VoiceOver escape gesture, and toasts, alerts and refused files are announced.
+- `@aurea-uds/native`: steps, radios, lists, titles, tables and timelines match the web drawing.
+- `@aurea-uds/native`: the number of `KPI` with `countUp` was almost invisible, and an `Alert` that arrives after the first screen could stay invisible. Both now appear.
+- Spring animations end on time on screens that draw few frames.
+
+## Changed
+
+- The published packages are in English and carry no internal comments. Your editor shows a description for every prop.
+- `@aurea-uds/tokens`: `./json` no longer has a `$description` for each token.
+
+## Site
+
+- Each page says what else to install, with the version, and examples use the current names.
+- The Tokens page lists every CSS name, with search.
+- The accessibility page measures its contrast numbers when the site is built, and says where Ember falls short.
+- A page with the licenses of everything the site ships.
+
+## Update
+
+On the web:
+
+```bash
+pnpm add @aurea-uds/react@0.120.0 @aurea-uds/core@0.120.0 @aurea-uds/fonts@0.120.0 @aurea-uds/icons@0.120.0
+```
+
+On React Native:
+
+```bash
+pnpm add @aurea-uds/native@0.120.0
 ```
 </page>
 

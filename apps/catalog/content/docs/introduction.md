@@ -11,7 +11,7 @@ On the web, the interactive behavior comes from [Base UI](https://base-ui.com): 
 
 ## Why Aurea?
 
-**Readable first.** Contrast is measured by tests in both themes, focus is always visible, and touch targets are at least 44px on touch screens. Text uses Inter, titles use Sora, and code uses IBM Plex Mono.
+**Readable first.** Contrast is measured by tests in both themes, focus is always visible, and buttons are at least 44px tall on touch screens. Text uses Inter, titles use Sora, and code uses IBM Plex Mono.
 
 **One look, two platforms.** The web and the native packages share the same tokens. A button on a phone and a button in a browser have the same color, shape and spacing.
 
@@ -28,7 +28,7 @@ On the web, the interactive behavior comes from [Base UI](https://base-ui.com): 
 - Floating, independent surfaces. Cards, dialogs and panels have a 22px radius; the bottom sheet has 32px.
 - Buttons with text, fields, filters and tabs are capsules.
 - The primary color is a yellow that stays the same in light and dark.
-- No borders around components: pieces are set apart by fill. The one exception is the outline card.
+- No borders around components: pieces are set apart by fill. The few lines that stay are listed in [Design Principles](./docs-design-principles.html).
 - Icons from Phosphor, with the filled form on the selected item.
 
 ## The packages

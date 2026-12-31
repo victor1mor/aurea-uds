@@ -47,6 +47,14 @@
       "subtle",
       "success",
       "warning"
+    ],
+    "type": [
+      "h1",
+      "h2",
+      "h3",
+      "h4",
+      "h5",
+      "h6"
     ]
   },
   "states": [],
@@ -94,6 +102,12 @@
       "type": "1 | 2 | 3 | 4 | 5 | 6",
       "default": "1",
       "description": "The heading level: it renders h1…h6 and takes that role's size (4xl down to base, semibold, tight leading). There is no separate size prop — the level is the design."
+    },
+    {
+      "name": "type",
+      "type": "\"h1\" … \"h6\"",
+      "default": "—",
+      "description": "The level with the React Native name: type=\"h2\" is the same as level={2}. It wins when both are given."
     },
     {
       "name": "color",

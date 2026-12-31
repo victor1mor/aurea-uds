@@ -12,18 +12,18 @@ confirmation.
 
 ## Composition
 
-**SchedulePlanner** — `.schedule-grid` for the week (free/taken slots)
-and `.agenda-list` for the list view — both views show the SAME
-slots. Date navigation with native `Input type="date"` (step 5
-decision: keyboard, screen reader and localization come from the browser).
+**SchedulePlanner** — `.schedule-grid` for the week (free/taken slots) and a
+`Timeline` for the list view — both views show the SAME slots. Move between
+dates with `DatePicker`, or with a native `Input type="date"` when the
+browser's own picker is enough.
 
 **FormFlow** — a `.stepper` flow with 3 steps: time → details →
 payment. `Field` + `Input`/`Select`; recurrence is a `Select` of
 ready-made options (weekly, biweekly…), not an RRULE builder.
 
-**TransactionFlow** — summary in `.flow-panel`: service, duration, price,
-`.flow-total`. Terminal result (confirmed/declined) in a `Banner` +
-receipt with a code.
+**TransactionFlow** — the summary in a `Card` with a `DataList`: service,
+duration, price, and the total as its last line. Terminal result
+(confirmed/declined) in a `Banner` + receipt with a code.
 
 **IdentityAccess** — identify yourself before paying; account and payment
 method visible in the summary. Cancellation/rescheduling requires the same
@@ -37,10 +37,11 @@ identity that booked.
   BEFORE confirming ("6 occurrences, through Aug 22").
 - **timezone** — the slot's zone appears spelled out next to the time
   on EVERY screen of the flow, not just the first.
-- **confirmation** — the final step shows everything (`.flow-summary`) and the button
-  states the consequence ("Confirm and pay $120").
-- **payment** — in the `.stepper`, before confirmation; a payment failure
-  returns to the payment step with the slot still held for N minutes
+- **confirmation** — the final step shows everything (the summary
+  `DataList`) and the button states the consequence ("Confirm and pay
+  $120").
+- **payment** — a step of the `Stepper`, before confirmation; a payment
+  failure returns to the payment step with the slot still held for N minutes
   (and the deadline visible).
 
 ## Invariants

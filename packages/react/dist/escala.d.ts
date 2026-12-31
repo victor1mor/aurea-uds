@@ -1,5 +1,4 @@
-/** Os pontos da escala, em pixels. UMA escala para os dois mensuráveis — o prefixo da classe
- *  (`vp-` / `ct-`) é que diz de quê são os pixels. */
+/** The breakpoint widths in pixels, the same values as the --breakpoint-* tokens. Responsive props read this scale. */
 export declare const ESCALA: {
     readonly "2xs": 360;
     readonly xs: 480;
@@ -9,8 +8,7 @@ export declare const ESCALA: {
     readonly xl: 1280;
     readonly "2xl": 1536;
 };
-/** O subconjunto que o CONTAINER consulta. Contêiner de 1280px é raro o bastante para não valer
- *  regra, e ponto que ninguém usa é peso morto na folha. Cresce por medição. */
+/** The breakpoints that container queries use (2xs to lg): the subset of ESCALA that a container can ask about. */
 export declare const ESCALA_CONTAINER: {
     readonly "2xs": 360;
     readonly xs: 480;
@@ -20,7 +18,5 @@ export declare const ESCALA_CONTAINER: {
 };
 export type Breakpoint = "2xs" | "xs" | "sm" | "md" | "lg" | "xl" | "2xl";
 export type ContainerBreakpoint = "2xs" | "xs" | "sm" | "md" | "lg";
-/** Os pontos do maior para o menor. A resolução percorre nesta ordem e para no primeiro que
- *  couber, que é a semântica de `min-width`: o último ponto atingido vence. */
 export declare const PONTOS_DESC: ReadonlyArray<Breakpoint>;
 export declare const PONTOS_CONTAINER_DESC: ReadonlyArray<ContainerBreakpoint>;

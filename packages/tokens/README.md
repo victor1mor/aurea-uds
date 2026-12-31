@@ -82,11 +82,10 @@ Not every token is referenced by the core. That is not automatically waste:
 | Group | Why it exists |
 |---|---|
 | `--breakpoint-*` | `@media` cannot read `var()`. The CSS repeats the number and a build check guards the scale against them |
-| `--oracle-*` | used only by `apps/docs/docs.css`. `oracle` is vocabulary of the app it came from, not of the system — they go away together with that page |
+| `--oracle-*` | a color scale that no component uses |
 | ramp steps | intermediate steps of the semantic families, kept so a consumer can build a variant |
 
-**The rule:** a token is born from a use, not from a scale that looks complete. Tokens that had no use
-anywhere were removed, and the ones that were needed were created.
+**The rule:** a new token is born from a use, not from a scale that looks complete.
 
 Repeats are references, not copies: `--radius-full` is `{radius-control}`, so the two names cannot
 diverge. Two tokens with the same number written by hand diverge the day one of them is adjusted.
@@ -95,7 +94,7 @@ diverge. Two tokens with the same number written by hand diverge the day one of 
 
 ## References in the JSON file
 
-`@aurea-uds/tokens/json` is the source file, in DTCG 2025.10 (`$value`, `$type`, `$description`, `$extensions`) with Aurea's reference profile. Its
+`@aurea-uds/tokens/json` is the source file, in DTCG 2025.10 (`$value`, `$type`, `$extensions`) with Aurea's reference profile. Its
 references follow **Aurea's reference profile**: `{muted-foreground}` names the token's *leaf*, not its path from the
 root, and it resolves in the context of the token that holds it — the same order the CSS cascade gives the selectors:
 

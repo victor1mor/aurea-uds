@@ -5,11 +5,11 @@ icon: copy-simple
 sources: css:--duration-*, css:--ease-*
 ---
 
-Aurea moves little, and only to explain a change: a window that opens, a button that is pressed, something that is still loading. All of it is plain CSS in the core stylesheet. There is no animation library to install.
+Aurea moves little, and only to explain a change: a window that opens, a button that is pressed, something that is still loading. Most of it is plain CSS in the core stylesheet; the pieces that measure or follow something, like a number that rolls or a slider that stretches, run a little JavaScript inside `@aurea-uds/react`. There is no animation library to install.
 
 ## Built-in motion
 
-These components move on their own:
+These are the main ones; many other pieces move the same way when something changes:
 
 | What | How it moves |
 |---|---|

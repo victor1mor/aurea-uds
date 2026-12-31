@@ -124,20 +124,13 @@ describe("ChartLegend", () => {
     </Chart>);
     const itens = [...container.querySelectorAll(".chart-legend .chart-key")];
     expect(itens).toHaveLength(2);
-    // sem ordem, de propósito: a ordem é do motor e tem teste próprio logo abaixo.
+    // sem ordem, de propósito: a ordem tem teste próprio logo abaixo.
     expect(itens.map(e => e.textContent).sort()).toEqual(["Errors", "Runs"]);
   });
 
-  // DEFEITO DO MOTOR, medido em 01/08/2026 e fixado aqui para não passar despercebido: o
-  // Recharts 3.10.1 ordena o payload da legenda por `dataKey` em ORDEM ALFABÉTICA, não na
-  // ordem em que as séries foram declaradas — declarar zulu, alpha, mike e declarar mike,
-  // zulu, alpha dão os dois "Alpha, Mike, Zulu". Num gráfico empilhado a legenda deixa de
-  // acompanhar a pilha, e o leitor casa cor com nome no olho.
-  // Não dá para corrigir daqui: a legenda recebe o payload pronto e não alcança os filhos do
-  // gráfico. A saída é do consumidor — `<ChartLegend payload={[…]}>` passa direto pelo spread.
-  // Este teste existe para AVISAR: se o motor consertar, ele reprova e a expectativa vira a
-  // ordem de declaração.
-  test("a ordem da legenda é do motor, e hoje ela é alfabética por dataKey", () => {
+  // O motor ordenava a legenda pelo `dataKey`, em ordem alfabética (medido em 01/08/2026, no Recharts 3.10.1), ao
+  // contrário das barras. O item 26 da leva 7 desliga essa ordenação (`itemSorter={null}`): vale a ordem das séries.
+  test("a legenda sai na ordem em que as séries foram declaradas", () => {
     const {container} = wrap(<Chart label="Order">
       <LineChart data={[{zulu: 1, alpha: 2}, {zulu: 3, alpha: 4}]}>
         <Line dataKey="zulu" name="Zulu" />
@@ -146,7 +139,7 @@ describe("ChartLegend", () => {
       </LineChart>
     </Chart>);
     const nomes = [...container.querySelectorAll(".chart-legend .chart-key")].map(e => e.textContent);
-    expect(nomes).toEqual(["Alpha", "Zulu"]);
+    expect(nomes).toEqual(["Zulu", "Alpha"]);
   });
 
   test("sem violação de acessibilidade nas três peças juntas", async () => {

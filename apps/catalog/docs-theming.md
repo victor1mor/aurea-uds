@@ -8,20 +8,20 @@ Components never hold a color or a size of their own. They read the tokens. Chan
 
 ## How it works
 
-Three attributes switch the tokens. Each one is independent of the others.
+Three attributes switch the look. Each one is independent of the others.
 
 | Attribute | Values | What it changes |
 |---|---|---|
-| `data-theme` | `light`, `dark` | Every color role |
+| `data-theme` | `light`, `dark` | Every color role and the shadows |
 | `data-density` | `compact`, `comfortable`, `spacious` | Control heights, table rows, card padding |
 | `data-brand` | `ember`, `sun`, `honey`, `orange`, `magenta`, `violet`, `indigo`, `cobalt`, `cyan`, `turquoise`, `emerald`, `lime` | The color palette, in both themes |
 
-Everything else (type, space, radius, motion, shadows) is set once on `:root` and is the same in every theme, density and brand.
+Two more attributes are reading modes: `data-text="lg"` makes the letters and the medium control larger, and `data-contrast="high"` brings quiet text closer to the text color and outlines fields, cards and buttons. Everything else (space, radius, motion) is set once on `:root` and is the same in every theme, density and brand.
 
 Each group of tokens is emitted under its own selector:
 
 ```css
-:root { /* type, space, radius, motion: the same everywhere */ }
+:root { /* space, radius, motion: the same everywhere */ }
 [data-theme="dark"] { /* the dark color roles */ }
 [data-theme="light"] { /* the light color roles */ }
 [data-density="compact"] { /* the compact sizes */ }
@@ -100,7 +100,7 @@ Aurea ships thirteen palettes. The default needs no attribute; the other twelve 
 | Brand | `data-brand` | Primary | Text on the primary |
 |---|---|---|---|
 | Aurea Gold | none (the default) | `#F0B100` | dark |
-| Aurea Ember | `ember` | orange | white |
+| Aurea Ember | `ember` | orange | white in light, dark in dark |
 | Aurea Sun | `sun` | `#FACC15` | dark |
 | Aurea Honey | `honey` | `#F5A524` | dark |
 | Aurea Orange | `orange` | `#FF7A1A` | dark |
@@ -205,4 +205,4 @@ export function App() {
 
 ## Variables reference
 
-Every token, with its value in each theme, brand and density, is on the [Tokens](./tokens.html) page.
+Every token, with its value in the dark and light themes and in each density, is on the [Tokens](./tokens.html) page.

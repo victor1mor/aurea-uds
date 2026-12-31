@@ -2,6 +2,7 @@ import {defineConfig} from "vite";
 import react from "@vitejs/plugin-react";
 // AUR-016: com `AUREA_SITE_PACOTES`, a Aurea vem do pacote instalado; sem ela, do checkout, como sempre.
 import {aureaInstalada} from "../../scripts/aurea-instalada.mjs";
+import {licencasDoSite} from "../../scripts/licencas-do-site.mjs";
 
 // A BUSCA DO SITE (13/10/2026, ADR-0067) — `assets/search.js`, carregado em TODA página.
 //
@@ -11,7 +12,7 @@ import {aureaInstalada} from "../../scripts/aurea-instalada.mjs";
 // e `file://` bloqueia `type="module"`), e `emptyOutDir: false` (a pasta já tem o `catalog.css`,
 // o `catalog.js`, o `search-index.js` e o `live.js`).
 export default defineConfig({
-  plugins: [aureaInstalada(), react()],
+  plugins: [aureaInstalada(), react(), licencasDoSite("search")],
   base: "./",
   build: {
     outDir: "assets",

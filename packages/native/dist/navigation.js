@@ -1,36 +1,6 @@
 import { Fragment as _Fragment, jsx as _jsx, jsxs as _jsxs } from "react/jsx-runtime";
-// Aurea nativo — a categoria **Navigation**: `BottomNav`, `Header` (o antigo `Topbar`), `NavList` e `Stepper`.
-//
-// Lote 3 do `NATIVE.md` §5.5 — a moldura. O consumidor medido (§5.1) especifica ela **literal**:
-// *navegação inferior fixa com quatro abas e contador de não lidos*, *o botão central abrindo uma
-// folha*, *pull-to-refresh na lista e no painel*, e um *onboarding de 3 passos*.
-//
-// ⚠ **E a primeira coisa a dizer é o que este módulo NÃO faz: roteamento.** Isso está escrito no
-// `NATIVE.md` §5.5 desde 31/08/2026 e não é lacuna — `expo-router`/`react-navigation` é escolha do
-// app. O que a Aurea entrega é a **pele** que se pluga nele: um `BottomNav` recebe `items` e
-// `current` e avisa por `onPress`. Quem troca de tela é o app.
-//
-// Medido antes de escrito, com a linha:
-//
-//   .topbar             aurea.css:81    linha, space-between, gap space-4, minH topbar-height
-//   .topbar-floating    :82             raio de CARTÃO, borda, margem space-4
-//   .topbar-pill        :87             largura de conteúdo, centrado, raio de controle
-//   .bottom-nav         :270            linha, gap space-1, margem space-4, raio de controle, sombra
-//   .bottom-nav-item    :273            coluna centrada, minH control-h-lg, textXs, mutedForeground
-//   .bottom-nav-mark    :306            a caixa de 2rem que ANCORA o contador
-//   .bottom-nav-badge   :310            canto do ícone, deslocado por -space-05
-//   [aria-current]      :331            foreground + peso médio, e o ícone perde a transparência
-//   os sete indicadores :360-397        de `none` a `circle-bold`
-//   .nav-list           :405            coluna com gap space-05
-//   .nav-list-row       :416            linha, gap space-3, ~~minH control-h-lg~~, raio card − space-1
-//                                       (0.32.0: recheio e letra da linha nativa da referência)
-//   .stepper            :1141           colunas iguais
-//   .step-dot           :1145           32 redondo, borda border-strong, fundo surface-1
-//
-// A semântica veio do FONTE (`navigation-client.tsx`), e é dela que sai a decisão mais importante
-// deste módulo — a de acessibilidade, logo abaixo.
 import * as React from "react";
-import { Animated, Easing, Pressable, View, useWindowDimensions } from "react-native";
+import { Animated, Easing, Pressable, View, useWindowDimensions, } from "react-native";
 import { SafeAreaInsetsContext, initialWindowMetrics } from "react-native-safe-area-context";
 import { useAnotarBottomNav } from "./barranav.js";
 import { Avatar, Badge, coresDaCategoria } from "./display.js";
@@ -41,28 +11,18 @@ import { Icon } from "./icon.js";
 import { Card } from "./layout.js";
 import { FilaRolante } from "./rolagem.js";
 import { IndicadorQueDesliza, useFilaQueDesliza } from "./deslize.js";
-import { driverNativo, useReduceMotion } from "./movimento.js";
+import { driverNativo, useReduceMotion, textoDeNo, useAnuncioNoIPhone } from "./movimento.js";
 import { useAlturaQueSegue, useEntradaDeLado, useSobeQuandoMuda } from "./vida.js";
 import { Text } from "./text.js";
 import { useAureaStrings, useAureaTokens, useDirecaoRtl } from "./theme.js";
 import { breakpoints } from "@aurea-uds/tokens/native";
-// Sem `SafeAreaProvider` nem medida da abertura: nenhum recuo.
 const SEM_RECUO = { top: 0, right: 0, bottom: 0, left: 0 };
-// A bolinha do `Stepper`: 32, a mesma do `.step-dot` da web. A linha em pé se mede por ela.
 const BOLINHA = 32;
 const folha = criarFolha((t) => ({
-    // ── Topbar ─────────────────────────────────────────────────────────────────────────────────
-    // ⚠ Sem `position: sticky` — ele não existe no React Native. Na web o `.topbar` gruda no topo
-    // da rolagem; aqui uma barra que fica parada é uma barra FORA do `ScrollView`, e quem monta
-    // isso é a tela. Não é omissão: é a composição correta na plataforma.
     topo: {
         flexDirection: "row", alignItems: "center", justifyContent: "space-between",
         gap: t.size.space4, minHeight: t.size.topbarHeight,
     },
-    // E17 (29/10/2026): o `brand` encolhe e as ações não — como na fila de texto + ação da referência, onde o texto encolhe
-    // e o fim fica do tamanho dele. Sem isto, um título comprido empurrava a ação da direita para fora da tela. Não cresce:
-    // com espaço sobrando, a barra fica como sempre (o `space-between`). O `minWidth: 0` é para o navegador, onde o mínimo
-    // de um item flexível é o conteúdo; no Yoga ele já é zero.
     marcaDoTopo: { flexShrink: 1, minWidth: 0 },
     topo_floating: {
         marginHorizontal: t.size.space4, marginTop: t.size.space4,
@@ -72,9 +32,6 @@ const folha = criarFolha((t) => ({
     },
     topo_flush: { paddingVertical: t.size.space2, paddingHorizontal: t.size.space5,
         backgroundColor: t.color.background },
-    // `inset` (R-02, 24/09/2026): o recuo dos lados da `flush`. `page` é o mesmo `space4` do
-    // `respiro` da `Screen` (`screen.tsx`), para o título alinhar com o conteúdo embaixo; `none` é
-    // para a barra que já vai dentro de um conteúdo com recuo próprio.
     topo_recuo_page: { paddingHorizontal: t.size.space4 },
     topo_recuo_none: { paddingHorizontal: 0 },
     topo_pill: {
@@ -83,23 +40,6 @@ const folha = criarFolha((t) => ({
         borderWidth: t.size.borderWidth, borderColor: "transparent",
         ...canto(t.size.radiusControl), backgroundColor: t.color.card,
     },
-    // ── BottomNav ──────────────────────────────────────────────────────────────────────────────
-    // 🔴 `floating` FLUTUA POR CIMA DA TELA, e isto é conserto de 19/09/2026 — a variante prometia
-    // isso no nome e não fazia. `position: absolute` a tira do fluxo: a tela passa a ocupar a altura
-    // inteira e rola POR BAIXO da pílula. É o mesmo que a web faz desde sempre com
-    // `position: sticky; bottom: 0` (`aurea.css:270`) — a divergência era só deste lado.
-    //
-    // ⚠ **As margens são o que deixa o toque passar.** Com `left/right/bottom: 0` e `margin`, a
-    // caixa deste `View` É a pílula: o que sobra em volta não pertence a ela, e o dedo encontra a
-    // tela de baixo. Se a barra fosse uma faixa de largura cheia com a pílula centralizada dentro,
-    // a faixa comeria o toque em silêncio.
-    //
-    // `zSticky` é token (20), o mesmo `--z-sticky` que a web usa na mesma peça.
-    //
-    // 🔴 O QUE É SÓ DA `floating` MORA FORA DA `barra` (bloco 1, 24/10/2026). O `edge` desfazia a flutuação escrevendo
-    // `undefined` por cima (`zIndex`, `boxShadow`, `bottom`), e `undefined` não apaga: o `react-native-web` pula a chave e
-    // fica a de baixo — no navegador a barra encostada saía com a sombra e o `zIndex` da flutuante —, e no aparelho apaga
-    // só na montagem (ver `barra_content`, abaixo). Agora cada variação recebe só o que é dela.
     barra: {
         flexDirection: "row", gap: t.size.space1, padding: t.size.space1,
         borderWidth: t.size.borderWidth, borderColor: "transparent",
@@ -109,106 +49,36 @@ const folha = criarFolha((t) => ({
         ...canto(t.size.radiusControl), backgroundColor: t.color.card,
         boxShadow: [...t.shadowLayers.shadowMd],
     },
-    // `edge` encosta na borda: sem margem, sem raio, só a linha de cima — e continua NO FLUXO,
-    // porque uma barra encostada que flutuasse esconderia o fim da tela sem nada reservar.
-    // A posição, a margem e o canto vão escritos mesmo sendo o padrão: trocar `variant` com a tela aberta passa a escrever o
-    // valor da `edge` por cima do da `floating`, em vez de depender da chave que sumiu.
     barra_edge: {
         position: "relative", margin: 0, paddingHorizontal: 0, ...canto(0), backgroundColor: t.color.background,
         borderWidth: 0, borderTopWidth: t.size.borderWidth,
     },
-    // A pílula CHEIA, de uma borda à outra menos a margem — o de sempre. Mora fora da `barra` para
-    // o `content` nunca precisar DESFAZER estes dois (ver abaixo).
     barra_cheia: { left: 0, right: 0 },
-    // 🔴 `width="content"` — R-08, 24/09/2026: *"ficou super largo"*. A pílula deixa de ir de uma
-    // borda à outra e fica do tamanho das abas, no centro. Nenhuma conta nossa: medido no Yoga do
-    // `react-native@0.87.1`, uma peça `absolute` SEM `left`/`right` se mede pelo conteúdo, limitada
-    // à largura do pai (`AbsoluteLayout.cpp`, o ramo `FitContent` de `layoutAbsoluteChild`), e é
-    // posicionada pelo `alignSelf` (`alignAbsoluteChild`, o caso `Align::Center`).
-    // ⚠ **Por isso `left/right` NÃO podem existir aqui**, e a forma importa: escrever
-    // `left: undefined` por cima de um `left: 0` apaga na montagem, mas NÃO numa atualização — o
-    // `restoreDeletedValuesInNestedArray` do `ReactNativeAttributePayload.js` pula `undefined` e
-    // devolve o valor do item anterior. Trocar `width` com a tela aberta deixaria a pílula cheia.
     barra_content: { alignSelf: "center" },
     aba: {
         flex: 1, minWidth: 0, alignItems: "center", justifyContent: "center",
-        // `space05` e não `space1` — a barra mais baixa (30/09/2026, pedido do Victor, aprovado pela
-        // imagem). Com a moldura de 32 e o vão de 4 eram 9 entre o ícone e o rótulo; ver `marca`.
-        // O NOME COLADO NO ÍCONE — 03/10/2026, pedido do Victor (*"o texto pode ficar mais próximo do
-        // ícone"*): vão ZERO, como no app de referência, em que o nome começa onde a caixa do ícone acaba. O
-        // `space05` daqui (30/09/2026) somava 2 aos 2 de folga da própria linha do nome; medido na
-        // bancada, eram 9 de tinta a tinta no `pill` e 13 no `circle-bold`.
         gap: 0, minHeight: t.size.controlHLg,
-        // 🔴 A ALTURA DE REFERÊNCIA — 03/10/2026, pedido do Victor: *"ainda acho ele muito largo
-        // comparado a bottomnav como [a do app de referência]"*, e "largo" é a grossura. Medido no
-        // fonte do app de referência para Android: a
-        // pílula tem 56; o botão, 48; o ícone, 24; o nome, 12. A nossa media 73 no `circle-bold`. O
-        // recheio de cima e de baixo cai de `space1` para `space05`, e o nome sai em 12 com a
-        // entrelinha justa (ver o `Text` do rótulo). Igual na web (`aurea.css`).
         paddingHorizontal: t.size.space1, paddingVertical: t.size.space05,
         ...canto(t.size.radiusControl),
     },
-    // Com a pílula do tamanho do conteúdo, `flex: 1` MATA as abas: no RN ele é base ZERO, e a soma
-    // de zeros é uma pílula de largura zero. Aqui cada aba mede o próprio conteúdo (base `auto`) e
-    // só encolhe se não couber. O mínimo é o alvo de toque da própria aba, `controlHLg`, para uma
-    // aba de rótulo curto não virar um alvo mais estreito que alto; e o respiro dos lados é o
-    // `space3` que o `.bottom-nav-content` da web usa na mesma peça.
     aba_content: {
         flexGrow: 0, flexShrink: 1, flexBasis: "auto",
         minWidth: t.size.controlHLg, paddingHorizontal: t.size.space3,
     },
-    // A CAIXA QUE ANCORA O CONTADOR, e ela existe por um defeito visto em tela: pendurado no ITEM,
-    // o número cai no meio do RÓTULO. O `navigation-client.tsx:336` conta a história inteira — o
-    // Victor viu o contador cobrir o nome em 17/08/2026, e a pesquisa (uma referência de mercado e os
-    // guias de barra de abas do iOS) diz o mesmo: canto superior do ÍCONE, nunca sobre o texto.
     marca: { position: "relative", alignItems: "center", justifyContent: "center",
         width: t.size.space8, height: t.size.space8, ...canto(t.size.radiusControl) },
-    // A BARRA NA MESMA ALTURA EM TODOS OS FORMATOS (27/10/2026, o Victor: *"B: o círculo e a cápsula com 28, e todas as
-    // barras na altura de 54"* — ADR-0084): o círculo tinha 32 em volta do ícone de 24, e a barra ficava mais alta. Agora tem
-    // 28 (`iconLg` + `space1`) e passa 2 por fora da caixa em cima e embaixo (a margem negativa), como na web.
     marcaRedonda: { width: t.size.iconLg + t.size.space1, height: t.size.iconLg + t.size.space1,
         marginVertical: -t.size.space05, ...canto(t.size.radiusFull) },
     contador: { position: "absolute", top: -t.size.space05, right: -t.size.space05 },
-    // ── A BARRA FICA PARADA QUANDO SE TROCA DE ABA — pedido do Victor, 03/10/2026 ──────────────
-    // *"me incomoda o bottom nav todo se mexer [...] quero ele estático, apenas os botões
-    // dinâmicos"*. Medido na bancada com o `react-native-web`: no `circle-bold` com
-    // `width="content"` a barra ia de 249 a 257 de largura conforme a aba escolhida, e por estar no
-    // centro, andava inteira. A regra daqui para baixo: NENHUMA medida depende de o item estar
-    // escolhido. Só a pintura muda. Quem cobra: `tests/unit/native-bottomnav-parada.test.tsx`.
-    //
-    // `circle-bold`: o disco amarelo é uma caixa DENTRO do item, de 56 (o `--bottomnav-bold` do
-    // `aurea.css`), em TODOS os itens. Antes o disco ERA o item escolhido: ele media 56 e os outros
-    // mediam o conteúdo, então a soma mudava com a escolha. O recheio passa do item para o disco,
-    // e a altura da barra não muda.
     aba_disco: { paddingHorizontal: 0, paddingVertical: 0 },
-    // Sem a moldura de 32 (é o disco que desenha a forma, e não ela) e sem vão, o nome fica colado
-    // no ícone; o recheio de cima e de baixo volta a `space1` para o disco continuar quase redondo
-    // (56 × 48).
     disco: {
         alignItems: "center", justifyContent: "center", gap: 0,
-        // Sem a altura mínima, e com `space05` em cima e embaixo (27/10/2026, a barra na mesma altura — `marcaRedonda`): 56 × 44.
-        // O DISCO ALARGA COM O NOME (E15, o lote 117, 27/11/2026 — o Victor: "O disco alarga"): com 56 fixos, o nome cabia em 48
-        // e "Relatórios" saía "Relat…". Agora o disco tem no mínimo os 56 e cresce até o nome caber, com `space2` de cada lado, sem
-        // passar da aba. A barra continua parada: o disco existe em todas as abas, e a largura não depende da escolha.
         minWidth: 56, maxWidth: "100%", ...canto(t.size.radiusFull),
         paddingHorizontal: t.size.space2, paddingVertical: t.size.space05,
     },
-    // `capsule` (a "A" da bancada, de uma referência de mercado): a moldura do ícone vira a cápsula
-    // de 56 × 32 do indicador ativo dela — os mesmos `--bottomnav-bold` e `--bottomnav-ring` do
-    // `aurea.css`, em todos os itens. O rótulo fica embaixo, fora dela.
-    // 56 × 28 desde 27/10/2026 (a barra na mesma altura — `marcaRedonda`), passando 2 por fora da caixa.
     marcaCapsula: { width: 56, height: t.size.iconLg + t.size.space1, marginVertical: -t.size.space05, ...canto(t.size.radiusFull) },
-    // O contador fica no canto do ÍCONE, e não da cápsula: sem a cápsula pintada (item não
-    // escolhido) ele ficaria solto, longe do sino. São os (56 − 32) / 2 a mais para dentro.
     contadorCapsula: { right: (56 - (t.size.iconLg + t.size.space1)) / 2 - t.size.space05 },
-    // No `content` o item tem a largura da cápsula mais o recheio de sempre (`space1`), e não o
-    // `space3` do `aba_content`: com ele cada item teria 80 e a barra, 340.
     aba_capsula_content: { paddingHorizontal: t.size.space1 },
-    // `expand` (a "C" da bancada): os outros itens mostram só o ícone; o escolhido vira cápsula
-    // amarela com o nome ao lado. É o ÚNICO em que o botão escolhido cresce — os botões andam, e a
-    // BARRA não: a vaga do escolhido é FIXA, e não do tamanho do nome. Ícone (24) + vão (`space2`)
-    // + lugar do nome (`space20`, 80) + recheio (`space3` dos dois lados) = 136. Nome maior que 80
-    // termina em "…". Medir o nome de cada aba daria uma barra que muda com a lista; esta não muda.
     aba_expande: {
         flexDirection: "row", gap: t.size.space2, paddingVertical: 0, paddingHorizontal: 0,
         minHeight: t.size.targetMin, minWidth: t.size.targetMin,
@@ -219,39 +89,20 @@ const folha = criarFolha((t) => ({
         width: t.size.iconLg + t.size.space2 + t.size.space20 + t.size.space3 * 2,
         paddingHorizontal: t.size.space3, backgroundColor: t.color.primary,
     },
-    // A moldura do ícone no `expand` tem a largura do ícone: o contador pendura nele e o nome vem
-    // logo ao lado — com 32 de moldura sobrava folga dos dois lados do ícone dentro da cápsula.
     marcaExpande: { width: t.size.iconLg },
-    // O nome do item que NÃO é texto, nos não escolhidos do `expand`: fora da tela e sem ocupar
-    // lugar, mas na árvore — o texto simples vira `accessibilityLabel` do item.
     rotuloEscondido: { position: "absolute", opacity: 0 },
-    // ── NavList ────────────────────────────────────────────────────────────────────────────────
     lista: { gap: t.size.space05 },
-    // 0.32.0 (ADR-0066): a linha da lista do pacote NATIVO da referência — recheio de 16 em volta e vão
-    // de 12; título 16 em peso médio e descrição 14 (no componente). Até a 0.31.0 era a linha da web:
-    // altura mínima de controle (`controlHLg`), 8 em cima e embaixo, 12 dos lados. A altura mínima saiu:
-    // a altura vem do recheio e da linha do texto, como lá.
     linha: {
         flexDirection: "row", alignItems: "center", gap: t.size.space3, width: "100%",
         paddingHorizontal: t.size.space4,
         ...canto(t.size.radiusCard - t.size.space1),
     },
-    // O MIOLO da linha: ícone + texto (+ valor em texto) + seta. Ele é quem toca; o que vem
-    // depois dele, na moldura, é IRMÃO — ver o comentário no componente.
-    // ⚠ O recheio de CIMA E DE BAIXO mora aqui, e não na moldura: é o miolo que toca, e na referência
-    // a linha inteira é o alvo. Na moldura ele ficaria fora do toque, e o miolo de uma linha só
-    // mediria a linha do título (24), abaixo dos 44 do alvo mínimo; aqui ele mede 16 + 24 + 16 = 56.
-    // O valor que é componente (irmão) fica no meio da altura, como antes.
     linhaMiolo: {
         flex: 1, minWidth: 0, flexDirection: "row", alignItems: "center", gap: t.size.space3,
         paddingVertical: t.size.space4,
     },
     linhaTexto: { flex: 1, minWidth: 0 },
-    // AN-04: os sinais, com o vão de dentro do texto (`space1`), como o `.nav-list-indicators` da web.
     sinais: { flexDirection: "row", alignItems: "center", gap: t.size.space1 },
-    // A LISTA GRANDE (`size="lg"`, o lote 136 — o `.nav-list-lg` da web): `space1` entre as linhas; a linha em cápsula com
-    // `space2` de recheio e `space4` entre o círculo e o nome, e no mínimo 56 (o círculo de `space10` + `space2` em cima e
-    // embaixo); o círculo de `space10` no `--fill-2` (ou no fundo da categoria do `tone`).
     listaGrande: { gap: t.size.space1 },
     linhaGrande: { paddingHorizontal: t.size.space2, gap: t.size.space4, ...canto(t.size.radiusControl) },
     linhaMioloGrande: { paddingVertical: t.size.space2, gap: t.size.space4, minHeight: t.size.space10 + 2 * t.size.space2 },
@@ -259,29 +110,11 @@ const folha = criarFolha((t) => ({
         width: t.size.space10, height: t.size.space10, alignItems: "center", justifyContent: "center",
         ...canto(t.size.radiusFull), backgroundColor: preenchimento(t, 2),
     },
-    // ── Tabs ───────────────────────────────────────────────────────────────────────────────────
-    // ~~A cápsula é a MESMA do `SegmentedControl` [...] `gap:3px; padding:3px`~~ — 0.32.0 (ADR-0066):
-    // a lista com cápsula do pacote NATIVO da referência. O trilho tem 3 de recheio lá; aqui é o
-    // `space1` (4), o token mais perto — a escala não tem 3, e escala nova não nasce no meio de um
-    // componente. É o mesmo 4 do `.tabs` da web desta versão. O vão entre as abas é 4, o dela.
-    // A altura sai da aba (6 + a linha de 24 + 6 = 36) mais o trilho: 44. A altura mínima de controle
-    // (`controlHMd`) saiu, como na referência.
-    // O LOTE 121 (o toque de 44): o recheio de cima e de baixo do trilho (`space1`) passou para DENTRO da aba que se toca
-    // (`toqueDaAba`, abaixo). O desenho não muda — a fila continua com 4 + 36 + 4 = 44 —, e o dedo e o leitor de tela
-    // passam a ter os 44 inteiros, em vez dos 36 da cápsula. Não é `hitSlop`: o TalkBack não o enxerga (`actions.tsx`).
     abas: {
         flexDirection: "row", gap: t.size.space1, paddingHorizontal: t.size.space1,
         ...canto(t.size.radiusControl),
         backgroundColor: t.color.muted,
     },
-    // A aba da referência nativa: 12 dos lados, 6 em cima e embaixo, 6 de vão entre o que vai dentro
-    // (o rótulo e um ícone, quando o app passa os dois), e o rótulo 16 em peso médio (no componente).
-    // Era o `padding:0 14px` do `.tab` da web antiga. A aba NÃO estica (nada de `flex`): é isso que
-    // deixa a lista rolar quando não cabe, em vez de espremer todas.
-    // ⚠ O nome é `abaDeTab` porque `aba` JÁ EXISTE neste arquivo — é o item do `BottomNav`
-    // (linha 78), que tem `flex: 1` e cresce. Reusar o nome teria sobrescrito um dos dois em
-    // silêncio, e o `tsc` só pegou porque são chaves do mesmo objeto.
-    // O que se toca: a cápsula com o recheio do trilho em cima e embaixo, transparente (o lote 121).
     toqueDaAba: { paddingVertical: t.size.space1, justifyContent: "center" },
     abaDeTab: {
         flexDirection: "row", alignItems: "center", justifyContent: "center",
@@ -289,49 +122,26 @@ const folha = criarFolha((t) => ({
         paddingHorizontal: t.size.space3, paddingVertical: t.size.space1 + t.size.space05,
         ...canto(t.size.radiusControl),
     },
-    // A aba escolhida: a mesma cápsula do `segmentoAtivo` (`inputs.tsx`) — desde 24/10/2026, o AMARELO do botão primário,
-    // sem sombra, com o nome na tinta do botão (decisão do Victor: *"as abas do Tabs deixe como a aba escolhida amarelo
-    // tudo"*). ~~Era o `segment` com a sombra pequena (ADR-0059).~~
     abaDeTabAtiva: { backgroundColor: t.color.primary },
-    // `variant="secondary"` (R-12, 01/10/2026): a variante secundária da referência,
-    // com o fio da casa no lugar do indicador azul dela.
-    //   fila (secundária)               padding 0 · border-bottom 1px, cor da borda
-    //   fila                            gap de 1 unidade → space1
-    //   aba                             padding-inline de 3 unidades → space3 · padding-block de 1,5
-    //                                   → space1 + space05. Rótulo `text-base` + entrelinha 1.5 dá
-    //                                   36, que é o `controlHMd`. ~~a altura da fila da cápsula, então
-    //                                   trocar de variante não muda a altura da fila~~ — 0.32.0: a
-    //                                   aba da cápsula também tem 36, mas a fila dela soma o trilho
-    //                                   de 4 de cada lado (44).
-    //   indicador (secundária)          border-bottom 2px na cor de destaque → `fioDoEscolhido`
     abasSecundarias: {
         flexDirection: "row", gap: t.size.space1,
         borderBottomWidth: t.size.borderWidth, borderColor: "transparent",
     },
-    // A LINHA DE PONTA A PONTA embaixo da fila secundária (o Victor, 14/11/2026, *"B, ponta a ponta"*; o "sem linha" não é
-    // 100% — as divisões de dentro ficam): a linha clara (o texto a 10%, a mesma da tabela com `dividers`) vai na fileira
-    // que rola, que tem a largura toda; a borda transparente de dentro sai, para a altura não mudar. Também na Ember (14/11/2026); era
-    // linha da tabela. (14/11/2026: vale também para a Ember.)
     filaSecundariaComFio: { borderBottomWidth: t.size.borderWidth, borderColor: preenchimento(t, 2) },
     abasSecundariasSemBorda: { borderBottomWidth: 0 },
-    // AS ABAS ENCHEM A FILA (2-C b, a 0.71.0, como a web): cada aba cresce e a fila ocupa a linha (`fill` na `FilaRolante`).
-    // A sobra se reparte por igual a partir do rótulo — no Yoga não existe o "mínimo do conteúdo" da web, e a base 0
-    // espremeria o rótulo quando não cabe; com a base do rótulo, quando não cabe, a fila rola, como antes.
-    // O TOQUE DE 44 (o lote 145, 04/12/2026 — o Victor, na bancada: "Bancada Aprovada"): a aba secundária tinha 36 de altura
-    // (6 + a linha de 24 + 6), abaixo do toque de 44 da Aurea. Agora 44, com 4 a mais em cima e embaixo; o fio do escolhido
-    // desce junto (ele é a borda de baixo da aba). Era `minHeight: controlHMd` e `paddingVertical: space1 + space05`.
     abaSecundaria: {
         flexGrow: 1,
         alignItems: "center", justifyContent: "center", minHeight: t.size.targetMin ?? 44,
         paddingHorizontal: t.size.space3, paddingVertical: t.size.space2 + t.size.space05,
     },
     fioDaAba: fioDoEscolhido(t),
-    // O vão entre a fila e o painel é o da referência, 8 (o lote 109, aprovado pelo Victor em 26/11/2026), igual à web.
     painel: { marginTop: t.size.space2 },
-    // ── Stepper ────────────────────────────────────────────────────────────────────────────────
     trilha: { flexDirection: "row" },
+    trilhaComNomeEmbaixo: { flexWrap: "wrap" },
+    reguaDosNomes: { position: "absolute", top: 0, start: 0, end: 0, height: 0, overflow: "hidden", opacity: 0, alignItems: "flex-start" },
+    linhaDoNomeAtual: { width: "100%", alignItems: "flex-start" },
+    nomeAtual: { alignItems: "center" },
     passo: { flex: 1, alignItems: "center" },
-    // O passo tocável: o item da lista leva o `flex: 1`, e o botão dentro dele, a largura toda — o alvo do toque não muda.
     passoItem: { flex: 1 },
     passoDentro: { alignItems: "center" },
     bolinha: {
@@ -340,9 +150,6 @@ const folha = criarFolha((t) => ({
         borderWidth: t.size.borderWidth, borderColor: "transparent",
         backgroundColor: misturaOpaca(t.color.foreground, t.color.background, 0.2),
     },
-    // EM PÉ (`orientation="vertical"`, PV-08, 14/11/2026 — a mesma da web): a bolinha à esquerda, o nome ao lado a `space3`
-    // e centrado nela, o "Opcional" embaixo, `space6` de um passo ao outro, e a linha descendo entre as bolinhas. A linha
-    // tem a espessura e o lugar da linha deitada da web (2 = duas bordas; no meio da bolinha).
     trilhaEmPe: { flexDirection: "column" },
     passoEmPe: { flexDirection: "row", alignItems: "flex-start", gap: t.size.space3, paddingBottom: t.size.space6 },
     passoEmPeUltimo: { paddingBottom: 0 },
@@ -352,19 +159,9 @@ const folha = criarFolha((t) => ({
     linhaEmPe: {
         position: "absolute", top: BOLINHA, bottom: 0, start: BOLINHA / 2 - t.size.borderWidth, width: t.size.borderWidth * 2,
     },
-    // DEITADA (PROPOSTA do lote 119 — o Victor, 28/11/2026, na bancada: *"sem as linhas"*): a linha da web (`.step:before`) —
-    // 2 de espessura (duas bordas), no meio da bolinha (32 / 2 − uma borda = 15). Na web ela entra em cada passo vindo do
-    // anterior e a bolinha sobe por cima (`z-index`); no aparelho a ordem de pintura só vale entre irmãos, e a bolinha de outro
-    // passo não cobriria a linha. Então ela SAI de cada passo para o próximo (do meio desta bolinha ao meio da seguinte): a
-    // própria bolinha vem depois dela no mesmo passo, e a seguinte vem depois no passo seguinte — as duas a cobrem. O
-    // desenho é o mesmo da web. Até o penúltimo passo.
     linhaDeitada: {
         position: "absolute", top: BOLINHA / 2 - t.size.borderWidth, start: "50%", width: "100%", height: t.size.borderWidth * 2,
     },
-    // O CAMINHO QUE ESCOLHE (`variant="path"`, o lote 136 — a paridade com a web, o `.stepper-path`): colunas iguais, a bolinha
-    // de `controlHXl` no cartão com a sombra pequena, a escolhida invertida e maior (`controlHXl` + `space1` + `space05`, a
-    // altura de cada linha), 8 (`space2`) entre as linhas e 4 (`space1`) entre as colunas; UM trilho de `space2` no `--fill-2`,
-    // do meio da primeira coluna ao meio da última; as pontas são cápsulas de código que não se tocam.
     caminho: { flexDirection: "row", flexWrap: "wrap", rowGap: t.size.space2 },
     trilhoDoCaminho: {
         position: "absolute", top: (t.size.controlHXl + t.size.space1 + t.size.space05 - t.size.space2) / 2,
@@ -387,11 +184,8 @@ const folha = criarFolha((t) => ({
         height: t.size.controlHXl, minWidth: t.size.controlHXl, paddingHorizontal: t.size.space3,
         alignItems: "center", justifyContent: "center", ...canto(t.size.radiusFull),
     },
-    // A BARRA EM PARTES (`variant="bar"`, o `.stepper-bar` da web): o nome, a barra e a contagem a `space4`; as partes de
-    // `space3` no `--fill-2`, 6 (`space1` + `space05`) entre elas, a feita no `success400`.
     barraDeEtapas: { flexDirection: "row", alignItems: "center", gap: t.size.space4 },
     partesDaBarra: { flex: 1, flexDirection: "row", gap: t.size.space1 + t.size.space05 },
-    // No celular, a barra numa linha só dela: o nome e a conta em cima, a 12 (`space3`) da barra (a web: `row-gap`).
     barraEmPilha: { gap: t.size.space3 },
     topoDaBarra: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: t.size.space4 },
     partesEmLinha: { flexDirection: "row", gap: t.size.space1 + t.size.space05 },
@@ -399,85 +193,10 @@ const folha = criarFolha((t) => ({
     toqueDaBarra: { minHeight: t.size.targetMin, justifyContent: "center" },
     parteDaBarra: { height: t.size.space3, ...canto(t.size.radiusFull), backgroundColor: preenchimento(t, 2) },
 }));
-/**
- * A barra inferior — a pele da navegação, **não a navegação**.
- *
- * ```tsx
- * <BottomNav
- *   current={aba}
- *   items={[
- *     {id: "painel", label: "Painel", icon: "squares-four", onPress: () => ir("painel")},
- *     {id: "avisos", label: "Avisos", icon: "bell", badge: 8, onPress: () => ir("avisos")},
- *   ]} />
- * ```
- *
- * ⚠ **Ela respeita a área do sistema sozinha, e desde 19/09/2026 POR FORA da pílula.** No
- * `floating` a folga vira `marginBottom`: a borda de baixo fica exatamente `space4` acima do topo
- * da área do sistema, seja ela a faixa dos três botões do Android (≈48), a linha de gesto (≈16)
- * ou o indicador do iPhone. No `edge`, que encosta na borda, ela continua sendo recheio por
- * dentro — igual à web, onde `.bottom-nav-edge` faz exatamente isso.
- *
- * ⚠ **Não é `Tabs`, e isso é decisão registrada**, não esquecimento — ver o bloco acima.
- *
- * ── COMO MONTAR AS ABAS, com `expo-router` ou `react-navigation` ─────────────────────────────
- *
- * ```tsx
- * import {Tabs} from "expo-router";
- * import {BottomNav, BottomNavProvider} from "@aurea-uds/native";
- *
- * const ROTAS = [
- *   {name: "index",  titulo: "Início", icone: "home"},
- *   {name: "perfil", titulo: "Perfil", icone: "user"},
- * ];
- *
- * <BottomNavProvider>
- *   <Tabs
- *     screenOptions={{headerShown: false}}
- *     tabBar={({state, navigation}) => (
- *       <BottomNav
- *         label="Menu principal"
- *         current={state.routes[state.index].name}
- *         items={ROTAS.map((r) => ({
- *           id: r.name, label: r.titulo, icon: r.icone,
- *           onPress: () => navigation.navigate(r.name),
- *         }))} />
- *     )} />
- * </BottomNavProvider>
- * ```
- *
- * E as telas, sem conta nenhuma de respiro: `<Screen scroll edges={["top"]}>`.
- *
- * 🔴 **O `BottomNav` VAI SOLTO NO `tabBar`, SEM `View` EM VOLTA — e esta linha já mandou o
- * contrário.** Até a `0.8.7` a documentação aqui mandava embrulhar a barra num `View` pintado com
- * o fundo do tema, porque a barra ficava no FLUXO e o que aparecia atrás dela era a raiz do app,
- * que no Android é branca. O consumidor seguiu, e o resultado em aparelho foi uma **caixa cinza
- * em volta da pílula**: ela não flutuava, e a tela terminava acima dela.
- *
- * ✅ **Hoje o `floating` é `position: absolute`** — ele sai do fluxo e passa por cima da tela,
- * que volta a ocupar a altura inteira. Não há nada atrás da pílula para pintar, então **o
- * embrulho não é mais necessário e atrapalha**: ele é quem desenha a faixa.
- *
- * ⚠ **O `edge` continua no fluxo**, e para ELE o conselho antigo continua valendo: embrulhe os
- * dois num `View` com `flex: 1` e `backgroundColor: t.color.background`, senão sobra a faixa
- * branca do Android no pé da tela.
- *
- * ⚠ **E o sintoma engana.** Visto em foto no aparelho em 10/09/2026: com a faixa branca a barra
- * *parece* flutuando longe do pé, que é exatamente o sinal de que o respiro virou SOMA em vez de
- * `Math.max`. A conta estava certa; o branco é que empurrava a leitura. **Antes de acusar a
- * aritmética, pinte o fundo.**
- *
- * 🔴 **FLUTUAR TEM UM PREÇO, E A BIBLIOTECA É QUEM PAGA:** o fim da rolagem fica atrás da pílula.
- * É para isso que o `BottomNavProvider` existe — a barra mede a própria altura e conta para ele,
- * e o `Screen scroll` reserva o espaço sozinho. **O app não calcula nada.** Para uma tela que não
- * usa `Screen` (uma fileira de botões presa no pé, por exemplo), o número está em
- * `useBottomNavSpace()`. Fora de um provedor os dois valem zero, e nada muda.
- */
 export function BottomNav({ items, current, variant = "floating", indicator = "capsule", width = "full", label, currentStyle, style, ...rest }) {
     const t = useAureaTokens();
     const s = folha(t);
     const strings = useAureaStrings();
-    // O recuo pelo CONTEXTO, com a medida da abertura e o zero como reserva (o jeito do `menu.tsx`): o gancho
-    // `useSafeAreaInsets()` LEVANTA ERRO sem `SafeAreaProvider` em cima (auditoria externa, 05/11/2026).
     const inset = React.useContext(SafeAreaInsetsContext) ?? initialWindowMetrics?.insets ?? SEM_RECUO;
     const redondo = indicator.startsWith("circle");
     const disco = indicator === "circle-bold";
@@ -486,38 +205,19 @@ export function BottomNav({ items, current, variant = "floating", indicator = "c
     const anotar = useAnotarBottomNav();
     const flutua = variant !== "edge";
     const justa = flutua && width === "content";
-    // O passo B (ADR-0084): a pele do item atual, ou `null` no padrão. `naBarra`: a barra inteira amarela, com todos os
-    // ícones e nomes na tinta — sem transparência, que sobre o amarelo vira marrom.
     const pele = peleDoAtual(t, currentStyle);
     const naBarra = !!pele?.barra;
     const pinta = (p) => [fundoDaPele(p), p.aro ? { boxShadow: [aroDoEstilo(t, p.aro)] } : null];
     return (_jsx(View, { accessibilityLabel: label ?? strings.bottomNavLabel, 
-        // 🔴 A BARRA CONTA A PRÓPRIA ALTURA — é o que permite o `Screen` reservar o fim da rolagem
-        // sem o app calcular nada. A conta é a pílula (o que o layout mede) mais as DUAS margens
-        // mais a folga do sistema; `edge` conta zero, porque ela fica no fluxo e já encurta a tela.
         onLayout: anotar == null ? undefined : (e) => anotar(flutua ? e.nativeEvent.layout.height + t.size.space4 * 2 + inset.bottom : 0), style: [
             s.barra, flutua ? [s.barra_flutuante, justa ? s.barra_content : s.barra_cheia] : s.barra_edge,
             naBarra && { backgroundColor: t.color.primary },
-            // 🔴 NO `floating` A FOLGA DO SISTEMA VAI POR FORA — conserto de 19/09/2026, visto em
-            // aparelho Samsung com os três botões (|||, ○, <).
-            //
-            // Antes, os ≈48 pontos da faixa do sistema entravam como RECHEIO dentro da pílula: ela
-            // crescia para baixo e a barriga dela ficava atrás dos botões. A `margin: space4` não
-            // compensava, porque o que cresceu foi o miolo.
-            //
-            // Agora: recheio de baixo igual aos outros lados, e a folga empurra a pílula para cima.
-            // A borda de baixo fica exatamente `space4` acima do topo da área do sistema, em aparelho
-            // de botões, de gesto ou com o indicador do iPhone — os três caem na mesma conta.
             flutua
                 ? { paddingBottom: t.size.space1, marginBottom: t.size.space4 + inset.bottom }
-                // `edge` NÃO MUDA: encostada na borda, a folga é recheio mesmo, senão sobraria uma
-                // faixa de fundo entre a barra e o pé da tela. `max` e não soma, como sempre foi.
                 : { paddingBottom: Math.max(t.size.space1, inset.bottom) },
             style,
         ], ...marcaDoEstilo("currentStyle", currentStyle), ...rest, children: items.map((it) => {
             const ativo = it.id === current;
-            // Com um estilo do passo B (fora do `none`), a forma escolhida recebe a pele; o nome que fica FORA dela (embaixo
-            // da moldura, nos redondos e no `capsule`) vai na cor do texto — ou na tinta, na barra amarela.
             const pintaPele = ativo && pele != null && indicator !== "none";
             const nomeForaDaForma = (redondo && !disco) || capsula;
             const corDoTexto = !ativo ? (naBarra ? t.color.primaryForeground : t.color.mutedForeground)
@@ -528,34 +228,9 @@ export function BottomNav({ items, current, variant = "floating", indicator = "c
                                 : indicator === "subtle" || indicator === "pill" ? t.color.primaryEmphasis
                                     : redondo ? t.color.primaryEmphasis
                                         : t.color.foreground;
-            // Na `capsule` o ícone está SOBRE o amarelo e o rótulo não: cada um tem a sua cor. Sobre o
-            // amarelo, a marca (`primaryMark`): a tinta escura desde a ADR-0083 (26/10/2026); era o marrom (17/10/2026).
             const corDoIcone = pintaPele ? pele.letra : ativo && capsula ? t.color.primaryMark : corDoTexto;
-            // No `expand` o nome só aparece no escolhido; nos outros ele vira o nome do item para o
-            // leitor de tela (o texto simples) ou fica na árvore sem ocupar lugar (o que não é texto).
             const nomeVisivel = !expande || ativo;
-            // 🔴 `collapsable={false}` NAS DUAS CAIXAS QUE RECEBEM A PINTURA (a moldura do ícone e o disco
-            // do `circle-bold`) — defeito visto pelo Victor no Android em 04/10/2026, no app e no
-            // `apps/native-smoke` (bloco 0.17): o `circle-bold` e o `capsule` saíam QUADRADOS; o `pill`
-            // e o `expand`, redondos. A causa, lida no fonte do `react-native@0.86.3`:
-            //   1. caixa que só tem `borderRadius`, sem cor nem borda, NÃO vira caixa nativa: o Fabric a
-            //      achata no pai (`ViewShadowNode.cpp:70-74` — o raio não está na lista do `formsView`);
-            //   2. ela nasce no Android quando ganha a cor, ao ser escolhida — e nessa hora o raio não
-            //      chega: é o defeito aberto react-native#52415 ("border radius is not set for views that
-            //      initially has a transparent background color and transitions to an opaque color");
-            //   3. o `pill` e o `expand` pintam o `Pressable`, que existe sempre (tem toque): o raio
-            //      entra na criação e a cor herda dele depois (`BackgroundStyleApplicator.kt:656-670`).
-            // Com `collapsable={false}` a caixa existe desde a montagem, como o `Pressable`. Vale para os
-            // cinco indicadores que pintam esta moldura ou o disco (`circle`, `circle-raised`,
-            // `circle-outline`, `circle-bold`, `capsule`). O `react-native-web` ignora a prop (ela não
-            // está na lista de props que o `View` dele repassa ao DOM). Quem cobra:
-            // `tests/unit/native-capsula-android.test.tsx`.
             const marca = (_jsxs(View, { collapsable: false, style: [
-                    // A moldura de 32 só serve aos indicadores redondos, em que ela VIRA o círculo. Nos
-                    // outros ela era folga vazia em volta do ícone de 24: fica da altura dele. A largura
-                    // continua 32, que é o canto do contador. Igual na web (`aurea.css`).
-                    // No `circle-bold` a moldura NÃO é o círculo (é o disco, em volta do ícone E do nome):
-                    // ela fica da altura do ícone, e o nome encosta nele.
                     s.marca, redondo && !disco ? s.marcaRedonda : { height: t.size.iconLg },
                     capsula && s.marcaCapsula, expande && s.marcaExpande,
                     ativo && !pintaPele && indicator === "circle" && { backgroundColor: comOpacidade(t.color.primary, 0.14) },
@@ -564,7 +239,6 @@ export function BottomNav({ items, current, variant = "floating", indicator = "c
                     },
                     ativo && !pintaPele && indicator === "circle-outline" && {
                         borderWidth: t.size.borderWidth, borderColor: "transparent",
-                        // O fundo sai do AMARELO (ADR-0083): do destaque, no claro, sairia cinza — o destaque é o grafite.
                         backgroundColor: comOpacidade(t.color.primary, 0.10),
                     },
                     ativo && !pintaPele && capsula && { backgroundColor: t.color.primary },
@@ -572,25 +246,13 @@ export function BottomNav({ items, current, variant = "floating", indicator = "c
                 ], children: [it.icon && _jsx(Icon, { name: it.icon, size: "lg", color: corDoIcone, weight: ativo ? "fill" : undefined }), it.badge != null && it.badge !== false && (_jsx(View, { style: [s.contador, capsula && s.contadorCapsula], children: typeof it.badge === "number"
                             ? _jsx(Badge, { tone: "danger", emphasis: "solid", size: "xs", count: it.badge })
                             : _jsx(Badge, { tone: "danger", emphasis: "solid", size: "xs", dot: true }) }))] }));
-            // 🔴 O PESO DO RÓTULO NÃO MUDA COM A ESCOLHA (03/10/2026). Era 500 no escolhido e 400 nos
-            // outros, e texto mais grosso é texto mais LARGO: no `content` a barra mudava de largura a
-            // cada toque, em todos os indicadores. Agora é 500 em todos — o rótulo médio de uma
-            // referência de mercado, que também deixou de engrossar o escolhido numa revisão posterior
-            // pela mesma razão. O que marca
-            // a escolha é a cor, o ícone cheio e a forma. No `expand` o nome é `sm`: ao lado do ícone,
-            // e não embaixo dele.
             const rotulo = typeof it.label === "string"
                 ? (nomeVisivel
-                    // 12 numa linha de 16, o do app de referência — e o `text-xs` da web. Antes era o `xs` do `Text`
-                    // nativo, que sobe para 14 (ADR-0050) com linha de 21: era o que mais engrossava a
-                    // barra. A linha é o tamanho mais `space1`, como na web: com a entrelinha justa (14,4)
-                    // a perna do "j" passava da caixa. No `expand` o nome vai ao lado do ícone, em 14.
                     ? _jsx(Text, { type: expande ? "body-sm" : "body-xs", weight: ativo && pele?.negrito ? 600 : 500, numberOfLines: 1, style: [{ color: corDoTexto, lineHeight: (expande ? t.size.textSm : t.size.textXs) + t.size.space1 },
                             expande && { flexShrink: 1 }], children: it.label })
                     : null)
                 : (nomeVisivel ? it.label : _jsx(View, { style: s.rotuloEscondido, children: it.label }));
             return (_jsx(Pressable, { onPress: it.onPress, disabled: it.disabled, 
-                // `link` e não `tab`: uma aba troca um painel DESTA tela; isto troca de tela.
                 accessibilityRole: "link", accessibilityLabel: !nomeVisivel && typeof it.label === "string" ? it.label : undefined, ...estadoAcessivel({ selected: ativo, disabled: !!it.disabled }, "link"), style: [
                     s.aba, justa && s.aba_content,
                     indicator === "subtle" && { ...canto(t.size.radiusCard - t.size.space1) },
@@ -598,43 +260,17 @@ export function BottomNav({ items, current, variant = "floating", indicator = "c
                         && { backgroundColor: comOpacidade(t.color.primary, 0.12) },
                     disco && s.aba_disco,
                     capsula && justa && s.aba_capsula_content,
-                    // O item indisponível (o AUD-1, grupo 2 — 27/11/2026): o `disabled` já tirava o toque, e a aparência era a de
-                    // todos. Agora apagado, como a linha da `NavList` e a aba (`opacityDisabled`); é a `.bottom-nav-item[aria-disabled]`.
                     it.disabled && { opacity: t.size.opacityDisabled },
-                    // 🔴 Larguras por EXTENSO, e não `flex: 0` — defeito visto pelo Victor no app rodando
-                    // no navegador (02/10/2026): o `react-native-web` 0.21.3 passa `flex: 0` cru para o
-                    // CSS, onde ele vale `0 1 0%`, e a peça encolhia até o recheio. No Yoga `flex: 0` é
-                    // "inflexível"; as três por extenso valem o mesmo nos dois.
-                    // Quem cobra: `tests/unit/native-flex-navegador.test.tsx`.
                     expande && s.aba_expande,
                     expande && !ativo && justa && s.aba_expande_outro_content,
                     expande && ativo && s.aba_expande_escolhido,
                     pintaPele && (indicator === "subtle" || indicator === "pill" || expande) && pinta(pele),
                 ], children: disco
-                    // O disco do `circle-bold`: 56 ou mais (do tamanho do nome) em todos os itens, amarelo só no escolhido.
-                    // É o `.bottom-nav-disc` da web.
                     ? _jsxs(View, { collapsable: false, style: [s.disco, ativo && !pintaPele && { backgroundColor: t.color.primary },
                             pintaPele && pinta(pele)], children: [marca, rotulo] })
                     : _jsxs(_Fragment, { children: [marca, rotulo] }) }, it.id));
         }) }));
 }
-/**
- * A barra de cima.
- *
- * ⚠ **Ela NÃO gruda sozinha.** Na web o `.topbar` é `position: sticky`, que não existe no React
- * Native. Aqui a barra fica parada porque a TELA a põe fora do `ScrollView`:
- *
- * ```tsx
- * <Screen padded={false}>
- *   <Header brand={<Text weight={700}>Aurea</Text>} />
- *   <ScrollView>…</ScrollView>
- * </Screen>
- * ```
- *
- * ⚠ **E não é `banner`.** A ficha da web declara `role="banner"`, que é um *landmark* do HTML —
- * e **não há landmarks no RN**. Um papel inventado diria uma coisa errada; a barra fica sem papel,
- * e quem nomeia a tela é o conteúdo dela.
- */
 export function Header({ variant = "floating", inset = "bar", brand, children, style, ...rest }) {
     const s = folha(useAureaTokens());
     return (_jsxs(View, { style: [
@@ -643,47 +279,15 @@ export function Header({ variant = "floating", inset = "bar", brand, children, s
             style,
         ], ...rest, children: [brand != null && _jsx(View, { style: s.marcaDoTopo, children: brand }), variant === "flush" ? children : _jsx(NaSuperficie.Provider, { value: true, children: children })] }));
 }
-/** @deprecated `Topbar` é o nome antigo do `Header` (07/10/2026). Continua funcionando, igual; use `Header`. */
 export function Topbar(props) {
     return _jsx(Header, { ...props });
 }
-/**
- * A lista de destinos DENTRO da página — a tela de ajustes, não a moldura do app.
- *
- * ~~⚠ **A distinção com o `BottomNav` decidiu o desenho, e a ficha da web a escreve:** aquele é
- * *chrome de aplicativo* e marca a seção corrente; este é *conteúdo*, e **não tem item corrente**
- * — não há o que estar "atual" numa lista em que se entra e da qual se volta. Por isso aqui não
- * existe `current`, e não é lacuna.~~ → a web ganhou `current` e `currentLabel` no site B (01/11/2026, o menu do celular, onde
- * a lista É a navegação), e o nativo os recebe com o mesmo nome (o lote 136, a regra da paridade de 24/11/2026).
- *
- * ⚠ **Linha indisponível continua ALCANÇÁVEL pelo leitor de tela** (`accessibilityState.disabled`,
- * não sumir da árvore): quem usa leitor precisa descobrir que ela existe.
- */
 export function NavList({ items, chevron = "caret-right", size = "md", currentLabel, style, ...rest }) {
     const t = useAureaTokens();
     const grande = size === "lg";
-    // Na escrita da direita para a esquerda a seta PADRÃO se espelha e aponta para onde se lê, como na referência do
-    // celular (que também só espelha a dela: o desenho que o app passa em `chevron` fica como veio) — 13/11/2026.
     const espelhar = useDirecaoRtl() && chevron === "caret-right";
     const s = folha(t);
     return (_jsx(View, { accessibilityRole: "list", style: [s.lista, grande && s.listaGrande, style], ...rest, children: items.map((it) => {
-            // 🔴 DUAS COISAS QUE O CONSUMIDOR MEDIU EM 17/09/2026, e as duas moram nesta linha.
-            //
-            // 1 · **O `value` ficava DENTRO do `Pressable`.** Como ele aceita qualquer conteúdo, um
-            //     `Switch` ali virava botão dentro de botão — e **no iOS o `Switch` desaparecia**
-            //     para o VoiceOver (a mesma armadilha do `Combobox`, do `Alert` e do `Chart`; o
-            //     `check 43` é quem guarda a família).
-            //     ⚠ **O `check 43` NÃO pega este caso, e é honesto dizer:** ele lê o NOSSO código, e
-            //     aqui o que é tocável chega de fora. **Slot que recebe conteúdo do consumidor é
-            //     ponto cego de qualquer gate estático** — por isso o conserto é de DESENHO.
-            //
-            // 2 · **Toda linha declarava `accessibilityRole="link"`, mesmo sem `onPress`.** Uma lista
-            //     só de leitura anunciava cada linha como link que não vai a lugar nenhum.
-            //
-            // O que ficou, e por que o `value` se divide por TIPO em vez de sair sempre:
-            //   • valor em TEXTO fica no miolo, porque é parte da frase da linha — pô-lo fora criaria
-            //     uma segunda parada dizendo só "42 km", solta;
-            //   • valor em COMPONENTE fica FORA, irmão do miolo, porque pode ser tocável.
             const temAcao = typeof it.onPress === "function";
             const valorEhTexto = typeof it.value === "string" || typeof it.value === "number";
             const miolo = (_jsxs(_Fragment, { children: [it.avatar
@@ -700,12 +304,10 @@ export function NavList({ items, chevron = "caret-right", size = "md", currentLa
                     it.disabled && { opacity: t.size.opacityDisabled }], children: [temAcao ? (_jsx(Pressable, { onPress: it.onPress, disabled: it.disabled, accessibilityRole: "link", ...estadoAcessivel({ disabled: !!it.disabled, selected: it.current || undefined }, "link"), style: [s.linhaMiolo, grande && s.linhaMioloGrande], children: miolo })) : (_jsx(View, { accessible: true, ...estadoAcessivel({ disabled: !!it.disabled, selected: it.current || undefined }, "link"), style: [s.linhaMiolo, grande && s.linhaMioloGrande], children: miolo })), !valorEhTexto && it.value != null ? it.value : null] }, it.id));
         }) }));
 }
-/** A nota da etapa (`optional`) que muda SOBE (o lote 149): o texto novo assenta de `space2` abaixo, com a mola suave. */
 function NotaQueSobe({ texto, children }) {
     const estilo = useSobeQuandoMuda(texto);
     return _jsx(Animated.View, { style: estilo, children: children });
 }
-/** O QUADRO DA ETAPA (o lote 149): o conteúdo novo entra de lado e a altura segue, com a mola suave — o painel das `Tabs`. */
 function QuadroDaEtapa({ atual, rtl, children }) {
     const t = useAureaTokens();
     const antes = React.useRef(atual);
@@ -772,16 +374,6 @@ function useEtapasVivas(estados) {
     }, [chave]);
     return vidas.current;
 }
-/**
- * A trilha de passos — o onboarding de 3 passos que o consumidor já tem.
- *
- * ⚠ **`aria-current="step"` não tem par no RN.** A web marca o passo ativo com ele; aqui o mais
- * próximo é `accessibilityState={{selected}}`, que é o que os leitores anunciam. Não é o mesmo
- * vocabulário — é o vocabulário que existe, e dizer isso é melhor que fingir paridade.
- *
- * ⚠ **Sem `href` nas etapas, como o `LinkButton`:** não há navegação por documento no aparelho; quem leva a outro lugar é o
- * `onPress`, do app.
- */
 export function Stepper({ items, label, variant = "default", orientation = "horizontal", startContent, endContent, doneIcon = "check", errorIcon = "x-circle", style, children, ...rest }) {
     const t = useAureaTokens();
     const s = folha(t);
@@ -789,11 +381,12 @@ export function Stepper({ items, label, variant = "default", orientation = "hori
     const rtl = useDirecaoRtl();
     const vidas = useEtapasVivas(items.map((it) => it.state ?? "default"));
     const [largura, setLargura] = React.useState(0);
+    const [medidas, setMedidas] = React.useState({});
     const janela = useWindowDimensions().width;
+    useAnuncioNoIPhone(variant === "bar" ? textoDeNo(endContent) : "");
     if (variant === "path") {
         const comPontas = (startContent != null ? 1 : 0) + (endContent != null ? 1 : 0);
         const colunas = items.length + comPontas;
-        // O `@container (width <= 30rem)` da web: 30rem = 480 = o `breakpointXs` (os pontos de quebra moram fora do `t.size`).
         const estreito = largura > 0 && largura <= breakpoints.breakpointXs;
         const celula = { width: `${100 / (estreito ? Math.min(4, colunas) : colunas)}%` };
         const ponta = (conteudo, comeco) => (_jsx(View, { role: "listitem", style: [s.celulaDoCaminho, celula], children: _jsx(View, { style: [s.pontaDoCaminho, { backgroundColor: comeco ? t.color.primary : misturaOpaca(t.color.foreground, t.color.background, 0.2) }], children: typeof conteudo === "string" || typeof conteudo === "number"
@@ -812,9 +405,6 @@ export function Stepper({ items, label, variant = "default", orientation = "hori
                 }), endContent != null && ponta(endContent, false)] }));
     }
     if (variant === "bar") {
-        // No celular (abaixo do `breakpointMd`, os 48em da web), a barra desce para uma linha só dela, com o nome e a conta em
-        // cima (AUR-003; o Victor, 10/12/2026: "Na peça, para todos"). Ao lado do nome e da conta, cada parte ficava estreita
-        // demais para o dedo.
         const emPilha = janela < breakpoints.breakpointMd;
         const nome = startContent != null && (typeof startContent === "string"
             ? _jsx(Text, { size: "sm", weight: 600, numberOfLines: 1, children: startContent }) : startContent);
@@ -824,12 +414,7 @@ export function Stepper({ items, label, variant = "default", orientation = "hori
                 const st = it.state ?? "default";
                 const parte = _jsx(View, { style: [s.parteDaBarra, st === "done" && { backgroundColor: t.color.success400 }] });
                 const nome = typeof it.label === "string" ? it.label : undefined;
-                // O alvo do toque tem 44 de altura (`targetMin`), com a parte de `space3` no meio — o recheio fica DENTRO do que se
-                // toca, sem `hitSlop` (que o leitor de tela do Android não enxerga), como as abas do lote 121.
                 const estiloDoItem = [s.itemDaBarra, it.disabled && { opacity: t.size.opacityDisabled }];
-                // Sem toque, o nome e o estado ficam no ITEM da lista (que tem papel): um `div` sem papel não pode ter nome (o axe,
-                // `aria-prohibited-attr`, achou na CI do pedido #195). Os dois caminhos são dois `View` separados: o item marcado
-                // como elemento de acessibilidade nunca tem o `Pressable` dentro (no iPhone ele sumiria — o check 43).
                 if (!it.onPress)
                     return (_jsx(View, { role: "listitem", style: estiloDoItem, accessible: true, accessibilityLabel: nome, ...estadoAcessivel({ selected: st === "active" }, "step"), children: _jsx(View, { style: s.toqueDaBarra, children: parte }) }, n));
                 return (_jsx(View, { role: "listitem", style: estiloDoItem, children: _jsx(Pressable, { onPress: it.disabled ? undefined : it.onPress, disabled: it.disabled, accessibilityRole: "button", accessibilityLabel: nome, ...estadoAcessivel({ selected: st === "active", disabled: it.disabled || undefined }, "step"), style: s.toqueDaBarra, children: parte }) }, n));
@@ -840,105 +425,102 @@ export function Stepper({ items, label, variant = "default", orientation = "hori
     }
     const emPe = orientation === "vertical";
     const comQuadro = children != null;
-    const trilha = (_jsx(View, { accessibilityRole: "list", accessibilityLabel: label ?? strings.stepperLabel, style: [emPe ? s.trilhaEmPe : s.trilha, comQuadro ? null : style], ...(comQuadro ? null : rest), children: items.map((it, n) => {
-            const st = it.state ?? "default";
-            const cor = st === "error" ? (t.color.danger400 ?? t.color.destructive)
-                // o passo atual na cor do TEXTO, como na web (`.step-active`) — era o destaque, azul no claro (23/10/2026)
-                : st === "active" ? t.color.foreground
+    const colunaLargura = items.length ? largura / items.length : 0;
+    const rotulos = emPe ? [] : items.flatMap((it, n) => [
+        typeof it.label === "string" ? { chave: `n${n}`, texto: it.label, nota: false } : null,
+        typeof it.optional === "string" ? { chave: `o${n}`, texto: it.optional, nota: true } : null,
+    ].filter((r) => r != null));
+    const palavra = (texto) => texto.split(/\s+/).reduce((a, b) => (b.length > a.length ? b : a), "");
+    const ocupa = (n) => Math.min(colunaLargura, Math.max(medidas[`in${n}`] ?? 0, medidas[`io${n}`] ?? 0));
+    const nomesNaoCabem = !emPe && colunaLargura > 0
+        && (rotulos.some((r) => (medidas[`p${r.chave}`] ?? 0) > colunaLargura + 0.5)
+            || items.some((_, n) => n + 1 < items.length && ocupa(n) && ocupa(n + 1)
+                && colunaLargura - (ocupa(n) + ocupa(n + 1)) / 2 < t.size.space2));
+    const atualDaLinha = [
+        items.findIndex((it) => it.state === "error"), items.findIndex((it) => it.state === "active"),
+        items.findIndex((it) => (it.state ?? "default") !== "done"), items.length - 1,
+    ].find((n) => n >= 0) ?? 0;
+    const parteDoPasso = nomesNaoCabem
+        ? { flexGrow: 0, flexShrink: 0, flexBasis: `${Math.floor(1000000 / items.length) / 10000}%` } : null;
+    const medir = (chave) => (e) => {
+        const w = Math.ceil(e.nativeEvent.layout.width);
+        setMedidas((m) => (m[chave] === w ? m : { ...m, [chave]: w }));
+    };
+    const escondidoDeTodos = { pointerEvents: "none", "aria-hidden": true,
+        accessibilityElementsHidden: true, importantForAccessibility: "no-hide-descendants" };
+    const trilha = (_jsxs(View, { accessibilityRole: "list", accessibilityLabel: label ?? strings.stepperLabel, onLayout: emPe ? undefined : (e) => setLargura(e.nativeEvent.layout.width), style: [emPe ? s.trilhaEmPe : s.trilha, nomesNaoCabem && s.trilhaComNomeEmbaixo, comQuadro ? null : style], ...(comQuadro ? null : rest), children: [!emPe && rotulos.length > 0 && (_jsx(View, { ...escondidoDeTodos, style: s.reguaDosNomes, children: rotulos.map((r) => (_jsxs(React.Fragment, { children: [_jsx(Text, { size: r.nota ? "xs" : "sm", weight: r.nota ? undefined : 600, onLayout: medir(`p${r.chave}`), children: palavra(r.texto) }), _jsx(Text, { size: r.nota ? "xs" : "sm", weight: r.nota ? undefined : 600, onLayout: medir(`i${r.chave}`), children: r.texto })] }, r.chave))) })), items.map((it, n) => {
+                const st = it.state ?? "default";
+                const perigo = t.color.danger400 ?? t.color.destructive;
+                const acesa = st === "done" || st === "active";
+                const cor = st === "error" ? perigo : st === "done" ? t.color.primaryForeground
                     : t.color.foreground;
-            const ultimo = n === items.length - 1;
-            // a linha que desce até o próximo: amarela quando o próximo já foi feito ou é o atual, como a deitada da web
-            const proximo = items[n + 1]?.state;
-            // O lote 136: a linha que sai deste passo é a que CHEGA ao próximo — ela enche quando o próximo acende.
-            const encher = (eixo) => ({
-                transformOrigin: eixo === "y" ? "top" : rtl ? "right" : "left",
-                transform: [eixo === "y" ? { scaleY: vidas[n].linha } : { scaleX: vidas[n].linha }],
-            });
-            const linha = emPe && !ultimo ? (_jsx(Animated.View, { pointerEvents: "none", style: [s.linhaEmPe, {
-                        backgroundColor: proximo === "done" || proximo === "active" ? t.color.primary : t.color.border,
-                    }, encher("y")] })) : null;
-            const alinhar = emPe ? "auto" : "center"; // em pé, o nome segue a direção da escrita
-            // A janela que abre, por `transform` (a largura não anda no motor do aparelho — o E13): a janela desliza para fora do
-            // lugar e o visto, dentro dela, desliza o mesmo tanto ao contrário; ele fica parado e aparece no sentido da leitura.
-            const falta = (sinal) => vidas[n].visto.interpolate({ inputRange: [0, 1], outputRange: [sinal * t.size.iconSm, 0] });
-            const sentido = rtl ? 1 : -1;
-            const visto = (glifo) => (_jsx(View, { style: { width: t.size.iconSm, overflow: "hidden" }, children: _jsx(Animated.View, { style: { overflow: "hidden", transform: [{ translateX: falta(sentido) }] }, children: _jsx(Animated.View, { style: { transform: [{ translateX: falta(-sentido) }] }, children: _jsx(Icon, { name: glifo, size: "sm", color: cor }) }) }) }));
-            const bolinha = (_jsx(Animated.View, { style: [
-                    s.bolinha, emPe && s.bolinhaEmPe,
-                    st === "error" && { borderColor: "transparent", backgroundColor: t.color.dangerBg },
-                    // OPACA (o lote 136; o Victor achou na bancada a linha aparecendo embaixo do "2"): a mesma cor do amarelo a 14%
-                    // sobre a página, sem deixar ver a linha que passa por trás (a regra do `misturaOpaca`).
-                    st === "active" && { borderColor: "transparent", backgroundColor: misturaOpaca(t.color.primary, t.color.background, 0.14) },
-                    { transform: [{ scale: vidas[n].bolinha }] },
-                ], children: st === "done" && doneIcon
+                const corDoNome = st === "error" ? perigo : acesa ? t.color.foreground : t.color.subtleForeground;
+                const apagada = it.disabled ? { opacity: t.size.opacityDisabled } : null;
+                const peso = it.disabled ? t.size.opacityDisabled : 1;
+                const ultimo = n === items.length - 1;
+                const proximo = items[n + 1]?.state;
+                const encher = (eixo) => ({
+                    transformOrigin: eixo === "y" ? "top" : rtl ? "right" : "left",
+                    transform: [eixo === "y" ? { scaleY: vidas[n].linha } : { scaleX: vidas[n].linha }],
+                });
+                const linha = emPe && !ultimo ? (_jsx(Animated.View, { pointerEvents: "none", style: [s.linhaEmPe, {
+                            backgroundColor: proximo === "done" || proximo === "active" ? t.color.primary : t.color.border,
+                        }, encher("y")] })) : null;
+                const alinhar = emPe ? "auto" : "center";
+                const falta = (sinal) => vidas[n].visto.interpolate({ inputRange: [0, 1], outputRange: [sinal * t.size.iconSm, 0] });
+                const sentido = rtl ? 1 : -1;
+                const visto = (glifo) => (_jsx(View, { style: { width: t.size.iconSm, overflow: "hidden" }, children: _jsx(Animated.View, { style: { overflow: "hidden", transform: [{ translateX: falta(sentido) }] }, children: _jsx(Animated.View, { style: { transform: [{ translateX: falta(-sentido) }] }, children: _jsx(Icon, { name: glifo, size: "sm", color: cor }) }) }) }));
+                const dentroDaBolinha = st === "done" && doneIcon
                     ? visto(doneIcon)
                     : st === "error" && errorIcon
                         ? _jsx(Icon, { name: errorIcon, size: "sm", color: cor })
-                        : _jsx(Text, { size: "sm", weight: 600, style: { color: cor }, children: n + 1 }) }));
-            const nome = typeof it.label === "string"
-                ? _jsx(Text, { size: "sm", weight: 600, align: alinhar, style: { color: cor }, children: it.label })
-                : it.label;
-            const nota = it.optional != null && (typeof it.optional === "string"
-                ? _jsx(NotaQueSobe, { texto: it.optional, children: _jsx(Text, { size: "xs", tone: "muted", align: alinhar, children: it.optional }) })
-                : it.optional);
-            const miolo = emPe ? (_jsxs(_Fragment, { children: [linha, bolinha, _jsxs(View, { style: s.textoEmPe, children: [_jsx(View, { style: s.nomeEmPe, children: nome }), nota] })] })) : (_jsxs(_Fragment, { children: [bolinha, nome, nota] }));
-            const passoEmPe = emPe ? [s.passoEmPe, ultimo && s.passoEmPeUltimo] : null;
-            // A linha deitada sai deste passo para o próximo: amarela quando o próximo já foi feito ou é o atual, como a da web; e
-            // apagada quando o próximo está desativado (na web ela é do passo desativado e se apaga com ele).
-            const linhaDeitada = !emPe && !ultimo ? (_jsx(Animated.View, { pointerEvents: "none", style: [s.linhaDeitada, {
-                        backgroundColor: proximo === "done" || proximo === "active" ? t.color.primary : t.color.border,
-                    }, items[n + 1]?.disabled ? { opacity: t.size.opacityDisabled } : null, encher("x")] })) : null;
-            const apagada = it.disabled ? { opacity: t.size.opacityDisabled } : null;
-            // O item da lista é o passo; o tocável fica DENTRO dele (o papel de item não pode ir no botão). Na web, o passo
-            // atual é `aria-current="step"` (bloco 1, 24/10/2026).
-            return it.onPress ? (_jsxs(View, { role: "listitem", style: [emPe ? null : s.passoItem, apagada], children: [linhaDeitada, _jsx(Pressable, { onPress: it.disabled ? undefined : it.onPress, disabled: it.disabled, accessibilityRole: "button", ...estadoAcessivel({ selected: st === "active", disabled: it.disabled || undefined }, "step"), style: emPe ? passoEmPe : s.passoDentro, children: miolo })] }, n)) : (_jsxs(View, { role: "listitem", accessible: true, ...estadoAcessivel({ selected: st === "active" }, "step"), style: [emPe ? passoEmPe : s.passo, apagada], children: [linhaDeitada, miolo] }, n));
-        }) }));
+                        : _jsx(Text, { size: "sm", weight: 600, style: { color: cor }, children: n + 1 });
+                const bolinha = (_jsx(Animated.View, { style: [
+                        s.bolinha, emPe && s.bolinhaEmPe,
+                        it.disabled && { backgroundColor: misturaOpaca(t.color.foreground, t.color.background, 0.2 * peso) },
+                        st === "error" && { borderColor: "transparent", backgroundColor: t.color.dangerBg },
+                        st === "done" && { backgroundColor: misturaOpaca(t.color.primary, t.color.background, peso) },
+                        st === "active" && { borderColor: "transparent", backgroundColor: t.color.surface1,
+                            boxShadow: [{ offsetX: 0, offsetY: 0, blurRadius: 0, spreadDistance: t.size.space1,
+                                    color: comOpacidade(t.color.primary, 0.14 * peso) }] },
+                        { transform: [{ scale: vidas[n].bolinha }] },
+                    ], children: apagada ? _jsx(View, { style: apagada, children: dentroDaBolinha }) : dentroDaBolinha }));
+                const nome = typeof it.label === "string"
+                    ? _jsx(Text, { size: "sm", weight: 600, align: alinhar, style: [{ color: corDoNome }, apagada], children: it.label })
+                    : apagada ? _jsx(View, { style: apagada, children: it.label }) : it.label;
+                const notaCrua = it.optional != null && (typeof it.optional === "string"
+                    ? _jsx(NotaQueSobe, { texto: it.optional, children: _jsx(Text, { size: "xs", tone: "muted", align: alinhar, children: it.optional }) })
+                    : it.optional);
+                const nota = apagada && notaCrua ? _jsx(View, { style: apagada, children: notaCrua }) : notaCrua;
+                const miolo = emPe ? (_jsxs(_Fragment, { children: [linha, bolinha, _jsxs(View, { style: s.textoEmPe, children: [_jsx(View, { style: s.nomeEmPe, children: nome }), nota] })] })) : nomesNaoCabem ? (_jsxs(_Fragment, { children: [bolinha, typeof it.label === "string" ? null : _jsx(View, { style: s.rotuloEscondido, children: it.label })] })) : (_jsxs(_Fragment, { children: [bolinha, nome, nota] }));
+                const nomeFalado = nomesNaoCabem && typeof it.label === "string"
+                    ? [st === "done" ? it.label : `${n + 1} ${it.label}`, typeof it.optional === "string" ? it.optional : null]
+                        .filter(Boolean).join(", ")
+                    : undefined;
+                const passoEmPe = emPe ? [s.passoEmPe, ultimo && s.passoEmPeUltimo] : null;
+                const linhaDeitada = !emPe && !ultimo ? (_jsx(Animated.View, { pointerEvents: "none", style: [s.linhaDeitada, {
+                            backgroundColor: proximo === "done" || proximo === "active" ? t.color.primary : t.color.border,
+                        }, items[n + 1]?.disabled ? { opacity: t.size.opacityDisabled } : null, encher("x")] })) : null;
+                return it.onPress ? (_jsxs(View, { role: "listitem", style: [emPe ? null : s.passoItem, parteDoPasso], children: [linhaDeitada, _jsx(Pressable, { onPress: it.disabled ? undefined : it.onPress, disabled: it.disabled, accessibilityRole: "button", accessibilityLabel: nomeFalado, ...estadoAcessivel({ selected: st === "active", disabled: it.disabled || undefined }, "step"), style: emPe ? passoEmPe : s.passoDentro, children: miolo })] }, n)) : (_jsxs(View, { role: "listitem", accessible: true, accessibilityLabel: nomeFalado, ...estadoAcessivel({ selected: st === "active" }, "step"), style: [emPe ? passoEmPe : s.passo, parteDoPasso], children: [linhaDeitada, miolo] }, n));
+            }), nomesNaoCabem && (() => {
+                const it = items[atualDaLinha];
+                const larguraDoNome = Math.min(largura, Math.max(medidas[`in${atualDaLinha}`] ?? 0, medidas[`io${atualDaLinha}`] ?? 0) + 1);
+                const comeco = Math.max(0, Math.min(largura - larguraDoNome, colunaLargura * (atualDaLinha + 0.5) - larguraDoNome / 2));
+                const cor = it.state === "error" ? (t.color.danger400 ?? t.color.destructive)
+                    : it.state === "done" || it.state === "active" ? t.color.foreground : t.color.subtleForeground;
+                return (_jsx(View, { ...escondidoDeTodos, style: s.linhaDoNomeAtual, children: _jsxs(View, { style: [s.nomeAtual, { width: larguraDoNome, marginStart: comeco }, it.disabled ? { opacity: t.size.opacityDisabled } : null], children: [typeof it.label === "string" ? _jsx(Text, { size: "sm", weight: 600, align: "center", style: { color: cor }, children: it.label }) : it.label, it.optional != null && (typeof it.optional === "string"
+                                ? _jsx(Text, { size: "xs", tone: "muted", align: "center", children: it.optional }) : it.optional)] }) }));
+            })()] }));
     if (!comQuadro)
         return trilha;
     return (_jsxs(View, { style: style, ...rest, children: [trilha, _jsx(QuadroDaEtapa, { atual: items.findIndex((it) => it.state === "active"), rtl: rtl, children: children })] }));
 }
-/**
- * As abas DENTRO da tela — trocar o painel, não trocar de página.
- *
- * ⚠ **E essa frase é a fronteira com o `BottomNav`, que o Lote 3 quase errou ao contrário.** Lá
- * a ficha da web proíbe `tab` com a razão pronta — *"a tab swaps a panel inside the page, a
- * bottom bar changes page"* —, e há um teste cujo único trabalho é reprovar essa palavra na barra
- * de baixo. **Aqui é o caso certo**, então `tablist`/`tab` são os papéis honestos.
- * Medido antes de escrever: os dois estão no tipo do RN **e** no enum Kotlin
- * (`ReactAccessibilityDelegate.kt:368,370`), que é a interseção que o `check 41` cobra.
- *
- * ⚠ **A fila ROLA na horizontal, e a web não rola — divergência deliberada, com fonte.** A
- * referência máxima de desenho deste projeto tem estados de rolagem na lista de abas
- * (rolagem à esquerda, à direita e dos dois lados, no inventário), e num telefone de 360dp
- * quatro rótulos já não cabem. Espremer todas seria a outra saída, e ela apaga o rótulo — que é
- * o defeito que o app mediu no `SegmentedControl`. **A cápsula, o respiro e o raio continuam
- * sendo os do CSS**; o que muda é o transbordo.
- *
- * ⚠ **O painel inativo NÃO fica montado.** Na web o motor mantém os painéis no DOM e esconde;
- * aqui montar todos custaria memória e um painel com lista longa pagaria por telas que ninguém
- * está vendo. **A consequência está declarada e não é neutra:** o estado interno de um painel
- * (rolagem, texto digitado) **se perde** ao trocar de aba. Quem precisar do contrário guarda o
- * estado fora, como já faz com `value`.
- *
- * ⚠ **A aba escolhida NÃO usa a cor da marca, e isso é de propósito.** O `.tab.active` da web é
- * `--foreground` sobre `--secondary`, e ele **desliga o fio amarelo**
- * (`aurea.css:1128`, `:after { display:none }`) que o `.segmented` recebe. São dois sinais
- * diferentes para duas coisas diferentes: escolher um valor é uma coisa, trocar de painel é
- * outra. **Não "harmonize" isto com o `SegmentedControl`** — a diferença foi escrita à mão lá.
- *
- * ⚠ **Sem orientação VERTICAL.** A web tem (`aurea.css:1122-1126`), e ela resolve um problema de
- * largura de tela grande. Não há tablet medido neste projeto, e no nativo vale demanda antes de
- * cobertura — a mesma decisão da `Table` do Lote 6.
- */
 export function Tabs({ tabs, value, onChange, label, justify, variant = "primary", panel = "card", style, ...rest }) {
     const t = useAureaTokens();
     useRegraDoAltoContraste();
     const s = folha(t);
     const strings = useAureaStrings();
     const aberta = tabs.find((it) => it.id === value);
-    // O PAINEL COM VIDA (o lote 136, o 1.0-G): o painel novo entra `space2` do lado da aba escolhida (a da direita vem da
-    // direita; na escrita da direita para a esquerda, ao contrário) e a altura anda da do painel de antes à do novo, com a mola
-    // suave — como na web. Em repouso, a caixa é a do conteúdo; com menos movimento, a troca é de uma vez.
     const rtl = useDirecaoRtl();
     const indice = tabs.findIndex((it) => it.id === value);
     const indiceAntes = React.useRef(indice);
@@ -951,11 +533,7 @@ export function Tabs({ tabs, value, onChange, label, justify, variant = "primary
     const altura = useAlturaQueSegue(value);
     const secundaria = variant === "secondary";
     const comFio = secundaria;
-    // S-04 (05/11/2026): a aba escolhida DESLIZA (`deslize.tsx`) — a cápsula amarela, e na secundária o fio de baixo.
-    // Na cápsula, o item que se toca tem o recheio do trilho em cima e embaixo; o indicador o desconta (o lote 121).
     const fila = useFilaQueDesliza(value, secundaria ? 0 : t.size.space1);
-    // Na cápsula, o que se pinta é um `View` dentro do que se toca (o lote 121), e o destaque do alto contraste vai nele; na
-    // secundária, o próprio item, como antes.
     const embrulharNaCapsula = (conteudo, ativa) => secundaria ? conteudo.props.children : (_jsx(View, { ...marcaHC(ativa ? "escolhida" : "desligada"), style: [s.abaDeTab, ativa && !fila.pronto && s.abaDeTabAtiva], children: conteudo }));
     return (_jsxs(View, { style: style, ...rest, children: [_jsx(FilaRolante, { justify: justify, fill: secundaria || undefined, style: comFio ? s.filaSecundariaComFio : undefined, marca: comFio ? { dataSet: { aureaLine: "tabs" } } : undefined, children: _jsxs(View, { accessibilityRole: "tablist", accessibilityLabel: label ?? strings.tabsLabel, style: secundaria ? [s.abasSecundarias, { flexGrow: 1 }, comFio && s.abasSecundariasSemBorda] : s.abas, children: [_jsx(IndicadorQueDesliza, { alvo: fila.alvo, aoFicarPronto: fila.aoFicarPronto, style: secundaria ? undefined : [canto(t.size.radiusControl), s.abaDeTabAtiva], children: secundaria ? _jsx(View, { style: s.fioDaAba }) : null }), tabs.map((it) => {
                             const ativa = it.id === value;
@@ -964,8 +542,6 @@ export function Tabs({ tabs, value, onChange, label, justify, variant = "primary
                                     it.disabled && { opacity: t.size.opacityDisabled },
                                 ], children: [embrulharNaCapsula(_jsx(_Fragment, { children: typeof it.label === "string"
                                             ? _jsx(Text, { size: "sm", weight: secundaria ? (ativa ? 600 : 400) : 500, 
-                                                // Na cápsula escolhida (amarela, 24/10/2026), o nome vai na tinta do botão; na secundária, a
-                                                // cor do texto de sempre, sobre o fio amarelo.
                                                 style: { color: !ativa ? t.color.mutedForeground
                                                         : secundaria ? t.color.foreground : t.color.primaryForeground }, children: it.label })
                                             : it.label }), ativa), ativa && secundaria && !fila.pronto && _jsx(View, { style: s.fioDaAba })] }, it.id));

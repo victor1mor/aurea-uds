@@ -87,7 +87,7 @@ export default function colors(site, doc) {
   const CATEGORIAS = ["red", "orange", "green", "teal", "cyan", "blue", "violet", "pink"];
   const categorias = h("div", {className: "co-par"}, ...TEMAS.map(([tema, rotulo]) => h("div", {key: tema, className: "co-superficie co-categorias", "data-theme": tema},
     g.rotuloK(rotulo), h("div", {className: "co-selos"}, ...CATEGORIAS.map(c => h(A.Badge, {key: c, tone: c, dot: true, size: "lg"}, c))))));
-  const [cat1, cat2] = ps("Category colors");
+  const [cat1, cat2, cat3] = ps("Category colors");
 
   // COMO USAR: a CSS da web ou o React Native.
   const usar = s("How to use colors").blocos;
@@ -124,9 +124,9 @@ export default function colors(site, doc) {
       g.p(ps("Form field")[0].texto, "ff0"), campos, ...g.corpo(ps("Form field").slice(1), {chave: "ff1"}),
       h3("Separator"), ...g.corpo(s("Separator").blocos, {chave: "sp"})),
     g.secao(s("Category colors").id, "A group, not a status", "Category colors",
-      g.p(cat1.texto, "c0"), categorias,
+      g.p(cat1.texto, "c0"), categorias, tabela("Category colors"), g.p(cat2.texto, "c1"),
       h("ul", {className: "gs-lista gs-ul"}, ...lista("Category colors").itens.map((it, n) => h("li", {key: n}, h("span", null, ...site.pedacos(it, `cl${n}`))))),
-      g.p(cat2.texto, "c1")),
+      g.p(cat3.texto, "c2")),
     g.secao("other-and-primitives", "The rest", "Other and primitives",
       h("span", {className: "co-ancora", id: s("Other").id}),
       tabela("Other"), h3("Primitives"), ...g.corpo(ps("Primitives"), {chave: "pr"}), tabela("Primitives")),

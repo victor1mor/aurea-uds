@@ -12,23 +12,26 @@ an outline alternative and versions compare and restore.
 
 ## Composition
 
-**VisualBuilder** — the canvas in `.builder-canvas`/`-node`/`-edge`;
-`.builder-outline` is the SAME composition as a navigable and editable tree —
-the keyboard/reader alternative required by the contract, not an extra. Editing
-a layer opens a `Drawer` with `Field`/controls.
+**VisualBuilder** — on the web, the canvas is a `DependencyGraph` with
+`editable` and `connectable`; the SAME composition is also a `TreeView` or a
+`DataList` you can edit by keyboard — the alternative required by the
+contract, not an extra. Editing a layer opens a `Drawer` with
+`Field`/controls.
 
-**ContentWorkbench** — the work's text/code in `.doc-main`; `Tabs`
-edit ⟷ preview; `.doc-nav`/`TreeView` of sections/layers.
+**ContentWorkbench** — the work's text or code in the main column
+(`CodeEditor` for code); `Tabs` edit ⟷ preview; a `TreeView` of
+sections/layers.
 
-**MediaLibrary** — assets (images, audio, video) in `.media-library-row`/
-`.media-compact`; opening enlarges in a `Dialog` (lightbox). `FileInput` to upload.
+**MediaLibrary** — assets (images, audio, video) in a `Gallery` or a
+`DataList`; with `zoom`, a click enlarges an image in a `Dialog`.
+`FileInput` to upload.
 
 **ConversationChannel** — anchored comments in `.message` + `Avatar`;
 `NotificationCenter` notifies of a mention/requested review.
 
 ## Capabilities
 
-- **canvas** — `.builder-canvas` + `.builder-outline` (keyboard parity).
+- **canvas** — `DependencyGraph` + the editable outline (keyboard parity).
 - **assets** — MediaLibrary + `FileInput`; each asset shows where it's used.
 - **versions** — a `Timeline` of versions; compare (`Tabs`) and restore.
 - **comments** — `.message` anchored to a node/passage; resolving marks a state.
@@ -39,7 +42,7 @@ edit ⟷ preview; `.doc-nav`/`TreeView` of sections/layers.
 > "every canvas operation has an outline alternative"
 
 Every canvas operation — add, move, group, delete — also exists
-in `.builder-outline`, editable by keyboard. Nothing depends on dragging with
+in the outline, editable by keyboard. Nothing depends on dragging with
 the mouse alone; a screen reader user does the same work through the list. The canvas is
 the view; the outline is the parity.
 

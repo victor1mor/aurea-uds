@@ -18,7 +18,7 @@ export function Example() {
 
   return (
     <>
-      <Button leadingIcon="magnifying-glass" onClick={() => setOpen(true)}>Open palette</Button>
+      <Button leadingIcon="magnifying-glass" onPress={() => setOpen(true)}>Open palette</Button>
       
       <CommandPaletteShell open={open} query={query} onQueryChange={setQuery} onClose={() => setOpen(false)}>
         <div className="menu">

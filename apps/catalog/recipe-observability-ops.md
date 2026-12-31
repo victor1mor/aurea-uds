@@ -23,8 +23,8 @@ export function OnCall({incident, services, latency, events, tail}) {
     <Card>
       <header>
         <Heading level={3}>{incident.service}</Heading> <Status variant="danger">Incident</Status>
-        {phase === "open" && <Button variant="primary" onClick={() => setPhase("ack")}>Acknowledge</Button>}
-        {phase === "ack" && <Button variant="primary" onClick={() => setPhase("ok")}>Mitigate: roll back</Button>}
+        {phase === "open" && <Button variant="primary" onPress={() => setPhase("ack")}>Acknowledge</Button>}
+        {phase === "ack" && <Button variant="primary" onPress={() => setPhase("ok")}>Mitigate: roll back</Button>}
       </header>
       <Separator />
 
@@ -41,7 +41,7 @@ export function OnCall({incident, services, latency, events, tail}) {
       </Card>
       <Card variant="inset"><HealthMatrix label="Services" entries={services} /></Card>
       <Card variant="outline">
-        <Button appearance="soft" tone="brand" size="sm" onClick={() => setPaused(p => !p)}>{paused ? "Resume live tail" : "Pause live tail"}</Button>
+        <Button appearance="soft" tone="brand" size="sm" onPress={() => setPaused(p => !p)}>{paused ? "Resume live tail" : "Pause live tail"}</Button>
         <LogStream lines={tail} />
       </Card>
 

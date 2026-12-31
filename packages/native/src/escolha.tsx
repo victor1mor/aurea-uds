@@ -15,8 +15,8 @@ import {
   type AccessibilityActionEvent, type GestureResponderEvent, type LayoutChangeEvent,
   type PanResponderGestureState, type StyleProp, type TextStyle, type ViewStyle,
 } from "react-native";
-import {canto, criarFolha, estadoAcessivel, fundoDeCampo, focoDoCampo, marcaDoControle, contornoDeErro} from "./estilos.js";
-import {useNaSuperficie} from "./superficie.js";
+import {canto, criarFolha, estadoAcessivel, fundoDeCampo, focoDoCampo, marcaDoControle, contornoDeErro, preenchimento} from "./estilos.js";
+import {useFundoEmVolta, useNaSuperficie} from "./superficie.js";
 import {useMaisContraste} from "./contraste.js";
 import {marcaHC, useRegraDoAltoContraste} from "./altocontraste.js";
 import {Icon, type AureaIcon, type AureaIconRegistry} from "./icon.js";
@@ -190,6 +190,8 @@ export function Slider<V extends number | readonly number[]>({
   const t = useAureaTokens();
   const reduzirMovimento = useReduceMotion();
   const s = folha(t);
+  // No cartão `inset` o trilho era da cor dele (item 28, o par da web).
+  const noInset = useFundoEmVolta() === "inset" && {backgroundColor: preenchimento(t, 2)};
   const strings = useAureaStrings();
   const campo = useCampo();
   const inativo = disabled ?? campo?.disabled ?? false;
@@ -384,7 +386,7 @@ export function Slider<V extends number | readonly number[]>({
       }}
       hitSlop={vertical ? {left: folga, right: folga} : {top: folga, bottom: folga}}
       testID={testID ? `${testID}-trilho` : undefined}
-      style={[s.trilho, vertical && s.trilhoVertical, esticado]}>
+      style={[s.trilho, noInset, vertical && s.trilhoVertical, esticado]}>
       <View pointerEvents="none" style={[s.preenchimento, vertical ? s.preenchimentoEmPe : s.preenchimentoDeitado, preenchido]} />
       {valores.map((v, i) => (
         <AlcaDoDeslizante
@@ -985,12 +987,16 @@ export function TagGroup({
   // quatro lados — e o pedaço do X que cai em cima do texto fica com o texto (`principal`, acima).
   const folgaDoTexto = Math.max(0, (t.size.targetMin - m.linha) / 2);
   const folgaDoX = (t.size.targetMin - t.size.space3) / 2;
-  const fundo = variant === "surface" ? t.color.card : t.color.secondary;
+  // No cartão `inset` a etiqueta era da cor dele (item 28, o par da web).
+  const noInset = useFundoEmVolta() === "inset";
+  const fundo = variant === "surface" ? t.color.card : noInset ? preenchimento(t, 2) : t.color.secondary;
   const letra = variant === "surface" ? t.color.cardForeground : t.color.secondaryForeground;
 
   return (
     <View testID={testID} style={[s.grupo, style]}>
-      {!labelHidden && <Label>{label}</Label>}
+      {/* Item 63 (ADR-0094): com erro, o nome do grupo fica vermelho, como o rótulo do `Field`. */}
+      {!labelHidden && <Label>{errorMessage != null && errorMessage !== false && typeof label === "string"
+        ? <Text size="sm" weight={500} tone="danger">{label}</Text> : label}</Label>}
       <View
         ref={fila as never}
         accessibilityRole="list"

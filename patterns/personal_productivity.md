@@ -20,17 +20,19 @@ for offline/sync state.
 `Checkbox`, facet via `MultiCombobox` (project, tag, deadline). `SearchField`
 over everything; `SegmentedControl` list ⟷ grouped.
 
-**SchedulePlanner** — calendar in `.schedule-grid`, appointments in
-`.agenda-list`; native `Input type="date"`. A task with a deadline appears on the agenda.
+**SchedulePlanner** — calendar in `.schedule-grid`, appointments in a
+`Timeline`; `DatePicker` or a native `Input type="date"`. A task with a
+deadline appears on the agenda.
 
-**ContentWorkbench** — notes in `.doc-main`; `.doc-nav`/`TreeView` of
-notebooks; `Tabs` edit ⟷ read. Autosave visible (draft saved locally).
+**ContentWorkbench** — notes in the main column; a `TreeView` of notebooks;
+`Tabs` edit ⟷ read. Autosave visible (draft saved locally).
 
 ## Capabilities
 
 - **tasks** — `DataList` + `Checkbox`; sort/group; deadline on the agenda.
 - **notes** — ContentWorkbench with autosave; search in the body.
-- **calendar** — `.schedule-grid`/`.agenda-list`; native `Input type="date"`.
+- **calendar** — `.schedule-grid`/`Timeline`; `DatePicker` or a native
+  `Input type="date"`.
 - **offline draft** — local editing persisted; syncs on reconnect.
 
 ## Invariants

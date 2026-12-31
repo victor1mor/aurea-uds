@@ -1,7 +1,7 @@
 {
   "name": "aurea-uds-workspace",
   "private": true,
-  "version": "0.119.0",
+  "version": "0.120.0",
   "description": "Aurea Universal Design System — o repositório dos sete pacotes @aurea-uds/*.",
   "repository": {
     "type": "git",
@@ -17,8 +17,8 @@
     "build:responsive-layer": "node scripts/build-responsive-layer.mjs",
     "build:core": "node scripts/build-core.mjs",
     "build:fonts": "node packages/fonts/build-fonts.mjs",
-    "build:react": "tsc -p packages/react/tsconfig.json",
-    "build:native": "pnpm build:icons-native && tsc -p packages/native/tsconfig.json",
+    "build:react": "tsc -p packages/react/tsconfig.json && node scripts/texto-do-editor.mjs react",
+    "build:native": "pnpm build:icons-native && tsc -p packages/native/tsconfig.json && node scripts/texto-do-editor.mjs native",
     "build:api-surface": "node scripts/build-api-surface.mjs && node scripts/build-api-surface.mjs --native",
     "build:catalog": "pnpm --dir apps/catalog build:nativo-ssr && node scripts/build-catalog.mjs",
     "build:live": "pnpm --dir apps/catalog build:live",

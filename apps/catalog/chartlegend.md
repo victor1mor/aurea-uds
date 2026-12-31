@@ -4,6 +4,12 @@ Which color is which series, as a plain list under the chart.
 
 ## Usage
 
+This component needs one more package:
+
+```bash
+pnpm add "recharts@^3.10.1"
+```
+
 ```tsx
 import {Chart, ChartLegend} from "@aurea-uds/react/chart";
 ```
@@ -36,6 +42,6 @@ export function Example() {
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
-| `payload` | `Array<{value, color}>` | the series, in the engine's order | The entries to list. Worth passing: as of recharts 3.10.1 the engine sorts its own payload alphabetically by dataKey, so the legend does not follow the order the series were declared in. This prop is the way to fix that from the outside. |
+| `payload` | `Array<{value, color}>` | the series, in the engine's order | The entries to list. Without it, the legend lists the series of the chart in the order they are declared. Pass it to choose the entries or their order yourself. |
 | `verticalAlign` | `"top" \| "bottom"` | "bottom" | Which side of the drawing the list sits on. |
 | `…Legend` | `LegendProps` | none | Everything else goes to the engine's Legend. `content` is the exception: it is what this component IS. |

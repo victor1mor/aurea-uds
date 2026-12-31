@@ -17,7 +17,7 @@ export function Example() {
 
   return (
     <>
-      <Button variant="danger" onClick={() => setOpen(true)}>Delete project</Button>
+      <Button variant="danger" onPress={() => setOpen(true)}>Delete project</Button>
       
       <Dialog
         open={open}
@@ -25,8 +25,8 @@ export function Example() {
         title="Delete project"
         icon="trash"
         iconTone="danger"
-        footer={<><Button variant="tertiary" onClick={() => setOpen(false)}>Cancel</Button>
-          <Button variant="danger" onClick={() => setOpen(false)}>Delete</Button></>}
+        footer={<><Button variant="tertiary" onPress={() => setOpen(false)}>Cancel</Button>
+          <Button variant="danger" onPress={() => setOpen(false)}>Delete</Button></>}
       >
         This removes every component and token in it. It cannot be undone.
       </Dialog>

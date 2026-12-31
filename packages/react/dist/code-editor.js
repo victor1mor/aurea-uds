@@ -1,11 +1,5 @@
 "use client";
 import { jsx as _jsx } from "react/jsx-runtime";
-// Fase 9 (achado A5): este arquivo saiu do index.tsx de 970 linhas. Um módulo por categoria
-// do registry — a taxonomia já existia e é gateada. A ordem de import entre eles é um DAG:
-// internal → system → actions → feedback → inputs → navigation → layout → data-display → resto.
-// SUBPATH PRÓPRIO (ver ./qrcode): é o único componente que precisa do CodeMirror — seis
-// pacotes, todos peer OPCIONAIS. Antes, quem instalava a biblioteca para usar um Button
-// baixava um editor de código inteiro. Era o achado A5.
 import React from "react";
 import { EditorView } from "@codemirror/view";
 import { EditorState, Compartment } from "@codemirror/state";
@@ -13,29 +7,6 @@ import { HighlightStyle, syntaxHighlighting } from "@codemirror/language";
 import { tags as t } from "@lezer/highlight";
 import { basicSetup } from "codemirror";
 import { cx, useAureaStrings } from "./internal.js";
-// CodeEditor (Fase 5 etapa 3): CodeMirror 6 com tema Aurea via tokens. O MOTOR de
-// edição é do CodeMirror (como o vídeo é do browser no MediaPlayer) — o componente
-// só monta a EditorView, dá a pele Aurea e liga defaultValue/onChange. Dependência
-// nova AUTORIZADA aqui (07/2026: codemirror 6.0.2 / @codemirror/view 6.43.6 /
-// @codemirror/state 6.7.1 / @codemirror/language 6.12.4 / @lezer/highlight 1.2.3 —
-// tudo MIT, ativamente mantido, versões atuais medidas no pacote instalado).
-//
-// LINGUAGENS FICAM FORA (regra da etapa): não embutimos nenhuma extensão de
-// linguagem — o consumidor passa a dele em `extensions` (ex.: @codemirror/lang-*).
-// Assim o peso e a escolha de linguagem são dele, e a lista de deps não incha.
-//
-// SEM COR HARDCODED FORA DE TOKEN: o tema só referencia var(--*) do core. Uso só
-// tokens que VIRAM entre dark/light (foreground, muted-foreground, os semânticos
-// success/warning/danger/info-400 que têm override no [data-theme="light"], e
-// selection/border/surface). NÃO uso --primary como cor de texto de sintaxe: o
-// amarelo é invariável e falha contraste sobre o inset claro. --primary fica só em
-// realce de par de brackets/seleção de autocomplete (14% — idioma do tree-node).
-// Sem CSS novo no core: a pele vive no EditorView.theme (StyleModule injetado pelo
-// próprio CodeMirror), não no stylesheet do core — o core/os baselines não mudam.
-// /*@__PURE__*/: as factories rodam no topo do módulo; sem a anotação o bundler
-// não prova que são puras e mantém o CodeMirror mesmo em quem importa só o Button
-// (auditoria 18/07/2026, ALTO 5). Com a anotação + sideEffects:false, o tema e o
-// CodeEditor (e o CodeMirror) somem quando não usados. Split por subpath = decisão do Victor.
 export const aureaEditorTheme = /*@__PURE__*/ EditorView.theme({
     "&": { backgroundColor: "var(--surface-inset)", color: "var(--foreground)", border: "var(--border-width) solid transparent", borderRadius: "var(--radius-lg)", fontSize: "var(--text-xs)" },
     "&.cm-focused": { outline: "var(--focus-width) solid var(--focus-strong)", outlineOffset: "calc(-1 * var(--focus-width))" },
@@ -62,8 +33,6 @@ export const aureaEditorTheme = /*@__PURE__*/ EditorView.theme({
     ".cm-tooltip-autocomplete ul li[aria-selected]": { backgroundColor: "color-mix(in srgb,var(--primary) 14%,transparent)", color: "var(--foreground)" },
     ".cm-completionLabel": { color: "var(--foreground)" },
 });
-// HighlightStyle: tags do @lezer/highlight → tokens. Só cores que viram entre temas.
-// A default fallback do basicSetup fica só para tags que não cobrimos (fallback:true).
 export const aureaHighlightStyle = /*@__PURE__*/ HighlightStyle.define([
     { tag: [t.comment, t.lineComment, t.blockComment, t.docComment], color: "var(--muted-foreground)", fontStyle: "italic" },
     { tag: [t.keyword, t.controlKeyword, t.moduleKeyword, t.operatorKeyword, t.definitionKeyword, t.modifier, t.self, t.atom, t.bool, t.null, t.typeName, t.className, t.namespace, t.tagName], color: "var(--info-400)" },
@@ -83,18 +52,12 @@ export function CodeEditor({ defaultValue = "", onChange, extensions, readOnly =
     const host = React.useRef(null);
     const view = React.useRef(null);
     const dyn = React.useRef(new Compartment());
-    // onChange por ref: notifica sempre o mais recente sem recriar o listener (logo sem remontar).
     const onChangeRef = React.useRef(onChange);
     onChangeRef.current = onChange;
     const label = ariaLabel ?? s.codeEditor;
-    // Parte reconfigurável (linguagem/readOnly/rótulo) num Compartment: troca sem
-    // remontar o editor — preserva doc, seleção e histórico.
     const dynExt = () => [
         EditorState.readOnly.of(readOnly),
         EditorView.editable.of(!readOnly),
-        // `tabindex="0"` (21/10/2026): o CodeMirror põe -1 na área de rolagem, e com o código mais alto que o editor o axe
-        // reprovava `scrollable-region-focusable` — a área rola e nada dentro DIZ que recebe o teclado. O conteúdo já era
-        // parada de Tab (contenteditable); no readOnly, é o que deixa o teclado chegar ao código para rolar.
         EditorView.contentAttributes.of({ "aria-label": label, tabindex: "0" }),
         ...(extensions ?? []),
     ];
@@ -109,7 +72,7 @@ export function CodeEditor({ defaultValue = "", onChange, extensions, readOnly =
                 ] }) });
         view.current = v;
         return () => { v.destroy(); view.current = null; };
-    }, []); // defaultValue só na montagem (não controlado).
+    }, []);
     React.useEffect(() => { view.current?.dispatch({ effects: dyn.current.reconfigure(dynExt()) }); }, [readOnly, label, extensions]);
     return _jsx("div", { ref: host, className: cx("code-editor", className) });
 }

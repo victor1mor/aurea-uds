@@ -39,7 +39,7 @@ export default {
       code: `<DataState state={loading ? "loading" : undefined}>
   {() => <DataList items={items} />}
 </DataState>`,
-      render: () => h("div", {style: {width: "min(28rem, 100%)"}}, h(DataState, null, conteudo)),
+      render: () => h("div", {style: {width: "fit-content", maxWidth: "min(28rem, 100%)"}}, h(DataState, null, conteudo)),
     },
     cada({titulo: "Faces that replace", descricao: "loading, error and empty take the content's place.",
       valores: ["loading", "error", "empty"], estilo: coluna,

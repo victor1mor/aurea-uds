@@ -1,22 +1,9 @@
 import { jsx as _jsx, jsxs as _jsxs } from "react/jsx-runtime";
-// Aurea nativo — AS PEÇAS COM VIDA (o lote 124, o 1.0-G, a onda 2), o par do `vida-client.tsx` da web.
-//
-// A base que as peças usam: o motor de mola, o texto que troca, os números que rolam e a largura que acompanha. As molas
-// são as dos tokens (`t.spring`, gerado do DTCG — os mesmos números da web).
-//
-// ⚠ O QUE O APARELHO NÃO TEM, E POR ISSO MUDA AQUI:
-//   • DESFOQUE: o `filter: blur()` do React Native só existe no Android (0.76+); no iPhone não há. As letras que trocam
-//     SOBEM e APARECEM, sem o borrão — o mesmo nos dois aparelhos, em vez de um com e outro sem;
-//   • a LARGURA não anda pelo motor do aparelho (ele só move `transform` e `opacity`): a largura que acompanha anda pelo
-//     relógio da tela (`requestAnimationFrame`), como o indicador que desliza (`deslize.tsx`).
-//
-// Quem pediu menos movimento vê a troca de uma vez (`useReduceMotion`), e, enquanto o sistema não respondeu, também.
 import * as React from "react";
 import { Animated, Easing, Platform, Vibration, View } from "react-native";
 import { estadoAcessivel } from "./estilos.js";
 import { driverNativo, jaNaTela, useReduceMotion } from "./movimento.js";
 import { useAureaTokens } from "./theme.js";
-/** Move um número de `de` até `para` com a mola, quadro a quadro. Devolve a função que para. */
 export function animarMola(de, para, mola, aoMudar, { v = 0, eps = 0.01, aoFim } = {}) {
     let x = de, vel = v, ult = null, id = 0, vivo = true;
     const passo = (t) => {
@@ -24,9 +11,10 @@ export function animarMola(de, para, mola, aoMudar, { v = 0, eps = 0.01, aoFim }
             return;
         if (ult === null)
             ult = t;
-        const dt = Math.min(0.032, (t - ult) / 1000) || 1 / 60;
+        const dt = Math.min(1, (t - ult) / 1000) || 1 / 60;
         ult = t;
-        for (let i = 0, h = dt / 6; i < 6; i++) {
+        const passos = Math.max(6, Math.ceil(dt / (0.032 / 6)));
+        for (let i = 0, h = dt / passos; i < passos; i++) {
             const a = (-mola.stiffness * (x - para) - mola.damping * vel) / mola.mass;
             vel += a * h;
             x += vel * h;
@@ -42,11 +30,6 @@ export function animarMola(de, para, mola, aoMudar, { v = 0, eps = 0.01, aoFim }
     id = requestAnimationFrame(passo);
     return () => { vivo = false; cancelAnimationFrame(id); };
 }
-/**
- * SÓ AS LETRAS QUE MUDAM SOBEM. Em repouso, `render(texto)` desenha o texto inteiro, como sempre. Na troca, cada letra
- * vira um pedaço por um instante; as que mudaram (na mesma posição) sobem 0,4 da letra e aparecem, uma depois da outra,
- * no tempo e na curva de quem abre (`durationSlow`, `easeEmphasized`). No fim, o texto volta a ser um só.
- */
 export function TextoQueTroca({ children, render, sentido = 1 }) {
     const t = useAureaTokens();
     const reduzir = useReduceMotion();
@@ -82,21 +65,12 @@ export function TextoQueTroca({ children, render, sentido = 1 }) {
     }, [troca, valores, t.size.durationSlow, t.easing.easeEmphasized]);
     if (!troca)
         return render(children);
-    // NO NAVEGADOR, O TEXTO É LIDO INTEIRO (o AUR-026, a reauditoria da Codex de 21/12/2026): na troca, cada letra é um
-    // pedaço, e o nome do botão saía soletrado ("D e l e t e d"). As letras ficam escondidas da árvore de acessibilidade e o
-    // texto inteiro fica nela uma vez, recortado num ponto (fora do desenho). No aparelho nada muda.
     const letras = [...troca.para].map((ch, i) => (_jsx(Animated.View, { style: { opacity: valores[i], transform: [{ translateY: valores[i].interpolate({ inputRange: [0, 1], outputRange: [6 * sentido, 0] }) }] }, children: render(ch, true) }, i)));
     if (Platform.OS !== "web")
         return _jsx(View, { style: { flexDirection: "row" }, children: letras });
     return (_jsxs(View, { style: { flexDirection: "row" }, children: [_jsx(View, { style: { flexDirection: "row" }, "aria-hidden": true, children: letras }), _jsx(View, { style: TEXTO_SO_PARA_LEITURA, children: render(troca.para) })] }));
 }
-// O texto que só a árvore de acessibilidade lê: um ponto recortado, fora do fluxo (o `sr-only` do navegador).
 const TEXTO_SO_PARA_LEITURA = { position: "absolute", width: 1, height: 1, overflow: "hidden", opacity: 0 };
-/**
- * A LARGURA ACOMPANHA, COM MOLA. Quando `chave` muda, a caixa guarda a largura de antes, mede a nova numa cópia invisível
- * do conteúdo e vai de uma à outra com a mola suave; no fim, volta a ser a do conteúdo. Devolve o estilo da caixa, o que
- * a caixa mede (`onLayout`) e a cópia invisível (só existe durante a troca).
- */
 export function useLarguraQueAcompanha(chave, ativo, conteudo) {
     const t = useAureaTokens();
     const reduzir = useReduceMotion();
@@ -138,15 +112,6 @@ export function useLarguraQueAcompanha(chave, ativo, conteudo) {
     const copia = medindo ? conteudo : null;
     return { estilo, aoMedir, copia, aoMedirCopia };
 }
-// ── A ALTURA QUE ABRE E FECHA (o lote 132, o 1.0-G, a onda 3) ─────────────────────────────────────────
-// O par do `abrirAltura`/`fecharAltura` da web. A altura não anda pelo motor do aparelho (ele só move `transform` e
-// `opacity`): anda pelo relógio da tela, como a largura que acompanha. Abre com a mola suave, fecha com a firme (sai mais
-// rápido do que entra); trocar no meio parte de onde está. Sem desfoque (o aparelho não tem): o conteúdo desce 6 e aparece.
-/**
- * O CONTEÚDO QUE ABRE (o `Accordion`). `aberto` manda. Devolve se o conteúdo fica montado (fica, durante o fechar), o estilo
- * da caixa de fora (só durante a troca; em repouso, `null`), o estilo do conteúdo (a descida e a transparência) e o
- * `aoMedir`, que vai no conteúdo de DENTRO (ele mede a altura natural, que a caixa de fora não limita).
- */
 export function useAlturaQueAbre(aberto) {
     const t = useAureaTokens();
     const reduzir = useReduceMotion();
@@ -183,7 +148,6 @@ export function useAlturaQueAbre(aberto) {
         }
         if (aberto) {
             setMontado(true);
-            // A altura do conteúdo só existe depois de ele montar: a primeira medida dá a partida.
             if (altura.current == null || !montado) {
                 atual.current = Math.min(atual.current, 1);
                 setP(atual.current);
@@ -195,7 +159,6 @@ export function useAlturaQueAbre(aberto) {
         else
             andar(0);
     }, [aberto]);
-    // A medida só vale parada (ou a primeira, que dá a partida): no meio da mola, o conteúdo pode vir apertado pela caixa.
     const aoMedir = (e) => {
         if (p != null && !esperando.current)
             return;
@@ -213,11 +176,6 @@ export function useAlturaQueAbre(aberto) {
         aoMedir,
     };
 }
-/**
- * A CAIXA QUE FECHA (o `Alert` dispensado). `aoMedir` vai na própria caixa; `fechar(aoFim)` fecha a altura e a
- * transparência com a mola firme e só então chama `aoFim` (o app tira a caixa). Se o app não tirar, dois quadros depois
- * ela volta a ser como era. Com menos movimento, `aoFim` na hora.
- */
 export function useCaixaQueFecha() {
     const t = useAureaTokens();
     const reduzir = useReduceMotion();
@@ -243,20 +201,11 @@ export function useCaixaQueFecha() {
     };
     const estilo = p == null || altura.current == null ? null
         : { height: altura.current * p, opacity: Math.min(1, p), overflow: "hidden" };
-    // `fracao` (0 a 1, ou `null` em repouso): quem tem recheio o encolhe junto — a altura do aparelho inclui o recheio, e
-    // sem isso a caixa pararia na altura dele.
     return { estilo, fracao: p, aoMedir, fechar };
 }
-// ── OS NÚMEROS QUE ROLAM ─────────────────────────────────────────────────────────────────────────
 const VOLTAS = 5, MEIO = 20;
 const ehAlgarismo = (c) => c >= "0" && c <= "9";
 const valorDoTexto = (t) => { const n = Number((/-/.test(t) ? "-" : "") + t.replace(/\D/g, "")); return Number.isFinite(n) ? n : 0; };
-/**
- * OS NÚMEROS QUE ROLAM. `children` é o texto JÁ formatado. Em repouso, `render(texto)` desenha o texto inteiro. Na troca,
- * cada algarismo que mudou gira, com a mola de rolo, para o lado em que o número andou; os da esquerda param primeiro.
- * `linha` é a altura da linha do texto, em dp: a janela de cada rolo. O leitor de tela ouve o texto (quem o diz é a peça
- * de fora: os rolos ficam escondidos dele).
- */
 export function NumeroQueRola({ children, linha, render, aoTerminar }) {
     const t = useAureaTokens();
     const reduzir = useReduceMotion();
@@ -324,13 +273,6 @@ export function NumeroQueRola({ children, linha, render, aoTerminar }) {
             ? _jsx(View, { style: { height: linha, overflow: "hidden" }, children: _jsx(Animated.View, { style: { transform: [{ translateY: Animated.multiply(c.pos, -linha) }] }, children: Array.from({ length: VOLTAS * 10 }, (_, i) => _jsx(View, { style: { height: linha, alignItems: "center" }, children: render(String(i % 10)) }, i)) }) }, c.chave)
             : _jsx(View, { children: render(c.ch) }, c.chave)) }));
 }
-/**
- * SEGURAR PARA CONFIRMAR, no nativo. O cheio (`progresso`, de 0 a 1) anda no ritmo do tempo enquanto o dedo segura;
- * soltou antes, volta com a mola firme e o botão balança (`balanco`, em dp); no fim, `aoConfirmar()`, uma vibração curta
- * e o cheio fica até `confirmado` voltar a `false`. Quanto já encheu se conta pelo RELÓGIO (o começo e o tempo), e não
- * lendo o valor animado: com o motor do aparelho, o valor não volta para o JavaScript a cada quadro. Tudo anda por
- * `transform` (quem desenha o cheio é uma janela que corre — ver o `Button`).
- */
 export function useSegurar({ ativo, duracao, aoConfirmar, confirmado }) {
     const t = useAureaTokens();
     const reduzir = useReduceMotion();
@@ -374,7 +316,7 @@ export function useSegurar({ ativo, duracao, aoConfirmar, confirmado }) {
             try {
                 Vibration.vibrate(30);
             }
-            catch { /* sem permissão de vibrar: sem vibração */ }
+            catch { }
             aoConfirmarRef.current?.();
         });
     };
@@ -399,17 +341,6 @@ export function useSegurar({ ativo, duracao, aoConfirmar, confirmado }) {
     };
     return { progresso, balanco, onPressIn: comecar, onPressOut: soltar };
 }
-// ── A NAVEGAÇÃO (o lote 136, o 1.0-G, a onda 3) ─────────────────────────────────────────────────
-//
-// O par do que a web faz nas `Tabs`: o painel novo entra 8 (`space2`) do lado da aba escolhida, aparecendo, e a altura vai
-// da do painel de antes à do novo — as duas com a mola suave. Em repouso, a caixa é a do conteúdo. Com menos movimento (ou
-// enquanto o sistema não respondeu), a troca é de uma vez.
-/**
- * A ALTURA QUE SEGUE, COM MOLA. Quando `chave` muda, a caixa de fora fica na altura de antes e a de dentro (que tem de
- * nascer de novo com a chave: `key`) diz a nova pelo `aoMedir`; a de fora vai de uma à outra com a mola suave e, no fim,
- * volta a ser a do conteúdo. Durante a troca a caixa recorta o que passa dela — com uma folga de `space4` dos lados, para
- * o painel que entra de lado não ser cortado.
- */
 export function useAlturaQueSegue(chave) {
     const t = useAureaTokens();
     const reduzir = useReduceMotion();
@@ -455,11 +386,6 @@ export function useAlturaQueSegue(chave) {
         ? { height: fixa, overflow: "hidden", marginHorizontal: -t.size.space4, paddingHorizontal: t.size.space4 } : null;
     return { estilo, aoMedir };
 }
-/**
- * ENTRA DE LADO, APARECENDO. Quando `chave` muda, o conteúdo começa `space2` deslocado para o `lado` (1: vem da direita;
- * -1: da esquerda; 0: não se move) e transparente, e chega ao lugar com a mola suave. Pelo motor do aparelho (`transform`
- * e `opacity`). Na primeira vez, nada se move.
- */
 export function useEntradaDeLado(chave, lado) {
     const t = useAureaTokens();
     const reduzir = useReduceMotion();
@@ -484,12 +410,6 @@ export function useEntradaDeLado(chave, lado) {
         transform: [{ translateX: v.interpolate({ inputRange: [0, 1], outputRange: [sinal * t.size.space2, 0] }) }],
     }), [v, sinal, t.size.space2]);
 }
-// ═══ O QUE ABRE POR CIMA, COM VIDA (o lote 137, o 1.0-G, a onda 3) ═══════════════════════════════════════════════════
-/**
- * A JANELA QUE ASSENTA. Quando `aberto` passa a verdadeiro, o valor vai de 0 a 1 com a mola (a suave, se nada for dito); a
- * peça lê dele a opacidade, o quanto sobe e o quanto cresce (`estiloQueAssenta`). Pelo motor do aparelho. Com menos
- * movimento — ou enquanto o sistema não respondeu — o valor fica em 1, e nada se move.
- */
 export function useEntradaQueAssenta(aberto, mola) {
     const t = useAureaTokens();
     const reduzir = useReduceMotion();
@@ -517,8 +437,6 @@ export function useJanelaQueNasce(origem, aberto) {
     const [pronta, setPronta] = React.useState(true);
     const [delta, setDelta] = React.useState({ x: 0, y: 0, sx: 1, sy: 1 });
     const esperandoMedida = React.useRef(false);
-    // Nasce só a janela que ABRIU com tudo pronto (a origem e a resposta do sistema). A que já estava aberta quando o sistema
-    // respondeu fica a de sempre até fechar — sem trocar de jeito no meio.
     const [nascendo, setNascendo] = React.useState(false);
     React.useLayoutEffect(() => {
         if (aberto) {
@@ -573,7 +491,6 @@ export function useJanelaQueNasce(origem, aberto) {
         estiloDoVeu: ativa ? { opacity: p.interpolate({ inputRange: [0, 1], outputRange: [0, 1], extrapolate: "clamp" }) } : null,
     };
 }
-/** O estilo de quem assenta: aparece no primeiro terço, sobe `sobe` e cresce de `escala` até 1. */
 export function estiloQueAssenta(v, { sobe = 0, lado = 0, escala = 1 }) {
     const transform = [];
     if (sobe)
@@ -584,10 +501,6 @@ export function estiloQueAssenta(v, { sobe = 0, lado = 0, escala = 1 }) {
         transform.push({ scale: v.interpolate({ inputRange: [0, 1], outputRange: [escala, 1] }) });
     return { opacity: v.interpolate({ inputRange: [0, 0.35], outputRange: [0, 1], extrapolate: "clamp" }), transform };
 }
-/**
- * A CASCATA CURTA dos itens de um menu: o item `i` começa um pouco depois do anterior (no máximo seis passos, o mesmo
- * teto da web) e sobe `sobe` aparecendo, todos pelo mesmo valor da entrada do menu — uma mola só, sem relógio por item.
- */
 export function estiloDaCascata(v, i, sobe) {
     const d = Math.min(i, 6) * 0.05;
     const r = { inputRange: [d, d + 0.5], extrapolate: "clamp" };
@@ -596,19 +509,11 @@ export function estiloDaCascata(v, i, sobe) {
         transform: [{ translateY: v.interpolate({ ...r, outputRange: [-sobe, 0] }) }],
     };
 }
-/**
- * O ARRASTO QUE ESTICA: para o lado em que a folha não vai, ela cede cada vez menos (a resistência de uma borracha). `d`
- * é quanto o dedo andou; `limite`, o máximo que ela chega a ceder.
- */
 export function comResistencia(d, limite) {
     if (d <= 0 || limite <= 0)
         return 0;
     return limite * (1 - 1 / (d * 0.55 / limite + 1));
 }
-/**
- * SOBE QUANDO MUDA. Quando `chave` muda (o título, o texto), o conteúdo começa `space2` abaixo e transparente e assenta
- * com a mola suave. Na primeira vez, e com menos movimento, nada se move. Sem o borrão da web (o aparelho não tem).
- */
 export function useSobeQuandoMuda(chave) {
     const t = useAureaTokens();
     const reduzir = useReduceMotion();
@@ -628,14 +533,6 @@ export function useSobeQuandoMuda(chave) {
     }, [chave]);
     return React.useMemo(() => estiloQueAssenta(v, { sobe: t.size.space2 }), [v, t.size.space2]);
 }
-/**
- * O BRILHO DE "TRABALHANDO", no nativo. O React Native não recorta cor pelo desenho da letra (o `background-clip: text` da
- * web), então o efeito é feito com o MESMO texto duas vezes: embaixo, no texto de apoio (`render("base")` — o lote 142: era
- * o texto a 42%, abaixo de 4,5:1); em cima, cheio, visto só por três janelas que passam juntas da esquerda para a direita
- * (a do meio mais estreita e mais forte — é o que deixa a borda da faixa suave). Tudo anda por `transform`, no motor do
- * aparelho. É um laço: o tempo é dele (2,2 s, como a web — a exceção dos laços, CLAUDE.md §7). Com menos movimento, o
- * texto inteiro, parado. As cópias ficam escondidas do leitor de tela; quem ele lê é o texto de baixo, marcado como ocupado.
- */
 export function TextoBrilhando({ render }) {
     const reduzir = useReduceMotion();
     const [w, setW] = React.useState(0);
@@ -661,13 +558,6 @@ export function TextoBrilhando({ render }) {
     };
     return (_jsxs(View, { ...estadoAcessivel({ busy: true }), children: [_jsx(View, { onLayout: (e) => setW(e.nativeEvent.layout.width), children: render("base") }), w ? [janela(banda, 0.5), janela(banda * 0.6, 0.7), janela(banda * 0.3, 1)] : null] }));
 }
-// ── O LOTE 139 (os campos de escolha) ─────────────────────────────────────────────────────────────────────────────────
-/**
- * A MARCA QUE ENTRA (a caixa, o rádio, a etiqueta, a miniatura): quando `ligado` passa a verdadeiro, o valor vai de 0 a 1
- * com a mola firme; quando passa a falso, ou na primeira vez, ele fica em 1 (a marca some de uma vez — sai mais rápido do
- * que entra). `nativo: false` quando o valor move o que o motor do aparelho não move (a largura do recorte do visto).
- * Com menos movimento, e enquanto o sistema não respondeu, nada se move.
- */
 export function useMarcaQueEntra(ligado, { nativo = true } = {}) {
     const t = useAureaTokens();
     const reduzir = useReduceMotion();
@@ -685,12 +575,6 @@ export function useMarcaQueEntra(ligado, { nativo = true } = {}) {
     }, [ligado]);
     return v;
 }
-/**
- * A peça que CHEGA depois da primeira montagem (a etiqueta nova, a miniatura nova — o lote 139): entra de 0 a 1 com a mola
- * firme. A resposta do "menos movimento" chega um instante DEPOIS de a peça nascer (`useReduceMotion` começa em `null`):
- * por isso a peça nova nasce em 0 e espera a resposta — com "sim", aparece inteira na hora; com "não", cresce. Sem `nova`
- * (o que já estava na tela ao abrir), fica em 1 e nada anima.
- */
 export function useEntradaNova(nova) {
     const t = useAureaTokens();
     const reduzir = useReduceMotion();
@@ -710,12 +594,6 @@ export function useEntradaNova(nova) {
     }, [reduzir]);
     return v;
 }
-// ═══ AS LISTAS (o lote 140, o 1.0-G, a onda 3) ═══════════════════════════════════════════════════════════════════════
-/**
- * O NOME QUE CHEGA (o gatilho do `Select`): quando `valor` muda, o nome novo chega `space2` de BAIXO (a opção vem depois
- * da de antes em `ordem`) ou de CIMA (vem antes), aparecendo, com a mola suave. Sem o borrão da web (o aparelho não
- * tem). Na primeira vez, e com menos movimento, nada se move.
- */
 export function useValorQueChega(valor, ordem) {
     const t = useAureaTokens();
     const reduzir = useReduceMotion();
@@ -739,16 +617,6 @@ export function useValorQueChega(valor, ordem) {
         transform: [{ translateY: v.interpolate({ inputRange: [0, 1], outputRange: [sentido * t.size.space2, 0] }) }],
     }), [v, sentido, t.size.space2]);
 }
-/**
- * O ÍCONE QUE TROCA NO BOTÃO (o par do `useIconesQueTrocam` da web — a ADR-0096 já prometia): quando o ícone de um encaixe
- * (o da frente ou o de trás) muda, o que SAI fica um instante no lugar onde estava e some no tempo rápido — a seta sai PARA
- * A FRENTE (anda `space3 + space05` e apaga), o resto encolhe a 0,4 e apaga —, e o que ENTRA cresce de 0,5 e aparece, no
- * tempo de quem abre. O visto (`check`) não cresce: ele SE DESENHA da esquerda para a direita (o recorte que abre), depois
- * que o velho saiu. Na primeira vez, e com menos movimento, nada se move.
- *
- * Devolve: `aoMedir` (vai no encaixe), o estilo de quem entra, a largura do recorte do visto (ou `null`) e o fantasma de
- * quem sai, que o botão desenha por cima, na posição medida.
- */
 export function useIconeQueTroca(nome) {
     const t = useAureaTokens();
     const reduzir = useReduceMotion();
@@ -777,8 +645,6 @@ export function useIconeQueTroca(nome) {
         if (nome != null) {
             entra.setValue(0);
             anims.push(visto
-                // o recorte anda pela LARGURA, que o motor do aparelho não move: vai pelo JS
-                // espera o tempo de quem sai (como a web), mesmo quando quem sai está no outro encaixe (a seta de trás)
                 ? Animated.timing(entra, { toValue: 1, duration: t.size.durationSlow * 1.4, delay: t.size.durationFast,
                     easing: Easing.bezier(...t.easing.easeEmphasized), useNativeDriver: driverNativo(false) })
                 : Animated.timing(entra, { toValue: 1, duration: t.size.durationBase, easing: Easing.bezier(...t.easing.easeEmphasized),
@@ -804,7 +670,6 @@ export function useIconeQueTroca(nome) {
     } : null;
     return { aoMedir, estiloDeQuemEntra, recorte: desenha ? entra : null, fantasma, estiloDoFantasma };
 }
-/** Uma cor dos tokens (`#rrggbb`, `#rrggbbaa` ou `transparent`) em [r, g, b, a]; o resto, `null`. */
 function canais(c) {
     if (c === "transparent")
         return [0, 0, 0, 0];
@@ -814,12 +679,6 @@ function canais(c) {
     const n = (k) => parseInt(m[1].slice(k, k + 2), 16);
     return [n(0), n(2), n(4), m[2] ? parseInt(m[2], 16) / 255 : 1];
 }
-/**
- * A COR QUE MUDA COM A MOLA (o lote 149: o tom do botão muda na mesma mola que a largura). Quando `cor` muda, devolve, a cada
- * quadro, a mistura da de antes com a nova, levada pela mola suave (pelo relógio da tela, como a largura: o motor do aparelho
- * não move cor de fundo); em repouso, a própria cor — a caixa continua a mesma, sem peça animada. Na primeira vez, com menos
- * movimento e com uma cor que não seja dos tokens, a troca é de uma vez.
- */
 export function useCorQueMuda(cor) {
     const t = useAureaTokens();
     const reduzir = useReduceMotion();
@@ -842,14 +701,6 @@ export function useCorQueMuda(cor) {
     }, [cor]);
     return agora ?? cor;
 }
-// ═══ OS AVISOS E AS JANELAS, COM VIDA (o lote 150, o 1.0-G, a onda 3) ════════════════════════════════════════════════
-/**
- * A CAIXA QUE ABRE (o `Alert` que chega): o aviso que nasce DEPOIS da primeira tela (`jaNaTela`) abre a altura com a mola
- * suave, aparecendo — o par do `abrirAltura` da web. Para medir a altura que ele vai ter sem empurrar a tela, o primeiro
- * desenho é invisível e fora do fluxo; depois a caixa entra no fluxo com altura 0 e cresce. O que já estava na primeira
- * tela fica parado. Com menos movimento, ele aparece inteiro; enquanto o sistema não respondeu, espera invisível.
- * `fracao` (0 a 1, ou `null` em repouso): quem tem recheio o encolhe junto, como no `useCaixaQueFecha`.
- */
 export function useCaixaQueAbre() {
     const t = useAureaTokens();
     const reduzir = useReduceMotion();
@@ -861,7 +712,10 @@ export function useCaixaQueAbre() {
     const altura = React.useRef(null);
     const parar = React.useRef(null);
     React.useEffect(() => () => parar.current?.(), []);
+    const agora = React.useRef({ fase, reduzir });
+    agora.current = { fase, reduzir };
     const comecar = () => {
+        const { fase, reduzir } = agora.current;
         if (fase !== "medindo" || reduzir === null || altura.current == null || parar.current)
             return;
         if (reduzir) {
@@ -877,7 +731,7 @@ export function useCaixaQueAbre() {
     };
     React.useEffect(comecar, [reduzir]);
     const aoMedir = (e) => {
-        if (fase !== "medindo")
+        if (agora.current.fase !== "medindo")
             return;
         altura.current = e.nativeEvent.layout.height;
         comecar();
@@ -889,12 +743,6 @@ export function useCaixaQueAbre() {
             : null;
     return { estilo, fracao: fase === "abrindo" ? p : null, aoMedir };
 }
-/**
- * A ALTURA EM QUE A FOLHA PARA (o `BottomSheet` com `snapPoints`). `posicao` é o deslocamento da folha para baixo agora;
- * `velocidade`, a do dedo ao soltar (pontos por milissegundo); `paradas`, os deslocamentos de cada altura; `fechada`, o
- * deslocamento em que ela sai da tela. A mão PROJETA a folha (a velocidade vezes `projecao`, em ms) e ela vai à parada mais
- * perto desse ponto — ou fecha, se o mais perto for o de fora. Devolve o deslocamento escolhido.
- */
 export function escolherParada(posicao, velocidade, paradas, fechada, projecao) {
     const alvo = posicao + velocidade * projecao;
     let melhor = fechada, dist = Math.abs(alvo - fechada);
@@ -907,14 +755,7 @@ export function escolherParada(posicao, velocidade, paradas, fechada, projecao) 
     }
     return melhor;
 }
-/** Uma altura de parada em pontos: até 1 é a fração da tela; acima de 1, pontos. */
 export const alturaDaParada = (v, tela) => (v <= 1 ? Math.max(0, v) * tela : v);
-// ═══ O LOTE 148 (os campos de escolha, a leva 147 a 152 — o resto dos efeitos do kit) ═══════════════════════════════════
-/**
- * A MARCA QUE SAI (o ponto do rádio que deixou de ser o escolhido): quando `ligado` passa a falso, `saindo` fica verdadeiro e
- * o valor vai de 1 a 0 no tempo curto (sai mais rápido do que entra); no fim, `saindo` volta a falso. Pelo motor do
- * aparelho. Com menos movimento, e enquanto o sistema não respondeu, nada sai: some de uma vez.
- */
 export function useMarcaQueSai(ligado) {
     const t = useAureaTokens();
     const reduzir = useReduceMotion();
@@ -939,13 +780,6 @@ export function useMarcaQueSai(ligado) {
     }, [ligado]);
     return { saindo, v };
 }
-/**
- * O QUE MUDA DE LUGAR, DESLIZA (as etiquetas do `TagGroup`, quando uma entra ou sai): o `onLayout` diz o lugar novo; se ele
- * mudou, a peça começa no lugar de antes (um deslocamento) e vai ao novo com a mola firme, pelo motor do aparelho. A primeira
- * medida não anda. Devolve o deslocamento (para o `transform`) e o `aoMedir`, que chama `depois` com a caixa nova.
- */
-// `mover(caixa)` faz o mesmo que o `onLayout`, com uma caixa medida por quem chama: no navegador (o `react-native-web`) o
-// `onLayout` só avisa quando o TAMANHO muda, e a peça que só mudou de lugar precisa ser medida de novo (`measureLayout`).
 export function useLugarQueDesliza(depois) {
     const t = useAureaTokens();
     const reduzir = useReduceMotion();
@@ -964,10 +798,6 @@ export function useLugarQueDesliza(depois) {
     };
     return { transform: [{ translateX: desloc.x }, { translateY: desloc.y }], aoMedir, mover };
 }
-/**
- * O QUE SOBE QUANDO ESCOLHIDO (o cartão de escolha, como o da web): escolhido, o valor vai a 1 com a mola firme; deixou de
- * ser, volta a 0 no tempo curto. Começa no estado de agora, sem andar. Com menos movimento, salta.
- */
 export function useSobeQuandoEscolhido(escolhido) {
     const t = useAureaTokens();
     const reduzir = useReduceMotion();
@@ -990,10 +820,6 @@ export function useSobeQuandoEscolhido(escolhido) {
     }, [escolhido]);
     return v;
 }
-/**
- * O QUE FORÇA E VOLTA (a alça do `Slider` na ponta): cada vez que `vez` muda, o valor sai de 0 para o `lado` com
- * velocidade e volta com a mola elástica — um empurrão que não sai do lugar. Pelo motor do aparelho.
- */
 export function useForcaQueVolta(vez, lado) {
     const t = useAureaTokens();
     const reduzir = useReduceMotion();

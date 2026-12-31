@@ -19,7 +19,7 @@ const Barra = ({inicial, ...props}) => {
   const [atual, setAtual] = useState(inicial);
   return h("div", {style: box},
     h(BottomNav, {...props, current: atual,
-      items: (props.items ?? ITENS).map(it => ({...it, onClick: () => setAtual(it.id)}))}));
+      items: (props.items ?? ITENS).map(it => ({...it, onPress: () => setAtual(it.id)}))}));
 };
 const demo = (props) => h(Barra, props);
 
@@ -32,7 +32,7 @@ const demo = (props) => h(Barra, props);
 const ITENS = [
   {id: "tasks", label: "Tasks", icon: "list-checks"},
   {id: "reports", label: "Reports", icon: "chart-bar",
-    badge: h(Badge, {size: "xs", variant: "danger", emphasis: "solid"}, "3")},
+    badge: h(Badge, {size: "xs", tone: "danger", emphasis: "solid"}, "3")},
   {id: "team", label: "Team", icon: "users-three"},
   {id: "me", label: "Profile", icon: "user"},
 ];
@@ -44,7 +44,7 @@ const LEGADO = [["flat", "Main flat"], ["surface", "Main surface"], ["pill", "Ma
 const CODIGO_ITENS = `const items: SidebarItem[] = [
   {id: "tasks", label: "Tasks", icon: "list-checks", href: "/"},
   {id: "reports", label: "Reports", icon: "chart-bar", href: "/reports",
-    badge: <Badge size="xs" variant="danger" emphasis="solid">3</Badge>},
+    badge: <Badge size="xs" tone="danger" emphasis="solid">3</Badge>},
   {id: "team", label: "Team", icon: "users-three", href: "/team"},
   {id: "me", label: "Profile", icon: "user", href: "/me"},
 ];`;
@@ -192,9 +192,9 @@ export default {
   label="Main router"
   current={route}
   items={[
-    {id: "tasks", label: "Tasks", icon: "list-checks", onClick: () => go("/")},
-    {id: "reports", label: "Reports", icon: "chart-bar", onClick: () => go("/reports")},
-    {id: "team", label: "Team", icon: "users-three", onClick: () => go("/team")},
+    {id: "tasks", label: "Tasks", icon: "list-checks", onPress: () => go("/")},
+    {id: "reports", label: "Reports", icon: "chart-bar", onPress: () => go("/reports")},
+    {id: "team", label: "Team", icon: "users-three", onPress: () => go("/team")},
   ]}
 />`,
       embed: true,

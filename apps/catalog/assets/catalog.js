@@ -1475,6 +1475,14 @@ if (catalogo) {
       moldura.closest(".demo-panel").before(link);
     });
   }
+  // NO CELULAR NÃO HÁ PARA ONDE CRESCER (30/12/2026): abaixo de 48em a caixa já é da largura da tela, o clique não mudava
+  // nada, e o botão ficava por cima do exemplo. Lá ele nem entra na página — e a caixa não guarda o lugar dele. Ao deitar o
+  // aparelho, volta. O link "Open full size" continua sempre: abre a tela do app no tamanho de verdade.
+  var estreito = window.matchMedia("(width < 48em)");
+  var lugares = [];
+  var porOsBotoes = function () {
+    lugares.forEach(function (painel, i) { if (estreito.matches) botoes[i].remove(); else painel.before(botoes[i]); });
+  };
   function ligar() {
     abrirATela();
     var r = raiz();
@@ -1485,10 +1493,12 @@ if (catalogo) {
       botao.type = "button";
       botao.className = "btn btn-tertiary btn-sm tela-cheia-abrir";
       botao.addEventListener("click", function () { trocar(botao); });
-      painel.before(botao);
       botoes.push(botao);
+      lugares.push(painel);
     });
     desenhar(false);
+    porOsBotoes();
+    estreito.addEventListener("change", porOsBotoes);
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", ligar);
   else ligar();
@@ -3016,11 +3026,11 @@ document.addEventListener("site-filtro", (e) => {
 
   // O valor: o que o CSS resolve para a variável, no elemento (o tema e a densidade do escopo valem).
   function valores() {
-    todos("[data-tk-valor]").forEach(function (v) {
-      var nome = v.dataset.tkValor;
-      var css = getComputedStyle(v).getPropertyValue("--" + nome).trim();
-      v.textContent = css.replace(/\s+/g, " ");
+    // Lê tudo e só depois escreve: escrever no meio faz o navegador recalcular a página inteira a cada leitura.
+    var lidos = todos("[data-tk-valor]").map(function (v) {
+      return [v, getComputedStyle(v).getPropertyValue("--" + v.dataset.tkValor).trim().replace(/\s+/g, " ")];
     });
+    lidos.forEach(function (par) { par[0].textContent = par[1]; });
   }
 
   // "Values for": o tema das amostras, sem trocar o da página. Abre no tema da página.
@@ -3077,17 +3087,19 @@ document.addEventListener("site-filtro", (e) => {
   var filtro = "all";
   function busca() { var c = raiz.querySelector("[data-tk-busca]"); return c && (c.matches("input") ? c : c.querySelector("input")); }
   function achar() {
-    var t = (busca().value || "").trim().toLowerCase(), achados = 0;
+    var t = (busca().value || "").trim().toLowerCase(), nomes = {};
     var itens = todos("[data-tk], [data-tk-copia]").filter(function (el) { return !el.closest(".tk-ferramentas"); });
     itens.forEach(function (el) {
       var nome = (el.dataset.tk || el.dataset.tkCopia || "") + " " + el.textContent;
       var mostra = (!t || nome.toLowerCase().indexOf(t) >= 0) && (filtro === "all" || el.dataset.tkTipo === filtro);
-      var alvo = el.closest(".tk-mov") || el;
+      var alvo = el.closest(".tk-mov, tr") || el;
       alvo.hidden = !mostra;
-      if (mostra) achados++;
+      // O mesmo nome aparece na sua parte e na lista completa: conta uma vez.
+      if (mostra) nomes[el.dataset.tk || el.dataset.tkCopia] = true;
     });
+    var achados = Object.keys(nomes).length;
     todos("[data-tk-sec]").forEach(function (s) {
-      s.hidden = (!!t || filtro !== "all") && !todos("[data-tk], [data-tk-copia]", s).some(function (el) { return !(el.closest(".tk-mov") || el).hidden; });
+      s.hidden = (!!t || filtro !== "all") && !todos("[data-tk], [data-tk-copia]", s).some(function (el) { return !(el.closest(".tk-mov, tr") || el).hidden; });
     });
     var vazio = raiz.querySelector("[data-tk-vazio]");
     vazio.hidden = achados > 0;

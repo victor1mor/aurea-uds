@@ -8,7 +8,7 @@ Aurea is a design system for React on the web and React Native. It follows the p
 
 ### 1. Accessible by measure, not by promise
 
-Every component is checked for contrast, focus and keyboard use, and that choice shapes the rest of the system. Focus is always visible. Touch targets are at least 44px. Contrast is measured in the browser, not estimated.
+Every component is checked for contrast, focus and keyboard use, and that choice shapes the rest of the system. Focus is always visible. On a touch screen, buttons and navigation rows are at least 44px. Contrast is measured in the browser, not estimated.
 
 Where the identity and legibility pull in different directions, the trade-off is written down, with its numbers. See [Accessibility](./docs-accessibility.html).
 
@@ -47,12 +47,29 @@ What a line used to separate is separated by a fill instead. The fills are the t
 
 Fields are the one exception in the light theme: a field is white, with a soft shadow (`--shadow-sm`), on the page and inside white surfaces too (the Aurea Ember brand keeps the translucent fill inside them). In the dark theme a field keeps the translucent fill, with no shadow.
 
-Two lines remain, by decision:
+A few lines stay, by decision. This is the whole list.
 
-- the outline card, `Card variant="outline"`, with a light line;
-- the full-width line under the area tabs of a site header (`Header` with `tabs` and `divider`).
+Always drawn, as a light line:
 
-The focus ring is not a border. It stays.
+- around the outline card, `Card variant="outline"`;
+- under the area tabs of a site header, across the whole width (`Header` with `tabs` and `divider`);
+- under a row of `Tabs variant="secondary"`;
+- between the sections of a `ListBox`;
+- in `Prose`: the `hr`, the table rows and the bar of a quote;
+- under the header of the `NotificationCenter`;
+- above the legal line of a footer (`Section variant="footer"`);
+- above the actions in the mobile menu of the `Header`.
+
+Drawn only when you ask for it:
+
+- between the rows of a `Table` or a `DataGrid` with `dividers` (not in the Aurea Ember brand).
+
+Drawn to say something, or to be seen:
+
+- the red border of an invalid field;
+- with more contrast, an outline on the fields (`prefers-contrast: more`, or `data-contrast="high"`), and on cards and buttons (`data-contrast="high"` only).
+
+Some styles you pick draw a ring, such as `selectedStyle="ring"` on a `SegmentedControl`, and an `AvatarGroup` rings the picture under the pointer. The focus ring is not a border. It stays.
 
 ### 5. The yellow does not change
 
@@ -95,7 +112,7 @@ Presentation is CSS first. When a prop changes semantics, keyboard or ARIA (for 
 
 ### 8. One API across web and native
 
-Props that exist on both targets have the same name and the same values. `tone`, `appearance` and `size` mean the same thing in `@aurea-uds/react` and `@aurea-uds/native`.
+Props that exist on both targets have the same name. React Native may accept fewer values than the web; the page of each component lists them. `tone`, `appearance` and `size` mean the same thing in `@aurea-uds/react` and `@aurea-uds/native`.
 
 ```tsx
 // Web

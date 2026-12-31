@@ -31,6 +31,7 @@ import {linearSrgbParaHex, oklchParaLinearSrgb} from "./cor-oklch.mjs";
 import {portasDaWeb, portasDoNativo, linhasDeImport} from "./portas-dos-exemplos.mjs";
 // AUR-016: com `AUREA_SITE_PACOTES`, a Aurea vem do pacote instalado (o `scripts/aurea-instalada.mjs`), e não do checkout.
 import {daAurea} from "./aurea-instalada.mjs";
+import {medidasDeContraste} from "./medidas-de-contraste.mjs";
 import {pedacos as pedacosDoTrecho, GANCHOS_DO_REACT, TIPOS_DO_REACT} from "./exemplos-compilam.mjs";
 // A aba "Components" da vitrine do Início (15/10/2026): o MESMO arquivo que o `home.js` deixa vivo.
 
@@ -177,7 +178,7 @@ const publicados = new Set(JSON.parse(readFileSync(join(root, "scripts/released-
 // nota já é cobrada pelo check 31, então o selo não se escreve à mão e não envelhece sozinho.
 const changelog = readFileSync(join(root, "CHANGELOG.md"), "utf8");
 const secaoAtual = (() => {
-  const ini = changelog.search(/^## \[\d+\.\d+\.\d+\] — em construção/m);
+  const ini = changelog.search(/^## \[\d+\.\d+\.\d+(?:-rc\.\d+)?\] — em construção/m);
   if (ini < 0) return "";
   const fim = changelog.slice(ini + 1).search(/^## \[/m);
   return fim < 0 ? changelog.slice(ini) : changelog.slice(ini, ini + 1 + fim);
@@ -646,7 +647,7 @@ const anteriorProximo = (prev, next) => h("nav", {className: "prevnext", "aria-l
 const textoParaCopiar = markdown => h("script", {type: "application/json", id: "page-markdown",
   dangerouslySetInnerHTML: {__html: JSON.stringify(markdown).replace(/</g, "\\u003c")}});
 
-function itemPage({title, lede, pills = [], demo, imports, points = [], related = [], extras = [], prev, next, markdown}) {
+function itemPage({title, lede, pills = [], demo, imports, instalar = [], points = [], related = [], extras = [], prev, next, markdown}) {
   const secoes = extras.filter(Boolean);
   // O índice sai das seções que a página REALMENTE tem — nunca de uma lista escrita à mão.
   const toc = [{id: "usage", label: "Usage"},
@@ -655,6 +656,8 @@ function itemPage({title, lede, pills = [], demo, imports, points = [], related 
   const node = h(Fragment, null,
     cabecaDaPagina(title, lede, pills),
     h("section", {className: "block", id: "usage"}, h("h2", null, "Usage"),
+      instalar.length ? h("div", {className: "usage-instalar"}, ...instalar.map(([texto, comando]) => h(Fragment, {key: comando},
+        h("p", {className: "comp-frase"}, texto), h(A.CodeBlock, {language: "bash", copyable: true}, comando)))) : null,
       h(A.CodeBlock, {language: "tsx", copyable: true, highlight: highlightCode, className: "usage-import"}, imports),
       demo.description ? h("p", {className: "demo-lede"}, demo.description) : null,
       demoBlock(demo.render, demo.code, "preview", demo.vivo, (String(imports).match(/from "([^"]+)"/) || [])[1]),
@@ -671,14 +674,14 @@ function itemPage({title, lede, pills = [], demo, imports, points = [], related 
 }
 
 // O markdown de uma página de item: o mesmo conteúdo, em texto que se cola num editor ou num agente.
-function paraMarkdown({title, lede, imports, demo, points = [], exemplos = [], props = []}) {
+function paraMarkdown({title, lede, imports, instalar = [], demo, points = [], exemplos = [], props = []}) {
   const bloco = (codigo, lang = "tsx") => `\`\`\`${lang}\n${codigo}\n\`\`\``;
   // O "Copy Markdown" entrega o MESMO código que a caixa (AUR-010, a auditoria da Codex, 10/12/2026): o exemplo que é só
   // JSX vira o arquivo inteiro, com os imports de cada peça pela porta dela — antes ia só o JSX, e o único import da página
   // era o da linha de cima.
   const pacote = (String(imports || "").match(/from "([^"]+)"/) || [])[1];
   const arquivo = codigo => arquivoInteiro(codigo, pacote);
-  return [`# ${title}`, lede, "## Usage", bloco(imports), demo?.code ? bloco(arquivo(demo.code)) : null,
+  return [`# ${title}`, lede, "## Usage", ...instalar.flatMap(([texto, comando]) => [texto, bloco(comando, "bash")]), bloco(imports), demo?.code ? bloco(arquivo(demo.code)) : null,
     ...points.map(p => `- ${p}`),
     exemplos.length ? "## Examples" : null,
     ...exemplos.flatMap(e => [`### ${e.title}`, e.description || null, e.code ? bloco(arquivo(e.code)) : null]),
@@ -804,6 +807,30 @@ parent.postMessage({aureaThemeRequest: 1}, "*");
 }
 
 // ── página de UM componente ───────────────────────────────────────────────────
+// O QUE A PEÇA PEDE A MAIS (item 80). O motor é do app e fica fora dos pacotes: a página diz o comando no alto, com a versão
+// que o `package.json` do pacote montado aceita (copiada à mão, envelhecia; sem ela, o pnpm trazia o motor do mapa numa
+// versão que a Aurea não monta).
+const PEERS = JSON.parse(readFileSync(daAurea("react", "package.json"), "utf8")).peerDependencies;
+const comandoDeInstalar = pacotes => `pnpm add ${pacotes.map(n => {
+  if (!PEERS[n]) throw new Error(`A página pede "${n}", que não está nos peerDependencies do @aurea-uds/react`);
+  return `"${n}@${PEERS[n].split("||").pop().trim()}"`;
+}).join(" ")}`;
+const GRAFICO = [["This component needs one more package:", ["recharts"]]];
+const DATA = [["This component needs one more package:", ["react-day-picker"]]];
+const A_MAIS = {
+  Calendar: DATA, DatePicker: DATA, Chart: GRAFICO, ChartLegend: GRAFICO, ChartTooltip: GRAFICO,
+  DataGrid: [["This component needs one more package:", ["@tanstack/react-table"]]],
+  QRCode: [["This component needs one more package:", ["qr"]]],
+  CodeEditor: [["This component needs these packages:", ["codemirror", "@codemirror/state", "@codemirror/view", "@codemirror/language", "@lezer/highlight"]]],
+  CodeBlock: [["Code colors, with highlight={highlightCode}, need these packages (plain code needs none):",
+    ["@codemirror/language", "@codemirror/legacy-modes", "@lezer/css", "@lezer/highlight", "@lezer/html", "@lezer/javascript", "@lezer/json"]]],
+  DependencyGraph: [
+    ["The map needs React Flow 12 (version 13 is not supported yet):", ["@xyflow/react"]],
+    ["Optional: elkjs for the layered, tree and radial layouts, modern-screenshot for PNG and SVG export, smart-edge for edges that go around nodes:",
+      ["elkjs", "modern-screenshot", "@tisoap/react-flow-smart-edge"]],
+  ],
+};
+
 function componentPage(f, i) {
   const c = content[f.name];
   // starter e conteúdo rico entram pela MESMA porta: um exemplo com render e código. O
@@ -858,6 +885,7 @@ function componentPage(f, i) {
     // desde a Fase 9, e a página tem de ensinar o import que funciona, não o do barril — que para
     // eles não existe.
     imports: c?.install || bruto.install || importDe(f.name),
+    instalar: (A_MAIS[f.name] || []).map(([texto, pacotes]) => [texto, comandoDeInstalar(pacotes)]),
     points: c?.features || [],
     related: usa.map(rc => [rc, fichas.some(x => x.name === rc) ? `./${slug(rc)}.html` : null, resumoDe(rc)]),
     extras: [
@@ -899,6 +927,7 @@ function componentPage(f, i) {
     ...vizinhos(f.kind === "hook" ? "hooks" : "components", `${slug(f.name)}.html`),
     markdown: paraMarkdown({title: f.name, lede: c?.description || f.summary,
       imports: c?.install || bruto.install || importDe(f.name),
+      instalar: (A_MAIS[f.name] || []).map(([texto, pacotes]) => [texto, comandoDeInstalar(pacotes)]),
       demo: main, points: c?.features || [], exemplos, props: f.props || []}),
   });
 }
@@ -1044,13 +1073,16 @@ Fetch {base}llms.txt. It lists every page of the documentation, each one as Mark
 Ask whether the app is for the web or for React Native. The two have different packages and different component lists.
 `;
 const docsDir = join(contentDir, "docs");
+// As razões de contraste que os guias declaram: o `{{medida:nome}}` sai dos tokens e do core de hoje (item 87).
+const medidas = medidasDeContraste(JSON.parse(readFileSync(daAurea("tokens", "src", "aurea.tokens.json"), "utf8")),
+  readFileSync(daAurea("core", "dist", "aurea.css"), "utf8"));
 const arquivoDoDoc = nome => nome === "introduction" ? "getting-started.html" : `docs-${nome}.html`;
 const docs = DOCS.flatMap(g => g.paginas).map(nome => {
   const caminho = join(docsDir, `${nome}.md`);
   if (!existsSync(caminho)) throw new Error(`a área Getting Started lista "${nome}", e não existe content/docs/${nome}.md`);
   // O código das páginas de guia é o mesmo arquivo inteiro dos exemplos (AUR-010, a auditoria da Codex, 10/12/2026): o
   // bloco `tsx` que é só JSX ganha o import de cada peça pela porta dela e a função — na caixa e no "Copy Markdown".
-  const texto = readFileSync(caminho, "utf8").replace(/^```(tsx|ts)\n([\s\S]*?)^```/gm,
+  const texto = medidas.noTexto(readFileSync(caminho, "utf8")).replace(/^```(tsx|ts)\n([\s\S]*?)^```/gm,
     (todo, lingua, corpo) => `\`\`\`${lingua}\n${arquivoInteiro(corpo.replace(/\n$/, ""), /@aurea-uds\/native|from "react-native"/.test(corpo) ? "@aurea-uds/native" : "@aurea-uds/react")}\n\`\`\``);
   return {nome, arquivo: arquivoDoDoc(nome), texto, ...lerDoc(texto, `content/docs/${nome}.md`)};
 });
@@ -1147,7 +1179,7 @@ function docPage(doc, {area = "start", sobTitulo = null, markdown = null} = {}) 
     if (b.tipo === "h2" || b.tipo === "h3") secao = b.rotulo;
     if (b.tipo === "h2" || b.tipo === "h3") filhos.push(h(b.tipo, {key: n, id: b.id}, ...pedacos(b.texto, "t")));
     else if (b.tipo === "p") filhos.push(h("p", {key: n}, ...pedacos(b.texto, "t")));
-    else if (b.tipo === "ul" || b.tipo === "ol") filhos.push(h(b.tipo, {key: n}, ...b.itens.map((it, k) => h("li", {key: k}, ...pedacos(it, "t")))));
+    else if (b.tipo === "ul" || b.tipo === "ol") filhos.push(h(b.tipo, {key: n, ...(b.inicio ? {start: b.inicio} : {})}, ...b.itens.map((it, k) => h("li", {key: k}, ...pedacos(it, "t")))));
     // O `pnpm add …` sozinho vira as quatro abas (npm primeiro, como a referência — o 3-A): o texto escreve um comando, e
     // a página mostra o dos quatro gerenciadores.
     else if (b.tipo === "codigo" && comandosDePacote(b.codigo)) filhos.push(h(A.CodeBlock, {key: n, language: "bash", copyable: true,
@@ -1199,7 +1231,7 @@ function introducaoB(doc) {
   const toc = [{id: "why", label: "Why Aurea?"}, {id: "identity", label: "The identity"}, {id: "packages", label: "The packages"},
     {id: "faq", label: "FAQ"}, {id: "involved", label: "Get involved"}];
   const motivos = [
-    ["Readable first.", "eye", "blue", "Contrast is measured by tests in both themes, focus is always visible, and touch targets are at least 44px on touch screens. Text uses Inter, titles use Sora, and code uses IBM Plex Mono."],
+    ["Readable first.", "eye", "blue", "Contrast is measured by tests in both themes, focus is always visible, and buttons are at least 44px tall on touch screens. Text uses Inter, titles use Sora, and code uses IBM Plex Mono."],
     ["One look, two platforms.", "devices", "orange", "The web and the native packages share the same tokens. A button on a phone and a button in a browser have the same color, shape and spacing."],
     ["Every value is a token.", "hexagon", "green", "Color, radius, type and space come from tokens in the DTCG format, and the components read their values from them."],
     ["Two themes, three densities.", "moon", "pink", "Light and dark are equal citizens. Each one comes in compact, comfortable and spacious."],
@@ -1269,7 +1301,7 @@ function introducaoB(doc) {
           identidade("One yellow", "The primary color is a yellow that stays the same in light and dark.",
             h(Fragment, null, h("span", {className: "intro-metade", "data-theme": "dark"}, h("span", {className: "intro-amarelo"})),
               h("span", {className: "intro-metade", "data-theme": "light"}, h("span", {className: "intro-amarelo"}))), "metades"),
-          identidade("No borders", "Pieces are set apart by fill. The one exception is the outline card, on the right.",
+          identidade("No borders", "Pieces are set apart by fill. The outline card, on the right, is one of the few lines that stay.",
             h(Fragment, null, h("span", {className: "intro-mini-fundo"}), h(A.Card, {variant: "outline", className: "intro-mini-contorno"}))),
           identidade("Phosphor icons", "Regular everywhere; the filled form on the selected item.",
             h(Fragment, null, h(A.Icon, {name: "house", size: "xl"}), h(A.Icon, {name: "house", weight: "fill", size: "xl", className: "intro-icone-cheio"}))))),
@@ -1403,22 +1435,27 @@ function saudePage() {
 // sozinha no npm entra DENTRO da nota de quem a publicou ("## Includes v0.12.0"), como a referência faz com uma beta dela.
 // O comando de atualizar e os links o gerador põe: escritos à mão em 51 notas, um errava.
 const relDir = join(contentDir, "releases");
-const comparar = (a, b) => { const x = a.split(".").map(Number), y = b.split(".").map(Number);
-  for (let i = 0; i < 3; i++) if (x[i] !== y[i]) return x[i] - y[i]; return 0; };
+// Uma versão é X.Y.Z ou a candidata X.Y.Z-rc.N, que vem antes da final (1.0.0-rc.1 < 1.0.0-rc.2 < 1.0.0).
+const chaveDaVersao = v => { const [base, rc] = v.split("-rc.");
+  return [...base.split(".").map(Number), rc === undefined ? 1 : 0, Number(rc ?? 0)]; };
+const comparar = (a, b) => { const x = chaveDaVersao(a), y = chaveDaVersao(b);
+  for (let i = 0; i < 5; i++) if (x[i] !== y[i]) return x[i] - y[i]; return 0; };
 const slugVersao = v => `v${v.replaceAll(".", "-")}`;
 const releases = (existsSync(relDir) ? readdirSync(relDir).filter(f => f.endsWith(".md")) : []).map(f => {
   const texto = readFileSync(join(relDir, f), "utf8");
   const doc = lerDoc(texto, `content/releases/${f}`);
   const versao = doc.title.replace(/^v/, "");
-  if (!/^\d+\.\d+\.\d+$/.test(versao) || `${slugVersao(versao)}.md` !== f) throw new Error(`content/releases/${f}: o título "${doc.title}" não é a versão do nome do arquivo`);
+  if (!/^\d+\.\d+\.\d+(?:-rc\.\d+)?$/.test(versao) || `${slugVersao(versao)}.md` !== f) throw new Error(`content/releases/${f}: o título "${doc.title}" não é a versão do nome do arquivo`);
   if (!doc.date) throw new Error(`content/releases/${f}: falta a "date"`);
   const incluidas = doc.blocos.filter(b => b.tipo === "h2" && /^Includes v/.test(b.rotulo))
     .map(b => ({versao: b.rotulo.replace(/^Includes v/, ""), id: b.id}));
   return {...doc, nome: f.replace(/\.md$/, ""), arquivo: `release-${slugVersao(versao)}.html`, versao, texto, incluidas};
 }).sort((a, b) => comparar(b.versao, a.versao));
+// A "Latest" é a versão final mais nova: a candidata aparece na lista, e nunca como a última.
+const ultimaEstavel = releases.find(r => !r.versao.includes("-rc.")) ?? releases[0];
 // A TRAVA: toda versão com data no CHANGELOG tem nota (a própria, ou dentro da de quem a publicou), com a MESMA data; e
 // nota sem versão no CHANGELOG não existe. A "em construção" não tem data, e fica fora até sair.
-const versoesDoChangelog = [...changelog.matchAll(/^## \[(\d+\.\d+\.\d+)\] — (\d{4}-\d{2}-\d{2})/gm)].map(m => ({versao: m[1], date: m[2]}));
+const versoesDoChangelog = [...changelog.matchAll(/^## \[(\d+\.\d+\.\d+(?:-rc\.\d+)?)\] — (\d{4}-\d{2}-\d{2})/gm)].map(m => ({versao: m[1], date: m[2]}));
 for (const c of versoesDoChangelog) {
   const propria = releases.find(r => r.versao === c.versao);
   if (!propria && !releases.some(r => r.incluidas.some(i => i.versao === c.versao))) {
@@ -1464,10 +1501,10 @@ function releasesPage() {
   const dentro = (i, pai) => [{tipo: "h3", id: slugVersao(i.versao), rotulo: `v${i.versao}`, texto: [{t: `v${i.versao}`}]},
     {tipo: "p", texto: [{t: `Released inside v${pai.versao}.`}]},
     {tipo: "p", texto: [{link: `Read the notes in v${pai.versao}`, href: `./${pai.arquivo}#${i.id}`}]}];
-  blocos.push(titulo("latest-release", "Latest Release"), ...(releases[0] ? entrada(releases[0]) : []));
+  blocos.push(titulo("latest-release", "Latest Release"), ...(ultimaEstavel ? entrada(ultimaEstavel) : []));
   blocos.push(titulo("all-releases", "All Releases"));
-  for (const [k, r] of releases.entries()) {
-    if (k > 0) blocos.push(...entrada(r));
+  for (const r of releases) {
+    if (r !== ultimaEstavel) blocos.push(...entrada(r));
     for (const i of r.incluidas) blocos.push(...dentro(i, r));
   }
   const doc = {title: "All Releases", description: "Every update to Aurea: what is new, what changed, what was fixed and what may break.",
@@ -1584,6 +1621,7 @@ function patternsIndex() {
 // compõem. Um nome, um sentido.
 const contract = JSON.parse(readFileSync(daAurea("contracts", "aurea.contract.json"), "utf8"));
 const tokensDoc = JSON.parse(readFileSync(daAurea("tokens", "src", "aurea.tokens.json"), "utf8"));
+const tokensCss = readFileSync(daAurea("tokens", "dist", "aurea.tokens.css"), "utf8");
 
 function patternCards(group) {
   return h("div", {className: "grid"}, ...Object.entries(group).map(([name, p]) =>
@@ -1896,9 +1934,9 @@ const TIPOS_DE_TOKEN = (() => {
 })();
 const menuTokens = (aqui = "tokens.html") => [{id: "overview", label: "Overview", items: [item("All Tokens", "tokens.html")]},
   {id: "by-type", label: "By $type", items: TIPOS_DE_TOKEN.map(([tipo, n]) => filtro(tipo, tipo, n, "tokens.html", aqui))},
-  {id: "on-this-page", label: "On this page", items: [["Color roles", "color-roles"], ["Status scales", "status-scales"], ["Brands", "brands"],
+  {id: "on-this-page", label: "On this page", items: [["Color roles", "color-roles"], ["Status colors", "status-scales"], ["Brands", "brands"],
     ["Radius", "radius"], ["Space", "space"], ["Type", "type"], ["Controls and density", "density"], ["Motion", "motion"], ["Shadow", "shadow"],
-    ["Numbers", "numbers"]].map(([l, id]) => ancora(l, id))}];
+    ["Numbers", "numbers"], ["All tokens", "all-tokens"]].map(([l, id]) => ancora(l, id))}];
 // A LATERAL QUE ACOMPANHA (o Victor, 27/11/2026, o lote 118, "ok" à proposta): um "All" só no alto ("All patterns", que
 // era o "All Patterns" do Overview e o "All components" do filtro); e, na página de um padrão, o componente dele marcado,
 // com os padrões dele abertos embaixo e o atual marcado, como a lateral de Components.
@@ -2010,7 +2048,7 @@ const lugarDoMenu = section => {
   const areas = AREAS.map(([label, href, id]) => ({id, label, icon: AREA_NO_MENU[id][0], tone: AREA_NO_MENU[id][1],
     href: `./${section === "native" && id === "components" ? "native.html" : href}`, ...(id === atual ? {current: true} : {})}));
   return h("span", {id: "site-menu-root", className: "site-menu-lugar", "data-areas": JSON.stringify(areas),
-    "data-repo": REPO, "data-changelog": `${REPO}/blob/main/CHANGELOG.md`});
+    "data-repo": REPO, "data-changelog": "./releases.html"});
 };
 
 function topoDoSite(section) {
@@ -2148,8 +2186,11 @@ function rodapeDoSite() {
     h("nav", {className: "site-rodape-links", "aria-label": "Site footer"},
       // AUR-016 (P1, bancada de 14/12/2026): cada link é o `Button` terciário da Aurea (o mesmo de pílula com fundo ao passar
       // o mouse que o rodapé desenhava à mão), abrindo noutra aba como antes.
-      h(A.Button, {variant: "tertiary", size: "lg", href: `${REPO}/blob/main/CHANGELOG.md`, ...NOVA_ABA}, "Changelog"),
+      // Item 92: a página de versões, em inglês. O CHANGELOG do repositório é em português e grande demais para o GitHub mostrar.
+      h(A.Button, {variant: "tertiary", size: "lg", href: "./releases.html"}, "Changelog"),
       h(A.Button, {variant: "tertiary", size: "lg", href: `${REPO}/blob/main/LICENSE`, ...NOVA_ABA}, "License"),
+      // Item 94: o que o site leva de outros, com a licença de cada um (gerado pelo `licencas-do-site.mjs` no `build:live`).
+      h(A.Button, {variant: "tertiary", size: "lg", href: "./third-party-licenses.txt"}, "Third-party licenses"),
       h(A.Button, {variant: "tertiary", size: "lg", href: REPO, ...NOVA_ABA}, "GitHub")));
 }
 
@@ -2381,6 +2422,9 @@ const chrome = `
 .cat-ini, .cat-da-familia { display:none; }
 /* O código no meio da frase (item 41): a letra de código da Aurea, quebrando antes de passar da borda. */
 .crase { font-family:var(--font-code); overflow-wrap:anywhere; }
+/* O code do texto das páginas (as receitas, as tabelas do celular, a página de hooks) e o que um exemplo escreve solto usam
+   a letra de código da Aurea, e não a monospace do navegador. O do CodeBlock fica de fora: é da peça, e a prova o mede. */
+:where(code:not(.code-block code)), .hk-apagado { font-family:var(--font-code); }
 .cat-nome { grid-column:1 / 3; min-inline-size:0; overflow-wrap:anywhere; padding-inline:var(--space-2); color:var(--foreground); font-weight:var(--weight-semibold); text-decoration:none; }
 .cat-nome::after { content:""; position:absolute; inset:0; border-radius:var(--radius-card); }
 .cat-nome:focus-visible { outline:none; }
@@ -2487,7 +2531,7 @@ const chrome = `
 .site-rodape { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:var(--space-4); max-inline-size:var(--docs-width);
   margin-inline:auto; padding:calc(var(--space-12) + var(--space-2)) var(--space-4) var(--space-10); color:var(--muted-foreground); font-size:var(--text-sm); }
 .site-rodape p { margin:0; }
-.site-rodape-links { display:flex; gap:var(--space-1); }
+.site-rodape-links { display:flex; flex-wrap:wrap; gap:var(--space-1); }
 /* A INTRODUCTION DO SITE B: a abertura num palco (a cor do cartão, canto 22), com quatro peças que flutuam. */
 .intro-palco { position:relative; overflow:hidden; min-block-size:calc(var(--space-12) * 8); padding:var(--space-10) calc(var(--space-10) + var(--space-1));
   border-radius:var(--radius-card); background:var(--site-palco); color:var(--card-foreground); }
@@ -3261,7 +3305,7 @@ for (const f of existsSync(join(siteBDir, "paginas")) ? readdirSync(join(siteBDi
 // As ferramentas que uma página do site B usa — as mesmas das páginas de hoje.
 const site = {importLine, importDe, importsDe, nomeDoComponente, arquivoInteiro, h, Fragment, A, REPO, SITE, NOVA_ABA, slug, alfabetico, pedacos, lerLinha, linhaMd, paraTexto, paraMarkdown, acoesDaPagina,
   cabecaDaPagina, anteriorProximo, textoParaCopiar, vizinhos, demoBlock, blocoDeTile, secaoB, identidade, razaoDoTexto,
-  contrasteEntre, hexDoToken, tokensDoc, fichas, componentes, fichasDeHook, familiasDeComponentes, linhasDeVersao, regrasDirRtl, docs, DOCS, releases, patterns, blocks, archetypeIds, recipeTitle, contract,
+  contrasteEntre, hexDoToken, tokensDoc, tokensCss, medidas, fichas, componentes, fichasDeHook, familiasDeComponentes, linhasDeVersao, regrasDirRtl, docs, DOCS, releases, ultimaEstavel, patterns, blocks, archetypeIds, recipeTitle, contract,
   nativos, paginaNativa, componentsIndex, docPage, componentPage, releasesPage, releasePage, patternsIndex,
   patternPage, telaDeApp, blocksIndex, blockPage, recipesIndex, recipePage, hooksPage, tokensPage, introducaoB};
 const pagina = (chave, padrao, ...args) => siteBPaginas[chave] ? siteBPaginas[chave](site, ...args) : padrao(...args);
@@ -3334,6 +3378,8 @@ function paginaQueNaoExiste() {
     // site era um tom mais escura, e o texto de destaque do nativo, que passa no fundo do app, ficava abaixo da régua nela.
     `html[data-theme="light"] .demo-panel[data-panel="preview"]{background:${nativo.fundoDoApp("light")}}`,
     `html:not([data-theme="light"]) .demo-panel[data-panel="preview"]{background:${nativo.fundoDoApp("dark")}}`,
+    `html[data-brand="ember"][data-theme="light"] .demo-panel[data-panel="preview"]{background:${nativo.fundoDoApp("light", "ember")}}`,
+    `html[data-brand="ember"]:not([data-theme="light"]) .demo-panel[data-panel="preview"]{background:${nativo.fundoDoApp("dark", "ember")}}`,
     // A FOLHA PRONTA NUMA CAMADA (o lote 145, 04/12/2026 — o Victor, na bancada: "Bancada Aprovada"). O motor do celular no
     // navegador escreve a folha VIVA na hora (`#react-native-stylesheet`, no começo do `<head>`), e esta folha pronta vinha
     // DEPOIS dela: a regra de base do motor que ela repete (`.css-… { background-color: rgba(0,0,0,0) … }`) apagava toda

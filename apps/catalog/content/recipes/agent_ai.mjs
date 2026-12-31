@@ -35,7 +35,7 @@ function AgentConsole() {
   return h(Tela, {icone: "robot", trilha: ["Agent runs"], id: "run_184", titulo: "Raise the muted text contrast",
     estado: h(A.AgentStatus, {state: estado, label: ROTULO[estado]}),
     propriedades: [["chat-circle", "Turn 2"], ["wrench", "3 tool calls"], ["clock", "Updated 09:14"]],
-    acoes: h(A.Button, {variant: "danger-ghost", leadingIcon: "x", disabled: terminou, onClick: negar}, "Cancel run"),
+    acoes: h(A.Button, {variant: "danger-ghost", leadingIcon: "x", disabled: terminou, onPress: negar}, "Cancel run"),
     lado: [
       h(Propriedades, {key: "p", titulo: "Run", itens: [
         {term: "Agent", value: "Curator"}, {term: "Model", value: "opus-5"},
@@ -79,7 +79,7 @@ export function AgentConsole({run, turns, spans, spend}) {
         <Text type="body-xs" tone="muted">Agent runs</Text> <Code>{run.id}</Code>
         <Heading level={3}>{run.title}</Heading>
         <AgentStatus state={state} />
-        <Button variant="danger-ghost" leadingIcon="x" disabled={state !== "paused"} onClick={deny}>Cancel run</Button>
+        <Button variant="danger-ghost" leadingIcon="x" disabled={state !== "paused"} onPress={deny}>Cancel run</Button>
       </header>
       <Separator />
 

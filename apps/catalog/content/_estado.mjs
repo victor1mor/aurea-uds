@@ -37,7 +37,7 @@ export function ComAtual({componente, valor = "current", lista = "items", ...pro
   const liga = (xs) => Array.isArray(xs) ? xs.map((it) => {
     if (!it || typeof it !== "object" || !("id" in it)) return it;
     if (Array.isArray(it.items)) return {...it, items: liga(it.items)};
-    return {...it, onClick: (e) => { e?.preventDefault?.(); it.onClick?.(e); setAtual(it.id); }};
+    return {...it, onPress: (e) => { e?.preventDefault?.(); it.onPress?.(e); setAtual(it.id); }};
   }) : xs;
   return h(componente, {...props, [valor]: atual, [lista]: liga(props[lista])});
 }
@@ -50,7 +50,7 @@ export function ComPassos({componente, ...props}) {
   const [ativo, setAtivo] = useState(original);
   const items = props.items.map((it, k) => ({...it,
     state: it.state === "error" ? "error" : k < ativo ? "done" : k === ativo ? "active" : undefined,
-    onClick: k <= Math.max(original, ativo) && k !== ativo ? () => setAtivo(k) : undefined}));
+    onPress: k <= Math.max(original, ativo) && k !== ativo ? () => setAtivo(k) : undefined}));
   return h(componente, {...props, items});
 }
 

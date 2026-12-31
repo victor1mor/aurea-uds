@@ -32,7 +32,7 @@ export function Example() {
           <Card key={p.name} style={{display: "grid", gridTemplateRows: "subgrid", gridRow: "span 4", rowGap: "var(--space-4)"}}>
             <div style={{display: "flex", flexWrap: "wrap", alignContent: "flex-start", alignItems: "center", justifyContent: "space-between", gap: "var(--space-2)"}}>
               <strong style={{display: "flex", alignItems: "center", minBlockSize: "var(--space-6)"}}>{p.name}</strong>
-              {p.recommended && <Badge variant="primary">Recommended</Badge>}
+              {p.recommended && <Badge tone="primary">Recommended</Badge>}
             </div>
             <p style={{margin: 0}}><strong style={{fontSize: "var(--text-xl)"}}>{p.price}</strong><span className="muted"> / seat / month</span></p>
             <DataList items={[{term: "Seats", value: p.seats}, {term: "Support", value: p.support}]} />

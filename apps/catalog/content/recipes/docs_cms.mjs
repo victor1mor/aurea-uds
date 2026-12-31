@@ -23,8 +23,8 @@ function Editor() {
     estado: h(A.Status, {variant: estado === "published" ? "success" : "warning"}, estado === "published" ? "Published" : "Draft"),
     propriedades: [["user", "By you"], ["clock", "Edited 09:20"], ["eye", `${Math.max(1, Math.round(palavras / 200))} min read`]],
     acoes: [
-      h(A.Button, {key: "s", variant: "secondary", onClick: () => { setEstado("draft"); versao("draft", "by you"); }}, "Save draft"),
-      h(A.Button, {key: "p", variant: "primary", leadingIcon: "cloud-arrow-up", disabled: estado === "published", onClick: () => { setEstado("published"); versao("published", "by you"); }}, "Publish")],
+      h(A.Button, {key: "s", variant: "secondary", onPress: () => { setEstado("draft"); versao("draft", "by you"); }}, "Save draft"),
+      h(A.Button, {key: "p", variant: "primary", leadingIcon: "cloud-arrow-up", disabled: estado === "published", onPress: () => { setEstado("published"); versao("published", "by you"); }}, "Publish")],
     lado: [
       h(Propriedades, {key: "p", titulo: "Article", itens: [{term: "Words", value: String(palavras)}, {term: "Slug", value: h(A.Code, null, "/measuring")},
         {term: "Section", value: "Engineering"}]}),
@@ -56,8 +56,8 @@ export function ArticleEditor({article, save, publish}) {
     <Card>
       <header>
         <Heading level={3}>{title}</Heading> <Status variant="warning">Draft</Status>
-        <Button variant="secondary" onClick={() => save({title, body, tags})}>Save draft</Button>
-        <Button variant="primary" onClick={() => publish({title, body, tags})}>Publish</Button>
+        <Button variant="secondary" onPress={() => save({title, body, tags})}>Save draft</Button>
+        <Button variant="primary" onPress={() => publish({title, body, tags})}>Publish</Button>
       </header>
       <Separator />
 

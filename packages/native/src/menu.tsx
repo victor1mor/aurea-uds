@@ -30,7 +30,7 @@ import {
 import Svg, {Path} from "react-native-svg";
 import {SafeAreaInsetsContext, initialWindowMetrics} from "react-native-safe-area-context";
 import {canto, criarFolha, estadoAcessivel, dentroDaBorda, letraDoToken, type EstadoAcessivel} from "./estilos.js";
-import {NaSuperficie} from "./superficie.js";
+import {FundoEmVolta, NaSuperficie} from "./superficie.js";
 import {Icon, type AureaIcon} from "./icon.js";
 import {Text} from "./text.js";
 import {ForaDaMarca, useDirecaoRtl, useTokensDoApp} from "./theme.js";
@@ -501,7 +501,7 @@ export function Popover({trigger, title, children, side = "bottom", arrow = fals
       <CamadaPresa c={c} side={side} seta={arrow} testID={testID}>
         <TituloDoPopover title={title} />
         {/* ADR-0078: o popover é superfície branca; o campo de dentro fica cinza. */}
-        <NaSuperficie.Provider value>{typeof children === "string" ? <Text size="md" tone="muted">{children}</Text> : children}</NaSuperficie.Provider>
+        <NaSuperficie.Provider value><FundoEmVolta.Provider value="cartao">{typeof children === "string" ? <Text size="md" tone="muted">{children}</Text> : children}</FundoEmVolta.Provider></NaSuperficie.Provider>
       </CamadaPresa>
     </>
   );
@@ -620,7 +620,7 @@ export function DropdownMenu({trigger, items, side = "bottom", label, mobileShee
     <>
       {c.gatilho}
       <CamadaPresa c={c} side={side} menu label={label} testID={testID}>
-        <ScrollView style={s.rolagem}>{renderizar(items, "", null, ctx)}</ScrollView>
+        <ScrollView keyboardShouldPersistTaps="handled" style={s.rolagem}>{renderizar(items, "", null, ctx)}</ScrollView>
       </CamadaPresa>
     </>
   );

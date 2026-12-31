@@ -170,7 +170,7 @@ export function Example() {
 
   return (
     <>
-      <Grid min="lg">
+      <Grid minColumnWidth="lg">
         {products.map((p) => (
           <Card key={p.name}>
             <Text weight="semibold">{p.name}</Text>

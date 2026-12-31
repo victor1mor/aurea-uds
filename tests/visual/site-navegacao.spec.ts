@@ -27,7 +27,7 @@ test("S-01: o filtro da lateral filtra a lista em Patterns, Releases e Tokens", 
   await expect.poll(() => visiveis(page, "[data-g1-grupo]")).toEqual(["m-2026-10"]);
 
   await page.goto(`${SITE}/tokens.html#filtro/shadow`);
-  await expect.poll(() => visiveis(page, "[data-tk-sec]")).toEqual(["shadow"]);
+  await expect.poll(() => visiveis(page, "[data-tk-sec]")).toEqual(["shadow", "all-tokens"]); // a parte e a lista completa, só com as sombras
   const tipos = await page.locator("[data-tk-tipo]").evaluateAll((els) =>
     [...new Set(els.filter((e) => !e.closest("[hidden]")).map((e) => (e as HTMLElement).dataset.tkTipo))]);
   expect(tipos).toEqual(["shadow"]);

@@ -282,6 +282,9 @@ export interface ImageProps extends Omit<React.ImgHTMLAttributes<HTMLImageElemen
   /** GAR-15 (0.28.0): a captura do tema escuro. A página em `data-theme="dark"` mostra esta; no claro,
    *  a de `src`. A que não aparece fica `display:none`, fora da árvore de acessibilidade. */
   srcDark?:string;
+  /** O endereço com o nome do nativo (item 74): `source` é o mesmo que `src`, e `sourceDark` o mesmo que `srcDark`. O nome do
+   *  nativo vence quando os dois vêm. */
+  source?:string;sourceDark?:string;
   /** O que aparece no lugar da imagem que não carregou (o lote 130, 01/12/2026 — o mesmo nome do nativo). Sem ele, o desenho
    *  de imagem sobre a caixa reservada. */
   fallback?:ReactNode;
@@ -299,7 +302,10 @@ function useFalhou(partes:unknown[]):[boolean,()=>void]{
 }
 // O `src` da `Image` de um framework pode ser um objeto (o arquivo importado): o endereço é o `src` de dentro dele.
 const enderecoDe=(...fontes:unknown[])=>fontes.map(f=>(typeof f==="object"&&f?(f as {src?:unknown}).src:f)??"");
-export function Image({ratio,fit,alt,className,style,render,onError,frame,srcDark,fallback,fallbackIcon,...props}:ImageProps){
+export function Image({ratio,fit,alt,className,style,render,onError,frame,source,sourceDark,srcDark:escura,fallback,fallbackIcon,...props}:ImageProps){
+  const srcDark=sourceDark??escura;
+  // só entra quando veio: um `src` indefinido passaria por cima do `src` do elemento do `render`
+  if(source!==undefined)props={...props,src:source};
   // Cada captura falha sozinha: a escura que não veio não derruba a clara, e a troca de tema mostra a que existe.
   const doRender=(render?.props as {src?:unknown}|undefined)?.src;
   const [quebrouClara,falharClara]=useFalhou(enderecoDe(props.src,props.srcSet,doRender));

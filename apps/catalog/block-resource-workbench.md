@@ -51,7 +51,7 @@ export function Example() {
       {actions.length > 0 &&
         <div role="group" aria-label="Actions">
           <Toolbar label="Workbench actions">
-            {actions.map(a => <ToolbarButton key={a} onClick={() => send(a)}>{label[a]}</ToolbarButton>)}
+            {actions.map(a => <ToolbarButton key={a} onPress={() => send(a)}>{label[a]}</ToolbarButton>)}
           </Toolbar>
         </div>}
     </div>

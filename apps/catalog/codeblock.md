@@ -4,6 +4,12 @@ Read-only code display, with line numbers and syntax colors when you pass the hi
 
 ## Usage
 
+Code colors, with highlight={highlightCode}, need these packages (plain code needs none):
+
+```bash
+pnpm add "@codemirror/language@^6.12.4" "@codemirror/legacy-modes@^6.5.5" "@lezer/css@^1.3.9" "@lezer/highlight@^1.2.3" "@lezer/html@^1.3.13" "@lezer/javascript@^1.5.6" "@lezer/json@^1.0.3"
+```
+
 ```tsx
 import {CodeBlock} from "@aurea-uds/react";
 ```

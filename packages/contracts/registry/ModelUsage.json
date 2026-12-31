@@ -27,7 +27,7 @@
     "--weight-bold"
   ],
   "a11y": {
-    "role": "region",
+    "role": "group",
     "apg": "meter — each bar is a share of a known total, not a task advancing. The bar width is not readable on its own, so aria-valuetext carries the formatted number.",
     "keyboard": []
   },

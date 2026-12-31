@@ -281,6 +281,7 @@ Victor a versão mais nova no começo da sessão**: ela é atualizada pela sess�
 | `0.116.1` | As seis correções da reauditoria independente da Codex de 21/12/2026 (AUR-024, 025, 026, 028, 029 e 036), revalidadas por ela antes de publicar, e a cor dos rótulos do gráfico com o Recharts 3.11 — pedido #216. **Publicada em 22/12/2026** (entre 11:38 e 11:39, Brasília, medido no npm), pela publicação em etapa. |
 | `0.117.0` | Os doze primeiros consertos da verificação de prontidão da 1.0 (27/12/2026): o formulário, as listas de escolha pelo `value`, as datas no celular e o ano certo, o Parar da conversa, a mídia que troca de endereço, o teclado da `DataGrid`, o botão ocupado no foco, a fila de arquivos, os nomes no leitor de tela, a gaveta com letra aumentada e as três páginas do site que abriam cobertas — pedido #222. **Publicada em 29/12/2026** (entre 08:11 e 08:12, Brasília, medido no npm), pela publicação em etapa. |
 | `0.118.0` | A segunda parte dos consertos da verificação de prontidão da 1.0: na web, a `DataGrid` que fica na página e a caixa do cabeçalho que não trava (`isRowSelectable`), as opções do `RadioGroup` e do `CheckboxGroup` dentro de qualquer caixa, o `Field` na página de servidor, o foco do `Form` e o Esc da busca; no site, o Início, o Quick Start, os títulos, as caixas de exemplo, os Tokens e a Saúde — pedido #223. **Publicada em 29/12/2026** (entre 19:31 e 19:32, Brasília, medido no npm), pela publicação em etapa. |
+| `0.119.0` | A terceira parte dos consertos da verificação de prontidão da 1.0: `keywords` na `CommandPalette`, o botão de copiar opaco no `CodeBlock`, o foco que não some atrás do topo nem da `BottomNav`, o corpo das janelas que rola no Tab e o tipo do `onToggle` da `AutomationCard`; no site, o código que funciona colado, os exemplos parados, a busca por outras palavras, o celular, o texto público e as páginas menores — pedido #224. **Publicada em 30/12/2026** (entre 10:21 e 10:22, Brasília, medido no npm), pela publicação em etapa. |
 O detalhe de cada versão está no [`CHANGELOG.md`](CHANGELOG.md).
 
 **A fila inteira, com a pesquisa de como as referências fazem cada item, está fora do
@@ -1327,6 +1328,15 @@ referências). Peça ao Victor o documento de achados mais novo para conferir se
    Windows não cabe no Linux: o exemplo do `Stepper` a 390 cortava, e os nomes ficaram curtos; (4) a prova do `DatePicker` de intervalo
    (`datas-ano-e-limpar`) falhou uma vez em quatro na CI, com o calendário aberto depois do segundo dia — a causa não é sabida. **Publicada em
    29/12/2026** (entre 19:31 e 19:32, Brasília, medido no npm), pela publicação em etapa, da junção do pedido #223.
+109. **`0.119.0`, feita em 29 e 30/12/2026**: treze consertos, um por vez, e uma mostra única do que se vê (*"Aprovo tudo"*). ⚠ **As travas
+   novas:** `node scripts/copia-cola.mjs` (o exemplo principal compila colado num projeto novo) e `node scripts/texto-publico.mjs` (a página
+   pública sem cara de rascunho), as duas na CI; mexeu em exemplo ou em texto do site, rodam na própria sessão. ⚠ **As lições:** (1) o nome de
+   uma referência entrou como palavra da busca do site, e só a conferência do fim achou: antes do envio, o roteiro que varre os commits roda
+   sempre, e, com o nome no histórico local, os commits viram um só; (2) o Linux da CI arredonda a largura da letra: prova com número fixo de
+   letras, ou com texto que cabe por um pixel, passa no Windows e reprova lá; (3) a exceção do alto contraste é achada pelo TEXTO do exemplo:
+   trocar o assunto de um exemplo pede procurar quem o guarda; (4) a foto do site mostrou uma frase errada sobre o `Button` que nenhuma trava
+   lê — olhar a foto inteira, e não só o pedaço que mudou. **Publicada em 30/12/2026** (entre 10:21 e 10:22, Brasília, medido no npm), pela
+   publicação em etapa, da junção do pedido #224.
 
 **Juntar (06/10/2026):** o Victor autorizou a sessão a juntar os pedidos #45, #43 e #44 quando a CI
 de cada um ficasse verde, nessa ordem. Autorização daquela noite, para aqueles pedidos; publicar

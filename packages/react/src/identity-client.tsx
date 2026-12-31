@@ -37,11 +37,14 @@ import type {AvatarSize} from "./markup.js";
 // de reserva; o `soft` tira a moldura e dá o fundo clarinho do tom — o disquete amarelo da vitrine dela. Os nomes são os
 // da Aurea (`tone`, como no `Button`; `soft`, como no `Badge`). Sem os dois, a marcação é a de antes.
 export type AvatarTone="neutral"|"brand"|"danger"|"success"|"warning"|"info";
-export function Avatar({src,alt="",fallback,size,tone,emphasis,className}:{src?:string;alt?:string;fallback?:ReactNode;size?:Responsive<AvatarSize>;
+export function Avatar({src:endereco,source,alt="",fallback,size,tone,emphasis,className}:{src?:string;
+  /** O endereço da foto com o nome do nativo (item 74): o mesmo que `src`, e vence quando os dois vêm. */
+  source?:string;alt?:string;fallback?:ReactNode;size?:Responsive<AvatarSize>;
   /** A cor da letra ou do ícone de reserva: o que ele significa. */
   tone?:AvatarTone;
   /** `soft`: sem a moldura, com o fundo clarinho do tom. */
   emphasis?:"default"|"soft";className?:string}){
+const src=source??endereco;
 const [falhou,setFalhou]=React.useState(false);
 React.useEffect(()=>{setFalhou(false)},[src]);
 // A FOTO QUE CHEGA SURGE DO BORRÃO (o lote 138a, o 1.0-G; ADR-0096, o desfoque curto da entrada): só a que ainda estava

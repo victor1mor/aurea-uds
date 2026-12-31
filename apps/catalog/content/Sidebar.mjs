@@ -72,7 +72,7 @@ const busca = [
 
 const ITENS = [
   {id: "button", label: "Button", icon: "plus", href: "../button.html",
-    badge: h(Badge, {variant: "primary"}, "12")},
+    badge: h(Badge, {tone: "primary"}, "12")},
   {id: "navlist", label: "NavList", icon: "list-bullets", href: "../navlist.html"},
   {id: "sidebar", label: "Sidebar", icon: "layout", href: "../sidebar.html"},
 ];
@@ -265,7 +265,7 @@ export default {
   label="Components"
   current="button"
   items={[
-    {id: "button", label: "Button", icon: "plus", href: "../button.html", badge: <Badge variant="primary">12</Badge>},
+    {id: "button", label: "Button", icon: "plus", href: "../button.html", badge: <Badge tone="primary">12</Badge>},
     {id: "navlist", label: "NavList", icon: "list-bullets", href: "../navlist.html"},
     {id: "sidebar", label: "Sidebar", icon: "layout", href: "../sidebar.html"},
   ]}

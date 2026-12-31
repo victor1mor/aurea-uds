@@ -53,7 +53,7 @@ function MembersAdmin() {
     estado: h(A.Status, {variant: "success"}, "Team plan"),
     propriedades: [["users", `${membros.length} members`], ["envelope", `${membros.filter(m => m.state === "Invited").length} invited`],
       ["check-square", `${escolhidos} selected`]],
-    acoes: h(A.Button, {variant: "primary", leadingIcon: "user-plus", onClick: () => setAberta(true)}, "Invite member"),
+    acoes: h(A.Button, {variant: "primary", leadingIcon: "user-plus", onPress: () => setAberta(true)}, "Invite member"),
     rodape: "Suspended members keep their history and stop using a seat. The owner cannot be suspended."},
     h(A.Progress, {value: Math.round(ocupados / ASSENTOS * 100), label: "Seats in use", showLabel: true, detail: `${ocupados} of ${ASSENTOS}`}),
     h(A.SegmentedControl, {label: "Show", value: filtro, onChange: setFiltro,
@@ -64,8 +64,8 @@ function MembersAdmin() {
       bulkActions: [{id: "suspend", label: "Suspend", icon: "pause", onAction: suspender}]}),
     h(A.Dialog, {open: aberta, onClose: () => setAberta(false), title: "Invite a member", size: "sm",
       footer: h("div", {style: {display: "flex", justifyContent: "flex-end", gap: "var(--space-2)"}},
-        h(A.Button, {variant: "ghost", onClick: () => setAberta(false)}, "Cancel"),
-        h(A.Button, {variant: "primary", onClick: convidar}, "Send invite"))},
+        h(A.Button, {variant: "ghost", onPress: () => setAberta(false)}, "Cancel"),
+        h(A.Button, {variant: "primary", onPress: convidar}, "Send invite"))},
       h("div", {style: pilha},
         h(A.Field, {label: "Email", hint: "They get a link that expires in 7 days."},
           h(A.Input, {type: "email", value: email, onChange: e => setEmail(e.target.value), placeholder: "name@example.com"})),
@@ -121,7 +121,7 @@ export function MembersAdmin({initial, seats}) {
         <Text type="body-xs" tone="muted">Settings › Workspace</Text> <Code>ws_acme</Code>
         <Heading level={3}>Members</Heading> <Status variant="success">Team plan</Status>
         <Text type="body-sm" tone="muted">{members.length} members · {selected} selected</Text>
-        <Button variant="primary" leadingIcon="user-plus" onClick={() => setOpen(true)}>Invite member</Button>
+        <Button variant="primary" leadingIcon="user-plus" onPress={() => setOpen(true)}>Invite member</Button>
       </header>
       <Separator />
 
@@ -143,8 +143,8 @@ export function MembersAdmin({initial, seats}) {
       />
 
       <Dialog open={open} onClose={() => setOpen(false)} title="Invite a member" size="sm"
-        footer={<><Button variant="ghost" onClick={() => setOpen(false)}>Cancel</Button>
-          <Button variant="primary" onClick={invite}>Send invite</Button></>}>
+        footer={<><Button variant="ghost" onPress={() => setOpen(false)}>Cancel</Button>
+          <Button variant="primary" onPress={invite}>Send invite</Button></>}>
         <Field label="Email" hint="They get a link that expires in 7 days.">
           <Input type="email" value={email} onChange={e => setEmail(e.target.value)} />
         </Field>

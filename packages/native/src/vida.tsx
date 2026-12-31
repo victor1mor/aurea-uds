@@ -25,8 +25,11 @@ export function animarMola(de: number, para: number, mola: Fisica, aoMudar: (x: 
   const passo = (t: number) => {
     if (!vivo) return;
     if (ult === null) ult = t;
-    const dt = Math.min(0.032, (t - ult) / 1000) || 1 / 60; ult = t;
-    for (let i = 0, h = dt / 6; i < 6; i++) { const a = (-mola.stiffness * (x - para) - mola.damping * vel) / mola.mass; vel += a * h; x += vel * h; }
+    // O tempo de verdade, em passos pequenos: com poucos quadros, a mola termina na hora certa. O teto de 1 s é a aba que
+    // dormiu. A 60 quadros são os 6 passos de sempre.
+    const dt = Math.min(1, (t - ult) / 1000) || 1 / 60; ult = t;
+    const passos = Math.max(6, Math.ceil(dt / (0.032 / 6)));
+    for (let i = 0, h = dt / passos; i < passos; i++) { const a = (-mola.stiffness * (x - para) - mola.damping * vel) / mola.mass; vel += a * h; x += vel * h; }
     if (Math.abs(vel) < eps * 8 && Math.abs(x - para) < eps) { aoMudar(para, 0); aoFim?.(); return; }
     aoMudar(x, vel);
     id = requestAnimationFrame(passo);
@@ -777,7 +780,11 @@ export function useCaixaQueAbre(): {estilo: ViewStyle | null; fracao: number | n
   const altura = React.useRef<number | null>(null);
   const parar = React.useRef<(() => void) | null>(null);
   React.useEffect(() => () => parar.current?.(), []);
+  // O estado de AGORA: a medida pode chegar por um `onLayout` guardado antes de o sistema responder (o navegador mede e avisa
+  // depois). Lendo o do desenho antigo, a medida esperava a resposta, a resposta esperava a medida, e o aviso não aparecia.
+  const agora = React.useRef({fase, reduzir}); agora.current = {fase, reduzir};
   const comecar = () => {
+    const {fase, reduzir} = agora.current;
     if (fase !== "medindo" || reduzir === null || altura.current == null || parar.current) return;
     if (reduzir) { setFase(null); return; }
     setFase("abrindo"); setP(0);
@@ -787,7 +794,7 @@ export function useCaixaQueAbre(): {estilo: ViewStyle | null; fracao: number | n
   };
   React.useEffect(comecar, [reduzir]);
   const aoMedir = (e: LayoutChangeEvent) => {
-    if (fase !== "medindo") return;
+    if (agora.current.fase !== "medindo") return;
     altura.current = e.nativeEvent.layout.height;
     comecar();
   };

@@ -1,60 +1,35 @@
 import * as React from "react";
 import { type TextProps as TextPropsRN } from "react-native";
-/** A escala dos tokens (`--text-xs` … `--text-5xl`). `md` é o corpo, como no `body` da web. */
 export type AureaTextSize = "xs" | "sm" | "md" | "base" | "lg" | "xl" | "2xl" | "3xl" | "4xl" | "5xl";
-/** Os pesos que o pacote de fontes entrega (o 800 desde a 0.28.0, GAR-16). Ver ADR-0039: cada peso é uma FAMÍLIA. */
 export type AureaTextWeight = 400 | 500 | 600 | 700 | 800;
-/** Papel de tipografia — os `--font-*` da Aurea (o `heading` desde a 0.28.0). */
 export type AureaTextFont = "ui" | "code" | "heading";
-/** O que a cor SIGNIFICA. Mesmo vocabulário do `tone` do Button (ADR-0044). */
 export type AureaTextTone = "default" | "muted" | "subtle" | "primary" | "link" | "danger" | "success" | "warning" | "info";
 export type AureaTextLeading = "none" | "tight" | "normal" | "relaxed";
-/**
- * O PAPEL do texto — B-02, 25/09/2026, no molde do componente de tipografia da referência. Uma lista
- * fechada: título 1–6, texto, texto pequeno, texto mínimo e código.
- */
 export type AureaTextType = "h1" | "h2" | "h3" | "h4" | "h5" | "h6" | "body" | "body-sm" | "body-xs" | "code";
 export interface TextProps extends TextPropsRN {
-    /**
-     * O papel (B-02). Dá tamanho, peso, entrelinha e fonte de uma vez, com os números da
-     * referência — os MESMOS da web, sem o degrau a mais do `size`. Uma opção solta passada junto
-     * (`size`, `weight`…) continua valendo por cima dele.
-     */
+    /** The role. The list is closed on purpose: pick "h2" or "body-sm", never a pixel size. Only the look changes — the element stays a span, so a visual h2 is not a heading for a screen reader (use Heading for that). */
     type?: AureaTextType;
     size?: AureaTextSize;
+    /** Overrides the weight of the role. Headings are semibold and body text is regular by default. "extrabold" (800, --weight-extrabold) is for a cover title; the default title weight is still semibold. The numbers are the React Native ones: 400 normal, 500 medium, 600 semibold, 700 bold, 800 extrabold. */
     weight?: AureaTextWeight;
+    /** The font family, with the native name: ui is Inter, heading is Sora, code is IBM Plex Mono. It wins over the role's font. */
     font?: AureaTextFont;
+    /** The text color with the native package's name — the same names on web and native. link is for a real link only: the text color with the yellow highlighter behind it on the light theme, the yellow underlined on the dark one — both say "tap here". For emphasis that is not a link, use primary: the text color on the light theme, where the yellow is never text, and the yellow on the dark one, with nothing under it. The state colors are the -400 pair. It wins over color when both are given. */
     tone?: AureaTextTone;
+    /** The line height, with the native names and values. It wins over the role's line height. */
     leading?: AureaTextLeading;
-    /** Só o papel `ui` tem itálico no pacote de fontes; nos outros isto não tem efeito. */
+    /** Italic. It exists only in the body font (Inter); on headings and code it changes nothing, and the browser does not slant the letters on its own. */
     italic?: boolean;
+    /** Text alignment. auto (the default) adds nothing and the text follows its container. start and end follow the writing direction, so the same value mirrors in RTL; left and right are the side of the screen, as on native. */
     align?: "auto" | "left" | "right" | "center";
-    /** Aplica o `tracking` do token. É RAZÃO de `em`: multiplicado pelo `fontSize` aqui dentro. */
+    /** The letter spacing, with the native names and values. It wins over the role's letter spacing. */
     tracking?: "tight" | "normal" | "wide" | "wider" | "widest";
-    /**
-     * GAR-16 (0.28.0): algarismos da mesma largura (`fontVariant: ["tabular-nums"]`, iOS e Android) —
-     * para número que alinha em coluna ou muda na tela. Desligado por padrão, como na web.
-     * ADR-0077 (0.40.1): e na fonte de código, a IBM Plex Mono — o valor e o número de identificação, como
-     * na web. O `font` passado explicitamente continua mandando.
-     */
+    /** Value figures: on the web, the code font (IBM Plex Mono) with tabular figures (font-variant-numeric: tabular-nums) — for values and identifiers that line up in a column (price, year, contract number) or change on screen. Off by default: in running text the narrow "1" is right. Native: the same prop sets fontVariant ["tabular-nums"]; the native font change comes with the native typeface files. */
     numeric?: boolean;
-    /**
-     * O BRILHO DE "TRABALHANDO" (o lote 124; de volta no lote 142), o mesmo da web: uma faixa de luz passa pelas palavras
-     * enquanto algo trabalha ("Gerando o resumo"), e o leitor de tela ouve "ocupado". A letra fora da faixa é a do texto de
-     * apoio. Para um texto curto, de uma linha. Com menos movimento, para.
-     */
+    /** The working shimmer: a band of light sweeps across the words while something is working ("Generating summary"), and the text is marked busy (`aria-busy`). For one short line. It stops with reduced motion and in forced colors. Outside the band the letters are the muted text color (`--muted-foreground`), which keeps 4.5:1. On native, the same text is drawn twice: in the muted text color underneath and full inside the moving band. */
     shimmer?: boolean;
 }
-/**
- * Texto da Aurea. Sem provider acima, `useAureaTokens` levanta — de propósito: um padrão
- * silencioso aqui desenharia o app inteiro no tema errado sem nada acusar.
- *
- * ⚠ **`fontWeight` não aparece em lugar nenhum deste arquivo, e isso é a ADR-0039.** Na Inter, na Sora
- * e na IBM Plex Mono (ADR-0077; era assim também na Atkinson e na IBM Plex) só Regular, Italic e Bold
- * moram na família principal; Medium e SemiBold são famílias
- * próprias. Pedir peso 600 por `fontWeight` devolveria o Regular sintetizado — **em silêncio**.
- * Quem escolhe a fonte aqui é o `fontFamily`, com o nome PostScript que o provider já resolveu.
- */
+/** Text in one of a closed list of roles — a heading level, body text or code — never a loose size. */
 export declare function Text({ type, size, weight: pesoPedido, font: fontePedida, tone, leading, italic, align, tracking: trackingPedido, numeric, shimmer, style, ...rest }: TextProps): React.JSX.Element;
 export type AureaTypographyColor = "default" | "muted";
 export type AureaTypographyWeight = "normal" | "medium" | "semibold" | "bold";
@@ -62,23 +37,23 @@ export type AureaTypographyAlign = "start" | "center" | "end" | "justify";
 interface AureaTypographyBase extends Omit<TextPropsRN, "children"> {
     color?: AureaTypographyColor;
     weight?: AureaTypographyWeight;
-    /** `start`/`end` viram `left`/`right`, que o React Native já espelha em RTL (nota da referência). */
     align?: AureaTypographyAlign;
-    /** Uma linha só, cortada com reticências (`numberOfLines={1}`). */
     truncate?: boolean;
     children?: React.ReactNode;
 }
 export interface HeadingProps extends AureaTypographyBase {
+    /** The level with the React Native name: type="h2" is the same as level={2}. It wins when both are given. */
     type?: "h1" | "h2" | "h3" | "h4" | "h5" | "h6";
 }
-/** Título. Marca `accessibilityRole="header"` sozinho, como a referência. */
+/** A heading, h1 to h6. The level picks both the element and the size. */
 export declare function Heading({ type, accessibilityRole, ...rest }: HeadingProps): React.JSX.Element;
 export interface ParagraphProps extends AureaTypographyBase {
+    /** The size with the React Native name: body, body-sm and body-xs are base, sm and xs. It wins when both are given. */
     type?: "body" | "body-sm" | "body-xs";
 }
-/** Parágrafo de texto corrido, em três tamanhos: 16, 14 e 12. */
+/** A paragraph of body text in one of three sizes. */
 export declare function Paragraph({ type, ...rest }: ParagraphProps): React.JSX.Element;
 export type CodeProps = AureaTypographyBase;
-/** Um trecho curto de código no meio da frase, com a fonte mono e o fundo do `code` da web. */
+/** A short piece of code inside a sentence. For a block of code use CodeBlock. */
 export declare function Code(props: CodeProps): React.JSX.Element;
 export {};

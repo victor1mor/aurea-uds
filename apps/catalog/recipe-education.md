@@ -23,7 +23,7 @@ export function Lesson({lessons, parts, question}) {
       <header>
         <Heading level={3}>Lesson {done + 1} · {lessons[done]}</Heading> <Status variant="info">In progress</Status>
         <Button variant="primary" disabled={!checked || !right}
-          onClick={() => { setDone(d => d + 1); setAnswer(""); setChecked(false); }}>Mark as complete</Button>
+          onPress={() => { setDone(d => d + 1); setAnswer(""); setChecked(false); }}>Mark as complete</Button>
       </header>
       <Separator />
 
@@ -32,7 +32,7 @@ export function Lesson({lessons, parts, question}) {
       <RadioGroup label={question.text} value={answer} onValueChange={v => { setAnswer(v); setChecked(false); }}>
         {question.options.map(o => <Radio key={o.value} value={o.value} label={o.label} />)}
       </RadioGroup>
-      <Button appearance="soft" tone="brand" disabled={!answer} onClick={() => setChecked(true)}>Check the answer</Button>
+      <Button appearance="soft" tone="brand" disabled={!answer} onPress={() => setChecked(true)}>Check the answer</Button>
       {checked && <Alert variant={right ? "success" : "warning"} title={right ? "Right" : "Not quite"}>{question.why}</Alert>}
 
       <div>

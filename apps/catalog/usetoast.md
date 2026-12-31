@@ -1,6 +1,6 @@
 # useToast
 
-Raise a transient notification from anywhere inside AureaProvider.
+Raise a transient notification from anywhere inside AureaProvider. add, update and the options of promise take duration (the React Native name) or timeout, in milliseconds; 0 never closes on its own.
 
 ## Usage
 

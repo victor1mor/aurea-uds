@@ -5,6 +5,8 @@ import {createElement as h, useState} from "react";
 import {Card, PressableFeedback, Switch, Text, useAureaTokens} from "../../../../packages/native/dist/index.js";
 
 const grade = {display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(14rem, 1fr))", gap: "var(--space-3)", width: "100%"};
+// Um cartão só: na grade de preencher ele ficaria na primeira coluna.
+const sozinho = {...grade, gridTemplateColumns: "minmax(0, 18rem)", justifyContent: "center"};
 
 // Um cartão tocável: a raiz leva o canto do cartão, para o realce e a onda ficarem dentro dele.
 function Tocavel({nome, props, partes = () => null, filho}) {
@@ -49,7 +51,7 @@ export default {
   <Card><Text weight={600}>Weekly report</Text></Card>
   <PressableFeedback.Highlight />
 </PressableFeedback>`,
-      render: () => h("div", {style: grade}, h(Tocavel, {nome: "Weekly report", partes: () => h(PressableFeedback.Highlight)})),
+      render: () => h("div", {style: sozinho}, h(Tocavel, {nome: "Weekly report", partes: () => h(PressableFeedback.Highlight)})),
     },
     {
       title: "Highlight, ripple and scale",
@@ -107,7 +109,7 @@ const [scale, setScale] = useState(true);
   <Card>…</Card>
   <PressableFeedback.Highlight />
 </PressableFeedback>`,
-      render: () => h("div", {style: grade}, h(Tocavel, {nome: "Disabled", props: {isDisabled: true}, partes: () => h(PressableFeedback.Highlight)})),
+      render: () => h("div", {style: sozinho}, h(Tocavel, {nome: "Disabled", props: {isDisabled: true}, partes: () => h(PressableFeedback.Highlight)})),
     },
   ],
 };

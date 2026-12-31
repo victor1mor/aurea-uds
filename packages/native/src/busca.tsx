@@ -174,7 +174,7 @@ const folha = criarFolha((t: AureaTokens) => ({
   // O campo de digitar, no topo da folha. É o `.input-group` da web (`aurea.css:741`): a borda
   // mora no GRUPO e o campo dentro dele é transparente e sem borda.
   grupo: {
-    flexDirection: "row", alignItems: "center", gap: t.size.space1,
+    flexDirection: "row", alignItems: "center", gap: t.size.space2,
     margin: t.size.space3,
     paddingHorizontal: dentroDaBorda(t, t.size.space3),
     borderWidth: t.size.borderWidth, borderColor: "transparent",
@@ -191,7 +191,7 @@ const folha = criarFolha((t: AureaTokens) => ({
   // lados e 8 em cima e embaixo. As duas folhas continuam iguais, que é o combinado acima.
   opcao: {
     minHeight: t.size.touchControlHMd, flexDirection: "row", alignItems: "center", gap: t.size.space2,
-    paddingHorizontal: t.size.space2, paddingVertical: t.size.space3,
+    paddingHorizontal: dentroDaBorda(t, t.size.space4), paddingVertical: t.size.space3,
   },
   textoDaOpcao: {flex: 1, minWidth: 0},
   opcaoEscolhida: {backgroundColor: t.color.surface3 ?? t.color.muted},
@@ -499,7 +499,9 @@ export function Combobox({
                      testID={testID ? `${testID}-fundo` : undefined} />
           {/* E4: a folha NÃO reivindica mais o toque — ver o `Select` (`inputs.tsx`), mesma causa
               suspeita e mesma razão de ser seguro: o fundo é irmão. */}
+          {/* Item 65: o gesto de sair do VoiceOver (o Z de dois dedos) — o iPhone não tem botão voltar. */}
           <Animated.View style={[sf.lista, {transform: [{translateY: Animated.add(arrasto, ajuste)}]}]}
+                         onAccessibilityEscape={fechar}
                          onLayout={(e) => aoMedirFolha(e.nativeEvent.layout.height)}>
             {/* O avental (o lote 148): só desenho, embaixo da folha, para a folha que encolhe não deixar o vão à mostra. */}
             <View pointerEvents="none" accessibilityElementsHidden importantForAccessibility="no-hide-descendants"
@@ -728,7 +730,7 @@ export function SearchField({
         s.caixa,
         fundoDeCampo(t, naSuperficie, maisContraste),
         {height: alturaDoTamanho(t, tam), paddingHorizontal: dentroDaBorda(t, respiroDoTamanho(t, tam)),
-         gap: t.size.space1},
+         gap: t.size.space2},
         campo?.invalido && s.invalido,
         // O foco é a única pista de campo ativo que sobra no telefone — mesma decisão do `Input`
         // do Lote 4, e ela vale igual aqui.

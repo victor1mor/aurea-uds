@@ -25,7 +25,7 @@ export function MeterApp({online, save}) {
           <Heading level={1}>New reading</Heading>
           {!online && <Banner variant="warning" title="Offline">Saved on this phone, queued to send.</Banner>}
           <NumberField label="Meter reading (m³)" value={value} onValueChange={setValue} step={0.1} min={0} />
-          <Button variant="primary" fullWidth disabled={value === null} onClick={() => value !== null && (online ? save(value) : setQueue(q => [...q, value]))}>Save reading</Button>
+          <Button variant="primary" fullWidth disabled={value === null} onPress={() => value !== null && (online ? save(value) : setQueue(q => [...q, value]))}>Save reading</Button>
         </>
       )}
       {tab === "sync" && (queue.length
@@ -33,9 +33,9 @@ export function MeterApp({online, save}) {
         : <EmptyState icon="cloud-check" title="Nothing waiting" />)}
 
       <BottomNav label="Meter reader" current={tab} items={[
-        {id: "list", label: "Readings", icon: "list", onClick: () => setTab("list")},
-        {id: "new", label: "New", icon: "plus", onClick: () => setTab("new")},
-        {id: "sync", label: "Sync", icon: "cloud-slash", badge: queue.length ? <Badge size="xs" variant="danger" emphasis="solid">{queue.length}</Badge> : undefined, onClick: () => setTab("sync")},
+        {id: "list", label: "Readings", icon: "list", onPress: () => setTab("list")},
+        {id: "new", label: "New", icon: "plus", onPress: () => setTab("new")},
+        {id: "sync", label: "Sync", icon: "cloud-slash", badge: queue.length ? <Badge size="xs" tone="danger" emphasis="solid">{queue.length}</Badge> : undefined, onPress: () => setTab("sync")},
       ]} />
     </>
   );

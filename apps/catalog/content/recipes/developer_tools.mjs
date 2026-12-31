@@ -35,8 +35,8 @@ function Workbench() {
     estado: h(A.Status, {variant: editando ? "warning" : "success"}, editando ? "Editing" : "Saved"),
     propriedades: [["git-branch", "main · 2 ahead"], ["file-text", `${Object.keys(ARQUIVOS).length} files`], ["check", `Tests: ${testes}`]],
     acoes: [
-      h(A.Button, {key: "e", variant: "secondary", leadingIcon: editando ? "check" : "pencil-simple", onClick: () => setEditando(v => !v)}, editando ? "Done" : "Edit"),
-      h(A.Button, {key: "t", variant: "primary", leadingIcon: "play", onClick: testar}, "Run tests")],
+      h(A.Button, {key: "e", variant: "secondary", leadingIcon: editando ? "check" : "pencil-simple", onPress: () => setEditando(v => !v)}, editando ? "Done" : "Edit"),
+      h(A.Button, {key: "t", variant: "primary", leadingIcon: "play", onPress: testar}, "Run tests")],
     lado: [
       h(Grupo, {key: "a", titulo: "Files"}, h(A.TreeView, {label: "Files", defaultExpandedIds: ["src"], items: ARVORE, selectedId: aberto, onSelect: abrir})),
       h(Propriedades, {key: "p", titulo: "This file", itens: [{term: "Language", value: ARQUIVOS[aberto].lang},
@@ -65,8 +65,8 @@ export function Workbench({files, tree, runTests}) {
     <Card>
       <header>
         <Heading level={3}>{open}</Heading> <Status variant={editing ? "warning" : "success"}>{editing ? "Editing" : "Saved"}</Status>
-        <Button variant="secondary" onClick={() => setEditing(e => !e)}>{editing ? "Done" : "Edit"}</Button>
-        <Button variant="primary" leadingIcon="play" onClick={async () => { const next = await runTests(); setLines(l => [...l, ...next]); }}>Run tests</Button>
+        <Button variant="secondary" onPress={() => setEditing(e => !e)}>{editing ? "Done" : "Edit"}</Button>
+        <Button variant="primary" leadingIcon="play" onPress={async () => { const next = await runTests(); setLines(l => [...l, ...next]); }}>Run tests</Button>
       </header>
       <Separator />
 

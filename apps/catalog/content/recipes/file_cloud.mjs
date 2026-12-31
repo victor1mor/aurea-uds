@@ -38,7 +38,7 @@ function Files() {
   // As colunas nascem uma vez: a grade monta cada `cell` como componente, e função nova derruba o foco do botão. Por isso
   // o que muda (qual arquivo está escolhido) vai na linha.
   const colunas = useMemo(() => [
-    {accessorKey: "name", header: "Name", cell: ({row}) => h(A.Button, {variant: "link", leadingIcon: "file-text", onClick: () => setEscolhido(row.original.id),
+    {accessorKey: "name", header: "Name", cell: ({row}) => h(A.Button, {variant: "link", leadingIcon: "file-text", onPress: () => setEscolhido(row.original.id),
       "aria-pressed": row.original.escolhido ? "true" : "false"}, row.original.name)},
     {accessorKey: "size", header: "Size"},
     {accessorKey: "state", header: "State", cell: ({getValue}) => h(A.Status, {variant: ESTADO[getValue()][0]}, ESTADO[getValue()][1])},
@@ -55,10 +55,10 @@ function Files() {
         {term: "Checksum", value: h(A.Code, null, f.sum)}]}) : null,
       f && (f.state === "transferring" || f.state === "paused") ? h("div", {key: "t", style: {display: "grid", gap: "var(--space-3)"}},
         h(A.Progress, {value: f.progress, label: f.state === "paused" ? "Paused" : "Transferring", showLabel: true, detail: `${f.progress}%`}),
-        h(A.Button, {variant: "secondary", leadingIcon: f.state === "paused" ? "play" : "pause", onClick: () => muda(f.id, {state: f.state === "paused" ? "transferring" : "paused"})},
+        h(A.Button, {variant: "secondary", leadingIcon: f.state === "paused" ? "play" : "pause", onPress: () => muda(f.id, {state: f.state === "paused" ? "transferring" : "paused"})},
           f.state === "paused" ? "Resume" : "Pause")) : null,
       f && f.state === "uploaded" ? h(A.Button, {key: "v", variant: "secondary", leadingIcon: "shield-check",
-        onClick: () => muda(f.id, {state: "verified", sum: f.sum === "not computed yet" ? "sha256 7d1e…aa04" : f.sum})}, "Verify checksum") : null].filter(Boolean),
+        onPress: () => muda(f.id, {state: "verified", sum: f.sum === "not computed yet" ? "sha256 7d1e…aa04" : f.sum})}, "Verify checksum") : null].filter(Boolean),
     rodape: "Only the actions the file's phase allows are shown: a transfer can be paused, a finished file can be verified."},
     h(DataGrid, {label: `Files in ${nomeDaPasta(pasta)}`, fit: true, data: daPasta.map(a => ({...a, escolhido: a.id === escolhido})), columns: colunas, getRowId: a => a.id}),
     h(Grupo, {titulo: "Upload", contorno: true}, h(A.FileInput, {label: `Add to ${nomeDaPasta(pasta)}`, hint: "Any file, up to 10 MB", maxSize: 10000000, multiple: true, upload: enviar})));
@@ -86,7 +86,7 @@ export function Files({folders, initialFiles, put}) {
   // What changes between renders goes on the row.
   const columns = useMemo(() => [
     {accessorKey: "name", header: "Name", cell: ({row}) => (
-      <Button variant="link" aria-pressed={row.original.selected} onClick={() => setSelected(row.original.id)}>{row.original.name}</Button>
+      <Button variant="link" aria-pressed={row.original.selected} onPress={() => setSelected(row.original.id)}>{row.original.name}</Button>
     )},
     {accessorKey: "size", header: "Size"},
     {accessorKey: "state", header: "State", cell: ({row}) => <Status variant={variant[row.original.state]}>{label[row.original.state]}</Status>},

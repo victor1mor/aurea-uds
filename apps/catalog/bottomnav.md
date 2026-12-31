@@ -15,7 +15,7 @@ export function Example() {
   const items: SidebarItem[] = [
     {id: "tasks", label: "Tasks", icon: "list-checks", href: "/"},
     {id: "reports", label: "Reports", icon: "chart-bar", href: "/reports",
-      badge: <Badge size="xs" variant="danger" emphasis="solid">3</Badge>},
+      badge: <Badge size="xs" tone="danger" emphasis="solid">3</Badge>},
     {id: "team", label: "Team", icon: "users-three", href: "/team"},
     {id: "me", label: "Profile", icon: "user", href: "/me"},
   ];
@@ -179,9 +179,9 @@ export function Example() {
       label="Main router"
       current={route}
       items={[
-        {id: "tasks", label: "Tasks", icon: "list-checks", onClick: () => go("/")},
-        {id: "reports", label: "Reports", icon: "chart-bar", onClick: () => go("/reports")},
-        {id: "team", label: "Team", icon: "users-three", onClick: () => go("/team")},
+        {id: "tasks", label: "Tasks", icon: "list-checks", onPress: () => go("/")},
+        {id: "reports", label: "Reports", icon: "chart-bar", onPress: () => go("/reports")},
+        {id: "team", label: "Team", icon: "users-three", onPress: () => go("/team")},
       ]}
     />
   );

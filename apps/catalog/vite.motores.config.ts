@@ -5,6 +5,7 @@ import {createRequire} from "node:module";
 import {fileURLToPath} from "node:url";
 // AUR-016: com `AUREA_SITE_PACOTES`, a Aurea vem do pacote instalado; sem ela, do checkout, como sempre.
 import {aureaInstalada} from "../../scripts/aurea-instalada.mjs";
+import {licencasDoSite} from "../../scripts/licencas-do-site.mjs";
 
 // A PARTE VIVA COM OS MOTORES (21/10/2026) — `assets/live-motores.js`, carregado SÓ nas páginas cujo exemplo usa motor
 // pesado (os gráficos, o editor, a grade, o mapa, o QR: `content/_starters-motores.mjs`). As mesmas regras do
@@ -21,7 +22,7 @@ const elkAoLado = (): Plugin => ({
 });
 
 export default defineConfig({
-  plugins: [aureaInstalada(), react(), elkAoLado()],
+  plugins: [aureaInstalada(), react(), elkAoLado(), licencasDoSite("live-motores", {extras: [ELK]})],
   resolve: {alias: [{find: /^elkjs\/lib\/elk\.bundled\.js$/, replacement: fileURLToPath(new URL("./live/elk-sob-demanda.ts", import.meta.url))}]},
   base: "./",
   build: {

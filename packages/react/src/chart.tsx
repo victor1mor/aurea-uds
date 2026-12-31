@@ -19,7 +19,7 @@
 //   • prop de altura. Dimensão não é número (check 23): a caixa mede pelo CSS (`.chart`), e
 //     quem quer outra altura escreve uma classe. Sem prop, sem pixel cru no consumidor.
 import React, {type ReactElement} from "react";
-import {ResponsiveContainer, Tooltip, Legend, Bar, Line, Area, Pie, Radar, RadialBar, Scatter, Funnel, Treemap, ReferenceLine, Sankey, type LegendProps} from "recharts";
+import {ResponsiveContainer, Tooltip, Legend, Bar, Line, Area, Pie, Radar, RadialBar, Scatter, Funnel, Treemap, ReferenceLine, Sankey, XAxis, type LegendProps} from "recharts";
 import {cx, useAureaStrings} from "./internal.js";
 import {MOLAS} from "./molas.js";
 import {curvaDaMola} from "./vida-dados-client.js";
@@ -41,6 +41,9 @@ function comOsTempos(no:React.ReactNode):React.ReactNode{
     // A LINHA DA MÉDIA QUE ANDA (o lote 151): a linha de referência que o app não desenhou à mão anda com a mola suave
     // quando os dados a mudam de lugar (o motor a redesenha no lugar novo, de uma vez).
     if(f.type===ReferenceLine&&(f.props as {shape?:unknown}).shape==null)return React.cloneElement(f as React.ReactElement<{shape?:unknown}>,{shape:linhaQueAnda});
+    // AS DUAS PONTAS DO EIXO APARECEM (item 26 da leva 7): sem o eixo de valores, o primeiro nome saía meio para fora e o
+    // motor o escondia ("Jan" sumia). Com `preserveStartEnd`, ele puxa o primeiro e o último para dentro. O do app vence.
+    if(f.type===XAxis&&(f.props as {interval?:unknown}).interval==null)return React.cloneElement(f as React.ReactElement<{interval?:string}>,{interval:"preserveStartEnd"});
     const extra=temposQueFaltam(f);
     return extra?React.cloneElement(f,extra):f;
   });
@@ -122,8 +125,10 @@ export function ChartTooltip(props: React.ComponentProps<typeof Tooltip>) {
 // ChartLegend: lista de séries. `value` do payload é o nome legível da série (o prop `name`),
 // não o valor do dado — é o nome do campo no Recharts e não dá para renomear.
 export function ChartLegend(props: LegendProps) {
+  // `itemSorter={null}`: a legenda sai na ORDEM DAS SÉRIES (o motor a punha em ordem alfabética, ao contrário das barras).
   return <Legend
     verticalAlign="bottom"
+    itemSorter={null}
     {...props}
     content={({payload}) => <ul className="chart-legend">
       {(payload ?? []).map((p, i) => <li key={p.value ?? i} className="chart-key">

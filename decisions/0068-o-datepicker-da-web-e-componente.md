@@ -1,7 +1,7 @@
 # ADR-0068 — O `DatePicker` da web é componente
 
 - **Data:** 13/10/2026
-- **Estado:** aceita · em construção na `0.32.0` (passo 12, a família de data).
+- **Estado:** aceita · publicada na `0.32.0` (passo 12, a família de data).
 - **Origem:** a escolha do Victor, de 13/10/2026, entre manter o seletor de data como padrão do catálogo (A) ou
   fazer dele um componente (B): *"data B, pode construir"*.
 - **Troca:** a frase do topo de `packages/react/src/calendar.tsx` que dizia que o `DatePicker` NÃO se constrói

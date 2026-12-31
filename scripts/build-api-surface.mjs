@@ -565,25 +565,25 @@ for (const [porta, {nomes}] of Object.entries(portas)) {
 const allComponents = Object.entries(modules).flatMap(([mod, m]) =>
   m.components.map((c) => ({...c, module: mod})));
 
+// OS NOMES DOS CAMPOS SÃO EM INGLÊS (item 75, 30/12/2026): o arquivo vai ao npm, e a 1.0 congela nome de campo.
 const out = {
-  _gerado: "node scripts/build-api-surface.mjs — lido da emissão do tsc, não do registry. " +
-    "Editar à mão é o defeito que ele existe para não repetir.",
-  _regra: "Quando isto e a ficha do registry discordam, isto ganha: veio do compilador. " +
-    "O check 26 do validate.py reprova a divergência.",
+  _generated: "node scripts/build-api-surface.mjs — read from the declarations the TypeScript compiler emits, not from " +
+    "the component records. Do not edit it by hand.",
+  _rule: "When this file and a component record disagree, this file wins: it comes from the compiler.",
   schemaVersion: "1.0",
   totals: {
-    modulos: Object.keys(modules).length,
-    componentes: allComponents.length,
+    modules: Object.keys(modules).length,
+    components: allComponents.length,
     hooks: Object.values(modules).flatMap((m) => m.hooks).length,
-    aliasesLiterais: Object.values(aliases).filter((a) => a.union).length,
-    propsDistintas: new Set(allComponents.flatMap((c) => c.props.map((p) => p.name))).size,
-    componentesPublicos: allComponents.filter((c) => !c.internal).length,
-    componentesInternos: internos.components.length,
-    hooksInternos: internos.hooks.length,
+    literalAliases: Object.values(aliases).filter((a) => a.union).length,
+    distinctProps: new Set(allComponents.flatMap((c) => c.props.map((p) => p.name))).size,
+    publicComponents: allComponents.filter((c) => !c.internal).length,
+    internalComponents: internos.components.length,
+    internalHooks: internos.hooks.length,
   },
-  _projecao: "entryPoints: o que cada porta do package.json exporta (o import que funciona). internal: o que nenhuma " +
-    "porta exporta — detalhe de implementação, fora do contrato. Em cada componente, entryPoints diz de onde ele se " +
-    "importa e members, os membros compostos (Card.Header).",
+  _projection: "entryPoints: what each entry point of package.json exports (the import that works). internal: what no " +
+    "entry point exports — an implementation detail, outside the contract. On a component, entryPoints says where it is " +
+    "imported from, and members lists its compound members (Card.Header).",
   entryPoints,
   internal: internos,
   aliases,
@@ -594,6 +594,45 @@ const out = {
 // execução e a trava de árvore suja da CI acusaria diferença todo dia, sem defeito nenhum.
 fs.writeFileSync(path.join(ROOT, "packages/contracts", SAIDA),
                  JSON.stringify(out, null, 2) + "\n");
-console.log(`build-api-surface: ${out.totals.componentes} componentes, ${out.totals.modulos} módulos, ` +
-  `${out.totals.hooks} hooks, ${out.totals.propsDistintas} nomes de prop distintos ` +
+console.log(`build-api-surface: ${out.totals.components} componentes, ${out.totals.modules} módulos, ` +
+  `${out.totals.hooks} hooks, ${out.totals.distinctProps} nomes de prop distintos ` +
   `-> packages/contracts/${SAIDA}`);
+
+// ── AS LISTAS DO CONTRATO SAEM DAS PEÇAS (item 75, 30/12/2026) ─────────────────────────────────────────────────────────
+// `componentRules` era escrito à mão e envelheceu calado: dizia 5 variantes do `Button` (são 15) e citava 9 peças que não
+// existem — e é o arquivo que um assistente de IA lê. Agora sai das fichas, que o check 14 do validador já confronta com o
+// compilador (`variants` e `sizes`), e os pontos de quebra saem dos tokens. Só na rodada da web, para rodar uma vez.
+if (!NATIVO) {
+  const arqContrato = path.join(ROOT, "packages/contracts/aurea.contract.json");
+  const dirFichas = path.join(ROOT, "packages/contracts/registry");
+  const lerJson = (arq) => JSON.parse(fs.readFileSync(arq, "utf8"));
+  const contrato = lerJson(arqContrato);
+
+  const regras = {};
+  for (const arq of fs.readdirSync(dirFichas).filter((f) => f.endsWith(".json")).sort()) {
+    const ficha = lerJson(path.join(dirFichas, arq));
+    // gancho não é peça, e o nome antigo (`Topbar`) não se ensina: quem o substitui está na lista
+    if (ficha.kind === "hook" || ficha.maturity === "Deprecated") continue;
+    const regra = {
+      category: ficha.category,
+      platforms: Object.entries(ficha.platforms).filter(([, s]) => s === "stable" || s === "supported").map(([p]) => p),
+    };
+    // `variantProp`/`sizeProp`: a prop que leva a escala quando não é `variant`/`size` (o `side` do `Drawer`)
+    for (const [campo, prop] of [["variants", "variantProp"], ["sizes", "sizeProp"]]) {
+      if (!ficha[campo]?.length) continue;
+      regra[campo] = ficha[campo];
+      if (ficha[prop]) regra[prop] = ficha[prop];
+    }
+    if (ficha.states?.length) regra.states = ficha.states;
+    regras[ficha.name] = regra;
+  }
+  contrato.componentRules = regras;
+
+  const base = lerJson(path.join(ROOT, "packages/tokens/src/aurea.tokens.json")).base;
+  contrato.breakpoints = Object.fromEntries(Object.entries(base)
+    .filter(([nome]) => nome.startsWith("breakpoint-"))
+    .map(([nome, t]) => [nome.slice("breakpoint-".length), t.$value.value]));
+
+  fs.writeFileSync(arqContrato, JSON.stringify(contrato, null, 2) + "\n");
+  console.log(`build-api-surface: ${Object.keys(regras).length} peças -> packages/contracts/aurea.contract.json (componentRules)`);
+}

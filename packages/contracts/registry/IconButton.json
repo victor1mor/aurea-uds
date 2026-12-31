@@ -131,7 +131,7 @@
       "name": "icon",
       "type": "AureaIcon",
       "default": "—",
-      "description": "Glyph, from the contract's allowlist — or the app's own drawing (a component that returns its <svg>), as Icon takes. Same name on native, where `name` is also accepted (the older name)."
+      "description": "Glyph, an icon name as on the Icons page — or the app's own drawing (a component that returns its <svg>), as Icon takes. Same name on native, where `name` is also accepted (the older name)."
     },
     {
       "name": "variant",

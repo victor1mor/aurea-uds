@@ -48,14 +48,14 @@ export default {
       title: "Tones and emphasis",
       description: "The variant says which tone; the emphasis says how loud. `soft` is the default "
         + "and is what every existing use already gets.",
-      code: `<Badge variant="success">Ready</Badge>
-<Badge variant="success" emphasis="outline">Ready</Badge>
-<Badge variant="success" emphasis="solid">Ready</Badge>`,
+      code: `<Badge tone="success">Ready</Badge>
+<Badge tone="success" emphasis="outline">Ready</Badge>
+<Badge tone="success" emphasis="solid">Ready</Badge>`,
       render: () => h("div", {style: row},
         ...["soft", "outline", "solid"].map(e =>
-          h(Badge, {key: e, variant: "success", emphasis: e === "soft" ? undefined : e}, "Ready")),
+          h(Badge, {key: e, tone: "success", emphasis: e === "soft" ? undefined : e}, "Ready")),
         ...["danger", "warning", "info", "primary"].map(v =>
-          h(Badge, {key: v, variant: v, emphasis: "solid"}, v))),
+          h(Badge, {key: v, tone: v, emphasis: "solid"}, v))),
     },
     {
       title: "Flat",
@@ -69,14 +69,14 @@ export default {
     {
       title: "Sizes, and what goes inside",
       description: "A status dot, a round picture, or a glyph before and after the text.",
-      code: `<Badge size="sm" dot variant="success">Online</Badge>
+      code: `<Badge size="sm" dot tone="success">Online</Badge>
 <Badge size="md" image="/ana.jpg" imageAlt="">Ana</Badge>
 <Badge size="lg" trailing={<Icon name="arrow-right" />}>Next</Badge>`,
       render: () => h("div", {style: row},
-        h(Badge, {size: "sm", dot: true, variant: "success"}, "Online"),
+        h(Badge, {size: "sm", dot: true, tone: "success"}, "Online"),
         h(Badge, {size: "md"}, "Default"),
         h(Badge, {size: "lg"}, "Large"),
-        h(Badge, {dot: true, variant: "danger"}, "Failed"),
+        h(Badge, {dot: true, tone: "danger"}, "Failed"),
         h(Badge, {trailing: h(Icon, {name: "arrow-right"})}, "Next")),
     },
     {
@@ -84,14 +84,14 @@ export default {
       description:
         "Over `max` it reads `99+`. Zero hides itself unless you ask for it — that is the same "
         + "rule most implementations settled on.",
-      code: `<Badge count={5} emphasis="solid" variant="danger" />
-<Badge count={100} emphasis="solid" variant="danger" />
-<Badge count={1000} max={999} emphasis="solid" variant="danger" />`,
+      code: `<Badge count={5} emphasis="solid" tone="danger" />
+<Badge count={100} emphasis="solid" tone="danger" />
+<Badge count={1000} max={999} emphasis="solid" tone="danger" />`,
       render: () => h("div", {style: row},
-        h(Badge, {count: 5, emphasis: "solid", variant: "danger"}),
-        h(Badge, {count: 99, emphasis: "solid", variant: "danger"}),
-        h(Badge, {count: 100, emphasis: "solid", variant: "danger"}),
-        h(Badge, {count: 1000, max: 999, emphasis: "solid", variant: "danger"}),
+        h(Badge, {count: 5, emphasis: "solid", tone: "danger"}),
+        h(Badge, {count: 99, emphasis: "solid", tone: "danger"}),
+        h(Badge, {count: 100, emphasis: "solid", tone: "danger"}),
+        h(Badge, {count: 1000, max: 999, emphasis: "solid", tone: "danger"}),
         h(Badge, {count: 0, showZero: true, emphasis: "solid"})),
     },
     {
@@ -99,16 +99,16 @@ export default {
       description:
         "Pass the thing being decorated as children. The count goes in ITS accessible name; the "
         + "badge itself is hidden from screen readers.",
-      code: `<Badge anchor="top-end" anchorShape="circle" count={8} emphasis="solid" variant="danger">
+      code: `<Badge anchor="top-end" anchorShape="circle" count={8} emphasis="solid" tone="danger">
   <IconButton icon="bell" label="Notifications, 8 unread" />
 </Badge>`,
       render: () => h("div", {style: row},
         // O sino é redondo: o selo vai preso ao círculo (`anchorShape="circle"`, 09/12/2026), e não ao canto da caixa.
-        h(Badge, {anchor: "top-end", anchorShape: "circle", count: 8, emphasis: "solid", variant: "danger"},
+        h(Badge, {anchor: "top-end", anchorShape: "circle", count: 8, emphasis: "solid", tone: "danger"},
           sino("Notifications, 8 unread")),
-        h(Badge, {anchor: "top-end", anchorShape: "circle", count: 100, emphasis: "solid", variant: "danger"},
+        h(Badge, {anchor: "top-end", anchorShape: "circle", count: 100, emphasis: "solid", tone: "danger"},
           sino("Notifications, more than 99 unread")),
-        h(Badge, {anchor: "top-end", anchorShape: "circle", dot: true, emphasis: "solid", variant: "danger"},
+        h(Badge, {anchor: "top-end", anchorShape: "circle", dot: true, emphasis: "solid", tone: "danger"},
           sino("Notifications, something new"))),
     },
     {
@@ -116,15 +116,15 @@ export default {
       description:
         "On a circle the badge is pulled 14% back into the corner. Without that it floats off the "
         + "edge, which is the giveaway of a counter glued on by hand.",
-      code: `<Badge anchor="bottom-end" anchorShape="circle" dot variant="success">
+      code: `<Badge anchor="bottom-end" anchorShape="circle" dot tone="success">
   <Avatar alt="Ana Prado" fallback="AP" />
 </Badge>`,
       render: () => h("div", {style: row},
         h(Badge, {anchor: "bottom-end", anchorShape: "circle", dot: true, emphasis: "solid",
-          variant: "success"}, h(Avatar, {name: "Ana Prado"})),
+          tone: "success"}, h(Avatar, {name: "Ana Prado"})),
         h(Badge, {anchor: "top-end", anchorShape: "circle", count: 3, emphasis: "solid",
-          variant: "danger"}, h(Avatar, {name: "Beto Lima"})),
-        h(Badge, {anchor: "top-end", count: 3, emphasis: "solid", variant: "danger"},
+          tone: "danger"}, h(Avatar, {name: "Beto Lima"})),
+        h(Badge, {anchor: "top-end", count: 3, emphasis: "solid", tone: "danger"},
           sino("Messages, 3 unread"))),
     },
     eixo({

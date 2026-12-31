@@ -246,7 +246,7 @@ export interface ToolPermissionEntry{id:string;name:string;description?:string;s
 export function ToolPermission({tools,onChange,label,className,...props}:HTMLAttributes<HTMLElement>&RefAttributes<HTMLElement>&{tools:ToolPermissionEntry[];onChange?:(id:string,permission:PermissionLevel)=>void;label?:string}){
   const s=useAureaStrings();
   const opcoes=[{value:"ask",label:s.permissionAsk},{value:"always",label:s.permissionAlways},{value:"never",label:s.permissionNever}];
-  return <section className={cx("card","tool-permission",className)} aria-label={label??s.permissionLabel} {...props}>
+  return <div role="group" className={cx("card","tool-permission",className)} aria-label={label??s.permissionLabel} {...(props as React.ComponentProps<"div">)}>
     <ul className="tool-permission-list">
       {tools.map(t=><li key={t.id} className="tool-permission-item">
         <div className="tool-permission-id">
@@ -260,7 +260,7 @@ export function ToolPermission({tools,onChange,label,className,...props}:HTMLAtt
         <SegmentedControl items={opcoes} value={t.permission} label={`${t.name}${t.scope?" "+t.scope:""}`} onChange={v=>onChange?.(t.id,v as PermissionLevel)}/>
       </li>)}
     </ul>
-  </section>;
+  </div>;
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -349,7 +349,7 @@ export function EventStream({events,label,follow,pendingCount,onShowPending,clas
   // prévia do catálogo parou de sair vazia. Agora cada grupo é um feed com NOME próprio (a data),
   // o rótulo deixou de ser título de nível fixo, e sem agrupamento nenhum o feed único continua
   // se chamando como o componente todo.
-  return <section ref={juntar} className={cx("event-stream",className)} aria-label={label??s.eventStreamLabel} aria-busy={follow||undefined} {...props}>
+  return <div ref={juntar} role="group" className={cx("event-stream",className)} aria-label={label??s.eventStreamLabel} aria-busy={follow||undefined} {...props}>
     {temEspera&&<div ref={espera} className="event-pending">
       <Button variant="secondary" size="sm" leadingIcon="arrow-up" onPress={onShowPending}><NumeroQueRola>{String(pendingCount)}</NumeroQueRola>&nbsp;{s.eventStreamNew}</Button>
     </div>}
@@ -360,7 +360,7 @@ export function EventStream({events,label,follow,pendingCount,onShowPending,clas
       </div>
     </React.Fragment>)}
     <div ref={fim}/>
-  </section>;
+  </div>;
 }
 
 export interface TraceSpan{id:string;label:ReactNode;start:number;end:number;kind?:string;depth?:number;error?:boolean;
@@ -524,11 +524,11 @@ export function ModelUsage({entries,metric="tokens",label,currency="USD",locale=
   // o lote 138c: os números rolam até o valor novo, as barras enchem em cascata (no CSS) e a linha que passa outra desliza
   const lista=React.useRef<HTMLUListElement|null>(null);
   useListaQueRecebe(lista,".model-usage-row","sobe");
-  return <section className={cx("card","model-usage",className)} aria-label={label??s.modelUsageLabel} {...props}>
-    <header className="metric-total">
+  return <div role="group" className={cx("card","model-usage",className)} aria-label={label??s.modelUsageLabel} {...(props as React.ComponentProps<"div">)}>
+    <div className="metric-total">
       <NumeroQueRola as="strong">{fmt(total)}</NumeroQueRola>
       <span className="hint">{s.usageMetric[metric]}</span>
-    </header>
+    </div>
     <ul ref={lista} className="model-usage-list">
       {linhas.map(e=>{
         const v=valor(e),pct=total>0?(v/total)*100:0;
@@ -545,7 +545,7 @@ export function ModelUsage({entries,metric="tokens",label,currency="USD",locale=
         </li>;
       })}
     </ul>
-  </section>;
+  </div>;
 }
 
 export interface CostSegment{id:string;label:ReactNode;amount:number}
@@ -574,12 +574,16 @@ export function CostMeter({spent,limit,softLimit,currency="USD",locale="en-US",p
   const fmt=(n:number)=>dinheiro(n,currency,locale);
   const estado:CostState=limit!=null&&spent>=limit?"over":softLimit!=null&&spent>=softLimit?"near":"under";
   const temTeto=limit!=null&&limit>0;
-  return <section className={cx("card","cost-meter",className)} data-state={estado} aria-label={label??s.costMeterLabel} {...props}>
-    <header className="metric-total">
+  // `role="group"` (nos quatro de nome fixo deste arquivo): o nome continua, e dois na mesma página não viram duas regiões
+  // iguais na lista de regiões do leitor de tela.
+  // Num `<div>`: o axe conta todo `<section>` com nome como região, mesmo com o papel trocado. O tipo da `ref` do app fica o de
+  // antes (`HTMLElement`). E o alto é um `<div>`: fora de um `<section>`, um `<header>` vira o cabeçalho da página.
+  return <div role="group" className={cx("card","cost-meter",className)} data-state={estado} aria-label={label??s.costMeterLabel} {...(props as React.ComponentProps<"div">)}>
+    <div className="metric-total">
       {/* o lote 138c: o gasto rola até o valor novo, e a barra anda com a mola (no CSS) */}
       <NumeroQueRola as="strong">{fmt(spent)}</NumeroQueRola>
       <span className="hint">{period??s.costMeterSpent}</span>
-    </header>
+    </div>
     {temTeto&&<>
       {/* `aria-valuenow` fica GRAMPEADO no teto porque valor fora da faixa é inválido em
           ARIA; o gasto verdadeiro — que pode ter estourado — vai no `aria-valuetext`, que
@@ -594,7 +598,7 @@ export function CostMeter({spent,limit,softLimit,currency="USD",locale="en-US",p
     {history&&history.length>1&&<LinhaDoGasto valores={history} teto={limit} leitura={`${typeof label==="string"?label:s.costMeterLabel}: ${history.map(fmt).join(", ")}`}/>}
     {!!segments?.length&&(segmentsLayout==="bars"?<PartesEmBarras partes={segments} fmt={fmt}/>:<DataList items={segments.map(g=>({term:g.label,value:fmt(g.amount)}))}/>)}
     {estado!=="under"&&<Alert variant={estado==="over"?"danger":"warning"}>{estado==="over"?s.costMeterOver:s.costMeterNear}</Alert>}
-  </section>;
+  </div>;
 }
 
 // AS PARTES EM BARRAS (o lote 153, `segmentsLayout="bars"`): a lista de antes, com uma barra em cada parte. A barra é da

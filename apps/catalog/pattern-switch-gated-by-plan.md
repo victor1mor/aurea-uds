@@ -15,7 +15,7 @@ export function Example() {
   return (
     <div className="cluster" style={{justifyContent: "space-between"}}>
       <Switch label="Audit log" disabled />
-      <Badge variant="primary">Scale</Badge>
+      <Badge tone="primary">Scale</Badge>
     </div>
   );
 }

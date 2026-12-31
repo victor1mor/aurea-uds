@@ -39,30 +39,34 @@ export default function migration(site, doc) {
         h("span", {className: "mg-passo-n", "aria-hidden": "true"}, String(n + 1).padStart(2, "0")),
         h("p", null, ...site.pedacos(it, `pa${n}`))))));
 
-  // O QUE SAI: a tabela do .md, na grade do site.
-  const saem = g.secao(s("What leaves in 0.76.0").id, "Removed in 0.76.0", "What leaves in 0.76.0",
-    ...g.corpo(s("What leaves in 0.76.0").blocos, {chave: "sa"}));
-
-  // DO PRESSED AO TOGGLE: a frase e o bloco de código.
-  const toggle = g.secao(s("From pressed to Toggle").id, "Example", "From pressed to Toggle",
-    ...g.corpo(s("From pressed to Toggle").blocos, {chave: "tg", arquivos: ["Before: 0.75.0", "After: 0.76.0"]}));
-
-  // A COR DO AMARELO: a nota no fundo do palco.
-  const amarelo = g.secao(s("The yellow text color").id, "Tokens", "The yellow text color",
-    h(A.Card, {variant: "inset", className: "mg-nota"}, ...g.corpo(s("The yellow text color").blocos, {chave: "am"})));
-
-  // OS NOMES ANTIGOS QUE FICAM: a frase de abertura e um cartão por nome, com o visto verde.
-  const ficam = g.secao(s("Old names that stay").id, "Kept", "Old names that stay",
-    ...g.corpo(s("Old names that stay").blocos, {chave: "fi", pular: ["ul"]}),
-    h("div", {className: "gs-grade-2 mg-itens"}, ...primeiro("Old names that stay", "ul").itens.map((it, n) => h(A.Card, {key: n, className: "mg-item"},
-      site.blocoDeTile("check", "green", "mg-item-tile"), h("span", null, ...site.pedacos(ponto(maiuscula(it)), `fi${n}`))))));
-
-  const depois = g.secao(s("After 1.0").id, "Versioning", "After 1.0", ...g.corpo(s("After 1.0").blocos, {chave: "de"}));
+  // AS SEÇÕES, na ordem do `.md`, TODAS. A que tem desenho próprio usa o dela; a que não tem sai com o texto arrumado —
+  // a página nunca escolhe quais mostrar (em 30/12/2026, duas seções novas do guia não apareciam: a lista era à mão).
+  const DESENHO = {
+    "Before you upgrade": () => passos,
+    // O QUE SAI: a tabela do .md, na grade do site.
+    "What leaves in 0.76.0": sc => g.secao(sc.id, "Removed in 0.76.0", sc.rotulo, ...g.corpo(sc.blocos, {chave: "sa", legenda: sc.rotulo})),
+    // DO PRESSED AO TOGGLE: a frase e o bloco de código.
+    "From pressed to Toggle": sc => g.secao(sc.id, "Example", sc.rotulo,
+      ...g.corpo(sc.blocos, {chave: "tg", arquivos: ["Before: 0.75.0", "After: 0.76.0"]})),
+    // A COR DO AMARELO: a nota no fundo do palco.
+    "The yellow text color": sc => g.secao(sc.id, "Tokens", sc.rotulo,
+      h(A.Card, {variant: "inset", className: "mg-nota"}, ...g.corpo(sc.blocos, {chave: "am"}))),
+    // OS NOMES ANTIGOS QUE FICAM: a frase de abertura e um cartão por nome, com o visto verde.
+    "Old names that stay": sc => g.secao(sc.id, "Kept", sc.rotulo,
+      ...g.corpo(sc.blocos, {chave: "fi", pular: ["ul"]}),
+      h("div", {className: "gs-grade-2 mg-itens"}, ...primeiro("Old names that stay", "ul").itens.map((it, n) => h(A.Card, {key: n, className: "mg-item"},
+        site.blocoDeTile("check", "green", "mg-item-tile"), h("span", null, ...site.pedacos(ponto(maiuscula(it)), `fi${n}`)))))),
+    "After 1.0": sc => g.secao(sc.id, "Versioning", sc.rotulo, ...g.corpo(sc.blocos, {chave: "de"})),
+  };
+  // A seção sem desenho próprio: a mudança de uma versão leva o número dela no olho, como "Removed in 0.76.0".
+  const comum = sc => {
+    const versao = /\((\d+\.\d+\.\d+)\)$/.exec(sc.rotulo)?.[1];
+    return g.secao(sc.id, versao ? `Changed in ${versao}` : null, sc.rotulo, ...g.corpo(sc.blocos, {chave: sc.id, legenda: sc.rotulo}));
+  };
 
   const node = g.pagina(doc, abertura,
     ...g.corpo(sec.antes, {chave: "a"}),
-    passos, saem, toggle, amarelo, ficam, depois);
-  const toc = ["Before you upgrade", "What leaves in 0.76.0", "From pressed to Toggle", "The yellow text color", "Old names that stay", "After 1.0"]
-    .map(rotulo => ({id: s(rotulo).id, label: rotulo}));
+    ...sec.lista.map(sc => (DESENHO[sc.rotulo] || comum)(sc)));
+  const toc = sec.lista.map(sc => ({id: sc.id, label: sc.rotulo, ...(sc.tipo === "h3" ? {sub: true} : {})}));
   return {node, toc};
 }

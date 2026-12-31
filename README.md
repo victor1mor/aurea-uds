@@ -25,7 +25,7 @@ Documentation, live examples and release notes: **[aureauds.dev](https://aureaud
 ## Install
 
 The packages are on the public npm registry under the `@aurea-uds` scope. The current version and what
-changed in each one are in the [CHANGELOG](CHANGELOG.md) and on the
+changed in each one are on the
 [release notes](https://aureauds.dev/releases.html). Before `1.0`, a minor version can include breaking
 changes; they are listed under "Breaking changes" in the release notes.
 
@@ -99,19 +99,21 @@ components (`Card`, `Stack`, `Cluster`, `Grid` and the others in `markup.tsx`) a
 Two proof applications are built on every check — one in a framework with server components, one in a
 client-only bundler —, and the build fails if a directive is missing or appears where it is not needed.
 
-### Six modules with an optional engine, each on its own entry point
+### Modules with an optional engine, each on its own entry point
 
-`@aurea-uds/react` has **one** required dependency: `@base-ui/react`. Six modules need a heavier engine,
-and each one is declared as an **optional peer dependency**, so the rest of the library costs nothing:
+`@aurea-uds/react` has **one** required dependency: `@base-ui/react`. A few modules need a heavier engine,
+declared as an **optional peer dependency**, so the rest of the library costs nothing:
 
 | Component | Import from | Install with it |
 |---|---|---|
 | `CodeEditor` | `@aurea-uds/react/code-editor` | `codemirror`, `@codemirror/*`, `@lezer/highlight` |
+| `highlightCode` (colors for `CodeBlock`) | `@aurea-uds/react/code-highlight` | `@lezer/*`, `@codemirror/language`, `@codemirror/legacy-modes` |
 | `DataGrid` | `@aurea-uds/react/data-grid` | `@tanstack/react-table` |
 | `QRCode` | `@aurea-uds/react/qrcode` | `qr` |
-| `Calendar` | `@aurea-uds/react/calendar` | `react-day-picker` |
+| `Calendar`, `DatePicker` | `@aurea-uds/react/calendar` | `react-day-picker` |
 | `Chart`, `ChartLegend`, `ChartTooltip` | `@aurea-uds/react/chart` | `recharts` |
 | `DependencyGraph` | `@aurea-uds/react/graph` | `@xyflow/react` |
+| the layout worker of the graph | `@aurea-uds/react/graph-worker` | `elkjs` |
 
 They are **not** exported from the main entry point: if they were, importing a `Button` would load a
 dependency you did not install, and the import would break.
@@ -207,7 +209,7 @@ python -m http.server 8123
 The numbers below are generated from the repository; the full figures are in [STATE.md](STATE.md).
 
 <!-- state:begin -->
-691 pages generated — 230 component, 246 pattern, 15 block, 23 recipe, 165 documentation and 12 area index pages — from 140 component records. Every page has the same core: breadcrumb, preview, the code that produces it, installation, provenance and previous/next. 46 components have hand-written content; the other 94 have a starter — the real preview and the code, without extra examples yet. 140 components publish the props table.
+692 pages generated — 230 component, 246 pattern, 15 block, 23 recipe, 166 documentation and 12 area index pages — from 140 component records. Every page has the same core: breadcrumb, preview, the code that produces it, installation, provenance and previous/next. 46 components have hand-written content; the other 94 have a starter — the real preview and the code, without extra examples yet. 140 components publish the props table.
 <!-- state:end -->
 
 ## Repository layout
