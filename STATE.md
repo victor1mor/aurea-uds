@@ -20,7 +20,7 @@ as etapas; aqui ficam os números — e eles são medidos, não escritos.
 | Membros compostos (`Card.Header`, `RadioGroup.Item`…), sem ficha própria | web 15 · nativo 5 |
 | Maturidade declarada nas fichas | Deprecated 2 · Ready 51 · Stable 110 |
 | Receitas de arquétipo (`patterns/*.md`) | 23 |
-| Classes declaradas no CSS do core | 1289 |
+| Classes declaradas no CSS do core | 1292 |
 
 ## Tokens
 
@@ -39,9 +39,9 @@ as etapas; aqui ficam os números — e eles são medidos, não escritos.
 | Pattern | 246 |
 | Block | 15 |
 | Recipe | 23 |
-| Documentação | 165 |
+| Documentação | 166 |
 | Índice de área | 12 |
-| **Total** | **691** |
+| **Total** | **692** |
 
 ## Cobertura das fichas
 
@@ -78,9 +78,9 @@ starter têm o mínimo do modelo e ainda não têm `features` nem `examples`. O 
 
 | Métrica | Valor |
 |---|---|
-| Chamadas de `test()` nos testes unitários | 3476 |
+| Chamadas de `test()` nos testes unitários | 3628 |
 | Fichas citadas nos testes unitários | web 140 de 140 · só nativo 12 de 12 · hooks 11 de 11 |
-| Specs de navegador (Playwright) | 185 |
+| Specs de navegador (Playwright) | 202 |
 | Baselines de screenshot no repositório | 48 |
 | Baselines `-linux.png` (o que a CI compara) | 24 |
 
