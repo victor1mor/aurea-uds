@@ -71,13 +71,13 @@
       "name": "tone",
       "type": "info | success | warning | danger",
       "default": "info",
-      "description": "The colour of the banner: info, success, warning or danger."
+      "description": "The color of the banner: info, success, warning or danger."
     },
     {
       "name": "variant",
       "type": "info | success | warning | danger | consent",
       "default": "info",
-      "description": "The kind of banner: `consent` is the cookie notice. For the colour, use `tone`; a colour written here still works, as an alias (with both, `tone` wins)."
+      "description": "The kind of banner: `consent` is the cookie notice. For the color, use `tone`; a color written here still works, as an alias (with both, `tone` wins)."
     },
     {
       "name": "title",
