@@ -32,6 +32,7 @@ import {IconButton, Toggle} from "./actions.js";
 import {useDestaqueQueDesliza, useAlturaComMola, useValorQueChega, useVistoQueSeDesenha, subirAoCampo, useDestaqueAcompanhaALargura} from "./vida-client.js";
 import {SeloQueTroca} from "./vida-conteudo-client.js";
 import {useDestaqueDoRadio, crescerDoGatilho, useSaltoComMola, useForcaNoLimite, useImpulso, useLarguraComMola} from "./vida-client.js";
+import {AlcaDeReordenar} from "./alca-de-reordenar.js";
 // A FAMÍLIA DE COR (0.32.0, ADR-0069) — as peças INTERNAS moram aqui, no topo, antes do primeiro export (auxiliar
 // entre exports entra na fatia de outro componente — regra do check 22). As públicas (`ColorArea`, `Slider` com
 // `channel`, `ColorField`, `ColorPicker`) ficam com as irmãs delas, lá embaixo.
@@ -2663,12 +2664,10 @@ export function BlockEditor({blocks,onReorder,onRemove,label,className,...props}
           <div className="block-rail">
             {/* Os dois botões são nomeados pelo próprio texto MAIS o rótulo do bloco: sai
                 "Reordenar, Imagem 2 de 5, botão", sem o consumidor mandar o texto duas vezes. */}
-            <button type="button" id={hid} className="block-handle" aria-labelledby={`${hid} ${kid}`}
-              aria-describedby={`${bid}ajuda`} aria-pressed={r.grabbed===i}
-              onKeyDown={e=>r.onHandleKeyDown(e,i)} onPointerDown={e=>r.onHandlePointerDown(e,i)}
-              onPointerMove={r.onPointerMove} onPointerUp={r.onPointerUp} onPointerCancel={r.onPointerUp}>
+            <AlcaDeReordenar r={r} indice={i} total={n} id={hid} className="block-handle" aria-labelledby={`${hid} ${kid}`}
+              aria-describedby={`${bid}ajuda`}>
               <Icon name="dots-six"/><span className="sr-only">{s.sortableHandle}</span>
-            </button>
+            </AlcaDeReordenar>
             {onRemove&&<button type="button" id={rid} className="block-remove" aria-labelledby={`${rid} ${kid}`}
               onClick={()=>onRemove(i)}>
               <Icon name="trash"/><span className="sr-only">{s.blockRemove}</span>

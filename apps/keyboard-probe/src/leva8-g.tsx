@@ -80,7 +80,7 @@ function Campos() {
     <Input aria-label="Name" placeholder="Your name"/>
     <Select aria-label="Plan" items={[{value: "free", label: "Free"}, {value: "pro", label: "Pro"}]} defaultValue="free"/>
     <Tabs label="Sections" value={aba} onChange={setAba} tabs={[{id: "a", label: "Overview", content: null}, {id: "b", label: "Activity", content: null}, {id: "c", label: "Files", content: null}]}/>
-    <ListBox label="Fruit" defaultValue={["b"]} items={[{value: "a", label: "Apple"}, {value: "b", label: "Banana"}, {value: "c", label: "Cherry"}]}/>
+    <ListBox label="Fruit" defaultValue={["b"]} items={[{id: "a", label: "Apple"}, {id: "b", label: "Banana"}, {id: "c", label: "Cherry"}]}/>
   </Stack>;
 }
 

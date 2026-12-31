@@ -889,6 +889,9 @@ NAO_HOOK_PUBLICO = {"useLarguraComMola", "useIconesQueTrocam", "useSegurar", "us
 # `vida-conteudo-client.tsx` porque a peça é de servidor (`markup.tsx`). Desenham a mesma marcação de antes e só
 # acrescentam o movimento; não saem pelo barril nem pelo `exports`, e não têm prop.
 NAO_COMPONENTE |= {"SeloQueTroca", "AncoraDoSelo", "PilhaDeRetratos"}
+# O item 62: a alça com o menu "subir/descer" da `SortableList` e do `BlockEditor` (`alca-de-reordenar.tsx`), peça interna,
+# fora do barril e do `exports`.
+NAO_COMPONENTE |= {"AlcaDeReordenar"}
 # O lote 138b (os dados com vida): a variação do `KPI` que entra do lado do número e a `<ol>` da `Timeline` que recebe a
 # novidade, no `vida-dados-client.tsx` (as duas peças são de servidor, `markup.tsx`), e o gancho das linhas que deslizam
 # (da `Table` e da `DataGrid`). Mesma regra: desenham a marcação de antes, fora do barril e do `exports`, sem prop.
