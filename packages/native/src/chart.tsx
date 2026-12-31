@@ -143,6 +143,19 @@ const folha = criarFolha((t: AureaTokens) => ({
 const ORDEM = ["chart2", "chart4", "chart1", "chart5", "chart3"] as const;
 
 /**
+ * O desenho de uma barra: 4 de raio só na ponta do dado, e a base reta, como na web. Abaixo de zero a ponta é a de
+ * baixo. É um caminho, e não um `Rect`: o `rx` dele arredonda os quatro cantos.
+ */
+function barra(x: number, y: number, largura: number, altura: number, paraBaixo: boolean): string {
+  const r = Math.min(4, largura / 2, altura);
+  const [base, ponta] = paraBaixo ? [y, y + altura] : [y + altura, y];
+  const antes = paraBaixo ? ponta - r : ponta + r;
+  const sentido = paraBaixo ? 0 : 1;
+  return `M${x} ${base}V${antes}A${r} ${r} 0 0 ${sentido} ${x + r} ${ponta}H${x + largura - r}`
+    + `A${r} ${r} 0 0 ${sentido} ${x + largura} ${antes}V${base}Z`;
+}
+
+/**
  * A régua do eixo Y.
  *
  * ⚠ **Ela divide o intervalo em partes IGUAIS e não procura "números redondos"**, e isso está dito
@@ -373,14 +386,10 @@ export function Chart({
                       // AS BARRAS EM CASCATA (o lote 151): ao nascer, cada uma começa um pouco depois da anterior
                       const v = vivo.nascendo ? (dado == null ? null : dado * cascata(vivo.f, i, labels.length, t.spring.springSmooth)) : vivo.valor(n, i);
                       return v == null ? null : (
-                      <Rect
+                      <Path
                         key={i}
-                        x={x(i) - (faixa * 0.7) / 2 + ordem * (larguraBarra + 2)}
-                        y={Math.min(y(v), y(0))}
-                        width={larguraBarra}
-                        height={Math.max(1, Math.abs(y(v) - y(0)))}
-                        // 4dp arredondado na ponta do dado, ancorado na base — a base fica reta.
-                        rx={4}
+                        d={barra(x(i) - (faixa * 0.7) / 2 + ordem * (larguraBarra + 2), Math.min(y(v), y(0)),
+                                 larguraBarra, Math.max(1, Math.abs(y(v) - y(0))), v < 0)}
                         fill={cor} />
                     ); })}
                   </G>

@@ -34,6 +34,10 @@ async function desenharGrafico(no: React.ReactElement) {
   return r;
 }
 const BARRAS = [{name: "Custo", data: [10, 20, 30, 40]}];
+// A altura de cada barra desenhada: o caminho sai da base (`M x base`) e o primeiro arco chega à ponta.
+const alturas = () => __instancias("Path").filter((p) => p.stroke === undefined && p.fillOpacity === undefined)
+  .map((p) => { const m = String(p.d).match(/^M[-\d.]+ ([-\d.]+)V[-\d.]+A[-\d.]+ [-\d.]+ 0 0 [01] [-\d.]+ ([-\d.]+)/)!;
+    return Math.round(Math.abs(Number(m[1]) - Number(m[2])) * 1000) / 1000; });
 
 describe("Chart · cresce e se desenha", () => {
   it("ao aparecer, a linha se desenha pelo recorte (o retângulo começa só na calha)", async () => {
@@ -47,15 +51,15 @@ describe("Chart · cresce e se desenha", () => {
   it("ao aparecer, as barras começam na base (a altura mínima de 1)", async () => {
     await desenharGrafico(<Chart labels={["a", "b", "c", "d"]} series={BARRAS} mark="bar" label="Custo" />);
     // o registro guarda cada desenho; o último é o que está na tela
-    const barras = __instancias("Rect").filter((p) => p.rx === 4).slice(-4);
-    expect(barras.every((b) => b.height === 1)).toBe(true);
+    const barras = alturas().slice(-4);
+    expect(barras).toEqual([1, 1, 1, 1]);
   });
   it("com menos movimento, o desenho final de uma vez: sem recorte, a barra na altura dela", async () => {
     __definirReduceMotion(true);
     await desenharGrafico(<Chart labels={["a", "b", "c", "d"]} series={BARRAS} mark="bar" label="Custo" />);
     expect(__instancias("ClipPath")).toHaveLength(0);
-    const barras = __instancias("Rect").filter((p) => p.rx === 4).slice(-4);
-    expect(Math.max(...barras.map((b) => b.height as number))).toBeGreaterThan(100);
+    const barras = alturas().slice(-4);
+    expect(Math.max(...barras)).toBeGreaterThan(100);
   });
 });
 
