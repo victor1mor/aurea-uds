@@ -86,5 +86,15 @@
     "AureaGlifoRetangulo": "Old name of `AureaGlyphRect`. It still works.",
     "AureaSeparadores": "Old name of `AureaSeparators`, with the thousands separator in `grupo`. It still works.",
     "AureaFilaJustify": "Old name of `AureaRowJustify`. It still works."
+  },
+  "campos": {
+    "react": {
+      "StreamEvent": {
+        "severity": "@deprecated use `tone`. Still works, as an alias; with both, `tone` wins."
+      },
+      "ListBoxItem": {
+        "danger": "@deprecated use `destructive`. Still works, as an alias; with both, `destructive` wins."
+      }
+    }
   }
 }

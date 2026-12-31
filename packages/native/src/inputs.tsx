@@ -49,7 +49,7 @@ import {
   type ViewProps, type ViewStyle,
 } from "react-native";
 import Svg, {Path} from "react-native-svg";
-import {canto, cantosDeCima, criarFolha, estadoAcessivel, peleDoCartao, peleDoCartaoEscolhido, preenchimento, fundoDeCampo, bordaDeFoco, dentroDaBorda, semAnelDaWeb, marcaDoControle, aroDoEstilo, peleDoSegmento, marcaDoEstilo, contornoDeErro, acentoDoTom} from "./estilos.js";
+import {juntarAvisos, canto, cantosDeCima, criarFolha, estadoAcessivel, peleDoCartao, peleDoCartaoEscolhido, preenchimento, fundoDeCampo, bordaDeFoco, dentroDaBorda, semAnelDaWeb, marcaDoControle, aroDoEstilo, peleDoSegmento, marcaDoEstilo, contornoDeErro, acentoDoTom} from "./estilos.js";
 import {useFundoEmVolta, useNaSuperficie} from "./superficie.js";
 import {useMaisContraste} from "./contraste.js";
 import {marcaHC, useRegraDoAltoContraste} from "./altocontraste.js";
@@ -1579,6 +1579,9 @@ export interface SegmentedControlProps extends ViewProps {
      *  muda — o rolo do número do `KPI`, em vez de as letras trocarem. Com menos movimento, de uma vez. */
     rollingBadge?: boolean}>;
   value?: string;
+  /** Chamado com o segmento escolhido. O mesmo nome das outras escolhas, e o da web. */
+  onValueChange?: (v: string) => void;
+  /** @deprecated Use `onValueChange`. Continua valendo; com os dois, rodam os dois. */
   onChange?: (v: string) => void;
   /** Nome do grupo para o leitor de tela. */
   label?: string;
@@ -1621,9 +1624,10 @@ export type AureaSegmentedControlSelectedStyle = "current" | "neutral" | "contra
  * `radio` por segmento, e o estado `selected` em quem está escolhido.
  */
 export function SegmentedControl({
-  items, value, onChange, label, disabled, justify, fullWidth, selectedStyle, size = "md", wrap, orientation = "horizontal",
+  items, value, onValueChange, onChange: onChangeAntigo, label, disabled, justify, fullWidth, selectedStyle, size = "md", wrap, orientation = "horizontal",
   style, ...rest
 }: SegmentedControlProps) {
+  const onChange = juntarAvisos(onValueChange, onChangeAntigo);
   const t = useAureaTokens();
   const s = folha(t);
   const pele = peleDoSegmento(t, selectedStyle);
@@ -1776,6 +1780,9 @@ export const indicadorDaEscolhida = (t: AureaTokens) => (
 export interface SelectProps {
   items: Array<{value: string; label: string; disabled?: boolean}>;
   value?: string;
+  /** Chamado com o item escolhido. O mesmo nome das outras escolhas, e o da web. */
+  onValueChange?: (v: string) => void;
+  /** @deprecated Use `onValueChange`. Continua valendo; com os dois, rodam os dois. */
   onChange?: (v: string) => void;
   placeholder?: string;
   disabled?: boolean;
@@ -1806,8 +1813,9 @@ export interface SelectProps {
  * O `Combobox` usa `FlatList` e aceita busca remota.
  */
 export function Select({
-  items, value, onChange, placeholder, disabled, size, chevron = "caret-down", style, testID,
+  items, value, onValueChange, onChange: onChangeAntigo, placeholder, disabled, size, chevron = "caret-down", style, testID,
 }: SelectProps) {
+  const onChange = juntarAvisos(onValueChange, onChangeAntigo);
   const t = useAureaTokens();
   // ADR-0078: dentro de uma superfície branca o campo volta ao cinza.
   const naSuperficie = useNaSuperficie();

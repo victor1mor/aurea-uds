@@ -44,10 +44,16 @@
       "description": "What is touched."
     },
     {
-      "name": "isDisabled",
+      "name": "disabled",
       "type": "boolean",
       "default": "—",
       "description": "Turns the touch off."
+    },
+    {
+      "name": "isDisabled",
+      "type": "boolean",
+      "default": "—",
+      "description": "Deprecated: use `disabled`. Still works, as an alias; with both, `disabled` wins."
     },
     {
       "name": "animation",

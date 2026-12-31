@@ -77,10 +77,16 @@
       "description": "The starting time when you do not control it."
     },
     {
-      "name": "onChange",
+      "name": "onValueChange",
       "type": "(time: string | null) => void",
       "default": "—",
       "description": "Called with hh:mm once hour and minute are filled, and with null when one of them is erased. It is called on each digit: on a 24-hour clock, typing 10 over 14:30 sends 01:30 before 10:30."
+    },
+    {
+      "name": "onChange",
+      "type": "(time: string | null) => void",
+      "default": "—",
+      "description": "Deprecated: use `onValueChange`. Still works, as an alias; with both, both run."
     },
     {
       "name": "hourCycle",

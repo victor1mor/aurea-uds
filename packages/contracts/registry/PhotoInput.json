@@ -46,10 +46,16 @@
       "description": "The photos chosen."
     },
     {
-      "name": "onChange",
+      "name": "onValueChange",
       "type": "(fotos: AureaPhoto[]) => void",
       "default": "—",
       "description": "Called with the new list."
+    },
+    {
+      "name": "onChange",
+      "type": "(fotos: AureaPhoto[]) => void",
+      "default": "—",
+      "description": "Deprecated: use `onValueChange`. Still works, as an alias; with both, both run."
     },
     {
       "name": "max",

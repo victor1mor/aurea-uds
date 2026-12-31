@@ -79,10 +79,16 @@
       "description": "The selected value. Controlled by design — one of many always has an owner."
     },
     {
-      "name": "onChange",
+      "name": "onValueChange",
       "type": "(v: string) => void",
       "default": "—",
       "description": "Fires with the new value. Not needed when the items are links (href)."
+    },
+    {
+      "name": "onChange",
+      "type": "(v: string) => void",
+      "default": "—",
+      "description": "Deprecated: use `onValueChange`. Still works, as an alias; with both, both run."
     },
     {
       "name": "label",

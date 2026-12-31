@@ -81,10 +81,16 @@
       "description": "The starting date when you do not control it."
     },
     {
-      "name": "onChange",
+      "name": "onValueChange",
       "type": "(value) => void",
       "default": "—",
       "description": "Called on every pick. A single date closes the calendar; a range closes on the second pick."
+    },
+    {
+      "name": "onChange",
+      "type": "(value) => void",
+      "default": "—",
+      "description": "Deprecated: use `onValueChange`. Still works, as an alias; with both, both run."
     },
     {
       "name": "range",

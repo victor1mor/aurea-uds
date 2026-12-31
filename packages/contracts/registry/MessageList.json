@@ -71,10 +71,16 @@
       "description": "There are older messages above. A row at the top calls onReachStart when it enters the screen."
     },
     {
-      "name": "onReachStart",
+      "name": "onStartReached",
       "type": "() => void",
       "default": "—",
       "description": "Load older messages. When they arrive on top, the message that was at the top of the screen stays exactly where it was. Turns the window on."
+    },
+    {
+      "name": "onReachStart",
+      "type": "() => void",
+      "default": "—",
+      "description": "Deprecated: use `onStartReached`. Still works, as an alias; with both, both run."
     },
     {
       "name": "loadingBefore",
@@ -89,10 +95,16 @@
       "description": "There are newer messages below that the app dropped to keep its window small (about a thousand). The bottom row calls onReachEnd."
     },
     {
-      "name": "onReachEnd",
+      "name": "onEndReached",
       "type": "() => void",
       "default": "—",
       "description": "Bring newer messages back. Turns the window on."
+    },
+    {
+      "name": "onReachEnd",
+      "type": "() => void",
+      "default": "—",
+      "description": "Deprecated: use `onEndReached`. Still works, as an alias; with both, both run."
     },
     {
       "name": "loadingAfter",

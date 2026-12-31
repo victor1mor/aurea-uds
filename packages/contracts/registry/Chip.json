@@ -122,7 +122,7 @@
       "name": "tone",
       "type": "BadgeVariant",
       "default": "—",
-      "description": "The color, with the native package's name — the same names on web and native. The same axis as variant; it wins when both are given."
+      "description": "The color, with the native package's name — the same names on web and native. The same axis as variant; it wins when both are given. `brand` is the name of the yellow, as in `Button`; `primary` still works, as an alias."
     },
     {
       "name": "emphasis",

@@ -160,8 +160,10 @@ export interface SkeletonProps {
   testID?: string;
   /**
    * 0.32.0: `false` troca a caixa pelo conteúdo de verdade (`children`) — o `isLoading` da referência.
-   * Padrão: `true`, a caixa de sempre. Dentro de um `SkeletonGroup`, sem este, vale o do grupo.
+   * Padrão: `true`, a caixa de sempre. Dentro de um `SkeletonGroup`, sem este, vale o do grupo. O mesmo nome do `Button`.
    */
+  loading?: boolean;
+  /** @deprecated Use `loading`. Continua valendo; com os dois, vale o `loading`. */
   isLoading?: boolean;
   /** O conteúdo que aparece no lugar da caixa quando `isLoading` é `false`. */
   children?: React.ReactNode;
@@ -256,7 +258,8 @@ export function ondaDoEsqueleto(fase: Animated.Value, vez: number, passo: number
  * motor dela); com "menos movimento", ou no primeiro desenho, ele entra sem esmaecer. Sem as props
  * novas, nada muda: é a caixa de sempre.
  */
-export function Skeleton({width, height, radius, style, testID, isLoading, children, animation}: SkeletonProps) {
+export function Skeleton({width, height, radius, style, testID, loading, isLoading: isLoadingAntigo, children, animation}: SkeletonProps) {
+  const isLoading = loading ?? isLoadingAntigo;
   const t = useAureaTokens();
   const s = folha(t);
   const reduzir = useReduceMotion();
@@ -452,6 +455,9 @@ export const ALERT_ICONS: Readonly<Record<AureaAlertVariant, IconName>> = {
 export const ICONE_DA_VARIANTE = ALERT_ICONS;
 
 export interface AlertProps extends ViewProps {
+  /** A cor do aviso. O mesmo nome das outras peças, e o da web. */
+  tone?: AureaAlertVariant;
+  /** @deprecated Use `tone`. Continua valendo; com os dois, vale o `tone`. */
   variant?: AureaAlertVariant;
   /** Um dos sete estados universais. Ele **escolhe a variante** e escreve o texto padrão. */
   state?: AureaUniversalState;
@@ -485,7 +491,7 @@ export interface AlertProps extends ViewProps {
  *     const ICONES = criarRegistroDeIcones({"info": InformationFilled, …});
  */
 export function Alert({
-  variant, state, title, icon, onDismiss, appearance, action, children, style,
+  variant, tone, state, title, icon, onDismiss, appearance, action, children, style,
   // 🔴 ESTES DOIS SAEM DO RESTO DE PROPÓSITO, e é consequência do conserto abaixo: a moldura
   // deixou de ser elemento de acessibilidade, e rótulo em quem não é elemento **não faz nada no
   // iOS**. Eles pousam no GRUPO, que é quem o leitor de tela alcança.
@@ -495,7 +501,7 @@ export function Alert({
   const t = useAureaTokens();
   const s = folha(t);
   const strings = useAureaStrings();
-  const v: AureaAlertVariant = variant ?? (state ? gravidadeDoEstado(state) : "neutral");
+  const v: AureaAlertVariant = tone ?? variant ?? (state ? gravidadeDoEstado(state) : "neutral");
   const corDoIcone = v === "success" ? (t.color.success400 ?? t.color.success)
     : v === "warning" ? (t.color.warning400 ?? t.color.warning)
     : v === "danger" ? (t.color.danger400 ?? t.color.destructive)

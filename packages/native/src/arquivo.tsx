@@ -32,7 +32,7 @@ import * as React from "react";
 import {Pressable, View, type StyleProp, type ViewStyle} from "react-native";
 import * as DocumentPicker from "expo-document-picker";
 import {IconButton} from "./actions.js";
-import {canto, criarFolha, estadoAcessivel, preenchimento, dentroDaBorda, contornoDeErro} from "./estilos.js";
+import {juntarAvisos, canto, criarFolha, estadoAcessivel, preenchimento, dentroDaBorda, contornoDeErro} from "./estilos.js";
 import {Icon, type AureaIcon} from "./icon.js";
 import {alturaDoTamanho, respiroDoTamanho, useCampo} from "./inputs.js";
 import {Text} from "./text.js";
@@ -67,6 +67,9 @@ export type AureaFile = {
 
 export interface FileInputProps {
   value?: AureaFile[];
+  /** Chamado com os arquivos da lista. O mesmo nome das outras escolhas, e o da web. */
+  onValueChange?: (arquivos: AureaFile[]) => void;
+  /** @deprecated Use `onValueChange`. Continua valendo; com os dois, rodam os dois. */
   onChange?: (arquivos: AureaFile[]) => void;
   /**
    * Os tipos aceitos, em MIME: `"application/pdf"`, `["image/*", "application/pdf"]`. É o filtro
@@ -153,9 +156,10 @@ function LinhaQueAbre({nova, children}: {nova: boolean; children: (sair: (aoFim:
 }
 
 export function FileInput({
-  value = [], onChange, accept, max = 1, maxSize, disabled,
+  value = [], onValueChange, onChange: onChangeAntigo, accept, max = 1, maxSize, disabled,
   addIcon = "paperclip", fileIcon = "file-text", removeIcon = "x", style, testID,
 }: FileInputProps) {
+  const onChange = juntarAvisos(onValueChange, onChangeAntigo);
   const t = useAureaTokens();
   const s = folha(t);
   const strings = useAureaStrings();

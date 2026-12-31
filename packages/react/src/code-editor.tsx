@@ -12,6 +12,7 @@ import {HighlightStyle, syntaxHighlighting} from "@codemirror/language";
 import {tags as t} from "@lezer/highlight";
 import {basicSetup} from "codemirror";
 import {cx, useAureaStrings} from "./internal.js";
+import {juntarToque} from "./pure.js";
 
 
 // CodeEditor (Fase 5 etapa 3): CodeMirror 6 com tema Aurea via tokens. O MOTOR de
@@ -82,23 +83,28 @@ export const aureaHighlightStyle=/*@__PURE__*/HighlightStyle.define([
 export interface CodeEditorProps{
   /** Conteúdo inicial. Não controlado (precedente MediaPlayer/FileInput): mudanças depois da montagem não recarregam o doc. */
   defaultValue?:string;
-  /** Notificado a cada edição com o texto atual. */
+  /** Notificado a cada edição com o texto atual. O mesmo nome das outras escolhas. */
+  onValueChange?:(value:string)=>void;
+  /** @deprecated Use `onValueChange`. Continua valendo; com os dois, rodam os dois. */
   onChange?:(value:string)=>void;
   /** Extensões do consumidor: a extensão de LINGUAGEM (@codemirror/lang-*) e o que mais quiser. Memorize o array para não reconfigurar à toa. */
   extensions?:Extension[];
   readOnly?:boolean;
-  /** Nome acessível do editor; default vem da i18n (`codeEditor`). */
+  /** Nome acessível do editor; default vem da i18n (`codeEditor`). O mesmo nome do HTML. */
+  "aria-label"?:string;
+  /** @deprecated Use `aria-label`. Continua valendo; com os dois, vale o `aria-label`. */
   ariaLabel?:string;
   className?:string;
 }
-export function CodeEditor({defaultValue="",onChange,extensions,readOnly=false,ariaLabel,className}:CodeEditorProps){
+export function CodeEditor({defaultValue="",onValueChange,onChange,extensions,readOnly=false,"aria-label":rotulo,ariaLabel,className}:CodeEditorProps){
   const s=useAureaStrings();
   const host=React.useRef<HTMLDivElement>(null);
   const view=React.useRef<EditorView|null>(null);
   const dyn=React.useRef(new Compartment());
   // onChange por ref: notifica sempre o mais recente sem recriar o listener (logo sem remontar).
-  const onChangeRef=React.useRef(onChange);onChangeRef.current=onChange;
-  const label=ariaLabel??s.codeEditor;
+  const avisar=juntarToque(onValueChange,onChange);
+  const onChangeRef=React.useRef(avisar);onChangeRef.current=avisar;
+  const label=rotulo??ariaLabel??s.codeEditor;
   // Parte reconfigurável (linguagem/readOnly/rótulo) num Compartment: troca sem
   // remontar o editor — preserva doc, seleção e histórico.
   const dynExt=():Extension=>[

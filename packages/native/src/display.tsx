@@ -120,7 +120,8 @@ const folha = criarFolha((t: AureaTokens) => ({
  * "Equipes"). As mesmas da web, com os mesmos nomes; o amarelo fica de fora porque é da marca.
  */
 export type AureaBadgeCategory = "red" | "orange" | "green" | "teal" | "cyan" | "blue" | "violet" | "pink";
-export type AureaBadgeTone = TomDeCor | AureaBadgeCategory;
+// `brand` é o amarelo, com o nome do `Button`; `primary` continua valendo, como apelido.
+export type AureaBadgeTone = TomDeCor | "brand" | AureaBadgeCategory;
 export type AureaBadgeEmphasis = "soft" | "outline" | "solid";
 export type AureaBadgeSize = "xs" | "sm" | "md" | "lg";
 export type AureaBadgeAnchor = "top-end" | "top-start" | "bottom-end" | "bottom-start";
@@ -213,9 +214,10 @@ export const LETRA_DO_SELO = (t: AureaTokens, size: string) =>
   : {fontSize: t.size.textXs, lineHeight: t.size.space4};
 
 export function Badge({
-  tone = "neutral", emphasis = "soft", size = "md", dot, count, max = 99, showZero,
+  tone: tomPedido = "neutral", emphasis = "soft", size = "md", dot, count, max = 99, showZero,
   leading, trailing, fit = "auto", anchor, badgeContent, invisible, ring, children, style, ...rest
 }: BadgeProps) {
+  const tone = tomPedido === "brand" ? "primary" : tomPedido;
   const t = useAureaTokens();
   const s = folha(t);
 
@@ -488,6 +490,9 @@ export type AureaStatusVariant =
   | "success" | "warning" | "danger" | "info";
 
 export interface StatusProps extends ViewProps {
+  /** A cor do ponto. O mesmo nome das outras peças, e o da web. */
+  tone?: AureaStatusVariant;
+  /** @deprecated Use `tone`. Continua valendo; com os dois, vale o `tone`. */
   variant?: AureaStatusVariant;
   /** Um estado universal escolhe a variante E escreve o texto, como na web. */
   state?: AureaUniversalState;
@@ -501,7 +506,8 @@ export interface StatusProps extends ViewProps {
  * transparente com anel interno (`aurea.css:1071`). É o que separa "está fora" de "está bem",
  * para quem não distingue as duas cores.
  */
-export function Status({variant, state, children, style, ...rest}: StatusProps) {
+export function Status({variant: variantAntigo, tone, state, children, style, ...rest}: StatusProps) {
+  const variant = tone ?? variantAntigo;
   const t = useAureaTokens();
   const s = folha(t);
   const strings = useAureaStrings();

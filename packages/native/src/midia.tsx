@@ -230,7 +230,9 @@ export interface GalleryProps {
   items: AureaGalleryItem[];
   /** O nome da grade para o leitor de tela. Sem ele, a frase `galleryLabel` do provider. */
   label?: string;
-  /** O `id` escolhido. **A galeria não guarda escolha** — é constante do app, como na web. */
+  /** O `id` escolhido. **A galeria não guarda escolha** — é constante do app, como na web. O mesmo nome da web. */
+  selectedId?: string | null;
+  /** @deprecated Use `selectedId`. Continua valendo; com os dois, vale o `selectedId`. */
   selected?: string;
   onSelect?: (id: string) => void;
   /** Tocar abre a foto grande no `Dialog` que já existe. */
@@ -268,8 +270,9 @@ export interface GalleryProps {
  * um alvo que engana quem navega por leitor de tela — mesma decisão da web, mesma razão.
  */
 export function Gallery({
-  items, label, selected, onSelect, zoom, ratio = 1, minTileWidth = 128, style, testID,
+  items, label, selectedId, selected: selectedAntigo, onSelect, zoom, ratio = 1, minTileWidth = 128, style, testID,
 }: GalleryProps) {
+  const selected = selectedId === undefined ? selectedAntigo : selectedId ?? undefined;
   const s = folha(useAureaTokens());
   const strings = useAureaStrings();
   const [ampliado, setAmpliado] = React.useState<string | null>(null);

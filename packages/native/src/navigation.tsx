@@ -36,7 +36,7 @@ import {SafeAreaInsetsContext, initialWindowMetrics} from "react-native-safe-are
 
 import {useAnotarBottomNav} from "./barranav.js";
 import {Avatar, Badge, coresDaCategoria, type AureaBadgeCategory} from "./display.js";
-import {canto, comOpacidade, criarFolha, estadoAcessivel, fioDoEscolhido, misturaOpaca, aroDoEstilo, fundoDaPele, marcaDoEstilo, peleDoAtual, preenchimento, dentroDaBorda, type PeleDoAtual} from "./estilos.js";
+import {juntarAvisos, canto, comOpacidade, criarFolha, estadoAcessivel, fioDoEscolhido, misturaOpaca, aroDoEstilo, fundoDaPele, marcaDoEstilo, peleDoAtual, preenchimento, dentroDaBorda, type PeleDoAtual} from "./estilos.js";
 import {marcaHC, useRegraDoAltoContraste} from "./altocontraste.js";
 import {NaSuperficie} from "./superficie.js";
 import {Icon, type AureaIcon} from "./icon.js";
@@ -1014,9 +1014,14 @@ export interface StepperProps extends ViewProps {
   variant?: AureaStepperVariant;
   /** `"vertical"`: um passo embaixo do outro, para a coluna estreita (PV-08). O padrão, `"horizontal"`, não muda. Só no `default`. */
   orientation?: "horizontal" | "vertical";
-  /** No `path`, a ponta do começo, que não se toca (no amarelo); no `bar`, o nome antes da barra. */
-  startContent?: React.ReactNode;
+  /** No `path`, a ponta do começo, que não se toca (no amarelo); no `bar`, o nome antes da barra. O mesmo nome do
+   *  `Button` e do `Badge`. */
+  leading?: React.ReactNode;
   /** No `path`, a ponta do fim, que não se toca; no `bar`, a contagem depois da barra (anunciada quando muda). */
+  trailing?: React.ReactNode;
+  /** @deprecated Use `leading`. Continua valendo; com os dois, vale o `leading`. */
+  startContent?: React.ReactNode;
+  /** @deprecated Use `trailing`. Continua valendo; com os dois, vale o `trailing`. */
   endContent?: React.ReactNode;
   /** Glifos de `done` e `error`. Registre-os, ou o passo mostra o número. */
   doneIcon?: AureaIcon | false;
@@ -1117,9 +1122,10 @@ function useEtapasVivas(estados: AureaStepState[]): VidaDaEtapa[] {
  * `onPress`, do app.
  */
 export function Stepper({
-  items, label, variant = "default", orientation = "horizontal", startContent, endContent,
+  items, label, variant = "default", orientation = "horizontal", leading, trailing, startContent: inicioAntigo, endContent: fimAntigo,
   doneIcon = "check", errorIcon = "x-circle", style, children, ...rest
 }: StepperProps) {
+  const startContent = leading ?? inicioAntigo, endContent = trailing ?? fimAntigo;
   const t = useAureaTokens();
   const s = folha(t);
   const strings = useAureaStrings();
@@ -1456,6 +1462,9 @@ export interface TabsProps extends ViewProps {
   tabs: AureaTabItem[];
   /** O `id` da aba aberta. Controlado — quem guarda o estado é o consumidor, como na web. */
   value: string;
+  /** Chamado com a aba escolhida. O mesmo nome das outras escolhas, e o da web. */
+  onValueChange?: (id: string) => void;
+  /** @deprecated Use `onValueChange`. Continua valendo; com os dois, rodam os dois. */
   onChange?: (id: string) => void;
   /** Nome da fila de abas para o leitor de tela. */
   label?: string;
@@ -1517,8 +1526,9 @@ export type AureaTabsPanel = "card" | "plain";
  * cobertura — a mesma decisão da `Table` do Lote 6.
  */
 export function Tabs({
-  tabs, value, onChange, label, justify, variant = "primary", panel = "card", style, ...rest
+  tabs, value, onValueChange, onChange: onChangeAntigo, label, justify, variant = "primary", panel = "card", style, ...rest
 }: TabsProps) {
+  const onChange = juntarAvisos(onValueChange, onChangeAntigo);
   const t = useAureaTokens();
   useRegraDoAltoContraste();
   const s = folha(t);

@@ -378,6 +378,14 @@ export const peleDoCartaoEscolhido = (t: AureaTokens) =>
 /** O tom de cor com significado — o vocabulário do `Badge` (`AureaBadgeTone`). */
 export type TomDeCor = "neutral" | "primary" | "info" | "success" | "warning" | "danger";
 
+/** Os dois nomes do mesmo aviso (item 84): o novo e o antigo, e rodam os dois, o novo primeiro. Sem nenhum, `undefined`. */
+export function juntarAvisos<A extends unknown[]>(
+  novo: ((...a: A) => void) | undefined, antigo: ((...a: A) => void) | undefined): ((...a: A) => void) | undefined {
+  if (!novo) return antigo;
+  if (!antigo) return novo;
+  return (...a: A) => { novo(...a); antigo(...a); };
+}
+
 /**
  * A cor FORTE de um tom: o texto do selo, o ícone da moldura.
  *

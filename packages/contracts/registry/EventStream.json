@@ -91,6 +91,18 @@
       "type": "string",
       "default": "—",
       "description": "On the feed."
+    },
+    {
+      "name": "tone",
+      "type": "EventSeverity",
+      "default": "—",
+      "description": "Each event's colour (`events[].tone`): info, success, warning or danger. The same name as the other pieces."
+    },
+    {
+      "name": "severity",
+      "type": "EventSeverity",
+      "default": "—",
+      "description": "Deprecated: use `tone`. Still works, as an alias; with both, `tone` wins."
     }
   ]
 }
