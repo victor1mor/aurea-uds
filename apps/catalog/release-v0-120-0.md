@@ -29,6 +29,7 @@ Each component keeps its own text size, nothing fades into the background it sit
 - `@aurea-uds/native`: with the keyboard open the first tap counts, and `Dialog`, `ConfirmDialog` and `Drawer` move up with it.
 - `@aurea-uds/native`: on iOS, windows close with the VoiceOver escape gesture, and toasts, alerts and refused files are announced.
 - `@aurea-uds/native`: steps, radios, lists, titles, tables and timelines match the web drawing.
+- `@aurea-uds/native`: the number of `KPI` with `countUp` was almost invisible, and an `Alert` that arrives after the first screen could stay invisible. Both now appear.
 - Spring animations end on time on screens that draw few frames.
 
 ## Changed

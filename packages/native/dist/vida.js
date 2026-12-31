@@ -712,7 +712,10 @@ export function useCaixaQueAbre() {
     const altura = React.useRef(null);
     const parar = React.useRef(null);
     React.useEffect(() => () => parar.current?.(), []);
+    const agora = React.useRef({ fase, reduzir });
+    agora.current = { fase, reduzir };
     const comecar = () => {
+        const { fase, reduzir } = agora.current;
         if (fase !== "medindo" || reduzir === null || altura.current == null || parar.current)
             return;
         if (reduzir) {
@@ -728,7 +731,7 @@ export function useCaixaQueAbre() {
     };
     React.useEffect(comecar, [reduzir]);
     const aoMedir = (e) => {
-        if (fase !== "medindo")
+        if (agora.current.fase !== "medindo")
             return;
         altura.current = e.nativeEvent.layout.height;
         comecar();

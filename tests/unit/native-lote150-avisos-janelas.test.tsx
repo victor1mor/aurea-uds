@@ -48,6 +48,19 @@ describe("Alert · abre a altura quando chega depois da primeira tela", () => {
     await esperar(t.size.springSmooth + 300);
     expect(plano(raiz().style).height).toBeUndefined();
   });
+  // 30/12/2026, achado na CI: a medida sai por um aviso guardado ANTES de o sistema responder sobre o movimento (o
+  // `react-native-web` guarda o `onLayout` e o chama depois). Cada um esperava pelo outro, e o aviso ficava invisível.
+  it("a medida que chega pelo aviso de antes da resposta do sistema também abre", async () => {
+    const r = render(<Envolve />);
+    await esperar(50);
+    act(() => { r.rerender(<Envolve><Alert title="Salvo">Pronto.</Alert></Envolve>); });
+    const velho = raiz().onLayout as (e: unknown) => void;
+    await assentar();
+    act(() => { velho({nativeEvent: {layout: {height: 72, width: 300}}}); });
+    await esperar(t.size.springSmooth + 300);
+    expect(plano(raiz().style).position).toBeUndefined();
+    expect(plano(raiz().style).opacity).toBeUndefined();
+  });
   it("o que nasce com a primeira tela fica parado", async () => {
     render(<Envolve><Alert title="Salvo">Pronto.</Alert></Envolve>);
     await assentar();

@@ -118,8 +118,11 @@ export function useContagemQueComeca(valor, ativo) {
     const [contou, setContou] = React.useState(!ativo);
     const entrada = React.useRef(new Animated.Value(ativo ? 0 : 1)).current;
     React.useEffect(() => {
-        if (contou || reduzir === null)
+        if (contou || reduzir === null) {
+            if (contou)
+                entrada.setValue(1);
             return;
+        }
         if (reduzir) {
             entrada.setValue(1);
             setContou(true);
@@ -129,7 +132,7 @@ export function useContagemQueComeca(valor, ativo) {
         const a = Animated.spring(entrada, { toValue: 1, ...t.spring.springSmooth, useNativeDriver: driverNativo() });
         a.start();
         return () => { cancelAnimationFrame(id); a.stop(); };
-    }, [reduzir, contou]);
+    }, [reduzir]);
     return { texto: valor == null ? null : contou ? valor : comZeros(valor), entrada };
 }
 export function useTrilhaQueSeDesenha(n) {
@@ -158,7 +161,8 @@ export function useTrilhaQueSeDesenha(n) {
         ];
         const tudo = Animated.parallel(anims);
         tudo.start();
-        return () => tudo.stop();
+        return () => { tudo.stop(); trilho.setValue(1); for (const v of pontos.current)
+            v.setValue(1); };
     }, [reduzir]);
     return { trilho, ponto: (i) => pontos.current[i] ?? trilho };
 }

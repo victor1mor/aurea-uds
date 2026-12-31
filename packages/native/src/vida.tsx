@@ -780,7 +780,11 @@ export function useCaixaQueAbre(): {estilo: ViewStyle | null; fracao: number | n
   const altura = React.useRef<number | null>(null);
   const parar = React.useRef<(() => void) | null>(null);
   React.useEffect(() => () => parar.current?.(), []);
+  // O estado de AGORA: a medida pode chegar por um `onLayout` guardado antes de o sistema responder (o navegador mede e avisa
+  // depois). Lendo o do desenho antigo, a medida esperava a resposta, a resposta esperava a medida, e o aviso não aparecia.
+  const agora = React.useRef({fase, reduzir}); agora.current = {fase, reduzir};
   const comecar = () => {
+    const {fase, reduzir} = agora.current;
     if (fase !== "medindo" || reduzir === null || altura.current == null || parar.current) return;
     if (reduzir) { setFase(null); return; }
     setFase("abrindo"); setP(0);
@@ -790,7 +794,7 @@ export function useCaixaQueAbre(): {estilo: ViewStyle | null; fracao: number | n
   };
   React.useEffect(comecar, [reduzir]);
   const aoMedir = (e: LayoutChangeEvent) => {
-    if (fase !== "medindo") return;
+    if (agora.current.fase !== "medindo") return;
     altura.current = e.nativeEvent.layout.height;
     comecar();
   };

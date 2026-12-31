@@ -132,14 +132,15 @@ export function useContagemQueComeca(valor: string | null, ativo: boolean): {tex
   const [contou, setContou] = React.useState(!ativo);
   const entrada = React.useRef(new Animated.Value(ativo ? 0 : 1)).current;
   React.useEffect(() => {
-    if (contou || reduzir === null) return;
+    if (contou || reduzir === null) { if (contou) entrada.setValue(1); return; }
     if (reduzir) { entrada.setValue(1); setContou(true); return; }
     // um quadro com os zeros na tela, e só então o valor: é a troca que faz o número rolar
     const id = requestAnimationFrame(() => setContou(true));
     const a = Animated.spring(entrada, {toValue: 1, ...t.spring.springSmooth, useNativeDriver: driverNativo()});
     a.start();
     return () => { cancelAnimationFrame(id); a.stop(); };
-  }, [reduzir, contou]);
+    // Só o `reduzir`: com o `contou` aqui, a passagem dos zeros ao valor cancelava a entrada, e o número ficava invisível.
+  }, [reduzir]);
   return {texto: valor == null ? null : contou ? valor : comZeros(valor), entrada};
 }
 
@@ -171,7 +172,8 @@ export function useTrilhaQueSeDesenha(n: number): {trilho: Animated.Value; ponto
     ];
     const tudo = Animated.parallel(anims);
     tudo.start();
-    return () => tudo.stop();
+    // Interrompida (o "menos movimento" ligado no meio), a trilha fica inteira, e não no ponto em que estava.
+    return () => { tudo.stop(); trilho.setValue(1); for (const v of pontos.current) v.setValue(1); };
   }, [reduzir]);
   return {trilho, ponto: (i) => pontos.current[i] ?? trilho};
 }

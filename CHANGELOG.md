@@ -614,6 +614,7 @@ site e nas provas. O que muda na tela foi aprovado pelo Victor na mostra, em 30/
 - **iPhone:** as janelas fecham pelo gesto do VoiceOver, e `Toast`, `Alert` e arquivo recusado são ditos.
 - **Os detalhes que a web já tinha:** a etapa feita, o destaque do rádio, o asterisco, as listas a 16, os títulos na Sora, a `DataList` e a
   `Table` em coluna, a `Timeline`, o cartão rebaixado no escuro e o ponto do `BottomNav`.
+- **Dois que ficavam invisíveis:** o número do `KPI countUp`, sempre, e o `Alert` que chega depois da primeira tela, às vezes.
 - O `Radio` solto já escolhido não se desmarca; o `Button` ocupado fica no foco no navegador; nada some no cartão cinza.
 
 ### Muda para quem usa
