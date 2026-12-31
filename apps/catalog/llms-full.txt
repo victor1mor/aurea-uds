@@ -30577,6 +30577,7 @@ One name for each idea ahead of 1.0, tables that fit their box, status badges yo
 
 ## Fixed
 
+- `@aurea-uds/core`: in the light theme, the focus ring of a field with an error is red, like its border. It was yellow.
 - An `AureaProvider` inside another keeps what the outer one set: strings, direction and icons on the web; brand, fonts, strings, density and theme in React Native.
 - `Skeleton`, `Progress` and `ProgressCircle` are visible in the dark theme of Aurea Ember.
 

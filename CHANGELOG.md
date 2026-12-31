@@ -615,6 +615,11 @@ O que muda na tela e a lista dos nomes foram aprovados pelo Victor na mostra, em
   nome do pai; o `LogStream` com o canto de 22; o escolhido numa tabela acende a linha inteira; as barras do `Chart` com o topo arredondado.
 - **Um `AureaProvider` dentro de outro guarda o que o de fora disse:** frases, direção, ícones e o lugar das janelas.
 
+### Corrigido na web
+
+- **O campo com erro em foco, no claro:** o anel saía amarelo em volta da borda vermelha; agora os dois são vermelhos, como no escuro
+  ([ADR-0094](decisions/0094-o-invalido-e-o-da-referencia.md)). A varredura só abria o site no escuro, e por isso ninguém via.
+
 ### Muda no nativo
 
 - **`NumberField`:** o menos e o mais ficam dentro do campo, um em cada ponta.
@@ -630,6 +635,7 @@ O que muda na tela e a lista dos nomes foram aprovados pelo Victor na mostra, em
 - **A vitrine mostra a peça de verdade** em cada cartão, na web e no nativo.
 - **Oito telas de operação refeitas** no molde das receitas, com o código que desenha o que se vê.
 - **Uma ideia, um desenho:** o código, o escolhido, o "abrir a página" e o aviso são iguais no site inteiro.
+- **As páginas Tokens e Hooks** vão até o fim da coluna, como as outras listas; as tabelas dos guias têm nome para o leitor de tela.
 - Os exemplos mostram tudo o que a página promete, os 17 nomes exportados sem explicação ganharam a deles, e os textos ensinam os nomes novos.
 
 ### Provas
