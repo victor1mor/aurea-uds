@@ -30,7 +30,8 @@ export interface TableProps extends HTMLAttributes<HTMLTableElement>, RefAttribu
   stickyHeader?:boolean;
   /** GAR-12: a primeira coluna fica parada ao rolar de lado. */
   stickyFirstColumn?:boolean;
-  /** GAR-12: a tabela cabe na largura da caixa, sem o mínimo de 720 — a comparação de dois itens no celular. */
+  /** Desde o item 30 a tabela já cabe na caixa por padrão, e só rola de lado quando não cabe. O `fit` fica por compatibilidade (e vence um
+   *  mínimo que o app tenha posto na `.table`). */
   fit?:boolean;
   /** `rows` (o site B, 0.54.0 — a lista de membros da página inicial, aprovada pela bancada em 01/11/2026, o D-7.6): sem a
    *  caixa, cada linha é uma CÁPSULA de 54, 4 entre elas; com o mouse, o `--fill-1`; a linha com `data-selected`, o amarelo
