@@ -1629,22 +1629,30 @@ const startExport = () => {
       + "person, disable when they should know it exists and why it is closed. It is not "
       + "security — hiding a button stops nobody from calling the API.",
     install: 'import {AccessGate} from "@aurea-uds/react";',
-    code: `const editor = {canPublish: true};   // the person, from your own session
-const reader = {canPublish: false};
+    // AUR-037: os dois modos com o acesso NEGADO, e um com o acesso permitido ao lado. Antes o exemplo principal era o
+    // permitido, o Playground clonava ele, e a escolha entre esconder e desabilitar não mudava nada. O `fallback` mostra
+    // ONDE o botão foi escondido.
+    code: `const reader = {canPublish: false};  // the person, from your own session
+const editor = {canPublish: true};
 
-<AccessGate allowed={editor.canPublish}>
+<AccessGate allowed={reader.canPublish} mode="disable" reason="Only editors can publish.">
   <Button variant="primary">Publish</Button>
 </AccessGate>
 
-<AccessGate allowed={reader.canPublish} mode="disable" reason="Only an editor can publish">
+<AccessGate allowed={reader.canPublish} mode="hide" fallback={<Text color="muted">Publish is hidden</Text>}>
+  <Button variant="primary">Publish</Button>
+</AccessGate>
+
+<AccessGate allowed={editor.canPublish}>
   <Button variant="primary">Publish</Button>
 </AccessGate>`,
     render: () => h("div", {style: row},
-      h(A.AccessGate, {allowed: true}, h(A.Button, {variant: "primary"}, "Publish")),
-      // negado + desabilitar: o preview mostra o controle inerte. O balão do motivo vive num
-      // portal e só aparece no hover, como em toda dica — a lede explica.
-      h(A.AccessGate, {allowed: false, mode: "disable", reason: "Only an editor can publish"},
-        h(A.Button, {variant: "primary"}, "Publish"))),
+      // O balão do motivo vive num portal e só aparece no hover, como em toda dica — a lede explica.
+      h(A.AccessGate, {allowed: false, mode: "disable", reason: "Only editors can publish."},
+        h(A.Button, {variant: "primary"}, "Publish")),
+      h(A.AccessGate, {allowed: false, mode: "hide", fallback: h(A.Text, {color: "muted"}, "Publish is hidden")},
+        h(A.Button, {variant: "primary"}, "Publish")),
+      h(A.AccessGate, {allowed: true}, h(A.Button, {variant: "primary"}, "Publish"))),
   },
   ConfirmDialog: {
     description: "The difference from Dialog is not how it looks — it is that a click outside cannot answer for the "
