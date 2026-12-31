@@ -60,7 +60,7 @@ function topoDasPilhas(no:React.ReactNode,mapa:Map<string|number,unknown>=new Ma
   });
   return mapa;
 }
-function pontaQueFalta(f:React.ReactElement<TempoDaMarca>,deitado:boolean,topo:Map<string|number,unknown>):{radius?:number[]}{
+function pontaQueFalta(f:React.ReactElement<TempoDaMarca>,deitado:boolean,topo:Map<string|number,unknown>):{radius?:readonly number[]}{
   if(f.type!==Bar)return {};
   const p=f.props as DaBarra;
   if(p.radius!=null||(p.stackId!=null&&topo.get(p.stackId)!==p))return {};

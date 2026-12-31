@@ -26,7 +26,7 @@
   ],
   "a11y": {
     "role": "list",
-    "apg": "There is no APG pattern for drag and drop. The keyboard protocol is the one the market settled on — Space picks up, arrows move, Space drops, Escape puts it back — and every step is announced in a polite live region, because someone who cannot see the list gets no confirmation otherwise. The handle is a real button, so it is in the tab order; dragging is never the only way.",
+    "apg": "There is no APG pattern for drag and drop. The keyboard protocol is the one the market settled on — Space picks up, arrows move, Space drops, Escape puts it back — and every step is announced in a polite live region, because someone who cannot see the list gets no confirmation otherwise. The handle is a real button, so it is in the tab order; dragging is never the only way. A tap or a click on the handle, without dragging, opens a menu with Move up and Move down, for people who cannot drag (WCAG 2.5.7).",
     "keyboard": [
       "Space",
       "Enter",
@@ -37,8 +37,10 @@
     "keyboardNote": "Measured in a browser on 29/08/2026 (apps/keyboard-probe + tests/visual/teclado-motor.spec.ts). This ficha comes from the lineage that did not have check 30, so it declared keys with no measurement behind them — the merge of the two lineages on 29/08/2026 is what surfaced it. Confirmed: all five — Space, Enter, ArrowUp, ArrowDown, Escape. The measurement needed the protocol's FIRST step to be played first: keyboard dragging has two beats — Space picks the item up, and only then do the arrows move it. Measuring from a handle that has not grabbed anything measures the first beat and calls the other three inert, which is what the first run reported. The probe now presses Space before measuring (preparaTeclas), the same fix the TreeView bank needed for the same reason."
   },
   "dependencies": {
-    "engine": "none",
+    "engine": "@base-ui/react",
     "icons": [
+      "arrow-down",
+      "arrow-up",
       "dots-six"
     ]
   },

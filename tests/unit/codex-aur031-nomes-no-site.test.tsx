@@ -34,7 +34,7 @@ const PORTAS: Record<string, Record<string, unknown> | string> = {
   "@aurea-uds/fonts/native": "packages/fonts/dist/fonts.native.d.ts",
 };
 
-// Os nomes de hoje (leva 8, 31/12/2026); os antigos continuam, e quem os cobra é o `nomes-antigos-item82`.
+// Os nomes de hoje (leva 8, 31/12/2026); os antigos continuam, e quem os cobra é o `native-nomes-antigos`.
 const NOMES = ["BREAKPOINTS", "CONTAINER_BREAKPOINTS", "buttonSkin", "spokenTime", "aureaEditorTheme", "aureaHighlightStyle",
   "highlightLanguages", "AUREA_UNIVERSAL_STATES", "stateSeverity", "ALERT_ICONS", "formatBadgeCount", "useField",
   "useInputGroup", "formatSize", "matchesAccept", "REM_IN_DP", "AUREA_FONT_FILES"];

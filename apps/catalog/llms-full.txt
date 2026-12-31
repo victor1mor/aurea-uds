@@ -9,7 +9,7 @@ On the web, the interactive behavior comes from [Base UI](https://base-ui.com): 
 
 ## Why Aurea?
 
-**Readable first.** Contrast is measured by tests in both themes, focus is always visible, and buttons are at least 44px tall on touch screens. Text uses Inter, titles use Sora, and code uses IBM Plex Mono.
+**Readable first.** Contrast is measured by tests in both themes, focus is always visible, and buttons and fields are at least 44px tall on touch screens. Text uses Inter, titles use Sora, and code uses IBM Plex Mono.
 
 **One look, two platforms.** The web and the native packages share the same tokens. A button on a phone and a button in a browser have the same color, shape and spacing.
 
@@ -2136,7 +2136,7 @@ In React Native:
 | --- | --- | --- | --- |
 | `AUREA_UNIVERSAL_STATES` | `@aurea-uds/native` | The seven states `Alert`, `Banner` and `EmptyState` accept | `AUREA_UNIVERSAL_STATES.length` is `7` |
 | `stateSeverity` | `@aurea-uds/native` | The tone a state asks for: `info` for the three `waiting_` states, `warning` for the others | `stateSeverity("offline")` is `"warning"` |
-| `ALERT_ICONS` | `@aurea-uds/native` | The icon name each `Alert` variant uses | `ALERT_ICONS.success` is `"check-circle"` |
+| `ALERT_ICONS` | `@aurea-uds/native` | The icon name each `Alert` tone uses | `ALERT_ICONS.success` is `"check-circle"` |
 | `formatBadgeCount` | `@aurea-uds/native` | The text of a `Badge` count, with a ceiling (99 by default) | `formatBadgeCount(120)` is `"99+"` |
 | `useField` | `@aurea-uds/native` | Inside a `Field`, its `label`, `hint`, `invalid` (there is an error), `disabled` and `size`; `null` outside. For a control of your own | `useField()?.invalid` |
 | `useInputGroup` | `@aurea-uds/native` | Inside an `InputGroup`, its `size`, `disabled` and `onFocusChange(focused)`, which your input calls on focus and blur; `null` outside | `useInputGroup()?.onFocusChange(true)` |

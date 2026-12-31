@@ -159,7 +159,7 @@ In React Native:
 | --- | --- | --- | --- |
 | `AUREA_UNIVERSAL_STATES` | `@aurea-uds/native` | The seven states `Alert`, `Banner` and `EmptyState` accept | `AUREA_UNIVERSAL_STATES.length` is `7` |
 | `stateSeverity` | `@aurea-uds/native` | The tone a state asks for: `info` for the three `waiting_` states, `warning` for the others | `stateSeverity("offline")` is `"warning"` |
-| `ALERT_ICONS` | `@aurea-uds/native` | The icon name each `Alert` variant uses | `ALERT_ICONS.success` is `"check-circle"` |
+| `ALERT_ICONS` | `@aurea-uds/native` | The icon name each `Alert` tone uses | `ALERT_ICONS.success` is `"check-circle"` |
 | `formatBadgeCount` | `@aurea-uds/native` | The text of a `Badge` count, with a ceiling (99 by default) | `formatBadgeCount(120)` is `"99+"` |
 | `useField` | `@aurea-uds/native` | Inside a `Field`, its `label`, `hint`, `invalid` (there is an error), `disabled` and `size`; `null` outside. For a control of your own | `useField()?.invalid` |
 | `useInputGroup` | `@aurea-uds/native` | Inside an `InputGroup`, its `size`, `disabled` and `onFocusChange(focused)`, which your input calls on focus and blur; `null` outside | `useInputGroup()?.onFocusChange(true)` |

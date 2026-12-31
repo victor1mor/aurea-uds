@@ -10,7 +10,7 @@
 //     theme: text-muted.
 export const REM_EM_DP = 16;
 export const REM_IN_DP = REM_EM_DP;
-export const base ={
+export const base = {
   "brandYellow": {
     "hex": "#f0b100",
     "p3": "color(display-p3 0.9037 0.7031 0.0745)",

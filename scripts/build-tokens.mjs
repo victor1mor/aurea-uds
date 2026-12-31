@@ -287,7 +287,7 @@ let js = `// Aurea tokens for React Native, generated from aurea.tokens.json (DT
 //     theme: ${b.adiados.join(", ")}.
 export const REM_EM_DP = ${REM_EM_DP};
 export const REM_IN_DP = REM_EM_DP;
-export const base =${j(b.fora)};
+export const base = ${j(b.fora)};
 export const tracking = ${j(b.tracking)};
 export const breakpoints = ${j(b.breakpoints)};
 export const shadowLayers = ${j(b.camadas)};

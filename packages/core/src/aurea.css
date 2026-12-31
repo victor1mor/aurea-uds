@@ -6107,7 +6107,7 @@ button.graph-node-body { cursor:pointer; }
 @media (pointer:coarse) {
   .input,.select,.input-group,.combobox-multi,.date-field,.list-box-item,.combobox-item,.command-item { min-block-size:var(--target-min); }
   .input-group>.input,.input-group>.select { min-block-size:calc(var(--target-min) - 2 * var(--border-width)); }
-  .tab::before { content:""; position:absolute; inset-inline:0; inset-block:min(0px,calc((100% - var(--target-min)) / 2)); }
+  .tab::before { content:""; position:absolute; inset-inline:0; inset-block-start:50%; block-size:max(100%,var(--target-min)); translate:0 -50%; }
 }
 @media (forced-colors:active) {
   :focus-visible { outline:var(--focus-width) solid CanvasText; outline-offset:var(--focus-offset); box-shadow:none; }
