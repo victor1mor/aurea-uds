@@ -80,8 +80,14 @@ overrides:
   # FERRAMENTA: o servidor de desenvolvimento do Expo e do React Native (@expo/cli, metro, @react-native/dev-middleware,
   # react-devtools-core), pelas devDependencies do nativo e pelo catalogo; nenhum tarball o contem. Mesma linha, sem bump
   # maior. Saem quando os de cima pedirem as corrigidas sozinhos.
-  'ws@>=7.0.0 <7.5.14': '^7.5.14'
-  'ws@>=8.0.0 <8.23.0': '^8.23.0'
+  # 30/12/2026: tres `high` publicados hoje (18:02 a 18:17, Brasilia), que reprovaram a CI da 0.120.0 sem nenhuma dependencia
+  # nossa mudar. Lidos em `gh api advisories/<id>`: GHSA-rx28-c24h-x234 e GHSA-w7p6-25gg-jppr (o ws esgota a memoria, ou cai com
+  # um quadro torto; corrigidos na 7.5.15 e na 8.23.2) e GHSA-2xrw-5p2q-h55j (o js-yaml gasta recurso sem limite; 4.3.3).
+  # As corrigidas ja' estavam no npm ha' tres semanas (medido com `npm view`), na mesma linha de quem pede. So' FERRAMENTA:
+  # o js-yaml vem do @expo/xcpretty (pede ^4.1.0), sob o @expo/cli.
+  'ws@>=7.0.0 <7.5.15': '^7.5.15'
+  'ws@>=8.0.0 <8.23.2': '^8.23.2'
+  'js-yaml@>=4.0.0 <4.3.3': '^4.3.3'
   # 14/12/2026 (a reauditoria): GHSA-6jpm-p5cq-9q44 (moderado, publicado em 01/12): terser >=5.0.0 <5.51.3 deixa vazar o
   # `sourcesContent` do mapa de entrada. Lido em `gh api advisories/GHSA-6jpm-p5cq-9q44`; a 5.51.3 corrige, a ultima e' a
   # 5.51.4 (medido com `npm view`). Na arvore so' a 5.51.2, por FERRAMENTA: o vite (que o tem como par opcional) e o

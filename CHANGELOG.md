@@ -632,6 +632,8 @@ site e nas provas. O que muda na tela foi aprovado pelo Victor na mostra, em 30/
 
 - **Publicar só do `main`, com a CI daquele commit verde** (`scripts/conferir-publicacao.mjs`); a candidata `X.Y.Z-rc.N` vai no canal `next`.
 - A varredura abre os exemplos fechados; o job `celular` monta o app de prova e confere o pacote Android; as provas de animação esperam a peça.
+- **O `ws` e o `js-yaml` corrigidos por override** (GHSA-rx28-c24h-x234, GHSA-w7p6-25gg-jppr e GHSA-2xrw-5p2q-h55j, altos, de 30/12/2026).
+  Só ferramenta: nenhum pacote publicado os contém.
 
 ## [0.119.0] — 2026-12-30
 
