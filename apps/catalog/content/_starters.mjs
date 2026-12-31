@@ -1274,6 +1274,38 @@ const [rotating, setRotating] = useState(false);
           h(A.Text, {color: "muted", size: "sm"}, g.nome),
           h(A.Cluster, null, ...g.tons.map(([t, n]) => h(A.Chip, {key: t, tone: t}, n)))))),
       },
+      // AUR-035: dez valores das props só apareciam na página do Badge. Aqui, com o nome Chip.
+      {
+        title: "Emphasis, dot, fit and ring",
+        description: "Chip takes every prop of Badge, and the Badge page explains each one. flat is the soft tone without "
+          + "the line around it; outline is the contour; dot adds a status dot. In a column a chip follows the column's "
+          + "width, and fit=\"content\" keeps it as wide as its text. ring is a finish: ring={false} takes it out of one "
+          + "chip inside a container with data-ring.",
+        code: `<Cluster>
+  <Chip tone="success" emphasis="flat">Flat</Chip>
+  <Chip tone="success" emphasis="outline">Outline</Chip>
+  <Chip tone="success" dot>Online</Chip>
+</Cluster>
+<Stack>
+  <Chip tone="info">Follows the column</Chip>
+  <Chip tone="info" fit="content">As wide as its text</Chip>
+</Stack>
+<Cluster>
+  <Chip tone="primary" ring>With ring</Chip>
+</Cluster>
+<Cluster data-ring="true">
+  <Chip tone="warning">Review</Chip>
+  <Chip tone="warning" ring={false}>Without ring</Chip>
+</Cluster>`,
+        render: () => h(A.Stack, {gap: "normal", style: {width: "min(18rem, 100%)"}},
+          h(A.Cluster, {justify: "center"}, h(A.Chip, {tone: "success", emphasis: "flat"}, "Flat"),
+            h(A.Chip, {tone: "success", emphasis: "outline"}, "Outline"), h(A.Chip, {tone: "success", dot: true}, "Online")),
+          h(A.Stack, {gap: "tight"}, h(A.Chip, {tone: "info"}, "Follows the column"),
+            h(A.Chip, {tone: "info", fit: "content"}, "As wide as its text")),
+          h(A.Cluster, {justify: "center"}, h(A.Chip, {tone: "primary", ring: true}, "With ring")),
+          h(A.Cluster, {justify: "center", "data-ring": "true"}, h(A.Chip, {tone: "warning"}, "Review"),
+            h(A.Chip, {tone: "warning", ring: false}, "Without ring"))),
+      },
       {
         title: "A count on the corner: zero, and hidden",
         description: "With anchor, the chip is the count on the corner of something else. It disappears at zero; "
@@ -1291,6 +1323,29 @@ const [hidden, setHidden] = useState(false);
 <Switch label="Show zero" checked={zero} onCheckedChange={setZero} />
 <Switch label="Hide the count" checked={hidden} onCheckedChange={setHidden} />`,
         render: () => h(PedidosComChip),
+      },
+      {
+        title: "Any corner, and a round parent",
+        description: "anchor hangs the chip on any of the four corners. On a round parent, anchorShape=\"circle\" pulls it "
+          + "back onto the circle, so it does not float off the edge. The count goes in the button's name.",
+        code: `<Chip anchor="top-start" count={3} emphasis="solid" tone="danger">
+  <IconButton icon="bell" variant="secondary" label="Alerts, 3 unread" />
+</Chip>
+<Chip anchor="bottom-end" count={5} emphasis="solid" tone="danger">
+  <IconButton icon="bell" variant="secondary" label="Messages, 5 unread" />
+</Chip>
+<Chip anchor="bottom-start" count={2} emphasis="solid" tone="danger">
+  <IconButton icon="bell" variant="secondary" label="Tasks, 2 open" />
+</Chip>
+<Chip anchor="top-end" anchorShape="circle" dot emphasis="solid" tone="success">
+  <Avatar alt="Ana Prado" fallback="AP" />
+</Chip>`,
+        render: () => h(A.Cluster, {justify: "center", gap: "loose"},
+          ...[["top-start", 3, "Alerts, 3 unread"], ["bottom-end", 5, "Messages, 5 unread"], ["bottom-start", 2, "Tasks, 2 open"]]
+            .map(([anchor, count, rotulo]) => h(A.Chip, {key: anchor, anchor, count, emphasis: "solid", tone: "danger"},
+              h(A.IconButton, {icon: "bell", variant: "secondary", label: rotulo}))),
+          h(A.Chip, {anchor: "top-end", anchorShape: "circle", dot: true, emphasis: "solid", tone: "success"},
+            h(A.Avatar, {alt: "Ana Prado", fallback: "AP"}))),
       },
     ],
   },
