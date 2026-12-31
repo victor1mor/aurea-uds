@@ -30567,7 +30567,7 @@ One name for each idea ahead of 1.0, tables that fit their box, status badges yo
 ## Changed
 
 - `@aurea-uds/core`: `Table` and `DataGrid` fit their box. In a narrow space the text wraps first, and the table scrolls sideways only when it still does not fit.
-- `@aurea-uds/core`: status and category badges have a background you can see in the light theme.
+- `@aurea-uds/core`: status and category badges have a background you can see in the light theme, and so do `Alert` and `Banner`, which use the same colors.
 - `@aurea-uds/tokens`: in Aurea Ember, charts start with its orange. `--chart-1` and `--chart-2` trade places, so a chart that sets `--chart-1` by hand in Ember turns yellow.
 - `@aurea-uds/core`: on touch screens, fields, list options and the touch area of tabs are 44 tall. With a mouse, nothing changes.
 - `@aurea-uds/core`: `OTPField` boxes are circles, the count of `NotificationCenter` is red, nested `Sidebar` items line up with the name above them, and the bars of `Chart` have a rounded top.

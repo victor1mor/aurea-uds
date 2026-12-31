@@ -606,7 +606,8 @@ O que muda na tela e a lista dos nomes foram aprovados pelo Victor na mostra, em
 
 - **A tabela cabe na caixa:** a `Table` e a `DataGrid` deixam de exigir 720 de largura. Em espaço estreito, o texto quebra em duas linhas antes de
   a tabela rolar de lado. O `fit` fica por compatibilidade.
-- **Os selos de estado no claro têm fundo que se vê** (também os de categoria). A Ember já se via.
+- **Os selos de estado no claro têm fundo que se vê** (também os de categoria), e com eles o `Alert` e o `Banner`, que usam a mesma cor. A Ember já
+  se via.
 - **Na Ember, os gráficos começam pelo laranja:** o `--chart-1` e o `--chart-2` trocam de lugar. Quem escreveu `--chart-1` à mão na Ember passa a
   ver o amarelo.
 - **Na Ember escura, o carregando se vê:** o `Skeleton`, o trilho do `Progress` e o `ProgressCircle`.
