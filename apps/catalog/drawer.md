@@ -17,7 +17,7 @@ export function Example() {
 
   return (
     <>
-      <Button onClick={() => setOpen(true)}>Edit member</Button>
+      <Button onPress={() => setOpen(true)}>Edit member</Button>
       
       <Drawer open={open} onClose={() => setOpen(false)} title="Edit member" side="right"
         footer={<Button variant="primary">Save</Button>}>

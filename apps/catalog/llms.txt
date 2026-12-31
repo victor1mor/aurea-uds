@@ -179,7 +179,7 @@ Every page below is Markdown. The whole documentation in one file: https://aurea
 - [useSidebar](https://aureauds.dev/usesidebar.md): The sidebar state — collapsed, setCollapsed, toggle — inside Sidebar.Provider or an AppShell with sidebarCollapsible.
 - [useSpriteUrl](https://aureauds.dev/usespriteurl.md): Read where the provider is loading icon glyphs from.
 - [useTheme](https://aureauds.dev/usetheme.md): Read the current theme and switch it, from anywhere inside AureaProvider.
-- [useToast](https://aureauds.dev/usetoast.md): Raise a transient notification from anywhere inside AureaProvider.
+- [useToast](https://aureauds.dev/usetoast.md): Raise a transient notification from anywhere inside AureaProvider. add, update and the options of promise take duration (the React Native name) or timeout, in milliseconds; 0 never closes on its own.
 - [useValorResponsivo](https://aureauds.dev/usevalorresponsivo.md): The old name of useResponsiveValue. Same hook, still works the same; use useResponsiveValue.
 
 ## Patterns
@@ -391,7 +391,7 @@ Every page below is Markdown. The whole documentation in one file: https://aurea
 - [Stepper · Where you are in a sequence](https://aureauds.dev/pattern-stepper-where-you-are-in-a-sequence.md): Three states in one row: what is done, what you are on, what is left. The current step carries `aria-current="step"`, so the position is announced and not only drawn — a stepper that only draws is a decoration.
 - [Stepper · A step that can be skipped](https://aureauds.dev/pattern-stepper-a-step-that-can-be-skipped.md): `optional` says out loud what a greyed-out label only implies. Marking it is what lets a reader decide to move on, instead of hunting for the field they think they missed.
 - [Stepper · A step that failed](https://aureauds.dev/pattern-stepper-a-step-that-failed.md): `state: "error"` keeps the failure in the sequence instead of replacing it with an alert somewhere else. The reader sees which step broke and how far they had got, which is the pair of facts they need to decide whether to fix or restart.
-- [Stepper · Going back to a finished step](https://aureauds.dev/pattern-stepper-going-back-to-a-finished-step.md): `onClick` turns a step into a real button — but only where going back is allowed. Leaving the unreached steps inert is the point: a stepper whose every step is clickable is a tab list wearing the wrong clothes.
+- [Stepper · Going back to a finished step](https://aureauds.dev/pattern-stepper-going-back-to-a-finished-step.md): `onPress` turns a step into a real button — but only where going back is allowed. Leaving the unreached steps inert is the point: a stepper whose every step is clickable is a tab list wearing the wrong clothes.
 - [Stepper · In a row, or one step under the other](https://aureauds.dev/pattern-stepper-in-a-row-or-one-step-under-the-other.md): `orientation="horizontal"` (the default) puts the steps in a row. `"vertical"` is for a side column where a row does not fit: at 150 wide the labels of a horizontal stepper run into each other. The dot stays on the start side, the label sits beside it and wraps if it must, and the line runs down between the dots — yellow up to the current step.
 - [Switch · Notification settings](https://aureauds.dev/pattern-switch-notification-settings.md): Flip and it is done. No Save button — that is what makes it a Switch and not a Checkbox.
 - [Switch · Feature with state](https://aureauds.dev/pattern-switch-feature-with-state.md): The switch sets it; a Status reports what the system did with it.
@@ -473,6 +473,7 @@ Every page below is Markdown. The whole documentation in one file: https://aurea
 - [Observability · ops](https://aureauds.dev/recipe-observability-ops.md)
 
 ## Releases
+- [v0.120.0](https://aureauds.dev/release-v0-120-0.md): Each component keeps its own text size, nothing fades into the background it sits on, native details catch up with the web, and importing only the Button costs a quarter of what it did.
 - [v0.119.0](https://aureauds.dev/release-v0-119-0.md): Search commands by words that are not on screen, code no longer shows through the copy button, and every main example works when pasted into a new project.
 - [v0.118.0](https://aureauds.dev/release-v0-118-0.md): DataGrid keeps your page and never gets stuck on select all, option groups work inside any layout, and Field names its control on server pages.
 - [v0.117.0](https://aureauds.dev/release-v0-117-0.md): Forms send what was chosen, dates can be typed on a phone, comboboxes match by value, and a loading button keeps its focus.

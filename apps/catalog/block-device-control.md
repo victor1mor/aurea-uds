@@ -39,7 +39,7 @@ export function Example() {
           <DataList items={readings.map(r => ({
             term: r.name, value: `${r.value} · ${r.at} · ${r.quality}`}))} />
           {/* "live telemetry can be paused" — and the control says which way it is */}
-          <Button onClick={toggleLive}>{paused ? "Resume live" : "Pause live"}</Button>
+          <Button onPress={toggleLive}>{paused ? "Resume live" : "Pause live"}</Button>
         </div>
       </div>
     

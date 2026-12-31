@@ -19,7 +19,7 @@ export function Example() {
       </div>
       <div className="media-overlay-title">
         <div><strong>Camera 3</strong><span>Loading dock</span></div>
-        <Badge variant="danger">on air</Badge>
+        <Badge tone="danger">on air</Badge>
       </div>
       <div className="media-controls">
         <div className="media-control-row">

@@ -2,6 +2,14 @@
 
 Every update to Aurea: what is new, what changed, what was fixed and what may break.
 
+## v0.120.0
+
+December 30, 2026
+
+Each component keeps its own text size, nothing fades into the background it sits on, native details catch up with the web, and importing only the Button costs a quarter of what it did.
+
+[Read full release notes →](https://aureauds.dev/release-v0-120-0.md)
+
 ## v0.119.0
 
 December 30, 2026

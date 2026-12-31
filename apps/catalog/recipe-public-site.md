@@ -46,7 +46,7 @@ export function HomePage({plans, subscribe}) {
             <Field label="Email" error={error}>
               <Input type="email" value={email} onChange={e => setEmail(e.target.value)} aria-invalid={error ? "true" : undefined} />
             </Field>
-            <Button variant="primary" onClick={async () => {
+            <Button variant="primary" onPress={async () => {
               if (!email.includes("@")) return setError("Type an email like name@example.com.");
               await subscribe(email); setDone(true);
             }}>Subscribe</Button>

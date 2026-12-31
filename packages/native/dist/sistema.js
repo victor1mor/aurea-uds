@@ -1,35 +1,4 @@
 import { Fragment as _Fragment, jsx as _jsx, jsxs as _jsxs } from "react/jsx-runtime";
-// Aurea nativo — os dois componentes que **chamam o SISTEMA**: `DatePicker` e `PhotoInput`.
-//
-// Lote 4 do `NATIVE.md` §5.5, a parte que parou por dependência e o Victor autorizou em
-// 08/09/2026. Eles moram num arquivo próprio porque são de outra natureza que o resto do lote:
-// um `Input` desenha; estes **pedem alguma coisa ao aparelho** e vivem com a resposta.
-//
-// ── AS DUAS DEPENDÊNCIAS, MEDIDAS NO REGISTRO ────────────────────────────────────────────────
-//
-//   @react-native-community/datetimepicker   MIT · 9.1.0 fixado pelo Expo SDK 57 · vem no Expo Go
-//   expo-image-picker                        MIT · ~57.0.15 fixado pelo SDK      · vem no Expo Go
-//
-// **As duas são peers OPCIONAIS**, ao contrário do `react-native-svg` e do
-// `react-native-safe-area-context`. A razão é medida, não estética: `Icon` e `Screen` entram em
-// qualquer app; data e foto, não. Um app sem nenhuma das duas telas não deve ser obrigado a
-// instalar módulo nativo — e é o `peerDependenciesMeta` que diz isso ao gestor de pacotes.
-//
-// ── ⚠ ELES NÃO SAEM PELO BARRIL PRINCIPAL, E ISSO É O DESENHO ────────────────────────────────
-//
-//     import {DatePicker, PhotoInput} from "@aurea-uds/native/system";
-//
-// Se saíssem por `@aurea-uds/native`, o Metro puxaria os dois módulos NATIVOS para o grafo de
-// todo app que importasse qualquer coisa deste pacote — inclusive quem só quer um `Button`. É
-// exatamente o problema que a **ADR-0038** já resolveu para os 2571 ícones, com a mesma saída:
-// **caminho profundo**. Módulo que não é importado não entra no grafo, e isso não depende de
-// tree-shaking nenhum.
-//
-// A primeira versão tentou `require()` dentro da função, para ser preguiçosa sem caminho novo.
-// **Não presta, e o teste é que mostrou:** `require` escapa da resolução de módulo (o dublê não
-// era alcançado), o TypeScript não tipa o resultado, e a preguiça passa a depender de o bundler
-// não hastear o `require` — que é aposta na configuração do consumidor, a mesma que a ADR-0038
-// recusa. O caminho profundo é preguiçoso **por construção**.
 import * as React from "react";
 import { Animated, Linking, Platform, Pressable, View } from "react-native";
 import RNDateTimePicker, { DateTimePickerAndroid } from "@react-native-community/datetimepicker";
@@ -56,13 +25,6 @@ const folha = criarFolha((t) => ({
     },
     invalido: contornoDeErro(t),
     desabilitado: { opacity: t.size.opacityDisabled },
-    // R-22 (02/10/2026), a "B" da prancha: miniatura QUADRADA de 64 — o `Avatar` `lg` da
-    // referência, e a medida que o botão de pôr foto passou a ter também (era 72, número à mão) — e o X
-    // TODO FORA da foto. O X é o `IconButton` `sm` (40 desde a 0.32.0) com fundo; a área de toque
-    // dele é a maior entre o desenho e o `targetMin` (44), com o desenho no centro, então o
-    // deslocamento que põe o canto do DESENHO no canto da foto é (40 + 44) / 2. A grade deixa esse
-    // espaço em cima, à direita e entre as linhas, porque no Android o toque fora da caixa do pai
-    // não chega.
     galeria: {
         flexDirection: "row", flexWrap: "wrap", columnGap: t.size.space4,
         rowGap: foraDoX(t) + t.size.space2,
@@ -77,34 +39,11 @@ const folha = criarFolha((t) => ({
         borderStyle: "dashed", backgroundColor: preenchimento(t, 2),
     },
 }));
-/**
- * Quanto o X do `PhotoInput` sai da foto: metade do desenho mais metade do alvo (44). 0.32.0: o
- * `IconButton` `sm` passou à escala de toque (`touchControlHSm`, 40; era o `controlHSm`, 32), e a
- * conta segue o desenho — com a antiga, o X voltava a cobrir 4 da foto.
- */
 const foraDoX = (t) => (t.size.touchControlHSm + Math.max(t.size.touchControlHSm, t.size.targetMin)) / 2;
-/**
- * O campo de data — **a nossa pele, o calendário DELES**.
- *
- * ⚠ **E isso é a decisão, não uma concessão.** A Aurea desenha o gatilho (mesma altura, mesma
- * borda e o mesmo raio do `Input`), e o que abre é o **diálogo do sistema**. Data é um controle
- * que o Android e o iOS fazem melhor e que a pessoa já sabe usar — reimplementá-lo daria um
- * calendário com a nossa cor e o comportamento errado em nove casos de borda (fuso, calendário
- * não gregoriano, entrada por teclado, TalkBack).
- *
- * ⚠ **As duas plataformas têm APIs DIFERENTES**, e isso não é detalhe de implementação — é o que
- * o componente existe para esconder:
- *
- *     Android  ->  `DateTimePickerAndroid.open({...})`  IMPERATIVO, o diálogo é do sistema
- *     iOS      ->  `<RNDateTimePicker>`                 DECLARATIVO, vira um nó na árvore
- *
- * Um app que não soubesse disso escreveria o caminho do Android e veria nada acontecer no iPhone.
- */
-export function DatePicker({ value: doApp, onChange, mode = "date", minimumDate, maximumDate, disabled, size, format, placeholder, icon = "calendar", style, testID, }) {
-    // O calendário, o relógio e o seletor do aparelho não recebem `null`: daqui para baixo, o vazio é um só.
+export function DatePicker({ value: doApp, onChange, mode = "date", minimumDate, maximumDate, disabled, size, format, placeholder, icon: iconeDado, label, style, testID, }) {
+    const icon = iconeDado ?? (mode === "time" ? undefined : "calendar");
     const value = doApp ?? undefined;
     const t = useAureaTokens();
-    // ADR-0078: dentro de uma superfície branca o campo volta ao cinza.
     const naSuperficie = useNaSuperficie();
     const maisContraste = useMaisContraste();
     const s = folha(t);
@@ -112,10 +51,7 @@ export function DatePicker({ value: doApp, onChange, mode = "date", minimumDate,
     const campo = useCampo();
     const tam = size ?? campo?.size ?? "md";
     const inativo = disabled ?? campo?.disabled;
-    // Só o iOS precisa manter o seletor na árvore; no Android o diálogo é do sistema e some sozinho.
     const [abertoNoIOS, setAbertoNoIOS] = React.useState(false);
-    // No `mode="time"` o gatilho escreve a HORA, e o vazio pede um horário (bloco 1, 24/10/2026): sem `format`, ele
-    // escrevia a data do dia e dizia "Pick a date" — a pessoa escolhia 14:30 e via 24/10/2026.
     const vazio = placeholder ?? (mode === "time" ? strings.timePlaceholder : strings.datePlaceholder);
     const texto = value
         ? (format ? format(value)
@@ -124,8 +60,6 @@ export function DatePicker({ value: doApp, onChange, mode = "date", minimumDate,
         : vazio;
     const receber = React.useCallback((evento, data) => {
         setAbertoNoIOS(false);
-        // `dismissed` é a pessoa cancelando. Chamar `onChange` aí gravaria uma data que ninguém
-        // escolheu — e no Android o `value` volta preenchido mesmo no cancelamento.
         if (evento.type === "set" && data)
             onChange?.(data);
     }, [onChange]);
@@ -139,8 +73,6 @@ export function DatePicker({ value: doApp, onChange, mode = "date", minimumDate,
         setAbertoNoIOS(true);
     }, [value, mode, minimumDate, maximumDate, receber]);
     const mostrarSeletorIOS = abertoNoIOS && Platform.OS !== "android";
-    // O lote 148 (como a web): a data nova troca SÓ nas partes que mudam — a que fica depois chega de baixo, a que fica antes,
-    // de cima (a hora também, no `mode="time"`). Sem o borrão da web (o aparelho não tem). O vazio e a primeira data, não.
     const momento = value?.getTime();
     const direcao = React.useRef({ t: momento, s: 1 });
     if (momento !== direcao.current.t) {
@@ -152,8 +84,6 @@ export function DatePicker({ value: doApp, onChange, mode = "date", minimumDate,
     const conteudo = (_jsxs(_Fragment, { children: [value
                 ? _jsx(TextoQueTroca, { sentido: direcao.current.s, render: (x) => _jsx(Text, { size: tamDaLetra, tone: "default", numberOfLines: 1, children: x }), children: texto })
                 : _jsx(Text, { size: tamDaLetra, tone: "subtle", numberOfLines: 1, children: texto }), icon && _jsx(Icon, { name: icon, size: "sm", color: t.color.subtleForeground })] }));
-    // 0.32.0: a medida do campo vem do `inputs.tsx` — a altura de toque (48 no `md`; era 36) e 12
-    // dos lados (era 13). Era uma cópia das contas de lá.
     const pele = [
         s.gatilho,
         fundoDeCampo(t, naSuperficie, maisContraste),
@@ -162,20 +92,11 @@ export function DatePicker({ value: doApp, onChange, mode = "date", minimumDate,
         inativo && s.desabilitado,
         style,
     ];
-    // O AUR-017 (o DP-CAL-NATIVO, 14/12/2026): NO NAVEGADOR, a data abre o CALENDÁRIO DA AUREA e a hora o SELETOR DA AUREA,
-    // na janela presa ao gatilho — e não mais o campo do navegador invisível por cima do gatilho (o E16). O gatilho é a
-    // parada de Tab, com o foco à vista, e o Enter e o Espaço abrem.
     if (Platform.OS === "web") {
-        return (_jsx(SeletorNoNavegador, { mode: mode, pele: pele, rotulo: campo?.label, texto: value ? texto : vazio, descricao: campo?.hint, invalido: !!campo?.invalido, inativo: !!inativo, value: value, minimumDate: minimumDate, maximumDate: maximumDate, onChange: onChange, testID: testID, children: conteudo }));
+        return (_jsx(SeletorNoNavegador, { mode: mode, pele: pele, rotulo: label ?? campo?.label, texto: value ? texto : vazio, descricao: campo?.hint, invalido: !!campo?.invalido, inativo: !!inativo, value: value, minimumDate: minimumDate, maximumDate: maximumDate, onChange: onChange, testID: testID, children: conteudo }));
     }
-    return (_jsxs(_Fragment, { children: [_jsx(Pressable, { testID: testID, onPress: inativo ? undefined : abrir, disabled: inativo, accessibilityRole: "button", accessibilityLabel: campo?.label, accessibilityHint: campo?.hint, accessibilityValue: { text: value ? texto : undefined }, ...estadoAcessivel({ disabled: !!inativo }), style: pele, children: conteudo }), mostrarSeletorIOS && (_jsx(RNDateTimePicker, { value: value ?? new Date(), mode: mode, minimumDate: minimumDate, maximumDate: maximumDate, onChange: receber }))] }));
+    return (_jsxs(_Fragment, { children: [_jsx(Pressable, { testID: testID, onPress: inativo ? undefined : abrir, disabled: inativo, accessibilityRole: "button", accessibilityLabel: label ?? campo?.label, accessibilityHint: campo?.hint, accessibilityValue: { text: value ? texto : undefined }, ...estadoAcessivel({ disabled: !!inativo }), style: pele, children: conteudo }), mostrarSeletorIOS && (_jsx(RNDateTimePicker, { value: value ?? new Date(), mode: mode, minimumDate: minimumDate, maximumDate: maximumDate, onChange: receber }))] }));
 }
-/**
- * O `DatePicker` NO NAVEGADOR (o AUR-017): o gatilho da Aurea abre, na janela presa a ele (a mesma do `Popover`), o
- * calendário da Aurea (data) ou o seletor de hora da Aurea (hora). Escolher o dia — ou o minuto — fecha a janela e devolve
- * o foco ao gatilho; o Esc e o clique fora fecham sem escolher. A data nova guarda a hora que o `value` já tinha, e a hora
- * nova guarda o dia (como o seletor do aparelho).
- */
 function SeletorNoNavegador({ mode, pele, rotulo, texto, descricao, invalido, inativo, value, minimumDate, maximumDate, onChange, testID, children }) {
     const gatilho = (_jsx(Pressable, { testID: testID, disabled: inativo, role: "button", "aria-haspopup": "dialog", accessibilityLabel: rotulo ? `${rotulo}, ${texto}` : texto, accessibilityHint: descricao, "aria-invalid": invalido || undefined, ...estadoAcessivel({ disabled: inativo }), style: pele, children: children }));
     const c = useCamada(gatilho);
@@ -189,16 +110,6 @@ function SeletorNoNavegador({ mode, pele, rotulo, texto, descricao, invalido, in
                             onChange?.(d);
                         } }) })] }));
 }
-// R-23 (06/10/2026) · a data em que a foto foi tirada, e NADA MAIS do EXIF.
-//
-// Lido no fonte do `expo-image-picker` 57.0.15: no iPhone o código junta o dicionário `{Exif}` no
-// topo, então `DateTimeOriginal` chega com esse nome nos dois sistemas. O formato do EXIF é
-// "AAAA:MM:DD HH:MM:SS", sem fuso. O iPhone pode mandar `OffsetTimeOriginal` ("-03:00"); a lista
-// de etiquetas do Android não tem fuso, e aí vale a hora local do aparelho — que é a hora em que
-// a pessoa estava, no caso comum de fotografar e lançar no mesmo lugar.
-//
-// ⚠ O EXIF de uma foto da galeria traz também a LOCALIZAÇÃO. Por isso esta função devolve uma
-// data e o EXIF não sai daqui: o app não recebe o que não pediu.
 function dataDaFoto(exif) {
     const bruto = exif?.DateTimeOriginal ?? exif?.DateTimeDigitized;
     if (typeof bruto !== "string")
@@ -207,7 +118,6 @@ function dataDaFoto(exif) {
     if (!m)
         return undefined;
     const [ano, mes, dia, hora, minuto, segundo] = m.slice(1).map(Number);
-    // "0000:00:00 00:00:00" é como câmera sem relógio escreve "sem data".
     if (ano === 0 || mes < 1 || mes > 12 || dia < 1 || dia > 31 || hora > 23 || minuto > 59 || segundo > 59) {
         return undefined;
     }
@@ -219,42 +129,6 @@ function dataDaFoto(exif) {
     }
     return new Date(ano, mes - 1, dia, hora, minuto, segundo);
 }
-/**
- * O anexo por foto.
- *
- * ⚠ **ESTE COMPONENTE CARREGA DECISÕES DE FLUXO QUE NÃO ERAM ÓBVIAS, e elas estão declaradas
- * aqui em vez de escondidas no código.** Eu recomendei adiá-lo por isso; o Victor mandou fazer, e
- * então cada pergunta foi respondida com um padrão — e cada padrão tem uma saída:
- *
- * | a pergunta | o que ficou | como mudar |
- * |---|---|---|
- * | o que mostrar **sem** permissão? | o gatilho aparece normal. Tocar é que pergunta | — |
- * | e se a pessoa **negar**? | pergunta de novo na próxima vez, enquanto o sistema deixar | `onPermissionDenied` |
- * | e se negar de vez (`canAskAgain: false`)? | um `Alert` de aviso + botão para as **configurações** | `offerSettings={false}` |
- * | **câmera ou galeria?** | câmera, que é o que o plano pede | `source="library"` |
- * | como **remover**? | um `IconButton` no canto de cada miniatura | `removeIcon` |
- * | **quantas** cabem? | uma | `max` |
- * | **várias de uma vez?** | da galeria, sim, quando cabe mais de uma (R-23) | `max` |
- * | **a data** em que foi tirada? | não lê: ler o EXIF custa | `exif` → `takenAt` (R-23) |
- *
- * ⚠ **O gatilho some quando o limite é atingido**, em vez de ficar aceso e não fazer nada.
- *
- * **R-22 (02/10/2026), achado do app: a pessoa não conseguia OLHAR a foto que escolheu.** A
- * miniatura era um `Avatar` redondo de 42, sem toque, e o X (sem fundo, só 8 para fora) cobria
- * metade dela. Agora, na "B" da prancha escolhida pelo Victor:
- *
- * | | |
- * |---|---|
- * | miniatura | quadrada de 64, a `Image` da `Gallery` (o `Avatar` `lg` da referência) |
- * | tocar nela | abre a foto grande, no MESMO zoom da `Gallery` (`FotoAmpliada`) |
- * | o X | com fundo, TODO fora da foto, no canto de cima à direita |
- * | leitor de tela | *"Foto 2 de 3"* (com uma só, *"Foto"*) e *"Abre a foto"*; o X, *"Remover foto 2"* |
- * | inativo | a foto ainda abre (olhar não muda nada); o X não remove |
- */
-/**
- * A MINIATURA QUE CHEGA (o lote 139, o 1.0-G): a foto escolhida DEPOIS da primeira montagem cresce de 0,6 aparecendo, com a
- * mola firme. A que já estava na tela não se move; com menos movimento, nada se move.
- */
 function MiniaturaQueChega({ nova, style, children }) {
     const v = useEntradaNova(nova);
     if (!nova)
@@ -270,12 +144,9 @@ export function PhotoInput({ value = [], onChange, max = 1, source = "camera", d
     const [negadoDeVez, setNegadoDeVez] = React.useState(false);
     const [aberta, setAberta] = React.useState(null);
     const cheio = value.length >= max;
-    // "Foto 2 de 3": a posição entre as que EXISTEM, e não entre as que cabem (`max`).
     const nomeDa = (n) => value.length > 1
         ? `${strings.photo} ${n + 1} ${strings.positionOf} ${value.length}` : strings.photo;
     const fotoAberta = aberta != null ? value[aberta] : undefined;
-    // O lote 139: o que estava na primeira montagem não se move; o que chega depois cresce. A chave é o endereço (e a vez
-    // dele, se a mesma foto vier duas vezes) — com a POSIÇÃO na chave, tirar a primeira remontaria as outras.
     const montado = React.useRef(false);
     React.useEffect(() => { montado.current = true; }, []);
     const vezes = new Map();
@@ -284,8 +155,6 @@ export function PhotoInput({ value = [], onChange, max = 1, source = "camera", d
         if (source === "camera") {
             const atual = await ImagePicker.getCameraPermissionsAsync();
             let resposta = atual;
-            // `canAskAgain: false` quer dizer que o SISTEMA não vai mais mostrar o diálogo — pedir de
-            // novo ali seria uma chamada que não faz nada, e a pessoa veria o app "travar" sem motivo.
             if (!atual.granted && atual.canAskAgain)
                 resposta = await ImagePicker.requestCameraPermissionsAsync();
             if (!resposta.granted) {
@@ -294,8 +163,6 @@ export function PhotoInput({ value = [], onChange, max = 1, source = "camera", d
                 return;
             }
         }
-        // R-23: da GALERIA, escolhe várias de uma vez quando cabe mais de uma, até o que falta para o
-        // `max`. A câmera tira uma por vez — no sistema, não há outro jeito.
         const cabem = max - value.length;
         const r = source === "camera"
             ? await ImagePicker.launchCameraAsync({ quality: 0.7, exif })
@@ -316,8 +183,6 @@ export function PhotoInput({ value = [], onChange, max = 1, source = "camera", d
         onChange?.([...value, ...novas]);
     }, [source, max, value, onChange, onPermissionDenied, exif]);
     return (_jsxs(View, { testID: testID, style: style, children: [negadoDeVez && (_jsx(Alert, { variant: "warning", children: _jsxs(View, { style: { gap: t.size.space2 }, children: [_jsx(Text, { size: "sm", tone: "muted", children: strings.cameraDenied }), offerSettings && (_jsx(Pressable, { onPress: () => Linking.openSettings(), accessibilityRole: "button", accessibilityLabel: strings.openSettings, children: _jsx(Text, { size: "sm", weight: 600, tone: "primary", children: strings.openSettings }) }))] }) })), _jsxs(View, { style: [s.galeria, value.length > 0 && s.comX], children: [value.map((foto, n) => (_jsxs(MiniaturaQueChega, { nova: montado.current, style: s.miniatura, children: [_jsx(Pressable, { onPress: () => setAberta(n), 
-                                // No navegador o `react-native-web` não traduz `imagebutton` e joga o papel fora (bloco 1, 24/10/2026).
                                 accessibilityRole: "imagebutton", role: Platform.OS === "web" ? "button" : undefined, accessibilityLabel: nomeDa(n), accessibilityHint: strings.photoOpen, children: _jsx(Image, { source: foto.uri, alt: "", ratio: 1 }) }), _jsx(View, { style: s.remover, children: _jsx(IconButton, { appearance: "solid", size: "sm", name: removeIcon, label: `${strings.photoRemove} ${n + 1}`, disabled: inativo, onPress: () => onChange?.(value.filter((_, i) => i !== n)) }) })] }, chaveDaFoto(foto.uri)))), !cheio && (_jsx(Pressable, { onPress: inativo ? undefined : escolher, disabled: inativo, accessibilityRole: "button", accessibilityLabel: campo?.label ?? strings.photoAdd, ...estadoAcessivel({ disabled: !!inativo }), style: [s.adicionar, inativo && s.desabilitado], children: addIcon && _jsx(Icon, { name: addIcon, size: "lg", color: t.color.subtleForeground }) }))] }), _jsx(FotoAmpliada, { source: fotoAberta?.uri, title: aberta != null ? nomeDa(aberta) : "", alt: aberta != null ? nomeDa(aberta) : "", 
-                // A proporção da foto, quando a câmera a deu: a grande aparece inteira, sem tarja à toa.
                 ratio: fotoAberta?.width && fotoAberta.height ? fotoAberta.width / fotoAberta.height : 1, onClose: () => setAberta(null) })] }));
 }

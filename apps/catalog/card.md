@@ -34,7 +34,7 @@ export function Example() {
 
 ### Variants
 
-base is the floating surface, with the small surface shadow (every card has it, except inset, outline and brand); interactive answers the pointer; inset sinks into the page; outline is the one card with a line; selected and danger mark a state; contrast is the dark theme inside the card; brand is the card in the brand color, always with its button (action), the same as fill="brand" (the native name).
+base is the floating surface, with the small surface shadow (every card has it, except inset, outline and brand); interactive answers the pointer; inset sinks into the page; outline is the one card with a line; selected and danger mark a state; contrast is the dark theme inside the card; brand is the card in the brand color, always with its button (action), the same card as fill="brand"; variant is the React Native name.
 
 ```tsx
 import {Button, Card} from "@aurea-uds/react";
@@ -175,7 +175,7 @@ export function Example() {
   const [plan, setPlan] = useState("");
 
   return (
-    <Grid min="xs">
+    <Grid minColumnWidth="xs">
       {[["Starter", "$0"], ["Team", "$12"], ["Business", "$29"]].map(([name, price]) => (
         <Card key={name} variant="interactive" lift render={<button type="button" onClick={() => setPlan(name)} />}>
           <Stack gap="tight">

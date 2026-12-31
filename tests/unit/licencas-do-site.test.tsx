@@ -37,6 +37,14 @@ describe("o aviso de licenças", () => {
     expect(texto).toContain("Copyright (c) 2023 Phosphor Icons");
   });
 
+  test("só a licença que pede leva o endereço do código-fonte; a do Base UI leva a página oficial", async () => {
+    const {montar, doPacote, pastaDoPacote} = await modulo();
+    const base = createRequire(join(process.cwd(), "packages/react/package.json")).resolve("@base-ui/react/button");
+    const texto = montar([doPacote(pastaDoPacote(base))]);
+    expect(texto).toContain("Website: https://base-ui.com");
+    expect(texto).not.toMatch(/^Source: /m);
+  });
+
   test("o rodapé do site liga o arquivo, e o repositório e o pacote do CSS dizem o que levam", () => {
     expect(ler("scripts/build-catalog.mjs")).toContain('href: "./third-party-licenses.txt"');
     expect(ler("packages/core/NOTICE")).toContain("Copyright (c) 2023 Phosphor Icons");

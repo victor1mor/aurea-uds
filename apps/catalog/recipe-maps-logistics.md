@@ -27,14 +27,14 @@ export function Route({stops}: {stops: Stop[]}) {
       <header>
         <Heading level={3}>Harbour loop</Heading> <Status variant="running">On the road</Status>
         {done < stops.length && (
-          <Button variant="primary" onClick={() => setDone(d => d + 1)}>Mark {stops[done].stop} as delivered</Button>
+          <Button variant="primary" onPress={() => setDone(d => d + 1)}>Mark {stops[done].stop} as delivered</Button>
         )}
       </header>
       <Separator />
 
       <Card variant="inset"><KPI variant="plain" label="Next stop ETA" value={stops[done]?.eta ?? "—"} /></Card>
       <Stepper label="Route stops"
-        items={stops.map((s, i) => ({label: s.stop, optional: s.eta, onClick: () => setSelected(s.id),
+        items={stops.map((s, i) => ({label: s.stop, optional: s.eta, onPress: () => setSelected(s.id),
           state: i < done ? "done" : i === done ? "active" : "default"}))} />
       <DataGrid label="Stops" fit data={stops} getRowId={s => s.id}
         columns={[{accessorKey: "stop", header: "Stop"}, {accessorKey: "address", header: "Address"}, {accessorKey: "eta", header: "ETA"}]} />

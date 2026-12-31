@@ -14,9 +14,9 @@ import {Badge} from "@aurea-uds/react";
 export function Example() {
   return (
     <>
-      <Badge variant="success">Ready</Badge>
-      <Badge variant="success" emphasis="outline">Ready</Badge>
-      <Badge variant="success" emphasis="solid">Ready</Badge>
+      <Badge tone="success">Ready</Badge>
+      <Badge tone="success" emphasis="outline">Ready</Badge>
+      <Badge tone="success" emphasis="solid">Ready</Badge>
     </>
   );
 }
@@ -63,7 +63,7 @@ import {Badge, Icon} from "@aurea-uds/react";
 export function Example() {
   return (
     <>
-      <Badge size="sm" dot variant="success">Online</Badge>
+      <Badge size="sm" dot tone="success">Online</Badge>
       <Badge size="md" image="/ana.jpg" imageAlt="">Ana</Badge>
       <Badge size="lg" trailing={<Icon name="arrow-right" />}>Next</Badge>
     </>
@@ -81,9 +81,9 @@ import {Badge} from "@aurea-uds/react";
 export function Example() {
   return (
     <>
-      <Badge count={5} emphasis="solid" variant="danger" />
-      <Badge count={100} emphasis="solid" variant="danger" />
-      <Badge count={1000} max={999} emphasis="solid" variant="danger" />
+      <Badge count={5} emphasis="solid" tone="danger" />
+      <Badge count={100} emphasis="solid" tone="danger" />
+      <Badge count={1000} max={999} emphasis="solid" tone="danger" />
     </>
   );
 }
@@ -98,7 +98,7 @@ import {Badge, IconButton} from "@aurea-uds/react";
 
 export function Example() {
   return (
-    <Badge anchor="top-end" anchorShape="circle" count={8} emphasis="solid" variant="danger">
+    <Badge anchor="top-end" anchorShape="circle" count={8} emphasis="solid" tone="danger">
       <IconButton icon="bell" label="Notifications, 8 unread" />
     </Badge>
   );
@@ -114,7 +114,7 @@ import {Avatar, Badge} from "@aurea-uds/react";
 
 export function Example() {
   return (
-    <Badge anchor="bottom-end" anchorShape="circle" dot variant="success">
+    <Badge anchor="bottom-end" anchorShape="circle" dot tone="success">
       <Avatar alt="Ana Prado" fallback="AP" />
     </Badge>
   );

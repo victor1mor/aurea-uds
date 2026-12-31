@@ -1,19 +1,8 @@
 import { Fragment as _Fragment, jsx as _jsx, jsxs as _jsxs } from "react/jsx-runtime";
-// Aurea nativo — três peças de ESCOLHER (0.32.0, passo 9b): `Slider`, `OTPField` e `TagGroup`.
-//
-// Mesmo nome e mesma API da web (`inputs-client.tsx`): as mesmas props, com os mesmos tipos de
-// valor. Saem as que só existem no navegador (`className`, `id`, `name`, o `largeStep` do teclado,
-// o `required` de formulário); entram `style` e `testID`, como no resto do pacote.
-//
-// O desenho, o comportamento e as medidas são os do pacote nativo da referência, lidos no código
-// publicado dela e escritos com os tokens que dão o mesmo número. A cor, o canto, a fonte e os
-// ícones são os da Aurea. Sem dependência nova: o gesto é o `PanResponder`, a animação é o
-// `Animated` e o campo do código é um `TextInput`, todos do próprio React Native — a mesma escolha
-// do `BottomSheet` (`overlays.tsx`).
 import * as React from "react";
 import { Animated, Easing, PanResponder, Platform, Pressable, TextInput, View, } from "react-native";
-import { canto, criarFolha, estadoAcessivel, fundoDeCampo, focoDoCampo, marcaDoControle, contornoDeErro } from "./estilos.js";
-import { useNaSuperficie } from "./superficie.js";
+import { canto, criarFolha, estadoAcessivel, fundoDeCampo, focoDoCampo, marcaDoControle, contornoDeErro, preenchimento } from "./estilos.js";
+import { useFundoEmVolta, useNaSuperficie } from "./superficie.js";
 import { useMaisContraste } from "./contraste.js";
 import { marcaHC, useRegraDoAltoContraste } from "./altocontraste.js";
 import { Icon } from "./icon.js";
@@ -25,21 +14,12 @@ import { Text } from "./text.js";
 import { useAureaStrings, useAureaTokens, usePeleSobreAMarca } from "./theme.js";
 const folha = criarFolha((t) => ({
     desabilitado: { opacity: t.size.opacityDisabled },
-    // ── Slider ──────────────────────────────────────────────────────────────────────────────────
-    // A referência: 8 entre as partes; o trilho de 20, a alça em cápsula de 28 × 20 com a bolinha de
-    // dentro a 2 da borda. O canto é a cápsula da Aurea (lá é o `radius-xl`, 12, que no trilho de 20
-    // já quase fecha a cápsula).
     deslizante: { gap: t.size.space2 },
-    // Na vertical a referência ocupa a altura do pai e centraliza; a ordem das partes é a da web
-    // (valor em cima, trilho, rótulo embaixo).
     deslizanteVertical: { height: "100%", alignItems: "center" },
-    // A linha de cima: o rótulo e o valor nas pontas, no meio da altura um do outro.
     cabeca: { alignItems: "center" },
     soValor: { flexDirection: "row", justifyContent: "flex-end" },
     trilho: { width: "100%", height: t.size.space5, justifyContent: "center",
         ...canto(t.size.radiusFull), backgroundColor: t.color.secondary },
-    // ⚠ Sem altura no pai, a vertical da referência some (altura zero). Aqui ela nunca fica menor que
-    // a da web: o `--range-vertical-size` de lá é `10rem`.
     trilhoVertical: { width: t.size.space5, height: undefined, flex: 1, minHeight: 10 * t.remInDp,
         justifyContent: "flex-start", alignItems: "center" },
     preenchimento: { position: "absolute", ...canto(t.size.radiusFull), backgroundColor: t.color.controlSelected },
@@ -51,9 +31,6 @@ const folha = criarFolha((t) => ({
     alcaEmPe: { width: t.size.space5, height: t.size.space7 },
     bolinha: { flex: 1, ...canto(t.size.radiusFull), backgroundColor: t.color.controlThumb,
         boxShadow: [...t.shadowLayers.shadowSm] },
-    // ── OTPField ────────────────────────────────────────────────────────────────────────────────
-    // A referência: casas de 44 × 48 com 8 entre elas. A altura é a do campo (`touchControlHMd`, a
-    // escala de 48 do `Input`); a pele é a do `Input` — borda, fundo e a cápsula.
     codigo: { alignSelf: "flex-start" },
     casas: { flexDirection: "row", alignItems: "center", gap: t.size.space2 },
     casa: {
@@ -62,33 +39,22 @@ const folha = criarFolha((t) => ({
         borderWidth: t.size.borderWidth, borderColor: "transparent",
         ...canto(t.size.radiusControl),
     },
-    // A casa ativa: a borda da cor do foco (`focoDoCampo`, na hora de pintar: o amarelo, ou o grafite com "aumentar
-    // contraste" — ADR-0083), com a espessura do anel (o contorno de 2 da referência).
     casaAtiva: { borderWidth: t.size.focusWidth },
     casaInvalida: contornoDeErro(t),
-    // O dígito da referência: 18 em seminegrito, na linha de 28 do `text-lg`.
     digito: { fontSize: t.size.textLg, lineHeight: t.size.textLg * t.size.textLgLeading,
         fontFamily: t.font.ui[600], color: t.color.foreground },
-    // O ponto da máscara: o mesmo ponto de 10 do `RadioGroup`.
     ponto: { width: t.size.space2 + t.size.space05, height: t.size.space2 + t.size.space05,
         ...canto(t.size.radiusFull), backgroundColor: t.color.foreground },
-    // O cursor da referência: 2 de largura, da altura da letra.
     cursor: { width: t.size.space05, height: t.size.textLg, ...canto(t.size.radiusFull),
         backgroundColor: t.color.mutedForeground },
     campoEscondido: { position: "absolute", top: 0, right: 0, bottom: 0, left: 0 },
-    // ── TagGroup ────────────────────────────────────────────────────────────────────────────────
-    // A referência: 12 entre rótulo, lista e descrição; 8 entre as etiquetas, numa fila que quebra.
     grupo: { gap: t.size.space3 },
     lista: { width: "100%", flexDirection: "row", flexWrap: "wrap", alignItems: "flex-start", gap: t.size.space2 },
     etiqueta: { flexDirection: "row", alignItems: "center", ...canto(t.size.radiusFull) },
-    // A parte principal fica POR CIMA do X: a área de toque estendida do X não pode roubar o toque de
-    // quem quer escolher a etiqueta (ver o `TagGroup`).
     principal: { flexDirection: "row", alignItems: "center", zIndex: 1 },
     remover: { alignItems: "center", justifyContent: "center", ...canto(t.size.radiusFull) },
 }));
-/** Prende `v` entre `a` e `b`. */
 const limitar = (v, a, b) => Math.min(Math.max(v, a), b);
-/** Quantas casas decimais um número tem — para o passo de 0,1 não virar 0,30000000000000004. */
 function casasDecimais(n) {
     const s = String(n);
     const exp = /e-(\d+)$/.exec(s);
@@ -97,7 +63,6 @@ function casasDecimais(n) {
     const i = s.indexOf(".");
     return i < 0 ? 0 : s.length - i - 1;
 }
-/** O valor no passo mais perto, contado a partir do `min` (como na referência e no motor da web). */
 function noPasso(v, min, max, passo) {
     if (!(passo > 0))
         return limitar(v, min, max);
@@ -105,40 +70,23 @@ function noPasso(v, min, max, passo) {
     return limitar(Number(bruto.toFixed(Math.max(casasDecimais(passo), casasDecimais(min)))), min, max);
 }
 const ehLista = (v) => Array.isArray(v);
-// O IMPULSO (o lote 148), os mesmos números da web: abaixo de 900 dp/s é ajuste, não jogada; e 0,12 s da velocidade vira
-// caminho a mais.
 const IMPULSO_MINIMO = 900;
 const IMPULSO_TEMPO = 0.12;
-/**
- * O controle deslizante da referência: o trilho, o preenchimento e a alça em cápsula, com o rótulo
- * e o valor na linha de cima.
- *
- *     <Slider label="Volume" defaultValue={30} />
- *     <Slider label="Preço" value={faixa} onValueChange={setFaixa} min={0} max={1000} step={10}
- *             format={{style: "currency", currency: "BRL"}} locale="pt-BR" thumbLabels={["Mínimo", "Máximo"]} />
- *
- * Arrastar a alça move a partir de onde ela está; tocar no trilho leva a alça mais perto até ali (e
- * continua arrastando, como na web). Na faixa, uma alça não passa da outra — para nela, como na
- * referência. Cada alça é um elemento `adjustable`: o leitor de tela anuncia o valor formatado e
- * desliza um passo para cima ou para baixo (`increment`/`decrement`).
- */
 export function Slider({ label, labelHidden, value, defaultValue, onValueChange, onValueCommitted, min = 0, max = 100, step = 1, orientation = "horizontal", disabled, format, locale, showValue = true, thumbLabels, elastic, style, testID, }) {
     const t = useAureaTokens();
     const reduzirMovimento = useReduceMotion();
     const s = folha(t);
+    const noInset = useFundoEmVolta() === "inset" && { backgroundColor: preenchimento(t, 2) };
     const strings = useAureaStrings();
     const campo = useCampo();
     const inativo = disabled ?? campo?.disabled ?? false;
     const vertical = orientation === "vertical";
-    // A faixa é decidida pela forma do valor, como na web: lista entra, lista sai.
     const faixa = ehLista(value ?? defaultValue);
     const paraLista = (v) => (v === undefined ? [min] : ehLista(v) ? [...v] : [v]).map((n) => limitar(n, min, max));
     const [proprio, setProprio] = React.useState(() => paraLista(defaultValue));
     const valores = value !== undefined ? paraLista(value) : proprio;
     const [trilho, setTrilho] = React.useState(0);
     const [arrastando, setArrastando] = React.useState(null);
-    // O ELÁSTICO (o lote 124): `sobra` é quanto o dedo passou da ponta, já com a resistência da borracha (em dp; negativo
-    // no começo do trilho); `inclinacao` é o ângulo da etiqueta, que pende para o lado contrário da velocidade.
     const elastico = !!elastic && !faixa && !vertical;
     const [sobra, setSobra] = React.useState(0);
     const inclinacao = React.useRef(new Animated.Value(0)).current;
@@ -146,29 +94,20 @@ export function Slider({ label, labelHidden, value, defaultValue, onValueChange,
     React.useEffect(() => () => pararVolta.current?.(), []);
     const LIMITE = 56;
     const borracha = (d) => (1 - 1 / ((d * 0.55) / LIMITE + 1)) * LIMITE;
-    // ── O SLIDER COM VIDA (o lote 148, como a web): o IMPULSO — ao soltar jogando (o gesto rápido, não o ajuste), a alça ainda
-    // anda um pouco, com a mola suave, até o passo mais perto; a FORÇA — com a alça na ponta, o passo do leitor de tela que a
-    // mandaria além a empurra e ela volta; a BOLHA do valor sobre a alça na mão; e os números do valor rolam quando ele muda
-    // de uma vez (no arrasto e no impulso, acompanham sem rolo). O elástico tem os efeitos dele (o lote 124).
     const [andando, setAndando] = React.useState(false);
     const pararImpulso = React.useRef(null);
     React.useEffect(() => () => pararImpulso.current?.(), []);
     const [forca, setForca] = React.useState({ i: 0, lado: 0, vez: 0 });
-    // A alça mede 28 no eixo do movimento; o curso dela é o trilho menos ela — a alça nunca sai do
-    // trilho (a conta da referência).
     const alca = t.size.space7;
     const curso = Math.max(0, trilho - alca);
     const fracao = (v) => (max === min ? 0 : (v - min) / (max - min));
     const texto = (v) => formatarNumero(v, locale, format);
-    // O valor vivo do gesto. Entre dois movimentos o React pode não ter desenhado ainda, então quem
-    // arrasta lê e escreve aqui; a cada desenho ele volta a ser o que a tela mostra.
     const vivos = React.useRef(valores);
     vivos.current = valores;
     const gesto = React.useRef(null);
     const saida = (lista) => (faixa ? lista : lista[0]);
     const mudar = (i, bruto) => {
         const lista = [...vivos.current];
-        // A alça para na vizinha (a referência não deixa uma passar da outra).
         const piso = i > 0 ? lista[i - 1] : min;
         const teto = i < lista.length - 1 ? lista[i + 1] : max;
         const v = limitar(noPasso(bruto, min, max, step), piso, teto);
@@ -191,9 +130,6 @@ export function Slider({ label, labelHidden, value, defaultValue, onValueChange,
             pararImpulso.current = null;
             setAndando(false);
             const atual = vivos.current;
-            // Duas alças no mesmo ponto: quem anda é decidido pelo primeiro movimento (para a esquerda, a
-            // de baixo; para a direita, a de cima). Sem isso a alça de cima, que é a que recebe o toque,
-            // ficaria presa na de baixo e a faixa não abriria para trás.
             gesto.current = { i, inicio: atual[i], decidir: atual.filter((v) => v === atual[i]).length > 1 };
             setArrastando(i);
         },
@@ -204,10 +140,8 @@ export function Slider({ label, labelHidden, value, defaultValue, onValueChange,
             if (curso <= 0)
                 return;
             const bruto = vertical ? e.nativeEvent.locationY : e.nativeEvent.locationX;
-            // A distância desde o começo do trilho — na vertical, o começo é embaixo.
             const p = vertical ? trilho - bruto : bruto;
             const alvo = min + limitar((p - alca / 2) / curso, 0, 1) * (max - min);
-            // A alça mais perto do toque; no empate, a que fica do lado do toque.
             let i = 0;
             let melhor = Infinity;
             vivos.current.forEach((v, k) => {
@@ -227,7 +161,6 @@ export function Slider({ label, labelHidden, value, defaultValue, onValueChange,
                 return;
             const delta = vertical ? -g.dy : g.dx;
             if (elastico && reduzirMovimento === false) {
-                // onde o dedo está, em dp desde o começo do curso: além das pontas, a borracha
                 const px = fracao(ag.inicio) * curso + delta;
                 setSobra(px < 0 ? -borracha(-px) : px > curso ? borracha(px - curso) : 0);
                 Animated.spring(inclinacao, { toValue: Math.max(-24, Math.min(24, -g.vx * 18)), ...t.spring.springElastic, useNativeDriver: driverNativo() }).start();
@@ -246,7 +179,6 @@ export function Slider({ label, labelHidden, value, defaultValue, onValueChange,
             const i = gesto.current.i;
             gesto.current = null;
             setArrastando(null);
-            // O impulso: a velocidade do dedo (dp por ms, no eixo; na vertical, para cima é mais) vira caminho a mais.
             const v = (vertical ? -vy : vx) * 1000;
             if (!faixa && !elastico && reduzirMovimento === false && curso > 0 && Math.abs(v) >= IMPULSO_MINIMO) {
                 const de = vivos.current[i];
@@ -279,17 +211,13 @@ export function Slider({ label, labelHidden, value, defaultValue, onValueChange,
             mudar(i, antes + sentido * step);
             if (vivos.current[i] !== antes)
                 comprometer();
-            // na ponta, o passo que a mandaria além a faz forçar e voltar (não no elástico)
             else if (!elastico && ((sentido > 0 && antes >= max) || (sentido < 0 && antes <= min)))
                 setForca((f) => ({ i, lado: sentido, vez: f.vez + 1 }));
         },
     };
-    // O toque no trilho. A alça tem o gesto dela (abaixo) e ganha o toque quando o dedo cai nela; o
-    // preenchimento não recebe toque, então a posição do dedo é sempre contada a partir do trilho.
     const gestoDoTrilho = React.useMemo(() => PanResponder.create({
         onStartShouldSetPanResponder: () => !ctl.current.inativo,
         onMoveShouldSetPanResponder: () => !ctl.current.inativo,
-        // Arrastando, a rolagem da tela não toma o dedo.
         onPanResponderTerminationRequest: () => false,
         onPanResponderGrant: (e) => ctl.current.pegarNoTrilho(e),
         onPanResponderMove: (_e, g) => ctl.current.mover(g),
@@ -298,24 +226,17 @@ export function Slider({ label, labelHidden, value, defaultValue, onValueChange,
     }), []);
     const inicioF = valores.length > 1 ? fracao(valores[0]) : 0;
     const fimF = fracao(valores[valores.length - 1]);
-    // O preenchimento cobre a alça inteira (a conta da referência): começa no começo da primeira alça
-    // (ou do trilho) e acaba no fim da última.
     const extensao = Math.max(alca, (fimF - inicioF) * curso + alca);
     const preenchido = vertical
         ? { bottom: inicioF * curso, height: extensao }
         : { left: inicioF * curso, width: extensao };
-    // A área de toque chega aos 44 no eixo de fora (o trilho tem 20).
     const folga = (t.size.targetMin - t.size.space5) / 2;
     const nomeDoGrupo = typeof label === "string" ? label : campo?.label;
-    // ADR-0077: o valor do `Slider` fica na fonte do texto, com algarismos de mesma largura (o `.slider-output` da
-    // web); o `numeric` sozinho seria a IBM Plex Mono, que é do app e do `KPI`.
     const textoDoValor = valores.map(texto).join(" – ");
     const letraDoValor = (x) => _jsx(Text, { size: "xs", weight: 500, numeric: true, font: "ui", children: x });
     const valorEscrito = showValue ? (arrastando === null && !andando
         ? _jsx(NumeroQueRola, { linha: t.size.textSm * t.size.leadingNormal, render: letraDoValor, children: textoDoValor })
         : letraDoValor(textoDoValor)) : null;
-    // O trilho esticado: escala no eixo (a ponta presa é a do outro lado), um pouco mais fino quanto mais estica. A alça
-    // recebe a escala inversa, para não deformar.
     const sx = trilho > 0 ? (trilho + Math.abs(sobra)) / trilho : 1;
     const sy = 1 - Math.min(0.4, (Math.abs(sobra) / LIMITE) * 0.4);
     const esticado = sobra !== 0
@@ -323,7 +244,7 @@ export function Slider({ label, labelHidden, value, defaultValue, onValueChange,
     const trilhoDesenhado = (_jsxs(View, { ...gestoDoTrilho.panHandlers, onLayout: (e) => {
             const { width, height } = e.nativeEvent.layout;
             setTrilho(vertical ? height : width);
-        }, hitSlop: vertical ? { left: folga, right: folga } : { top: folga, bottom: folga }, testID: testID ? `${testID}-trilho` : undefined, style: [s.trilho, vertical && s.trilhoVertical, esticado], children: [_jsx(View, { pointerEvents: "none", style: [s.preenchimento, vertical ? s.preenchimentoEmPe : s.preenchimentoDeitado, preenchido] }), valores.map((v, i) => (_jsx(AlcaDoDeslizante, { indice: i, ctl: ctl, vertical: vertical, deslocamento: fracao(v) * curso, arrastando: arrastando === i, inativo: inativo, nome: thumbLabels?.[i] ?? nomeDoGrupo, valorEscrito: texto(v), porcento: Math.round(fracao(v) * 100), elastico: elastico, contraEscala: sobra !== 0 ? [1 / sx, 1 / sy] : null, inclinacao: inclinacao, forca: forca.i === i ? forca : null, rotulosDasAcoes: [strings.increment, strings.decrement], testID: testID ? `${testID}-alca-${i}` : undefined }, i)))] }));
+        }, hitSlop: vertical ? { left: folga, right: folga } : { top: folga, bottom: folga }, testID: testID ? `${testID}-trilho` : undefined, style: [s.trilho, noInset, vertical && s.trilhoVertical, esticado], children: [_jsx(View, { pointerEvents: "none", style: [s.preenchimento, vertical ? s.preenchimentoEmPe : s.preenchimentoDeitado, preenchido] }), valores.map((v, i) => (_jsx(AlcaDoDeslizante, { indice: i, ctl: ctl, vertical: vertical, deslocamento: fracao(v) * curso, arrastando: arrastando === i, inativo: inativo, nome: thumbLabels?.[i] ?? nomeDoGrupo, valorEscrito: texto(v), porcento: Math.round(fracao(v) * 100), elastico: elastico, contraEscala: sobra !== 0 ? [1 / sx, 1 / sy] : null, inclinacao: inclinacao, forca: forca.i === i ? forca : null, rotulosDasAcoes: [strings.increment, strings.decrement], testID: testID ? `${testID}-alca-${i}` : undefined }, i)))] }));
     return (_jsx(View, { testID: testID, style: [s.deslizante, vertical && s.deslizanteVertical, inativo && s.desabilitado, style], children: vertical ? (_jsxs(_Fragment, { children: [valorEscrito, trilhoDesenhado, !labelHidden && (typeof label === "string" ? _jsx(Text, { size: "sm", weight: 500, children: label }) : label)] })) : (_jsxs(_Fragment, { children: [!labelHidden
                     ? _jsx(Label, { trailing: valorEscrito, style: s.cabeca, children: label })
                     : valorEscrito && _jsx(View, { style: s.soValor, children: valorEscrito }), trilhoDesenhado] })) }));
@@ -333,11 +254,8 @@ function AlcaDoDeslizante({ indice, ctl, vertical, deslocamento, arrastando, ina
     const maisContraste = useMaisContraste();
     const s = folha(t);
     const reduzir = useReduceMotion();
-    // A bolinha encolhe a 90% enquanto o dedo arrasta — a referência e o `.slider-thumb` da web. Com
-    // "menos movimento" ela salta, sem deslizar.
     const escala = React.useRef(new Animated.Value(1)).current;
     React.useEffect(() => {
-        // O elástico (o lote 124): a alça INCHA na mão (1,28, a mola firme), como a da web.
         const destino = arrastando ? (elastico ? 1.28 : 0.9) : 1;
         if (reduzir !== false) {
             escala.setValue(destino);
@@ -358,16 +276,11 @@ function AlcaDoDeslizante({ indice, ctl, vertical, deslocamento, arrastando, ina
         onPanResponderRelease: (_e, g) => ctl.current.soltar(g.vx, g.vy),
         onPanResponderTerminate: () => ctl.current.soltar(),
     }), [ctl, indice]);
-    // A FORÇA (o lote 148): o empurrão para o lado da ponta, que volta com a mola elástica. Na vertical, para cima é menos.
     const empurrao = useForcaQueVolta(forca?.vez ?? 0, (forca?.lado ?? 0) * (vertical ? -1 : 1));
-    // A área de toque da alça chega aos 44 nos dois eixos (ela tem 28 × 20).
     const noEixo = (t.size.targetMin - t.size.space7) / 2;
     const fora = (t.size.targetMin - t.size.space5) / 2;
     return (_jsxs(View, { ...gesto.panHandlers, testID: testID, hitSlop: vertical ? { top: noEixo, bottom: noEixo, left: fora, right: fora }
             : { top: fora, bottom: fora, left: noEixo, right: noEixo }, accessible: true, accessibilityRole: "adjustable", accessibilityLabel: nome, 
-        // O motor do aparelho converte min, max e now para INTEIRO, e um valor fracionário (0,75)
-        // derruba a ponte — por isso a escala de 0 a 100, como na referência; quem fala o valor é o
-        // `text`, já formatado.
         accessibilityValue: { min: 0, max: 100, now: porcento, text: valorEscrito }, "aria-valuemin": 0, "aria-valuemax": 100, "aria-valuenow": porcento, "aria-valuetext": valorEscrito, accessibilityActions: [{ name: "increment", label: rotulosDasAcoes[0] }, { name: "decrement", label: rotulosDasAcoes[1] }], onAccessibilityAction: (e) => {
             const nomeDaAcao = e.nativeEvent.actionName;
             if (nomeDaAcao === "increment")
@@ -384,8 +297,6 @@ function AlcaDoDeslizante({ indice, ctl, vertical, deslocamento, arrastando, ina
                         transform: [{ rotate: inclinacao.interpolate({ inputRange: [-24, 24], outputRange: ["-24deg", "24deg"] }) }] }, children: _jsx(Text, { size: "sm", weight: 600, numeric: true, style: { color: t.color.background }, children: valorEscrito }) })
                 : null] }));
 }
-/** A BOLHA DO VALOR (o lote 148): a etiqueta do elástico, sem o balanço, sobre a alça (em pé, ao lado); cresce de 0 com a
- *  mola firme quando a mão pega a alça, e some de uma vez ao soltar. Escondida do leitor de tela (quem diz o valor é a alça). */
 function BolhaDoValor({ ligado, texto, vertical }) {
     const t = useAureaTokens();
     const v = useMarcaQueEntra(ligado);
@@ -396,11 +307,6 @@ function BolhaDoValor({ ligado, texto, vertical }) {
             vertical ? { left: "100%", marginLeft: t.size.space2, transformOrigin: "left" } : { bottom: "100%", marginBottom: t.size.space3, alignSelf: "center", transformOrigin: "bottom" }], children: _jsx(Text, { size: "sm", weight: 600, numeric: true, style: { color: t.color.background }, children: texto }) }));
 }
 const soDigitos = (s) => s.replace(/\D/g, "");
-/**
- * O próximo valor a partir do texto do campo escondido. Só dígitos (o `numeric` da web), cortado
- * no tamanho. Quando chegam vários dígitos de uma vez — colar, ou o código do SMS que o sistema
- * preenche — e eles formam um código inteiro, o código colado vence o que já estava escrito.
- */
 function proximoCodigo(anterior, texto, tamanho) {
     const novo = soDigitos(texto);
     if (novo.length > anterior.length + 1) {
@@ -410,12 +316,6 @@ function proximoCodigo(anterior, texto, tamanho) {
     }
     return novo.slice(0, tamanho);
 }
-/**
- * O dígito que acabou de entrar SOBE na casa dele (o lote 135): de 6 abaixo e apagado até o lugar, no tempo e na curva de
- * quem abre (`durationSlow`, `easeEmphasized`); vários de uma vez (colar, o código do SMS) sobem em onda, 40 entre um e o
- * outro. Sem desfoque (o aparelho não desenha borrão barato). A caixa só existe durante a subida: em repouso, a casa é a
- * de sempre.
- */
 function DigitoQueSobe({ ordem, aoFim, children }) {
     const t = useAureaTokens();
     const v = React.useRef(new Animated.Value(0)).current;
@@ -427,10 +327,6 @@ function DigitoQueSobe({ ordem, aoFim, children }) {
     }, []);
     return _jsx(Animated.View, { style: { opacity: v, transform: [{ translateY: v.interpolate({ inputRange: [0, 1], outputRange: [t.size.space1 + t.size.space05, 0] }) }] }, children: children });
 }
-/**
- * Os dígitos que mudaram desde a última vez e o balanço quando o erro APARECE (o lote 135). Com "menos movimento" — ou
- * enquanto o sistema não respondeu —, nada sobe e nada balança.
- */
 function useCasasComVida(valor, mask, invalido) {
     const t = useAureaTokens();
     const reduzir = useReduceMotion();
@@ -464,7 +360,6 @@ function useCasasComVida(valor, mask, invalido) {
         eraInvalido.current = invalido;
         if (!invalido || era || reduzir !== false)
             return;
-        // um balanço só, de 6 que diminui, no tempo de quem abre; o fim é o lugar de sempre
         setBalancando(true);
         const a = Animated.sequence([-6, 5, -3, 2, 0].map((x) => Animated.timing(balanco, { toValue: x, duration: t.size.durationSlow / 5,
             easing: Easing.bezier(...t.easing.easeStandard), useNativeDriver: driverNativo() })));
@@ -473,20 +368,8 @@ function useCasasComVida(valor, mask, invalido) {
     }, [invalido]);
     return { subindo, terminou, balanco: balancando ? { transform: [{ translateX: balanco }] } : null };
 }
-/**
- * O campo de código de uso único — a anatomia da referência: UM campo de texto invisível por cima
- * das casas, que só desenham. É ele que recebe o teclado, o colar e o código do SMS
- * (`textContentType="oneTimeCode"` no iPhone, `autoComplete="sms-otp"` no Android).
- *
- *     <Field label="Código enviado por SMS"><OTPField length={6} value={codigo} onValueChange={setCodigo} /></Field>
- *
- * A casa da vez ganha a borda do foco e o cursor que pisca (parado com "menos movimento"). Só
- * dígitos entram, como na web. Para o leitor de tela é um campo só, com o nome do `label` (ou do
- * `Field`); as casas ficam fora da árvore, para ele não ler cada dígito duas vezes.
- */
 export function OTPField({ length, value, defaultValue, onValueChange, mask, disabled, label, style, testID }) {
     const t = useAureaTokens();
-    // ADR-0078: dentro de uma superfície branca o campo volta ao cinza.
     const naSuperficie = useNaSuperficie();
     const maisContraste = useMaisContraste();
     const s = folha(t);
@@ -500,14 +383,11 @@ export function OTPField({ length, value, defaultValue, onValueChange, mask, dis
     const [focado, setFocado] = React.useState(false);
     const campoRef = React.useRef(null);
     const vida = useCasasComVida(valor, mask, invalido);
-    // O lote 147: o anel do foco DESLIZA de uma casa para a outra (a da vez anda quando se digita ou se apaga). Durante o
-    // deslize, a casa nova não pinta a própria borda: quem a desenha é o anel que chega.
     const daVez = focado && valor.length < length ? valor.length : -1;
     const lugares = React.useRef([]);
     const anel = useAnelQueDesliza(daVez);
     const aoDigitar = (texto) => {
         const novo = proximoCodigo(valor, texto, length);
-        // Letra rejeitada: o valor não muda, e o campo controlado volta sozinho ao que era.
         if (novo === valor)
             return;
         if (value === undefined)
@@ -516,7 +396,6 @@ export function OTPField({ length, value, defaultValue, onValueChange, mask, dis
     };
     return (_jsxs(Pressable, { onPress: () => campoRef.current?.focus(), disabled: inativo, accessible: false, testID: testID, style: [s.codigo, inativo && s.desabilitado, style], children: [_jsx(Animated.View, { style: vida.balanco, children: _jsxs(View, { accessibilityElementsHidden: true, importantForAccessibility: "no-hide-descendants", style: s.casas, children: [Array.from({ length }, (_, i) => {
                             const digito = valor[i];
-                            // A da vez é a primeira vazia, só com o campo em foco; cheio, nenhuma (a referência).
                             const ativa = focado && i === valor.length;
                             const anelChegando = anel.indo != null && anel.indo.para === i;
                             return (_jsx(View, { testID: testID ? `${testID}-casa-${i}` : undefined, onLayout: (e) => { const l = e.nativeEvent.layout; lugares.current[i] = { x: l.x, y: l.y, w: l.width, h: l.height }; }, style: [
@@ -526,7 +405,6 @@ export function OTPField({ length, value, defaultValue, onValueChange, mask, dis
                                     ativa && !anelChegando && { borderColor: focoDoCampo(t, maisContraste) },
                                     ativa && anelChegando && { borderColor: "transparent" },
                                     invalido && s.casaInvalida,
-                                    // Sobre a marca vale a tinta, inclusive no lugar do vermelho — a regra do `Input`.
                                     pele && { borderColor: "transparent", backgroundColor: pele.backgroundColor },
                                 ], children: digito != null
                                     ? (mask
@@ -541,15 +419,8 @@ export function OTPField({ length, value, defaultValue, onValueChange, mask, dis
                                     borderWidth: t.size.focusWidth, ...(pele ? { borderColor: "transparent" } : { borderColor: focoDoCampo(t, maisContraste) }), ...canto(t.size.radiusControl),
                                     transform: [{ translateX: anel.x.interpolate({ inputRange: [0, 1], outputRange: [0, para.x - de.x] }) }] } });
                         })()] }) }), _jsx(TextInput, { ref: campoRef, testID: testID ? `${testID}-campo` : undefined, value: valor, onChangeText: aoDigitar, onFocus: () => setFocado(true), onBlur: () => setFocado(false), editable: !inativo, inputMode: "numeric", textContentType: "oneTimeCode", autoComplete: Platform.OS === "android" ? "sms-otp" : "one-time-code", autoCorrect: false, autoCapitalize: "none", 
-                // Sem `maxLength`: um limite no campo cortaria o texto colado ANTES de a Aurea achar o
-                // código dentro dele ("Seu código é 123456").
-                // No iPhone, com opacidade zero o campo não aceita colar — então 0,02 e a letra
-                // transparente, e o cursor do sistema escondido (o desenhado é o da casa).
                 caretHidden: Platform.OS === "ios", accessibilityLabel: label ?? campo?.label, accessibilityHint: campo?.hint, accessibilityValue: { text: `${valor.length} ${strings.positionOf} ${length}` }, ...estadoAcessivel({ disabled: inativo }), "aria-invalid": invalido || undefined, style: [s.campoEscondido, Platform.select({ ios: { opacity: 0.02, color: "transparent" }, default: { opacity: 0 } })] })] }));
 }
-/** O ANEL QUE DESLIZA (o lote 147): quando a casa da vez muda com o campo em foco (de uma casa para outra, as duas
- *  existindo), `indo` diz de onde para onde e `x` anda de 0 a 1 com a mola firme; no fim, `indo` volta a `null`. Com menos
- *  movimento, nada. */
 function useAnelQueDesliza(daVez) {
     const t = useAureaTokens();
     const reduzir = useReduceMotion();
@@ -582,12 +453,10 @@ function CursorDoCodigo({ cor }) {
     const reduzir = useReduceMotion();
     const opacidade = React.useRef(new Animated.Value(1)).current;
     React.useEffect(() => {
-        // Parado e aceso com "menos movimento" (e enquanto o sistema não respondeu).
         if (reduzir !== false) {
             opacidade.setValue(1);
             return;
         }
-        // O piscar da referência: 500 ms para apagar, 500 para acender.
         const laco = Animated.loop(Animated.sequence([
             Animated.timing(opacidade, { toValue: 0, duration: 500, useNativeDriver: driverNativo() }),
             Animated.timing(opacidade, { toValue: 1, duration: 500, useNativeDriver: driverNativo() }),
@@ -597,10 +466,6 @@ function CursorDoCodigo({ cor }) {
     }, [opacidade, reduzir]);
     return _jsx(Animated.View, { pointerEvents: "none", style: [s.cursor, cor != null && { backgroundColor: cor }, { opacity: opacidade }] });
 }
-/**
- * As medidas de cada tamanho, as da referência: em cima e embaixo 2 · 4 · 6, dos lados 8 · 10 · 12,
- * vão 4 · 4 · 6, letra 12 · 14 · 16 na linha de 16 · 20 · 24.
- */
 const medidasDaEtiqueta = (t, tamanho) => tamanho === "sm"
     ? { vertical: t.size.space05, lados: t.size.space2, vao: t.size.space1, letra: t.size.textXs, linha: t.size.space4 }
     : tamanho === "lg"
@@ -608,12 +473,6 @@ const medidasDaEtiqueta = (t, tamanho) => tamanho === "sm"
             letra: t.size.textBase, linha: t.size.space6 }
         : { vertical: t.size.space1, lados: t.size.space2 + t.size.space05, vao: t.size.space1, letra: t.size.textSm,
             linha: t.size.space5 };
-/**
- * A mistura de duas cores opacas, `pct` da primeira — o `color-mix()` da web, que o React Native
- * não tem. ⚠ A conta é em sRGB; a web mistura em OKLab. Com 10% a diferença não passa de um ponto
- * por canal. Cor que não for hex de seis cai na segunda, para nunca entregar uma cor que o motor
- * descarte.
- */
 function misturar(a, b, pct) {
     const hex = /^#[0-9a-fA-F]{6}$/;
     if (!hex.test(a) || !hex.test(b))
@@ -637,8 +496,6 @@ function EtiquetaQueChega({ nova, aoMedir, vez, fila, children }) {
     const transform = nova ? [...lugar.transform, { scale: v.interpolate({ inputRange: [0, 1], outputRange: [0.6, 1] }) }] : lugar.transform;
     return _jsx(Animated.View, { ref: eu, onLayout: lugar.aoMedir, style: { opacity: nova ? v : 1, transform }, children: children });
 }
-/** A ETIQUETA QUE SAI (o lote 148): uma cópia só de desenho, no lugar onde a tirada estava, que encolhe de 1 a 0,6 e some no
- *  tempo curto; no fim, `aoFim`. Escondida do leitor de tela e do toque. */
 function EtiquetaQueSai({ caixa, aoFim, children }) {
     const t = useAureaTokens();
     const v = React.useRef(new Animated.Value(1)).current;
@@ -650,8 +507,6 @@ function EtiquetaQueSai({ caixa, aoFim, children }) {
     return (_jsx(Animated.View, { pointerEvents: "none", accessibilityElementsHidden: true, importantForAccessibility: "no-hide-descendants", style: { position: "absolute", left: caixa.x, top: caixa.y, width: caixa.width, height: caixa.height,
             opacity: v, transform: [{ scale: v.interpolate({ inputRange: [0, 1], outputRange: [0.6, 1] }) }] }, children: children }));
 }
-/** O VISTO DA ESCOLHIDA (o lote 148, como a web): cresce de 0 com a mola firme quando a etiqueta passa a escolhida; some de
- *  uma vez ao desmarcar. Na primeira montagem, nada se move. */
 function VistoDaEtiqueta({ ligado, cor, icons }) {
     const t = useAureaTokens();
     const v = useMarcaQueEntra(ligado);
@@ -668,11 +523,8 @@ export function TagGroup({ label, labelHidden, description, errorMessage, items,
     const escolhidos = selectedKeys ?? proprio;
     const escolhe = selectionMode !== "none";
     const m = medidasDaEtiqueta(t, size);
-    // O lote 139: o que estava na PRIMEIRA montagem não anima; o que chega depois, sim.
     const montado = React.useRef(false);
     React.useEffect(() => { montado.current = true; }, []);
-    // O lote 148: a tirada ENCOLHE onde estava. O lugar de cada uma (o último `onLayout`) e a lista de antes ficam guardados;
-    // quando um id some da lista, a cópia dele entra em `saindo`, até o fim do encolher. Com menos movimento, some de uma vez.
     const reduzir = useReduceMotion();
     const lugares = React.useRef(new Map());
     const antes = React.useRef(items);
@@ -703,13 +555,13 @@ export function TagGroup({ label, labelHidden, description, errorMessage, items,
             setProprio(novo);
         onSelectionChange?.(novo);
     };
-    // As áreas de toque chegam aos 44: a parte que escolhe, pela altura da linha; o X (12), pelos
-    // quatro lados — e o pedaço do X que cai em cima do texto fica com o texto (`principal`, acima).
     const folgaDoTexto = Math.max(0, (t.size.targetMin - m.linha) / 2);
     const folgaDoX = (t.size.targetMin - t.size.space3) / 2;
-    const fundo = variant === "surface" ? t.color.card : t.color.secondary;
+    const noInset = useFundoEmVolta() === "inset";
+    const fundo = variant === "surface" ? t.color.card : noInset ? preenchimento(t, 2) : t.color.secondary;
     const letra = variant === "surface" ? t.color.cardForeground : t.color.secondaryForeground;
-    return (_jsxs(View, { testID: testID, style: [s.grupo, style], children: [!labelHidden && _jsx(Label, { children: label }), _jsxs(View, { ref: fila, accessibilityRole: "list", accessibilityLabel: typeof label === "string" ? label : undefined, style: s.lista, children: [items.map((it) => {
+    return (_jsxs(View, { testID: testID, style: [s.grupo, style], children: [!labelHidden && _jsx(Label, { children: errorMessage != null && errorMessage !== false && typeof label === "string"
+                    ? _jsx(Text, { size: "sm", weight: 500, tone: "danger", children: label }) : label }), _jsxs(View, { ref: fila, accessibilityRole: "list", accessibilityLabel: typeof label === "string" ? label : undefined, style: s.lista, children: [items.map((it) => {
                         const escolhida = escolhe && escolhidos.includes(it.id);
                         const cor = escolhida ? t.color.primaryEmphasis : letra;
                         const conteudo = (_jsxs(_Fragment, { children: [escolhe && _jsx(VistoDaEtiqueta, { ligado: escolhida, cor: cor, icons: icons }), it.icon != null && _jsx(Icon, { name: it.icon, size: "sm", color: cor, icons: icons }), _jsx(Text, { weight: 500, numberOfLines: 1, style: { fontSize: m.letra, lineHeight: m.linha, color: cor }, children: it.label })] }));
@@ -717,7 +569,6 @@ export function TagGroup({ label, labelHidden, description, errorMessage, items,
                         return (_jsx(EtiquetaQueChega, { nova: montado.current, vez: vez, fila: fila, aoMedir: (c) => { lugares.current.set(it.id, c); }, children: _jsxs(View, { role: "listitem", ...marcaHC(escolhida ? "escolhida" : "desligada"), testID: testID ? `${testID}-${it.id}` : undefined, style: [
                                     s.etiqueta,
                                     { gap: m.vao, paddingVertical: m.vertical, paddingHorizontal: m.lados,
-                                        // O fundo existe desde a montagem; escolher só troca a cor (a regra do raio no Android).
                                         backgroundColor: escolhida ? misturar(t.color.primary, t.color.secondary, 0.1) : fundo },
                                     it.disabled && s.desabilitado,
                                 ], children: [escolhe ? (_jsx(Pressable, { onPress: it.disabled ? undefined : () => escolher(it), disabled: it.disabled, accessibilityRole: "button", accessibilityLabel: textoDaEtiqueta(it) || undefined, ...estadoAcessivel({ selected: escolhida, disabled: !!it.disabled }, "button"), hitSlop: { top: folgaDoTexto, bottom: folgaDoTexto, left: m.lados, right: onRemove ? 0 : m.lados }, testID: testID ? `${testID}-${it.id}-escolher` : undefined, style: estiloPrincipal, children: conteudo })) : (_jsx(View, { style: estiloPrincipal, children: conteudo })), onRemove && (_jsx(Pressable, { onPress: it.disabled ? undefined : () => onRemove([it.id]), disabled: it.disabled, accessibilityRole: "button", accessibilityLabel: `${strings.fileRemove} ${textoDaEtiqueta(it)}`.trim(), ...estadoAcessivel({ disabled: !!it.disabled }), hitSlop: folgaDoX, testID: testID ? `${testID}-${it.id}-remover` : undefined, style: s.remover, children: _jsx(Icon, { name: "x", weight: "bold", size: t.size.space3, color: cor, icons: icons }) }))] }) }, it.id));

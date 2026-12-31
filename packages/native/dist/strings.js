@@ -1,32 +1,8 @@
-// Aurea nativo — as strings visíveis que os componentes precisam dizer sozinhos.
-//
-// ── POR QUE ISTO É PEQUENO, E É DE PROPÓSITO ─────────────────────────────────────────────────
-// O `@aurea-uds/react` tem uma tabela de i18n com mais de duzentas chaves (`AureaStrings` no
-// `pure.tsx`), porque lá existem 124 componentes — paleta de comandos, grade de dados, editor de
-// blocos. **Trazer aquela tabela para cá seria trazer o contrato de componentes que não existem
-// no alvo nativo**, e quem a implementasse teria de preencher chave de coisa que nunca vai
-// desenhar.
-//
-// Então aqui a tabela é do tamanho do que HÁ: os sete estados universais, mais as quatro frases
-// que `DataState` e `EmptyState` dizem quando ninguém lhes deu texto. Ela cresce com os lotes,
-// e cada chave nova nasce com um componente que a usa. **Chave sem consumidor não entra.**
-//
-// O padrão é INGLÊS, como na web desde o Balde A do `AUREA.md` — e o `ptBR` segue disponível,
-// com as mesmas frases que o `pure.tsx` publica. Elas foram COPIADAS de lá, não reescritas: duas
-// traduções do mesmo estado é como um sistema passa a falar duas línguas.
 export const AUREA_UNIVERSAL_STATES = [
     "waiting_user", "waiting_approval", "waiting_dependency",
     "offline", "stale", "partial", "degraded",
 ];
-/**
- * A gravidade de um estado universal, e a regra é a MESMA linha da web:
- * `state.startsWith("waiting_") ? "info" : "warning"`.
- *
- * Esperar não é problema — é o sistema funcionando e avisando. Estar `stale`, `partial`,
- * `degraded` ou `offline` é. Trocar isso faria a tela gritar onde deveria informar.
- */
 export const gravidadeDoEstado = (estado) => estado.startsWith("waiting_") ? "info" : "warning";
-/** Inglês, o idioma base do produto. É o que vale sem `strings` no provider. */
 export const defaultStrings = {
     loading: "Loading",
     dataError: "This could not be loaded.",
@@ -52,6 +28,7 @@ export const defaultStrings = {
     confirmProceed: "Continue",
     dismissNotification: "Dismiss notification",
     linkCopied: "Link copied",
+    holdToConfirm: "Press and hold to confirm.",
     linkCopyFailed: "Could not copy. Copy the link below.",
     tableLabel: "Table",
     chartLabel: "Chart",
@@ -80,7 +57,6 @@ export const defaultStrings = {
         degraded: "Working with reduced capability.",
     },
 };
-/** Português, copiado do `ptBR` do `@aurea-uds/react` — não retraduzido. */
 export const ptBR = {
     loading: "Carregando",
     dataError: "Não foi possível carregar.",
@@ -106,6 +82,7 @@ export const ptBR = {
     confirmProceed: "Continuar",
     dismissNotification: "Dispensar notificação",
     linkCopied: "Link copiado",
+    holdToConfirm: "Pressione e segure para confirmar.",
     linkCopyFailed: "Não deu para copiar. Copie o link abaixo.",
     tableLabel: "Tabela",
     chartLabel: "Gráfico",

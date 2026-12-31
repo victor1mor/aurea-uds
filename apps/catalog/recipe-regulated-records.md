@@ -28,7 +28,7 @@ export function Record({record}) {
       <header>
         <Heading level={3}>{record.name}</Heading>
         <Status variant={deleted ? "danger" : "success"}>{deleted ? "Deleted" : "Retention active"}</Status>
-        <Button variant="danger-ghost" leadingIcon="trash" disabled={deleted} onClick={() => setOpen(true)}>Delete record</Button>
+        <Button variant="danger-ghost" leadingIcon="trash" disabled={deleted} onPress={() => setOpen(true)}>Delete record</Button>
       </header>
       <Separator />
       {deleted && <Banner variant="danger" title="This record was deleted">The audit log keeps the fact.</Banner>}
@@ -37,7 +37,7 @@ export function Record({record}) {
         {id: "audit", label: "Audit log", content: <Timeline items={log} />},
       ]} />
       <Dialog open={open} onClose={() => setOpen(false)} title="Delete this record?" icon="warning" iconTone="danger"
-        footer={<Button variant="danger" disabled={!understood} onClick={remove}>Delete record</Button>}>
+        footer={<Button variant="danger" disabled={!understood} onPress={remove}>Delete record</Button>}>
         <Text>It cannot be undone, and it is logged with your name.</Text>
         <Checkbox label="I understand the consequence" checked={understood} onChange={e => setUnderstood(e.target.checked)} />
       </Dialog>

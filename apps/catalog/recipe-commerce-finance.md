@@ -26,9 +26,9 @@ export function Checkout({order}) {
         <Status variant={state === "paid" ? "success" : "warning"}>{state === "paid" ? "Paid" : "Payment pending"}</Status>
         {state === "pending" && (
           <Button variant="primary" leadingIcon="credit-card"
-            onClick={() => { setState("paid"); add(`Charged ${order.total}`, order.card); }}>Pay {order.total}</Button>
+            onPress={() => { setState("paid"); add(`Charged ${order.total}`, order.card); }}>Pay {order.total}</Button>
         )}
-        {state === "paid" && <Button variant="danger-ghost" onClick={() => setConfirm(true)}>Refund</Button>}
+        {state === "paid" && <Button variant="danger-ghost" onPress={() => setConfirm(true)}>Refund</Button>}
       </header>
       <Separator />
 

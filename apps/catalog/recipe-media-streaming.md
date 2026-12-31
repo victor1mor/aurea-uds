@@ -23,7 +23,7 @@ export function Player({episodes, chapters}) {
       <header>
         <Heading level={3}>{playing.title}</Heading> <Badge tone="info">Season 2</Badge>
         <Button variant="primary" leadingIcon="play" disabled={!queue.length}
-          onClick={() => { setPlaying(queue[0]); setQueue(q => [...q.slice(1), playing]); }}>Play next</Button>
+          onPress={() => { setPlaying(queue[0]); setQueue(q => [...q.slice(1), playing]); }}>Play next</Button>
       </header>
       <Separator />
 

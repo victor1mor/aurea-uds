@@ -1,24 +1,13 @@
-// Aurea — alvo NATIVO, gerado de aurea.tokens.json (DTCG 2025.10). NÃO EDITAR À MÃO.
-// Regravar: node scripts/build-tokens.mjs — e o check 36 do validador reprova se divergir.
+// Aurea tokens for React Native, generated from aurea.tokens.json (DTCG 2025.10). Do not edit.
 //
-// Etapa 2 do NATIVE.md. O que este arquivo é, e o que ele deliberadamente NÃO é, está escrito no
-// gerador (scripts/build-tokens.mjs). Em resumo:
-//   • dp, não rem: 1rem = 16dp, MEDIDO no navegador (raiz sem font-size = 16px);
-//   • cada cor em TRÊS formas — hex, p3 e oklch — mas HOJE SÓ O `hex` FUNCIONA: o interpretador
-//     de cor do React Native recusa p3 e oklch (medido nas versões 0.81.5 e 0.87.0 por
-//     `node scripts/measure-color-rn-parser.mjs`; é JS compartilhado entre iOS e Android). Passar
-//     p3 ou oklch a um `style` faz a cor ser DESCARTADA. Os outros dois são intenção registrada
-//     para quando isso mudar — ver a §"A correção" da ADR-0027;
-//   • `tracking` é RAZÃO de em e não dp — letterSpacing no RN é absoluto, então o consumidor
-//     multiplica pelo fontSize. Emitir dp daria certo num tamanho só;
-//   • `breakpoints` NÃO é para StyleSheet — não há @media no RN. Vai para `Dimensions`;
-//   • `fontFamily` é a família PEDIDA, não o nome que o RN aceita: o iOS quer o nome PostScript
-//     e o Android o nome do arquivo, e o pacote @aurea-uds/fonts hoje só tem .woff2, que o RN não
-//     lê. O nome final se decide quando os arquivos nativos entrarem;
-//   • 6 tokens que moram no `base` do DTCG saem DENTRO de cada tema, e não no
-//     `base` daqui: text-muted, oracle-300, oracle-400, oracle-500, oracle-600, oracle-700. Eles apontam para folhas que só existem por tema, e no
-//     CSS o `var()` resolve isso no uso. Em JS não há ligação tardia — pôr um valor estático no
-//     base escolheria um tema e erraria no outro.
+//   • Sizes are dp, not rem: 1rem = 16dp.
+//   • Each color has three forms (hex, p3 and oklch), but only `hex` works today: React Native's color parser rejects
+//     p3 and oklch, and a rejected color is silently dropped.
+//   • `tracking` is a ratio of em, not dp: React Native's letterSpacing is absolute, so multiply it by the fontSize.
+//   • `breakpoints` are not for StyleSheet (React Native has no @media): use them with `Dimensions`.
+//   • `fontFamily` is the family asked for; the names React Native accepts come from @aurea-uds/fonts/native.
+//   • 6 tokens live inside each theme and not in `base`, because they point at values that only exist per
+//     theme: text-muted, oracle-300, oracle-400, oracle-500, oracle-600, oracle-700.
 export const REM_EM_DP = 16;
 export const base = {
   "brandYellow": {

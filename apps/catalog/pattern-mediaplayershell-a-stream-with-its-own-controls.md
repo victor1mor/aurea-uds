@@ -16,7 +16,7 @@ export function Example() {
     <MediaPlayerShell>
       <div className="media-overlay-title">
         <div><strong>Studio A</strong><span>1080p · 30 fps</span></div>
-        <Badge variant="danger">on air</Badge>
+        <Badge tone="danger">on air</Badge>
       </div>
       <div className="media-controls">
         <div className="media-control-row">

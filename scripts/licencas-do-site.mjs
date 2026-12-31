@@ -36,9 +36,12 @@ export function doPacote(pasta) {
     .sort().map((f) => ler(join(pasta, f)));
   const licenca = typeof pj.license === "string" ? pj.license : (pj.license?.type ?? "see the package");
   const autor = typeof pj.author === "string" ? pj.author : pj.author?.name;
-  // Onde está o código-fonte (a EPL-2.0 do elkjs pede que se diga).
-  const repo = (typeof pj.repository === "string" ? pj.repository : pj.repository?.url) ?? pj.homepage;
-  return {nome: pj.name, versao: pj.version, licenca, autor, fonte: repo?.replace(/^git\+/, "").replace(/^git:\/\//, "https://").replace(/\.git$/, ""), texto: textos.join("\n\n")};
+  // Onde está o código-fonte, quando a licença pede que se diga (a EPL-2.0 do elkjs). Nas outras, o endereço que o pacote
+  // dá como página oficial, se der: o do repositório pode trazer o nome de quem o hospeda, que a licença não pede.
+  const repositorio = typeof pj.repository === "string" ? pj.repository : pj.repository?.url;
+  const pedeFonte = /GPL|EPL|MPL|CDDL/.test(licenca);
+  const repo = pedeFonte ? repositorio ?? pj.homepage : pj.homepage;
+  return {nome: pj.name, versao: pj.version, licenca, autor, pedeFonte, fonte: repo?.replace(/^git\+/, "").replace(/^git:\/\//, "https://").replace(/\.git$/, ""), texto: textos.join("\n\n")};
 }
 
 const CABECA = `Third-party licenses — aureauds.dev
@@ -58,7 +61,7 @@ export function montar(pacotes) {
   const deFora = [...vistos.keys()].sort().map((k) => {
     const p = vistos.get(k);
     const corpo = p.texto || `${p.autor ? `Copyright (c) ${p.autor}. ` : ""}The package declares ${p.licenca} and ships no license file.`;
-    return [`${p.nome} ${p.versao} (${p.licenca})`, p.fonte ? `Source: ${p.fonte}\n\n${corpo}` : corpo];
+    return [`${p.nome} ${p.versao} (${p.licenca})`, p.fonte ? `${p.pedeFonte ? "Source" : "Website"}: ${p.fonte}\n\n${corpo}` : corpo];
   });
   return `${CABECA}\n\n${[...fixos, ...deFora].map(([t, c]) => `${"=".repeat(78)}\n${t}\n${"=".repeat(78)}\n\n${c}`).join("\n\n")}\n`;
 }

@@ -1,39 +1,37 @@
 import React, { type HTMLAttributes, type RefAttributes, type ReactNode } from "react";
 export interface TableProps extends HTMLAttributes<HTMLTableElement>, RefAttributes<HTMLTableElement> {
-    /** Um `<caption>` de verdade; se for texto, vira também o nome da região que rola. */
+    /** Rendered as a real <caption>, and when it is a string it also becomes the accessible name of the scroll region around the table. Without it the region falls back to "Table". */
     caption?: ReactNode;
-    /** GAR-13: o cabeçalho fica preso no topo da caixa da tabela, que ganha teto (`--table-max-h`, 60vh) e rola por dentro. */
+    /** The header stays at the top of the table's box while the body scrolls inside it — the same name and mechanism as DataGrid. The box gets a ceiling, `--table-max-h` (60vh by default), set in CSS: a box with no ceiling never scrolls inside itself. It pins to the box, not to the page: the box also scrolls sideways, and a sticky element only sticks to its nearest scroll container. */
     stickyHeader?: boolean;
-    /** GAR-12: a primeira coluna fica parada ao rolar de lado. */
+    /** The first column — the name of each row — stays put while the table scrolls sideways, on an opaque background so the rest slides under it, with a hairline at its end. With stickyHeader too, the corner stays above both. */
     stickyFirstColumn?: boolean;
-    /** GAR-12: a tabela cabe na largura da caixa, sem o mínimo de 720 — a comparação de dois itens no celular. */
+    /** The table fits its box, without the 720px minimum that makes a wide table scroll sideways. This is what lets a comparison of TWO items fit a 360px phone with no sideways scroll; which two is the page's choice (a Select above the table). */
     fit?: boolean;
-    /** `rows` (o site B, 0.54.0 — a lista de membros da página inicial, aprovada pela bancada em 01/11/2026, o D-7.6): sem a
-     *  caixa, cada linha é uma CÁPSULA de 54, 4 entre elas; com o mouse, o `--fill-1`; a linha com `data-selected`, o amarelo
-     *  a 14%. O cabeçalho em mono maiúsculo, apagado. Cabe na largura (sem o mínimo de 720). */
+    /** rows drops the frame: each row is a 54 capsule, 4 apart; --fill-1 on hover; a row with data-selected (the one the app marked) the yellow at 14%. The head in uppercase code font, muted, without fill or column dividers. It fits the width. On React Native, where each row is a card, rows drops the card fill and keeps the rows 4 apart; a pressable row darkens to the text at 6% while pressed. */
     variant?: "default" | "rows";
-    /** GAR-12: esconde as linhas marcadas como iguais (`<tr data-same>`) — o "Só diferenças". */
+    /** The 'differences only' view — hides the rows the page marked as identical with <tr data-same>. The table does not compare cells itself; the page knows which rows are equal and owns the switch. */
     differencesOnly?: boolean;
-    /** As linhas ímpares do corpo com fundo (o site B, 02/11/2026, a "B" na imagem): a 1ª, a 3ª… — o olho segue a linha
-     *  numa tabela larga. Nos dois arranjos (`default` e `rows`). */
+    /** Gives every other body row a fill — the 1st, the 3rd and so on — so the eye can follow a row across a wide table. Works with both variants; in rows, the striped rows take the 16 corner. It is a fill, not a line. On React Native the striped cards are the text at 6% over the card; with rows, the text at 6% with the 16 corner. */
     striped?: boolean;
-    /** MNT-38: uma linha clara entre as fileiras do corpo, menos depois da última (a forma "A", aprovada em 05/11/2026). Uma
-     *  exceção nomeada ao sem linha (ADR-0072): só aparece quando o app escolhe. Sem efeito no arranjo `rows` e na Ember. */
+    /** A light line between the body rows, none after the last — the frame stays. The line is the text color at 10%, the same light line as the outline card, and no measurement changes: the cell's bottom border already exists and only gains a color. A named exception to the no-line rule, drawn only when the app asks for it. No effect with variant="rows", and the Ember brand stays without it. */
     dividers?: boolean;
-    /** A coluna em destaque (o lote 151; a tabela de planos): as células da coluna, contada de 0 e da esquerda (na escrita da
-     *  esquerda para a direita), ganham o fundo do destaque — o amarelo a 10% sobre o fundo da célula. Quando ela muda, o
-     *  destaque desliza da coluna de antes até a nova, com a mola firme. É só a cor: diga também em texto qual é a escolhida
-     *  (um `Badge` no cabeçalho), porque a cor sozinha não chega a quem não vê (WCAG 1.4.1). A faixa de grupo fica de fora. */
+    /** The highlighted column, counted from 0 in reading order: its cells get the yellow at 10% over the cell fill (group bands are left out). When it changes, the highlight glides from the old column to the new one on the firm spring. Color only: also say in text which one is chosen (a Badge in the header), because color alone does not reach someone who cannot see it (WCAG 1.4.1). Web only. */
     highlightColumn?: number;
 }
+/** Presents rows and columns of data — also a comparison table: groups of rows, the row's name pinned while scrolling sideways, the header pinned while scrolling down, the best value marked and a 'differences only' switch. Every cell has tabular figures, so price and year columns line up. */
 export declare function Table({ caption, stickyHeader, stickyFirstColumn, fit, differencesOnly, striped, dividers, highlightColumn, variant, children, className, ...props }: TableProps): React.JSX.Element;
 export interface SortableItem {
     id: string;
     label: ReactNode;
 }
 export interface SortableListProps extends Omit<HTMLAttributes<HTMLUListElement>, "onReorder">, RefAttributes<HTMLUListElement> {
+    /** The rows, in the order they are shown. Data and not children, the same idiom as Timeline, Stepper and Sidebar. */
     items: SortableItem[];
+    /** Called with the two indexes. The list is controlled and keeps no order of its own — the keyboard path and the pointer path call this same callback, so there are never two sources of truth about the order. */
     onReorder: (from: number, to: number) => void;
+    /** Accessible name of the list. */
     label?: string;
 }
+/** Reorder by dragging — and by keyboard, which is the reason it may exist at all. */
 export declare function SortableList({ items, onReorder, label, className, ...props }: SortableListProps): React.JSX.Element;

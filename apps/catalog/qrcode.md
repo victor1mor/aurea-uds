@@ -4,6 +4,12 @@ Scannable QR code rendered as a styled SVG with Aurea soft geometry.
 
 ## Usage
 
+This component needs one more package:
+
+```bash
+pnpm add "qr@^0.7.0"
+```
+
 ```tsx
 import {QRCode} from "@aurea-uds/react/qrcode";
 ```

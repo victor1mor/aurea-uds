@@ -566,6 +566,72 @@ como deveria funcionar"*.
 
 ---
 
+## [0.120.0] — 2026-12-30
+
+**A quarta parte dos consertos da verificação de prontidão da 1.0** (27/12/2026): 41 itens, nas peças da web, nas do celular, nos pacotes, no
+site e nas provas. O que muda na tela foi aprovado pelo Victor na mostra, em 30/12/2026. Falta ver num celular de verdade.
+
+### ⚠ Pode quebrar a compilação
+
+- **`AureaStrings` do nativo ganha `holdToConfirm`** (a dica do botão de segurar). Quem monta o objeto inteiro com esse tipo precisa dela.
+- **`useToast` da web aceita só `info`, `success`, `warning`, `danger`, `loading` e `error` em `type`.** Um texto qualquer compilava, e o aviso
+  saía sem cor nem ícone.
+- **Os campos do `api-surface.json` e do `api-surface-native.json`** (`@aurea-uds/contracts`) têm nome em inglês. O `componentRules` do contrato
+  sai das fichas, e o `referencePreset` saiu.
+
+### Adicionado
+
+- **A web aceita os nomes do nativo, e os de antes continuam:** `type` no `Heading` e no `Paragraph`, `weight` em número no `Text`, `source` no
+  `Avatar`, no `Image` e na foto da `NavList`, `duration` no `useToast`.
+- **`label` no `Input`, no `PasswordField` e no `DatePicker` do nativo:** o nome para o leitor de tela quando não há rótulo à vista.
+- **Os pacotes se acham também por `require`** (o Jest): cada porta do `react` e do `native` tem `default`.
+- O `NOTICE` dos ícones vai no `@aurea-uds/core`.
+
+### Corrigido na web
+
+- **A letra de cada peça é dela:** os campos, as abas, o `SegmentedControl`, o `Stepper` e a `TreeView` ficam com 14 em qualquer lugar (pegavam a
+  letra da caixa em volta). O campo continua com 16 no celular.
+- **Nada some no fundo:** trilho, etiqueta, selo, tecla e código no cartão cinza; o `Alert` dentro de cartão, janela e gaveta; o selo de erro no
+  cartão de erro; a caixa do `DependencyGraph` no escuro.
+- **Com o mouse em cima, tudo se lê:** o dia escolhido do `Calendar`, o botão vermelho e o `Collapsible`.
+- **Espaço estreito:** `MemoryLedger`, `InterAgentMessage`, `DataList`, `MediaPlayer` e `MultiCombobox` não se atropelam, e o número do `KPI`
+  encolhe para caber.
+- **Em pé:** as `Tabs`, a trilha de cor do `Slider` e os grupos da `Toolbar`.
+- **Barras que se comparam** começam no mesmo ponto (`ModelUsage`, `TraceTimeline`).
+- **`Chart`:** o primeiro e o último nome do eixo inteiros, e a legenda na ordem das séries.
+- **`CodeBlock`** na IBM Plex Mono (no Windows saía na Consolas); **`Banner`** com o título na linha dele; o `LogStream` com cada nível legível.
+- Alinhamentos no `Calendar`, no rótulo com dica, no `Alert` de uma linha, na `HealthMatrix`, na `Table` e no `Accordion`; a `Textarea` pequena,
+  a amostra branca, o sol do `ThemeToggle`, o `Header` sem ações e o `EmptyState`.
+- **A mola termina na hora certa** numa tela que desenha poucos quadros (também no nativo).
+- **Leitor de tela:** `CostMeter`, `ModelUsage`, `ToolPermission` e `EventStream` são grupos, e não regiões repetidas da página.
+- **Um app que leva só o `Button` carrega um quarto:** 17 KB comprimidos, e não 67.
+
+### Corrigido no nativo
+
+- **`Stepper` deitado:** os nomes não se encostam; quando só cabe um, aparece o da etapa com erro, com a frase dela, ou o da atual.
+- **Teclado aberto:** o primeiro toque já vale, e `Dialog`, `ConfirmDialog` e `Drawer` sobem com ele.
+- **iPhone:** as janelas fecham pelo gesto do VoiceOver, e `Toast`, `Alert` e arquivo recusado são ditos.
+- **Os detalhes que a web já tinha:** a etapa feita, o destaque do rádio, o asterisco, as listas a 16, os títulos na Sora, a `DataList` e a
+  `Table` em coluna, a `Timeline`, o cartão rebaixado no escuro e o ponto do `BottomNav`.
+- O `Radio` solto já escolhido não se desmarca; o `Button` ocupado fica no foco no navegador; nada some no cartão cinza.
+
+### Muda para quem usa
+
+- **O que vai no npm sai em inglês e sem comentários do processo;** as declarações trazem a descrição de cada prop no editor. O
+  `@aurea-uds/tokens/json` sai sem o `$description` de cada token.
+
+### Site
+
+- Cada página diz o que instalar a mais, com a versão; os exemplos ensinam os nomes de hoje; as receitas só citam peça que existe; os guias
+  aparecem inteiros; os contrastes da página de acessibilidade são medidos na montagem.
+- A página de Tokens lista todos os nomes do CSS, com busca. O Roadmap diz o que falta para a 1.0.
+- A página de licenças do que o site leva.
+
+### Provas e publicação
+
+- **Publicar só do `main`, com a CI daquele commit verde** (`scripts/conferir-publicacao.mjs`); a candidata `X.Y.Z-rc.N` vai no canal `next`.
+- A varredura abre os exemplos fechados; o job `celular` monta o app de prova e confere o pacote Android; as provas de animação esperam a peça.
+
 ## [0.119.0] — 2026-12-30
 
 ✅ **Publicada em 30/12/2026, entre 10:21 e 10:22 (Brasília, medido no npm: `native`, `react` e `contracts` às 10:21, depois `core`, `fonts`,

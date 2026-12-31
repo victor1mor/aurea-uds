@@ -66,7 +66,7 @@ export function Example() {
       </InputGroup>
       <InputGroup disabled>
         <Input defaultValue="you@acme.dev" aria-label="E-mail" />
-        <InputGroupAddon side="end" layout="inline"><Button variant="ghost" size="sm" onClick={copy}>Copy</Button></InputGroupAddon>
+        <InputGroupAddon side="end" layout="inline"><Button variant="ghost" size="sm" onPress={copy}>Copy</Button></InputGroupAddon>
       </InputGroup>
     </>
   );

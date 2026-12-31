@@ -14,154 +14,76 @@ type ContextoDeCampo = {
     disabled?: boolean;
     size: AureaFieldSize;
 };
-/** O que os controles leem do `Field` acima deles. Público porque um controle novo vai precisar. */
+/** Reads the Field around a control: its label, hint, error and disabled state. Returns null outside a Field. Use it to build your own control. */
 export declare function useCampo(): ContextoDeCampo | null;
 interface ContextoDeGrupo {
     size: AureaFieldSize;
     disabled: boolean;
-    /** O campo avisa o grupo quando ganha e perde o foco — no RN não existe `:focus-within`. */
     aoFocar: (v: boolean) => void;
 }
-/** O grupo em volta do campo, quando existe um. `null` quando o campo está sozinho. */
+/** Reads the InputGroup around a control: its size and disabled state, and the function that tells the group about focus. Returns null outside an InputGroup. */
 export declare function useGrupoDeCampo(): ContextoDeGrupo | null;
 export interface FieldProps extends ViewProps {
+    /** REQUIRED. This is the accessible NAME of the control, and nothing else is. Clicking it focuses the control — Field wires htmlFor to the id it gives the child, so there is no id to keep in sync. */
     label?: string;
+    /** Help text beside the label. Announced as DESCRIPTION via aria-describedby — it is deliberately outside the name, so a screen reader says "E-mail" and not "E-mail we use it to sign you in". */
     hint?: React.ReactNode;
-    /** Texto de erro. **Presente = o campo está inválido**, e o controle sabe disso pelo contexto. */
+    /** Shown below the control when the value is rejected, and joined to hint in the description. Also sets aria-invalid on the control: a red border alone says nothing to a color-blind or blind user. When it appears or goes away, its line opens or closes its height with a spring (an error already there on load does not move); when the message changes, only the new words rise in. With reduced motion, nothing moves. A word with a number in it ("8 characters" → "12 characters") rolls digit by digit instead of rising. */
     error?: React.ReactNode;
+    /** Disables the control inside, as on native: it reaches the one control the Field names, also inside plain layout boxes, and your own component has to pass it on. With several controls it reaches none of them. The control's own disabled wins. */
     disabled?: boolean;
+    /** The size step of the control inside, as on native: it reaches the one control the Field names (not Range). The control's own size wins. */
     size?: AureaFieldSize;
-    /**
-     * Obrigatório (14/11/2026, o "Input do nativo (b)" — a web já tinha): o asterisco no rótulo, na cor da frase de erro,
-     * como na web. ⚠ O asterisco é desenho: no aparelho não existe o estado "obrigatório" para o leitor de tela (o
-     * React Native não tem o `aria-required` nem um `accessibilityState` para isso), como na referência do celular.
-     */
+    /** The red asterisk after the label (hidden from screen readers) and required on the control — which is what announces it. On native the asterisk is drawn only: React Native has no required state for the screen reader. */
     required?: boolean;
+    /** The control. Field owns the name for a single child that does not name itself; a child that carries its own label, aria-label or aria-labelledby (including Switch, Checkbox and Radio), or several children, turns Field into a named group instead — see a11y.apg. The Field controls, whose value and server error work with name: Input, Textarea, PasswordField, SearchField, NumberField, OTPField, Range, Slider, ColorField, ColorPicker, Combobox, MultiCombobox, Select, InputGroup, Checkbox, Switch, Radio, RadioGroup, CheckboxGroup, DateField, TimeField, DatePicker, or a native input, textarea or select. FileInput shows the server error too but delivers no value: read its files from onFilesChange. Combobox and MultiCombobox also receive the label's id, so their name stays while the list is open. Your own component may wrap one of them if it passes the props it receives on to it; a client component of yours is wired once the page loads. One control inside plain layout boxes (a <div> with no role, Stack, Cluster, Grid, Container or Card) is wired too. All of this also works when the page is a server component. SegmentedControl, Toggle, ListBox, TagGroup and ColorArea are not Field controls. */
     children?: React.ReactNode;
 }
-/**
- * Rótulo, controle, dica e erro — na ordem, com o respiro do CSS.
- *
- * ```tsx
- * <Field label="Consumo" hint="Só números" error={erro}>
- *   <Input keyboardType="numeric" value={valor} onChangeText={setValor} />
- * </Field>
- * ```
- *
- * ⚠ **O `error` não é só um texto vermelho:** ele marca o controle como inválido para o leitor de
- * tela e vira a dica que ele anuncia. Um campo que fica vermelho e não diz nada é um campo que só
- * quem enxerga sabe que está errado.
- *
- * ⚠ **Não há `orientation="horizontal"`.** Na web ela põe rótulo e controle lado a lado numa
- * grade de `12rem`; num telefone de 360dp isso deixa o controle com menos de metade da largura.
- * Volta quando houver alvo de tela larga — tablet é outro lote.
- */
+/** Form-field wrapper: label, control, description and error. */
 export declare function Field({ label, hint, error, disabled, size, required, children, style, ...rest }: FieldProps): React.JSX.Element;
 export interface LabelProps extends ViewProps {
     children?: React.ReactNode;
-    /** O que vai à direita — contagem de caracteres, "opcional". */
+    /** What goes at the other end of the label: "Optional", a character count. The same prop as the native package. */
     trailing?: React.ReactNode;
 }
-/**
- * O rótulo.
- *
- * ⚠ **Ele NÃO nomeia o controle sozinho**, ao contrário do `<label for>` da web — no RN um texto
- * ao lado é só um texto. Quem nomeia é o `accessibilityLabel` do controle, e é o `Field` que o
- * entrega. Um `Label` solto é decoração; use-o dentro de um `Field`.
- */
+/** The field label on its own, for when you are not using Field. */
 export declare function Label({ children, trailing, style, ...rest }: LabelProps): React.JSX.Element;
-/**
- * ⚠ **O `Input` HERDA do `TextInput`, e isso é conserto de defeito publicado na `0.8.2`.**
- *
- * Até ali a interface listava catorze props e o componente desestruturava as catorze **sem
- * `...rest`**: tudo o que não estivesse na lista era **descartado em silêncio**. O app achou na
- * tela de entrar, e o efeito não aparece na tela — aparece no uso: sem `autoComplete` e
- * `textContentType` o gerenciador de senhas não reconhece os campos; sem `autoCorrect` o teclado
- * "corrige" o e-mail; sem `returnKeyType`/`onSubmitEditing` o botão "próximo" não pula para a
- * senha; e sem `ref` não há como focar o campo por código.
- *
- * ⚠ **Era pior do que parece:** o `PasswordField` repassa `...rest` ao `Input` — e o `Input`
- * jogava fora. Duas camadas concordando em perder a prop.
- *
- * O que continua sendo da Aurea está no `Omit` abaixo, e a razão de cada um está ao lado.
- */
 export interface InputProps extends Omit<TextInputProps, "style" | "editable" | "placeholderTextColor" | "onBlur" | "onFocus" | "accessibilityLabel" | "accessibilityHint" | "accessibilityState"> {
-    /**
-     * O nó do `TextInput` lá dentro — para focar por código (`ref.current?.focus()`), que é como
-     * o "próximo" do teclado pula de um campo para o outro.
-     *
-     * Chega por PROPS e atravessa no `...rest`: é o padrão do React 19, sem `forwardRef`, o mesmo
-     * que o `layout.tsx` já documenta. **Faltava na `0.8.2`** — não havia como focar campo nenhum.
-     */
     ref?: React.Ref<React.ComponentRef<typeof TextInput>>;
+    /** Controlled or uncontrolled, as in plain React. The component adds no state of its own. */
     value?: string;
+    /** Controlled or uncontrolled, as in plain React. The component adds no state of its own. */
     defaultValue?: string;
     onChangeText?: (v: string) => void;
+    /** An example of the value, never a substitute for the label. */
     placeholder?: string;
+    /** Native disabled: skipped by the keyboard and not submitted. */
     disabled?: boolean;
+    /** The system's size step (sm/md/lg), NOT the HTML size attribute — that one is a width in characters and it is deliberately shadowed here, because two meanings for one prop name is worse than losing the native one. */
     size?: AureaFieldSize;
-    /**
-     * O teclado que sobe. **O plano do consumidor pede `numeric` nos campos de medida e moeda**, e
-     * é a prop que faz a diferença entre digitar 12,4 em dois toques ou em oito.
-     *
-     * ⚠ **Teclado não é formato, e esta prop resolve só a metade fácil** — foi a segunda lacuna
-     * que o consumidor mediu. Moeda, medida decimal e contador são o `NumberField` (Lote 7,
-     * `numero.tsx`), que formata no blur e devolve `number`. Este campo continua devolvendo texto.
-     */
     keyboardType?: KeyboardTypeOptions;
     secureTextEntry?: boolean;
     autoCapitalize?: "none" | "sentences" | "words" | "characters";
-    /**
-     * Normaliza o texto **quando o foco sai** — placa, documento, telefone.
-     *
-     * ⚠ **A Aurea entrega o MOMENTO, não o formato**, e isso é a [ADR-0024] inteira: formatar
-     * enquanto se digita é o defeito que um design system público publicou com reprovação WCAG registrada e que uma
-     * das bibliotecas de referência abandonou. O formato é conhecimento de DOMÍNIO — a Aurea não sabe o que é um
-     * documento válido em lugar nenhum, e uma tabela de formatos por país dentro de uma biblioteca
-     * de interface envelhece sem ninguém perceber.
-     *
-     *     <Input value={placa} onChangeText={setPlaca} formatOnBlur={(v) => v.toUpperCase()} />
-     *
-     * ⚠ **Exige o campo CONTROLADO** (`value` + `onChangeText`), e a diferença com a web é honesta:
-     * lá o componente escreve em `e.currentTarget.value` e o `<input>` não controlado obedece. Aqui
-     * o texto do `TextInput` não controlado vive dentro do nó nativo, e escrevê-lo de fora exigiria
-     * `setNativeProps` — API que a Nova Arquitetura desencoraja. Então o que sai daqui é o valor
-     * formatado por `onChangeText`; quem guarda o estado desenha.
-     *
-     * Para MOEDA e MEDIDA não use isto: use o `NumberField`, que já faz a conta e devolve `number`.
-     */
+    /** Normalises the value AFTER focus leaves the field — a licence plate, a document number, a phone. It deliberately does not mask while you type: another design system ships its input mask with a recorded WCAG 2.1 AA failure, a well-known library dropped masked date fields because the text leaks between sections, and a live mask makes the screen reader announce what was typed while the field shows something else. Aurea supplies the moment; the format stays yours, because plates and documents are country rules. The formatted text becomes the element's own value — nothing is painted over it — and your onChange is called with it, so controlled fields work. */
     formatOnBlur?: (value: string) => string;
     onBlur?: () => void;
     onFocus?: () => void;
-    /** Várias linhas. É o que o `Textarea` liga — raramente se põe à mão. */
+    label?: string;
     multiline?: boolean;
-    /**
-     * O jeito do campo (14/11/2026, o "Input do nativo (a)" — o mesmo nome e os mesmos valores da web): `secondary` é o
-     * campo no cinza do `secondary`, sem a sombra, para pôr sobre um cartão. O padrão, `primary`, não muda (e continua
-     * escolhendo sozinho o fundo pela superfície, ADR-0078).
-     */
+    /** secondary is the neutral fill with no visible border, for a field inside a card. On native too, with the same values: secondary is the gray field without the shadow. */
     variant?: "primary" | "secondary";
-    /**
-     * Inválido no próprio campo (14/11/2026, o "Input do nativo (c)"): `false` desmente o `Field` com erro em volta (o
-     * campo que está certo dentro de um grupo com erro); `true` marca sem `Field`. Sem a prop, vale o do `Field`.
-     */
+    /** Native only. Invalid on the field itself: false clears the error of the Field around it (the one field that is right in a group), true marks it without a Field. On the web, pass aria-invalid. */
     invalid?: boolean;
     style?: StyleProp<TextStyle>;
     testID?: string;
 }
-/**
- * O campo de uma linha.
- *
- * ⚠ **`:hover` não atravessa, e não é lacuna.** A web clareia a borda no ponteiro
- * (`aurea.css:686`); **não há ponteiro no telefone**. O foco continua existindo e é o que marca o
- * campo ativo.
- */
-export declare function Input({ value, defaultValue, onChangeText, placeholder, disabled, size, keyboardType, secureTextEntry, autoCapitalize, formatOnBlur, onBlur, onFocus, multiline, variant, invalid, style, testID, ...rest }: InputProps): React.JSX.Element;
+/** Single-line text entry control. */
+export declare function Input({ value, defaultValue, onChangeText, placeholder, disabled, size, keyboardType, secureTextEntry, autoCapitalize, formatOnBlur, onBlur, onFocus, multiline, variant, invalid, style, testID, label, ...rest }: InputProps): React.JSX.Element;
 export interface TextareaProps extends Omit<InputProps, "multiline" | "secureTextEntry"> {
-    /** Linhas visíveis. Vira altura mínima, porque no RN não há `rows`. */
+    /** Visible height in lines. The user can still resize it; the field does not fight that. */
     rows?: number;
 }
-/** A caixa alta. Mesmo campo, `multiline`, raio LG e altura mínima de 128 (a da referência, 0.32.0). */
+/** Multi-line text entry control. */
 export declare function Textarea({ rows, size, style, ...rest }: TextareaProps): React.JSX.Element;
 interface ControleProps {
     label?: React.ReactNode;
@@ -172,370 +94,163 @@ interface ControleProps {
     size?: AureaFieldSize;
     style?: StyleProp<ViewStyle>;
     testID?: string;
-    /**
-     * Onde a marca fica na altura do texto — E5, 25/09/2026. `start` (o padrão desde o lote 139) põe o meio da marca no meio
-     * da PRIMEIRA linha do rótulo, como a web; `center` a põe no meio do bloco inteiro. Só muda com texto de mais de uma
-     * linha. Era `center` por padrão; o Victor escolheu olhando a bancada, pela maioria das referências (no alto: a caixa em
-     * 9 de 13, o rádio em 8 de 13, a chave em 8 de 11) — *"No alto, nos dois"*, 03/12/2026.
-     */
     align?: "center" | "start";
-    /**
-     * O nome para quem usa leitor de tela, quando ele NÃO deve aparecer escrito no controle.
-     *
-     * É o caso de uma linha de `NavList`: o nome já está na linha, então repeti-lo no `label` o
-     * escreveria duas vezes — e omitir os dois deixaria o controle **MUDO** para o leitor de tela.
-     * Ele vence o `label` quando os dois vêm.
-     */
     accessibilityLabel?: string;
 }
 export interface InputGroupProps extends ViewProps {
-    /** O degrau do sistema. Cai no `Field` em volta quando não vem, como no `Input`. */
+    /** The size step of the field in the middle — the group's height follows it —, as on native. The field's own size wins. */
     size?: AureaFieldSize;
+    /** Disables the field in the middle and the buttons in the addons (an element that is a <button> or has onClick, onPress or href), as on native. What a field or a button says itself wins. */
     disabled?: boolean;
     testID?: string;
 }
-/**
- * A caixa de campo que aceita coisas dentro — glifo na frente, botão atrás, os dois.
- *
- *     <InputGroup>
- *       <InputGroupAddon><Icon name="envelope-simple" size="sm" /></InputGroupAddon>
- *       <Input value={email} onChangeText={setEmail} keyboardType="email-address" />
- *     </InputGroup>
- *
- * ⚠ **O `Input` lá dentro para de desenhar a própria caixa** — quem desenha borda, fundo, altura,
- * foco e inválido passa a ser o grupo. Isso é automático: o campo enxerga o grupo por contexto.
- */
+/** The box that looks like a field and holds the control plus whatever is glued to it. */
 export declare function InputGroup({ size, disabled, children, style, testID, ...rest }: InputGroupProps): React.JSX.Element;
 export interface InputGroupAddonProps extends ViewProps {
     testID?: string;
 }
-/**
- * Um encaixe dentro do `InputGroup`. **A posição é a do JSX** — antes do campo fica na frente,
- * depois fica atrás. Não há prop de lado, e o porquê está no bloco do grupo lá em cima.
- */
+/** What sits glued to the control inside an InputGroup: a glyph, a prefix, a button. */
 export declare function InputGroupAddon({ children, style, testID, ...rest }: InputGroupAddonProps): React.JSX.Element;
-/**
- * O campo de senha, com o botão que mostra e esconde.
- *
- *     <Field label="Senha"><PasswordField value={senha} onChangeText={setSenha} /></Field>
- *
- * ⚠ **`secureTextEntry` não entra**: um campo de senha que aceitasse essa prop deixaria de ser
- * um. É a mesma razão pela qual o `type` não atravessa no `PasswordField` da web.
- *
- * ⚠ **O rótulo do botão é o anúncio do estado** — ele troca entre "Mostrar senha" e "Ocultar
- * senha". Não há estado de pressionado junto, e isso é decisão copiada da web: com os dois, o
- * leitor de tela lê a mesma informação duas vezes.
- *
- * ⚠ **`autoCapitalize` nasce em `none`.** No Android o teclado maiúsculiza a primeira letra por
- * padrão, e numa senha isso é o erro de digitação mais caro que existe: o campo está escondido,
- * então ninguém vê o que deu errado.
- */
 export interface PasswordFieldProps extends Omit<InputProps, "secureTextEntry" | "multiline" | "keyboardType" | "variant" | "invalid"> {
-    /** Começa visível. Padrão: escondida. */
+    /** Starts with the password showing. Uncontrolled — the component owns the state from there, because the toggle is a gesture, not application state. */
     defaultVisible?: boolean;
-    /**
-     * Controlado: a senha à vista (`true`) ou escondida. Quando presente, manda, e o olho só chama `onVisibleChange` — o
-     * "mostrar as duas" que abre a senha e a confirmação juntas. O mesmo nome e o mesmo jeito da web (o AUD-1, grupo 6 —
-     * 27/11/2026). Sem ele, o `defaultVisible` semeia como sempre.
-     */
+    /** Controlled: the password showing (true) or hidden. When present it rules, and the eye only calls onVisibleChange — one "show both" control can open a password and its confirmation together. The same name on native. The eye stays the same glyph: when the password shows, a slash draws itself over it with a spring, and hiding erases it, faster. With reduced motion it switches at once. After each change, the text resolves in from a faint blur (on native, from a fade). */
     visible?: boolean;
-    /** Chamado com o novo valor quando a pessoa toca no olho — nos dois modos. */
+    /** Called with the new value when the person presses the eye — in both modes. */
     onVisibleChange?: (visible: boolean) => void;
-    /**
-     * Um desenho na FRENTE do campo — o cadeado, quase sempre.
-     *
-     * ⚠ **Faltava na `0.8.2`, e a falta era de desenho meu:** o `PasswordField` monta o grupo por
-     * dentro, então não havia onde encaixar nada antes do campo. Quem quisesse um cadeado teria de
-     * desmontar a peça e remontar à mão, perdendo o olho, o rótulo que anuncia o estado e o
-     * `autoCapitalize` que nasce em `none`.
-     *
-     *     <PasswordField leading={<Icon name="lock" size="sm" />} … />
-     */
+    /** A drawing in front of the field, inside the same box — the lock, almost always. The same name as on native. */
     leading?: React.ReactNode;
-    /**
-     * O registro de glifos, quando o do `AureaProvider` não tem o que este componente usa.
-     *
-     * 🔴 **ELE PRECISA DO ÍCONE `eye`, e isto não estava escrito em lugar nenhum — defeito da
-     * `0.8.2`:** se faltar no registro, **o botão fica invisível** e o aviso sai só em
-     * desenvolvimento: em produção a pessoa simplesmente não consegue ver a senha que digitou, sem
-     * nada na tela explicando. Desde a 0.99.0 (o lote 135) o risco do "esconder" é desenhado pela
-     * Aurea por cima do olho; o `eye-slash` não é mais usado.
-     *
-     *     import Olho from "@aurea-uds/native/icons/eye";
-     *     const ICONES = criarRegistroDeIcones({eye: Olho});
-     *     // no provider, junto dos outros — ou aqui: <PasswordField icons={ICONES} />
-     */
     icons?: AureaIconRegistry;
 }
+/** A password field with a show/hide control that announces what it does. */
 export declare function PasswordField({ defaultVisible, visible, onVisibleChange, size, disabled, autoCapitalize, leading, icons, testID, style, ...rest }: PasswordFieldProps): React.JSX.Element;
 export type CheckboxProps = ControleProps & {
-    /**
-     * `pill` (o lote 139 — o mesmo nome da web, o site B): a cápsula em volta é o alvo inteiro — 44 com a caixa de 24, ou,
-     * com `size` `sm`/`md`, 36 com a caixa de 20; o fundo `--fill-2` (sem linha) e o nome em 600. Sem ela, a caixa de sempre.
-     */
+    /** pill puts a capsule around the box and the label (the --fill-2 fill, weight 600): the whole capsule is the target, 44 tall (--target-min, box 24), or 36 with size="sm" or "md" (--control-h-md, box 20). The focus ring goes around the capsule. Native too. */
     variant?: "default" | "pill";
-    /** `success` (só com `pill`, como na web): a marcada é "feito" — a cápsula no fundo do selo de sucesso (`successBg`), a letra e a caixa no verde. */
+    /** With variant="pill", a checked capsule turns to done: the capsule on --success-bg (the soft success badge fill), the label and the box in --success-400. Native too. */
     tone?: "success";
 };
 export type RadioProps = ControleProps;
-/** A caixa que marca. `accessibilityRole="checkbox"` + `state.checked`. */
+/** Binary or tri-state selection control. */
 export declare function Checkbox(p: CheckboxProps): React.JSX.Element;
-/**
- * O círculo que escolhe **um de vários**.
- *
- * ⚠ **Não há prop `name`.** Na web ela agrupa os rádios pelo DOM; aqui o agrupamento é do
- * estado do app — quem sabe qual está escolhido é o `useState` da tela, e `checked` sai dele.
- */
+/** Single choice within a group. */
 export declare function Radio(p: RadioProps): React.JSX.Element;
-/** De que lado da linha a marca fica: `end` (padrão, como o exemplo da referência) ou `start`. `none` (o lote 139 — o mesmo
- *  nome da web) tira a marca, só no `card`, em que o cartão inteiro já mostra a escolha; na lista, vale o `end`. */
 export type AureaRadioIndicatorPlacement = "start" | "end" | "none";
-/**
- * O jeito dos itens (CHK-01, 06/10/2026): `list` (padrão) é a linha de sempre; `card` faz de cada
- * item um CARTÃO inteiro tocável — o cartão de escolha.
- */
 export type AureaRadioGroupVariant = "list" | "card";
 export interface RadioGroupProps extends ViewProps {
-    /** O valor do item escolhido. Controlado: quem guarda é a tela. */
+    /** The chosen option's value: controlled, or where it starts. In the list, the selected option sits on a soft highlight (the text at 6%, reaching 8 above and below and 12 to the sides, with the card corner) that glides to the newly selected one with the firm spring; the old dot shrinks away. With reduced motion, it moves at once. */
     value?: string;
+    /** Called with the value of the option chosen. */
     onValueChange?: (value: string) => void;
-    /** Desliga o grupo inteiro. */
+    /** No option can be chosen. */
     disabled?: boolean;
-    /** Pinta o grupo de erro (marca e rótulo na cor de perigo), como o estado inválido da referência. */
+    /** Paints every option invalid, as the native invalid; error already does it. */
     invalid?: boolean;
-    /** O nome do grupo para quem usa leitor de tela ("Forma de entrega"). */
+    /** REQUIRED. The group's visible name — what the screen reader announces for the group. */
     label?: string;
-    /** `vertical` (padrão) ou `horizontal`, como a referência. */
+    /** vertical stacks the options with 16 before each; horizontal puts them in a row with 16 between them. */
     orientation?: "vertical" | "horizontal";
-    /**
-     * De que lado fica a marca, em todos os itens: `end` (padrão) ou `start`. A referência decide isso
-     * pela ORDEM dos filhos do item (`<Radio />` antes ou depois do texto); aqui o texto é prop, então
-     * o lado vira uma lista fechada de duas opções, com o nome que a referência usa para posição.
-     */
+    /** Where the dot sits: start (the default) or end, at the end of the row with the name at the start — the native package's value. none removes it, only with variant="card", where the card itself shows the choice; the option is still a native radio inside. Native too. */
     indicatorPlacement?: AureaRadioIndicatorPlacement;
-    /**
-     * `card` faz de cada item um cartão de escolha (CHK-01, 06/10/2026): o cartão INTEIRO é a opção,
-     * com o papel de rádio para o leitor de tela. A pele é a do `Card` — o cartão comum, e o cartão
-     * escolhido (`variant="selected"`) no item marcado. É como a referência monta essa peça (o exemplo
-     * de `RadioGroup.Item` com uma superfície dentro); outra referência tem uma peça própria para isso.
-     */
+    /** card makes each option a whole card (the card skin: radius 22, the card padding and fill), 12 apart; the chosen card rises 4 with a large shadow and the selected-tab fill. The same name as the native RadioGroup. Still for people who ask for less motion; the focus ring goes around the whole card. The selected card lifts with the firm spring, on the web and on native. */
     variant?: AureaRadioGroupVariant;
     children?: React.ReactNode;
 }
 export interface RadioGroupItemProps extends Omit<PressableProps, "children" | "style" | "disabled"> {
-    /** O valor que este item escreve no grupo quando é tocado. */
     value: string;
     label?: React.ReactNode;
     description?: React.ReactNode;
-    /** Desliga só este item. */
     disabled?: boolean;
-    /** Erro só neste item. */
     invalid?: boolean;
-    /** O lado da marca só neste item; sem ele, vale o do grupo. */
     indicatorPlacement?: AureaRadioIndicatorPlacement;
-    /**
-     * Um ícone antes do texto (R-19, 01/10/2026). A referência não tem esta prop: no `RadioGroup.Item`
-     * dela o ícone entra como mais um filho, e a Aurea traduz filho livre em nome de ícone, como em
-     * todo o resto. Tamanho `iconLg` (24, o mesmo da marca; a referência usa 22 nos ícones de lista, que
-     * não existe aqui — escolha do Victor), vão de 12 até o texto. Na opção escolhida sai a forma
-     * cheia (ADR-0053), se o registro a tiver.
-     */
     icon?: AureaIcon;
-    /**
-     * Conteúdo a mais, embaixo da descrição (CHK-01) — no cartão de escolha, o preço e a lista do
-     * que o plano inclui. É texto para LER: o item inteiro já é o alvo do toque, e um botão aqui
-     * dentro sumiria para o VoiceOver (a regra do `check 43`). O leitor de tela lê o `label` e a
-     * `description`; o que este conteúdo diz de essencial vai no `accessibilityLabel` do item.
-     */
     children?: React.ReactNode;
     style?: StyleProp<ViewStyle>;
 }
 declare function RaizDoGrupoDeRadio({ value, onValueChange, disabled, invalid, label, orientation, indicatorPlacement, variant, style, children, ...rest }: RadioGroupProps): React.JSX.Element;
 declare function ItemDoGrupoDeRadio({ value, label, description, disabled, invalid, indicatorPlacement, icon, style, accessibilityLabel, children, ...rest }: RadioGroupItemProps): React.JSX.Element;
-/**
- * Um conjunto de opções em que só uma fica escolhida — o `RadioGroup` da referência.
- *
- *     <RadioGroup label="Forma de entrega" value={entrega} onValueChange={setEntrega}>
- *       <RadioGroup.Item value="normal" label="Normal" description="Em 5 a 7 dias úteis" />
- *       <Separator />
- *       <RadioGroup.Item value="expressa" label="Expressa" description="Em 2 a 3 dias úteis" />
- *     </RadioGroup>
- *
- * Os filhos são livres: entre os itens cabe um `Separator`, e o grupo inteiro cabe num `Card`,
- * como no exemplo da referência. Tocar no item já escolhido não muda nada. Com
- * `indicatorPlacement="start"` a marca vai para o início da linha.
- */
+/** A group of radio options with a label, a description and an error, that keeps the chosen value — vertical or horizontal. RadioGroup.Item is the Radio. The options can be wrapped in any box or in a component of the app: the group still names them, marks the chosen one and reports the change. The group's own spacing, card look and sliding highlight apply to its direct children only, so lay out wrapped options yourself. */
 export declare const RadioGroup: typeof RaizDoGrupoDeRadio & {
     Item: typeof ItemDoGrupoDeRadio;
 };
-/**
- * ⚠ **Ele TIRAVA a `description`, e passou a aceitá-la em 17/09/2026** — pedido do consumidor
- * (uma linha de explicação embaixo de "Desbloqueio por digital", no Perfil).
- *
- * ⚠ **E isto é uma frente em que o nativo vai ADIANTE da web, não atrás — declarado, não
- * escondido.** Medido em `packages/react/src/markup.tsx`: lá o `Checkbox` tem `description`, o
- * `Radio` **não**, e o `Switch` **não**. Aqui os três têm. A dívida passa a ser da web, e quem
- * mexer nela deve fechar a diferença em vez de reabrir esta.
- */
 export interface SwitchProps extends ControleProps {
-    /**
-     * O mesmo aviso do `onChange` (verdadeiro/falso), com o nome que o `Switch` da web também tem desde a 0.81.0 (DOC-11)
-     * — o do item de marcar do menu, nos dois alvos. Com os dois, os dois rodam, o `onCheckedChange` primeiro.
-     */
+    /** Called with the new value, true or false — the same name as in React Native. onChange still works and still receives the input event; with both, both run, onCheckedChange first. */
     onCheckedChange?: (checked: boolean) => void;
 }
-/**
- * O interruptor.
- *
- * ⚠ **NÃO é o `Switch` do React Native**, pela mesma razão que o `Spinner` não é o
- * `ActivityIndicator`: aquele desenha o interruptor do sistema no Android e o do iOS no iOS —
- * duas aparências que o `CLAUDE.md` proíbe em voz alta. As medidas são as do interruptor da
- * referência (0.32.0): trilho de 48 × 24 e bolinha em cápsula de 28 × 20, a 2 da borda.
- *
- * ⚠ **E ele respeita "menos movimento"**: com a preferência ligada, o polegar salta em vez de
- * deslizar. O estado continua o mesmo — o que some é a animação, não a informação.
- */
+/** On/off toggle. */
 export declare function Switch({ label, description, checked, onChange, onCheckedChange, disabled, size, style, testID, accessibilityLabel, align, }: SwitchProps): React.JSX.Element;
 export interface SegmentedControlProps extends ViewProps {
-    /**
-     * `disabled` no item (o AUD-1, parte 4 — 22/11/2026): só aquele segmento fica indisponível, apagado e sem escolha, e o leitor
-     * de tela o ouve como indisponível — como a aba do `Tabs` e o segmento da web. O `disabled` do controle continua apagando todos.
-     */
+    /** The options. Two to five: past that it is a Select, not a segmented control. With href on EVERY item, the control is a <nav> of links — the current one gets aria-current="page" — instead of a choice: going to another page is navigation, and a screen reader hears "link", not "option". It is the Web | Native switch of this site. */
     items: Array<{
         value: string;
         label: React.ReactNode;
         disabled?: boolean;
-        /** O desenho antes do nome (o lote 139 — o mesmo nome da web): 16, a 8 do nome; o escolhido troca para a forma cheia. */
         icon?: AureaIcon;
-        /** O SELO depois do nome (o lote 148 — a chave de plano: "Economize 20%"), o mesmo nome da web. Escolhido, o selo ganha o
-         *  tom de sucesso e o texto troca para o `selectedBadge`, só nas letras que mudam. */
         badge?: string;
-        /** O texto do selo com o segmento escolhido ("Você economiza R$ 48"). Sem ele, o mesmo `badge`. */
         selectedBadge?: string;
-        /** O PREÇO QUE ROLA (o lote 148, o mesmo nome da web): os algarismos do selo giram até o valor novo quando o texto dele
-         *  muda — o rolo do número do `KPI`, em vez de as letras trocarem. Com menos movimento, de uma vez. */
         rollingBadge?: boolean;
     }>;
+    /** The selected value. Controlled by design — one of many always has an owner. */
     value?: string;
+    /** Fires with the new value. Not needed when the items are links (href). */
     onChange?: (v: string) => void;
-    /** Nome do grupo para o leitor de tela. */
+    /** Accessible name of the set. */
     label?: string;
-    /**
-     * A altura (o lote 139 — os nomes e a conta da web): a cápsula na altura do controle do degrau — `sm`, `md` (o padrão),
-     * `lg`, `xl` — e `2xl`, o segmento de 48 com o ícone de 20 e a letra 16.
-     */
+    /** sm (34) is the low capsule of a documentation switch: 24 tabs, 14 text. md (40) is the default. lg (44) and xl (48) are the tall capsules — the Web | Native switch and the area switch of this site. 2xl: 48 segments (--space-12), 20 icons, 16 letters. Native too. */
     size?: "sm" | "md" | "lg" | "xl" | "2xl";
-    /** A chave QUEBRA a linha quando não cabe (o lote 139 — o nome da web), em vez de rolar; o trilho ganha o canto do cartão. */
+    /** The track breaks onto more lines when the options do not fit, and takes the card radius (22). Native too. */
     wrap?: boolean;
-    /** `vertical` (o lote 139 — o nome da web): em pé, cada segmento na largura toda, com o canto do cartão. */
+    /** vertical stands the control up: the control as wide as its widest segment and every segment that width, the track with the card radius (22). With fullWidth it takes the width of its container. Native too. */
     orientation?: "horizontal" | "vertical";
+    /** Every segment unavailable: dimmed, nothing can be chosen, and the screen reader hears them as unavailable. A single segment uses items[].disabled. The same prop as the native package. */
     disabled?: boolean;
-    /** Onde o controle fica quando cabe na linha: `start` (padrão), `center` ou `end` (E3). */
+    /** Where the control sits when it fits on the line. With fullWidth it fills the line and justify has no effect. The same prop as the native package. */
     justify?: AureaFilaJustify;
-    /**
-     * Ocupa a linha inteira, repartindo a sobra entre os segmentos — como na referência (A5,
-     * 06/10/2026). Nenhum segmento fica menor que o rótulo: quando as opções não cabem, o controle
-     * rola, como sem a prop. Com `fullWidth`, o `justify` não tem efeito.
-     */
+    /** Fills the row: each segment grows from its own label and never shrinks below it, so no label wraps. When the options do not fit, the control runs past its container, as without the prop; wrap breaks it onto more lines. The same prop on native. */
     fullWidth?: boolean;
-    /**
-     * A cor do segmento aceso (ADR-0084, 27/10/2026), em seis estilos aprovados pelo Victor em 26/10/2026, os mesmos da web:
-     * `current` (a cápsula amarela de sempre — o padrão), `neutral` (a cápsula branca com sombra), `contrast` (o grafite),
-     * `brand` (o amarelo), `ring` (a cápsula neutra com o aro amarelo) e `dot` (a cápsula neutra com o ponto amarelo antes
-     * do nome — o lugar do ponto fica reservado em todos, para a largura não pular quando a escolha muda). E `emphasis` (o
-     * site B, 02/11/2026): a cápsula branca com sombra e a letra do destaque — o amarelo no escuro, o texto no claro.
-     */
+    /** The color of the selected segment: current — the raised capsule with the yellow line, the default (on React Native, the yellow capsule) — neutral (the raised capsule, no line), contrast (graphite), brand (yellow), ring (the neutral capsule with a yellow ring) or dot (the neutral capsule with a yellow dot before the label; the dot's place is kept in every segment so the width does not jump) or emphasis (the raised capsule with the emphasis letter — yellow in the dark theme, the text color in the light one — and no line). Written as data-segment-style; the same attribute on a container, or on <html>, sets it for every segmented control inside. Web and React Native. */
     selectedStyle?: AureaSegmentedControlSelectedStyle;
 }
-/** Os seis estilos do segmento aceso (ADR-0084). */
 export type AureaSegmentedControlSelectedStyle = "current" | "neutral" | "contrast" | "brand" | "ring" | "dot" | "emphasis";
-/**
- * Um de poucos, lado a lado.
- *
- * É um dos **dois** componentes deste lote que declaram motor Base UI na web
- * (`@base-ui/react/radio-group`), e o que o motor entrega lá são as **setas do teclado**. **Não
- * há teclado aqui**, então o que resta é o que já se faz à mão: papel de grupo de rádio, um
- * `radio` por segmento, e o estado `selected` em quem está escolhido.
- */
+/** Choose one option from a compact inline set. */
 export declare function SegmentedControl({ items, value, onChange, label, disabled, justify, fullWidth, selectedStyle, size, wrap, orientation, style, ...rest }: SegmentedControlProps): React.JSX.Element;
-/**
- * O indicador da opção escolhida, nas listas do `Select` e do `Combobox` (0.32.0): o da referência
- * — a caixa de 20 com o `check` de 16 — e o mesmo glifo da coluna `.combobox-check` da web. A cor
- * é a do destaque (`primaryEmphasis`): o amarelo no escuro e, desde a ADR-0076, o azul no claro. Sai do
- * arquivo, não do pacote — e é função, não componente, para não contar como peça nova. ⚠ Pede o
- * `check` no registro de ícones do app; sem ele, o aviso de desenvolvimento do `Icon` diz o import.
- */
 export declare const indicadorDaEscolhida: (t: AureaTokens) => React.JSX.Element;
 export interface SelectProps {
+    /** The list as data: { value, label, disabled? } or groups { label, items }. Use it instead of <option> children when the list comes from data. */
     items: Array<{
         value: string;
         label: string;
         disabled?: boolean;
     }>;
+    /** The chosen value, as a string. Without value, defaultValue or placeholder the first enabled option is chosen, which is what the native <select> did. */
     value?: string;
+    /** Called with an event-shaped object, so handlers written for the native <select> (reading e.target.value) keep working. */
     onChange?: (v: string) => void;
+    /** Shown in the trigger while nothing is chosen. Giving one also stops the first option from being chosen by default. */
     placeholder?: string;
+    /** Native disabled. */
     disabled?: boolean;
+    /** The system's size step, NOT the HTML size attribute — that one is how many options show at once, and it is deliberately shadowed here. */
     size?: AureaFieldSize;
-    /** O glifo da seta. Registre-o, ou passe `false`. */
+    /** The arrow of the trigger: a sprite name or the app's own drawing in place of the usual arrow, in the muted color, or false for no arrow. Without it, the usual arrow. The same prop as the native package. */
     chevron?: AureaIcon | false;
     style?: StyleProp<ViewStyle>;
     testID?: string;
 }
-/**
- * A escolha de um de muitos.
- *
- * ⚠ **Não existe `<select>` no React Native**, e é aqui que a §5.2.4 acertou a previsão: *"decisão
- * de motor nova, componente a componente, sobre `Modal`/`Pressable`/`AccessibilityInfo` do próprio
- * RN"*. O gatilho parece o `.input` da web (mesma altura, mesma borda, a mesma seta à direita); a
- * lista é uma folha que sobe de baixo, que é o idioma do telefone — um menu suspenso do tamanho de
- * um `<select>` de desktop seria intocável com o polegar.
- *
- * ⚠ **O papel é `button` e não `combobox`.** `combobox` promete um campo em que se DIGITA para
- * filtrar; isto só abre uma lista. Prometer o que não se faz é o mesmo defeito do `tablist` no
- * Lote 3.
- *
- * ⚠ **Quem DIGITA para filtrar é o `Combobox`** (Lote 7, `busca.tsx`), e ele nasceu desta
- * lacuna — o consumidor bateu nela no cadastro. **A escolha entre os dois é de tamanho de
- * lista, e a linha é dura:** este monta todos os itens num `ScrollView` (abaixo), o que serve
- * para unidades, estados e tipos; um catálogo de milhares de linhas aqui não fica lento, trava.
- * O `Combobox` usa `FlatList` e aceita busca remota.
- */
+/** Choose a single value from a closed list, in the Aurea skin. */
 export declare function Select({ items, value, onChange, placeholder, disabled, size, chevron, style, testID, }: SelectProps): React.JSX.Element;
 export interface FormProps extends ViewProps {
+    /** Fields and the submit button. The form only stacks them with breathing room — arranging beyond that is Stack and Grid's job, not a third way of doing layout. */
     children?: React.ReactNode;
 }
-/**
- * A pilha de campos, com o respiro do `--space-5`.
- *
- * ⚠ **Ele é MUITO menos do que o `Form` da web, e de propósito.** Lá ele é `@base-ui/react`: mapa
- * de erros por nome de campo, submissão nativa do `<form>`, validação do navegador. **Nada disso
- * existe no React Native** — não há `<form>`, não há `submit`, não há validação de plataforma. O
- * que sobra é o espaçamento, e o `Field` já leva o erro de cada campo pelo `error`.
- *
- * Fingir a API da web aqui criaria um `onSubmit` que nada dispara e um `errors` que ninguém lê.
- */
+/** Shows the error and collects the values. It does not decide what an error is. */
 export declare function Form({ children, style, ...rest }: FormProps): React.JSX.Element;
 export interface KeyboardAvoidingProps extends ViewProps {
+    /** The form that has to stay in view. */
     children?: React.ReactNode;
-    /** Deslocamento extra no topo — a altura de um `Topbar`, por exemplo. */
+    /** Extra room between the keyboard and the content, for a header above the screen. */
     offset?: number;
 }
-/**
- * A casca que levanta o formulário quando o teclado sobe.
- *
- * ⚠ **É a peça mais chata deste lote, e a razão é que o comportamento certo DIFERE por
- * plataforma** — está na documentação do próprio React Native e é medido, não folclore:
- *
- *     iOS      -> `padding`  · a janela não encolhe; é preciso empurrar o conteúdo
- *     Android  -> `height`   · o sistema já redimensiona a janela com `adjustResize`
- *
- * Um `behavior` só nos dois lados deixa metade dos aparelhos com o botão de salvar embaixo do
- * teclado — e é exatamente o formulário de uma tela do consumidor (§5.1), com teclado numérico
- * aberto, que morde primeiro.
- *
- * ⚠ **Não é dependência nova:** o `KeyboardAvoidingView` é do próprio React Native. O que a Aurea
- * acrescenta é a escolha de `behavior` por plataforma, para o app não ter de saber disso.
- */
+/** Keeps the field and its button above the keyboard, with the behavior each platform needs: padding on iOS, height on Android. Native only. */
 export declare function KeyboardAvoiding({ children, offset, style, ...rest }: KeyboardAvoidingProps): React.JSX.Element;
 export {};

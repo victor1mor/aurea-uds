@@ -32,7 +32,7 @@ export function Example() {
   return (
     <>
       <Stack align="center">
-        <Button onClick={openPalette}>Search for “invoice”</Button>
+        <Button onPress={openPalette}>Search for “invoice”</Button>
         <p role="status">Page: {page}, theme: {theme}</p>
       </Stack>
       

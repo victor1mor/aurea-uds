@@ -4,6 +4,12 @@ Values under the pointer, on the same tooltip surface as the rest of Aurea.
 
 ## Usage
 
+This component needs one more package:
+
+```bash
+pnpm add "recharts@^3.10.1"
+```
+
 ```tsx
 import {Chart, ChartTooltip} from "@aurea-uds/react/chart";
 ```

@@ -2355,6 +2355,8 @@ img,svg { display:block; }
    outra ponta. Da marca ao primeiro link, 32 (medido nela, 15/10/2026): o vão da barra (--space-4) e mais --space-4.
    No celular os links saem e nada muda. */
 .topbar-items-start .topbar-nav { margin-inline-start:var(--space-4); }
+/* Sem ações, é a margem da direita dos links que segura o resto: sem ela, o `space-between` os levava para o fim. */
+.topbar-items-start .topbar-nav:not(:has(~ .topbar-actions)) { margin-inline-end:auto; }
 .topbar-items-start .topbar-actions { margin-inline-start:auto; }
 /* size="sm" (15/10/2026): a barra de 56 do topo da página inicial da referência (medida nela; o guia de barra dela tem
    64, o nosso padrão), com 6 entre as ações (o gap-1.5 dela). O painel do celular segue a altura, pela mesma variável. */
@@ -3552,7 +3554,9 @@ img,svg { display:block; }
 .btn-ghost { --btn-bg:transparent; --btn-fg:var(--foreground); --btn-border:transparent; }
 @media (hover:hover) { .btn-ghost:hover:not(:disabled):not([aria-disabled="true"]) { --btn-bg:var(--accent); --btn-fg:var(--accent-foreground); } }
 .btn-danger { --btn-bg:var(--destructive); --btn-fg:var(--destructive-foreground); --btn-border:transparent; }
-@media (hover:hover) { .btn-danger:hover:not(:disabled):not([aria-disabled="true"]) { --btn-bg:var(--danger-400); } }
+/* O vermelho cheio ESCURECE com o mouse em cima. Ia para o `--danger-400`, que no escuro é o rosa claro da LETRA de
+   perigo: a letra branca ficava a 1,88:1. */
+@media (hover:hover) { .btn-danger:hover:not(:disabled):not([aria-disabled="true"]) { --btn-bg:color-mix(in oklab, var(--destructive) 90%, var(--black)); } }
 /* Destrutivo em OUTRAS hierarquias: apagar não é sempre a ação principal da tela. O tom é o
    mesmo (--destructive); o que muda é o peso. No claro o vermelho puro como texto não chega
    a 4.5:1, então aprofunda com --foreground — mesmo tratamento do amarelo. */
@@ -3715,11 +3719,11 @@ img,svg { display:block; }
 .close-button:active:not(:disabled,[aria-disabled="true"]) { transform:scale(.93); }
 @media (pointer:coarse) { .close-button::before { content:""; position:absolute; inset:calc((var(--space-6) - var(--target-min)) / 2); border-radius:var(--radius-full); }@supports (corner-shape: superellipse(2)){.close-button::before{corner-shape:round}} }
 /* ThemeToggle (25/09/2026): a cor no ícone mostra o tema para onde se vai. No claro a LUA, na tinta
-   do texto; no escuro o SOL, no amarelo da marca — as duas combinações se enxergam, e é por isso
+   do texto; no escuro o SOL, no amarelo puro (o mesmo da chave de três posições, em toda marca) — as duas combinações se enxergam, e é por isso
    que o botão nunca mostra a lua no escuro nem o sol no claro. Mais específico que o `.btn:hover`,
    então a cor fica também com o mouse em cima. */
 .theme-toggle-moon .icon { color:var(--foreground); }
-.theme-toggle-sun .icon { color:var(--primary); }
+.theme-toggle-sun .icon { color:var(--brand-yellow); }
 /* ThemeToggle mode="light-dark-system" (15/10/2026): a chave de três posições do topo da referência, medida nela — a
    cápsula de 34 (4 de recheio) com as três opções de 26 e o glifo de 16. A cápsula e a escolhida têm a pele da escolha de
    abas da Aurea (`.segmented`, ADR-0059): o fundo --muted, e a escolhida no --segment com a sombra, a letra cheia. São
@@ -3805,6 +3809,8 @@ img,svg { display:block; }
 .toolbar-brand .btn { --btn-bg:var(--white); --btn-fg:var(--brand-yellow-ink); background:var(--btn-bg); color:var(--btn-fg); }
 @media (hover:hover) { .toolbar-brand .btn:hover:not(:disabled):not([aria-disabled="true"]) { --btn-bg:color-mix(in oklab,var(--white) 88%,var(--brand-yellow-ink)); --btn-fg:var(--brand-yellow-ink); } }
 .toolbar-group { display:flex; align-items:center; gap:var(--space-1); }
+/* Em pé, os botões do grupo também vão um embaixo do outro. */
+.toolbar[data-orientation="vertical"] .toolbar-group { flex-direction:column; align-items:stretch; }
 /* A BARRA QUE NÃO CABE (a auditoria da Codex, lote C, 11/12/2026 — o Victor: *"O menu Mais"*): a barra que o script mede
    (`data-overflow="menu"`, posto pelo componente React e pelo `aurea.js`) fica numa linha só, sem espremer nada; quem não
    cabe sai (`data-overflowing`) e vai ao menu do botão de três pontinhos (`.toolbar-more`). Sem script, a barra quebra a
@@ -3867,7 +3873,7 @@ img,svg { display:block; }
    descrição 12 com entrelinha 16, esmaecidas e SEM negrito (a dica mora na linha do rótulo e herdava
    o 600 dele). O obrigatório ganha o asterisco vermelho depois do rótulo, escondido do leitor de
    tela — quem anuncia "obrigatório" é o `required` do controle, e não o desenho. */
-.label { display:flex; justify-content:space-between; gap:var(--space-3); color:var(--foreground); font-size:var(--text-sm); font-weight:var(--weight-medium); }
+.label { display:flex; align-items:baseline; justify-content:space-between; gap:var(--space-3); color:var(--foreground); font-size:var(--text-sm); font-weight:var(--weight-medium); }
 .hint { color:var(--muted-foreground); font-size:var(--text-xs); font-weight:var(--weight-regular); line-height:var(--space-4); }
 .label-required { margin-inline-start:var(--space-05); color:var(--danger-400); }
 /* A BORDA NÃO EMPURRA (lote 126, 30/11/2026): a borda transparente do "sem linha" (ADR-0072) fica — o foco e o erro
@@ -3896,7 +3902,9 @@ img,svg { display:block; }
 [data-theme="light"] .select:where(:not([data-theme="dark"],[data-theme="dark"] *),[data-theme="dark"] [data-theme="light"] :not([data-theme="dark"],[data-theme="dark"] [data-theme="light"] [data-theme="dark"] *),[data-theme="dark"] [data-theme="light"] [data-theme="dark"] [data-theme="light"] :not([data-theme="dark"])) { background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%23505050' stroke-width='1.6'/%3E%3C/svg%3E"); }
 @media not all and (prefers-color-scheme: dark){:where(:root):not([data-theme]) .select:where(:not([data-theme],[data-theme] *)){ background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%23505050' stroke-width='1.6'/%3E%3C/svg%3E"); }}
 /* Widgets nativos dos campos (calendário do type=date, dropdown do select, scrollbar do textarea) seguem o tema */
-.input,.textarea,.select { color-scheme:dark; font-size:var(--step-fs,inherit); }
+/* A LETRA É DA PEÇA (item 20 da leva 7): sem tamanho escolhido, os campos, as abas, o segmentado, as etapas e a árvore
+   têm a letra de 14, a do botão. Herdavam a da caixa em volta, e a mesma peça saía com 14 num lugar e 16 no outro. */
+.input,.textarea,.select { color-scheme:dark; font-size:var(--step-fs,var(--text-sm)); }
 /* A HORA SÓ SE DIGITA (o lote 109, aprovado pelo Victor em 26/11/2026): como a referência, o campo de hora não mostra o
    botão do relógio do navegador, e nada do navegador abre; a hora se digita (as setas sobem e descem cada parte). A peça de
    hora da Aurea fica para depois da 1.0 (decisão de 24/11/2026). */
@@ -4017,6 +4025,8 @@ img,svg { display:block; }
 @media (hover:hover) { .input-group:has(>.input-secondary):hover { background:var(--secondary-hover); } }
 .input-group:focus-within { outline:var(--focus-width) solid var(--focus-strong); outline-offset:0; border-color:transparent; }
 .input-group:has(.input-sm) { min-block-size:var(--control-h-sm); }
+/* No grupo pequeno, o desenho do prefixo tem a medida do de dentro (o olho da senha). */
+.input-group:has(.input-sm) .input-group-addon .icon { --step-icon:var(--icon-sm); }
 .input-group:has(.input-lg) { min-block-size:var(--control-h-lg); }
 /* O controle dentro do grupo abre mão da própria moldura: quem desenha a caixa é o grupo. */
 /* `flex:1 1 0` e não `1 1 auto`: com o grupo podendo quebrar linha, uma base `auto` resolve
@@ -4042,6 +4052,9 @@ img,svg { display:block; }
 /* O adorno não estica nem encolhe, e nunca rouba o clique do campo — a menos que ele PRÓPRIO
    seja clicável, e aí quem devolve o ponteiro é o botão de dentro. */
 .input-group-addon { display:inline-flex; flex:none; align-items:center; gap:var(--space-1); color:var(--subtle-foreground); }
+.input-group-addon { font-size:var(--text-sm); }
+.input-group:has(.input-lg,.select-lg) .input-group-addon { font-size:var(--text-base); }
+@media (width < 40em) { .input-group-addon { font-size:var(--text-base); } }
 /* ~~A distância que o texto guarda do glifo é a mesma de antes, e por construção: 12px de um lado,
    o glifo, 12px do outro~~ — não era: o campo somava os 12 DELE depois dos 12 do adorno, e o texto
    ficava a 24 do glifo (28 no `lg`), com 13 do outro lado. Medido em 15/10/2026, depois que o Victor
@@ -4140,7 +4153,9 @@ img,svg { display:block; }
 /* O textarea não tem altura: o corpo dele é o conteúdo. O que escala é a caixa mínima. */
 /* Deriva do passo, então vale para qualquer degrau — inclusive um vindo da camada responsiva,
    que as duas regras por nome de classe não alcançariam. */
-.textarea-sm,.textarea-lg { min-block-size:calc(var(--step-h) * 3); }
+/* A pequena é uma vez e meia a altura do campo: três alturas davam 96, mais que a média (64). */
+.textarea-sm { min-block-size:calc(var(--step-h) * 1.5); }
+.textarea-lg { min-block-size:calc(var(--step-h) * 3); }
 /* A seta do select ocupa a borda final, e o espaço reservado para ela acompanha o tamanho —
    senão o texto passa por baixo do glifo no lg. Vem DEPOIS do padding-inline acima de propósito. */
 /* COLLAPSIBLE. Não desenha caixa: quem desenha é o Card ou a lateral em volta. O que ele tem é
@@ -4148,7 +4163,9 @@ img,svg { display:block; }
    de virar a seta seriam dois idiomas para "isto está aberto". */
 .collapsible { display:grid; }
 .collapsible-trigger { display:flex; align-items:center; gap:var(--space-2); inline-size:100%; min-block-size:var(--control-h-sm); padding:0; border:0; background:transparent; color:var(--foreground); font:inherit; font-weight:var(--weight-medium); text-align:start; cursor:pointer; }
-@media (hover:hover) { .collapsible-trigger:hover:not([data-disabled]) { color:var(--primary); } }
+/* Com o mouse em cima, a letra vai ao DESTAQUE, que no claro é a cor do texto (ADR-0083) e no escuro o amarelo. Ia ao
+   `--primary` nos dois: amarelo sobre branco, 1,75:1. */
+@media (hover:hover) { .collapsible-trigger:hover:not([data-disabled]) { color:var(--primary-emphasis); } }
 /* Desativado (lote 1, 20/10/2026): o motor marca o gatilho com `data-disabled`; ele recua e não acende no hover. */
 .collapsible-trigger[data-disabled] { opacity:var(--opacity-disabled); cursor:not-allowed; }
 .collapsible-chevron { flex:none; transition:transform var(--duration-fast) var(--ease-standard); }
@@ -4549,6 +4566,7 @@ img,svg { display:block; }
    trilho mede 40 como o das abas — sem o desconto, 42 (a geometria pegou). */
 .segmented { display:inline-flex; gap:0; padding:calc(var(--space-1) - var(--border-width)); border-radius:var(--radius-control); background:var(--muted); border:var(--border-width) solid transparent; box-shadow:none; }@supports (corner-shape: superellipse(2)){.segmented{corner-shape:round}}
 .segmented :is(button,a) { min-block-size:var(--control-h-sm); padding:0 var(--space-4); border:0; border-radius:var(--radius-control); color:var(--muted-foreground); background:transparent; font-weight:var(--weight-medium); cursor:pointer; }@supports (corner-shape: superellipse(2)){.segmented :is(button,a){corner-shape:round}}
+.segmented :is(button,a) { font-size:var(--text-sm); }
 /* O AUD-1, parte 4 (aprovado na bancada em 22/11/2026, *"Aprovo as duas"*): com o mouse em cima, a letra apagada do segmento vai à
    cor do texto (o jeito da referência nº 1 — e o da lateral da Aurea); e o segmento indisponível, com a aparência de desativado
    dos outros controles. */
@@ -4700,7 +4718,7 @@ img,svg { display:block; }
    24 de altura, 10 até o texto (8 da caixa + 2 do rótulo — aqui, com a borda de 1 que é nossa, 9), 4
    entre o glifo e o texto (era 6); `sm` 20 com 6 até o texto, `lg` 28 com 14 e letra de 14. A cápsula e a
    borda continuam da Aurea, como no nativo (0.11.0). */
-.badge { --badge-accent:var(--secondary-foreground); display:inline-flex; align-items:center; justify-content:center; gap:var(--space-1); min-height:var(--space-6); padding:0 calc(var(--space-2) + var(--space-05) - var(--border-width)); border:var(--border-width) solid transparent; border-radius:var(--radius-control); background:var(--secondary); color:var(--secondary-foreground); font-size:var(--text-xs); font-weight:var(--weight-medium); line-height:var(--space-4); white-space:nowrap; }@supports (corner-shape: superellipse(2)){.badge{corner-shape:round}}
+.badge { --badge-accent:var(--secondary-foreground); display:inline-flex; align-items:center; justify-content:center; gap:var(--space-1); min-height:var(--space-6); padding:0 calc(var(--space-2) + var(--space-05) - var(--border-width)); border:var(--border-width) solid transparent; border-radius:var(--radius-control); background:var(--badge-bg,var(--secondary)); color:var(--secondary-foreground); font-size:var(--text-xs); font-weight:var(--weight-medium); line-height:var(--space-4); white-space:nowrap; }@supports (corner-shape: superellipse(2)){.badge{corner-shape:round}}
 /* O glifo do badge tem tamanho PRÓPRIO, senão o `.icon` padrão (20px) estoura os 24px e o
    badge com ícone fica mais alto que o badge de texto na mesma fila. 16px + 3+3 de padding
    + 1+1 de borda = 24px exatos: com ícone ou sem, mede o mesmo. */
@@ -4973,6 +4991,9 @@ img,svg { display:block; }
 /* A cor do glifo é a da variante, senão o ícone vira enfeite cinza e não repete o sinal.
    Só o ícone DIRETO do alerta: um ícone dentro do corpo (num botão, num link) é do corpo. */
 .alert>.icon { --step-icon:var(--icon-sm); margin:var(--space-1); color:var(--alert-tone); }
+/* Sem título, a primeira linha (20) fica no meio da caixa do ícone (24). O `soft` já tem a linha de 24 (na marca que o
+   desenha como cartão, não). */
+.alert:where(:not(.alert-soft),[data-brand="ember"],[data-brand="ember"] *) > div:not(.alert-action,:has(> strong,> h4)) { padding-block:var(--space-05); }
 /* `appearance="soft"` (o site B, 02/11/2026 — o Victor escolheu a "B" na imagem): o fundo é a cor do estado a 14%, sem a
    sombra do cartão; o corpo vai na cor do texto, a 16 com a linha de 1,5 (a do desenho, 1,6, no degrau mais perto — ADR-0088), e o título em negrito na cor do estado. O
    padrão continua o de cartão. O título é o tom com 25% da cor do texto: puro, o azul (info) no claro media 4,07:1 no
@@ -4984,6 +5005,9 @@ img,svg { display:block; }
 .alert.alert-soft:where(:not([data-brand="ember"],[data-brand="ember"] *)) strong { color:color-mix(in oklab, var(--alert-tone) 75%, var(--foreground)); font-size:var(--text-base); font-weight:var(--weight-bold); line-height:var(--leading-normal); }
 .alert.alert-soft:where(:not([data-brand="ember"],[data-brand="ember"] *)) p { color:var(--foreground); font-size:var(--text-base); }
 .banner strong { font-size:var(--text-sm); } .banner p { margin:0; color:var(--muted-foreground); font-size:var(--text-sm); }
+/* O título vai na linha dele, como no `Alert` — colado ao texto, a tela mostrava "SavedYour changes are live.". Só o título:
+   o negrito que o app põe no corpo continua no meio da frase. */
+.banner-title { display:block; }
 /* GAR-19 (lote U, 19/10/2026): o aviso de cookies, Banner variant="consent". Uma coluna: o título (h2), o texto e os
    três botões de MESMO peso numa linha que quebra — rejeitar tão fácil de ver quanto aceitar (o guia da ANPD) —; depois
    da escolha, a confirmação no lugar deles. O aviso mora no alto da página e não fica preso: com position:fixed ele
@@ -5070,10 +5094,14 @@ img,svg { display:block; }
    cartão encostava na fila (0), e o painel sem caixa tinha 12; em pé, 16. */
 .tabs-root[data-orientation="vertical"] { display:grid; grid-template-columns:auto minmax(0,1fr); align-items:start; gap:var(--space-2); }
 .tabs[data-orientation="vertical"] { flex-direction:column; align-items:stretch; gap:var(--space-1); min-height:0; }
+/* Em pé, o canto é de PAINEL: a cápsula, numa caixa alta, virava um ovo, e a aba escolhida saía para fora. A `secondary`
+   não tem caixa e fica reta. */
+.tabs:not(.tabs-secondary)[data-orientation="vertical"] { border-radius:var(--radius-lg); }@supports (corner-shape: superellipse(2)){.tabs:not(.tabs-secondary)[data-orientation="vertical"]{corner-shape:superellipse(1.65);border-radius:calc(var(--radius-lg) * 1.5)}}
 /* o rótulo alinha ao INÍCIO da linha: centrado, uma coluna de abas de larguras diferentes
    sai serrilhada, que é o mesmo defeito que o `.btn-group-vertical` resolve com `stretch`. */
 .tabs[data-orientation="vertical"] .tab { text-align:start; }
 .tab { position:relative; min-block-size:var(--control-h-sm); padding:0 var(--space-4); border:0; border-radius:var(--radius-control); background:transparent; color:var(--muted-foreground); font-weight:var(--weight-medium); cursor:pointer; }@supports (corner-shape: superellipse(2)){.tab{corner-shape:round}}
+.tab { font-size:var(--text-sm); }
 .tab.active,.tab[data-active] { color:var(--foreground); background:var(--segment); box-shadow:var(--shadow-sm); } .tab.active:after,.tab[data-active]:after { display:none; }
 /* O AUD-1, parte 4 (aprovado na bancada em 22/11/2026, *"Aprovo as duas"*): com o mouse em cima, a letra apagada da aba vai à cor
    do texto (o jeito da referência nº 1); e a aba indisponível (`disabled` no item: o motor põe `data-disabled`), com a aparência
@@ -5146,6 +5174,7 @@ img,svg { display:block; }
    iguais sem saber quanto é N, e colunas iguais são o que faz a linha conectora (`.step:before`,
    ancorada em -50%) cair no lugar certo. */
 .stepper { display:grid; grid-auto-flow:column; grid-auto-columns:1fr; }
+.stepper { font-size:var(--text-sm); }
 .step { position:relative; text-align:center; color:var(--subtle-foreground); }
 /* O ponto também morava só no docs.css, como o container. Os estados dele (`.step.done`,
    `.step.active`) estavam no core e miravam uma regra que não existia aqui — meia peça. */
@@ -5308,7 +5337,10 @@ img,svg { display:block; }
 .table.table-rows thead th::after { content:none; }
 .table.table-rows tbody :is(td,th) { block-size:calc(var(--target-min) + var(--space-2) + var(--space-05)); padding-block:0; border-bottom:0; background:transparent;
   transition:background-color var(--duration-fast); }
-.table.table-rows tbody tr > :first-child { border-radius:var(--radius-full) 0 0 var(--radius-full); padding-inline-start:var(--space-1); }@supports (corner-shape: superellipse(2)){.table.table-rows tbody tr > :first-child{corner-shape:round}}
+.table.table-rows tbody tr > :first-child { border-radius:var(--radius-full) 0 0 var(--radius-full); }@supports (corner-shape: superellipse(2)){.table.table-rows tbody tr > :first-child{corner-shape:round}}
+/* Os 4 são só para a primeira célula que começa com foto ou caixa de marcar (o desenho redondo encosta na curva); o
+   texto fica nos 16 do cabeçalho. O cabeçalho da coluna de marcar acompanha. */
+.table.table-rows tr > :first-child:has(> :is(input[type="checkbox"],input[type="radio"],.check,.avatar,.avatar-group,img):first-child) { padding-inline-start:var(--space-1); }
 .table.table-rows tbody tr > :last-child { border-radius:0 var(--radius-full) var(--radius-full) 0; padding-inline-end:var(--space-3); }@supports (corner-shape: superellipse(2)){.table.table-rows tbody tr > :last-child{corner-shape:round}}
 .table.table-rows tbody tr > :only-child { border-radius:var(--radius-full); }@supports (corner-shape: superellipse(2)){.table.table-rows tbody tr > :only-child{corner-shape:round}}
 :dir(rtl) .table.table-rows tbody tr > :first-child,[dir="rtl"] .table.table-rows tbody tr > :first-child { border-radius:0 var(--radius-full) var(--radius-full) 0; }@supports (corner-shape: superellipse(2)){:dir(rtl) .table.table-rows tbody tr > :first-child,[dir="rtl"] .table.table-rows tbody tr > :first-child{corner-shape:round}}
@@ -5419,7 +5451,7 @@ img,svg { display:block; }
 /* COLORSWATCH (0.32.0): a amostra de cor da referência — xs 16, sm 24, md 32, lg 36, xl 40 —, só redonda
    e sem o xadrez (decisão do Victor). O anel de 1 por dentro, a 10% da cor do texto, segura a amostra da
    cor do fundo no fundo. */
-.color-swatch { --color-swatch-size:var(--space-8); display:inline-block; flex:none; inline-size:var(--color-swatch-size); block-size:var(--color-swatch-size); border-radius:var(--radius-full); background:var(--color-swatch-current,transparent); box-shadow:var(--shadow-sm); }@supports (corner-shape: superellipse(2)){.color-swatch{corner-shape:round}}
+.color-swatch { --color-swatch-size:var(--space-8); display:inline-block; flex:none; inline-size:var(--color-swatch-size); block-size:var(--color-swatch-size); border-radius:var(--radius-full); background:var(--color-swatch-current,transparent); box-shadow:0 var(--space-05) var(--space-2) color-mix(in oklab,var(--black) 22%,transparent),var(--shadow-sm); }@supports (corner-shape: superellipse(2)){.color-swatch{corner-shape:round}}
 .color-swatch-xs { --color-swatch-size:var(--space-4); }
 .color-swatch-sm { --color-swatch-size:var(--space-6); }
 .color-swatch-lg { --color-swatch-size:calc(var(--space-8) + var(--space-1)); }
@@ -5533,6 +5565,11 @@ button.tag-main { cursor:pointer; }
 /* ADR-0077 (22/10/2026, decisão do Victor): o número do indicador na fonte de código, a IBM Plex Mono — como os
    valores no sistema que serviu de modelo. Os pesos publicados dela são 400, 500 e 600: o `strong` (700) usa o 600. */
 .kpi > strong { font-family:var(--font-code); font-size:var(--text-3xl); line-height:var(--leading-tight); font-variant-numeric:tabular-nums; }
+/* O número não se parte nem sai do cartão: não cabendo, a letra encolhe até a do texto. O `<strong>` é a caixa medida
+   (a largura dela, quando o cartão se ajusta ao conteúdo, é a do número inteiro na letra grande) e o de dentro leva a
+   letra — cada algarismo da Plex Mono ocupa 0,6 da letra. Só CSS: o KPI roda no servidor. */
+.kpi .kpi-value { display:block; container-type:inline-size; contain-intrinsic-inline-size:calc(var(--kpi-len) * .62em); }
+.kpi .kpi-value > * { display:block; font-size:clamp(var(--text-base), calc(100cqi / (var(--kpi-word) * .61)), 1em); }
 .kpi > small { font-size:var(--text-sm); }
 /* A TENDÊNCIA COM DIREÇÃO (GAR-09, ADR-0060, 09/10/2026): seta, palavra para o leitor de tela e cor,
    nunca a cor sozinha. A seta é o `trend-up`/`trend-down`/`minus` do Phosphor (o mesmo desenho do
@@ -5577,8 +5614,12 @@ button.tag-main { cursor:pointer; }
 @media (hover:hover) { .kpi-bar:hover .kpi-bar-reading { visibility:visible; } }
 @media (hover:hover) { .kpi-bars:has(.kpi-bar:hover) .kpi-bar:has(> input:checked):not(:hover) .kpi-bar-reading { visibility:hidden; } }
 @media (hover:hover) { .kpi-bars:has(.kpi-bar:hover) .kpi-bar:has(> input:checked):not(:hover) .kpi-bar-fill { background:var(--fill-3); } }
-.kpi-brand .kpi-bar-fill { background:var(--primary-foreground); }
-@media (hover:hover) { .kpi-brand .kpi-bars:has(.kpi-bar:hover) .kpi-bar:has(> input:checked):not(:hover) .kpi-bar-fill { background:var(--primary-foreground); } }
+/* A barra do mês atual se separa das outras em toda marca: onde a letra sobre a marca é escura, as outras são ela, cheia; onde
+   é branca (igual à escolhida), ficam pela metade. A conta sai da luz da própria letra, sem lista de marcas. */
+.kpi-brand { --kpi-bar-rest:var(--primary-foreground); }
+@supports (color:oklch(from white l c h)) { .kpi-brand { --kpi-bar-rest:oklch(from var(--primary-foreground) l c h / calc(1.5 - l)); } }
+.kpi-brand .kpi-bar-fill { background:var(--kpi-bar-rest); }
+@media (hover:hover) { .kpi-brand .kpi-bars:has(.kpi-bar:hover) .kpi-bar:has(> input:checked):not(:hover) .kpi-bar-fill { background:var(--kpi-bar-rest); } }
 .kpi-brand .kpi-bar:has(> input:checked) .kpi-bar-fill { background:var(--control-thumb); }
 @media (hover:hover) { .kpi-brand .kpi-bar:hover .kpi-bar-fill { background:var(--control-thumb); } }
 .kpi-brand { --focus-strong:var(--primary-foreground); }
@@ -5596,7 +5637,7 @@ button.tag-main { cursor:pointer; }
    max-content como máximo e não encolhe abaixo dele quando o contêiner aperta, e a sobra caiu de
    179px para 90px em vez de zerar. `minmax(0,max-content)` é o que encolhe: com espaço mede
    igual ao que media antes (nenhuma baseline mudou), sem espaço o termo quebra. */
-.data-list { display:grid; grid-template-columns:minmax(0,max-content) minmax(0,1fr); gap:var(--space-2) var(--space-6); margin:0; }
+.data-list { display:grid; grid-template-columns:fit-content(50%) minmax(0,1fr); gap:var(--space-2) var(--space-6); margin:0; }
 /* A palavra que não cabe QUEBRA dentro da célula (0.52.1, aprovado pela imagem em 01/11/2026): um nome de código longo
    (`window.Aurea.setTheme`) saía da célula, e numa coluna estreita a página rolava de lado. */
 .data-list dt { min-width:0; color:var(--muted-foreground); overflow-wrap:anywhere; }
@@ -5612,7 +5653,7 @@ button.tag-main { cursor:pointer; }
 /* `layout` (o AUD-1, grupo 4 — 27/11/2026): `stacked` empilha em toda largura; `inline` fica lado a lado em toda largura. Os
    dois moram DEPOIS da regra do estreito e com duas classes, para ganhar dela (a mídia não soma força). */
 .data-list.data-list-stacked { grid-template-columns:minmax(0,1fr); }
-.data-list.data-list-inline { grid-template-columns:minmax(0,max-content) minmax(0,1fr); }
+.data-list.data-list-inline { grid-template-columns:fit-content(50%) minmax(0,1fr); }
 /* Timeline: o trilho existia e o PONTO não — `.timeline-dot` media 0×0 (achado A13), então a
    linha do tempo saía com a régua e sem as marcas, e o <ol> ainda mostrava a numeração do
    navegador. Agora os dois derivam do MESMO token: o trilho fica a meio diâmetro do ponto, e
@@ -5719,7 +5760,7 @@ button.tag-main { cursor:pointer; }
   .accordion.accordion-horizontal { flex-direction:column; block-size:auto; }
   .accordion-horizontal > .accordion-item,.accordion-horizontal > .accordion-item[open] { flex:none; }
   .accordion-horizontal > .accordion-item > summary { flex-direction:row; align-items:center; justify-content:flex-start; }
-  .accordion-horizontal > .accordion-item > .accordion-content { padding:var(--space-3); }
+  .accordion-horizontal > .accordion-item > .accordion-content { padding:var(--space-3) var(--space-5) var(--space-5); }
 }
 @media (prefers-reduced-motion:reduce) { .accordion-horizontal > .accordion-item { transition:none; } }
 @media (hover:hover) { .accordion-surface > .accordion-item:not([open]) > summary:hover:not([aria-disabled="true"]) { background:var(--secondary); } }
@@ -5745,6 +5786,8 @@ button.tag-main { cursor:pointer; }
    é inalcançável por teclado (axe scrollable-region-focusable). Quem escreve esta marcação à
    mão precisa de `tabindex="0"` no <pre> — o componente React já o emite. */
 .code-block { overflow:auto; padding:calc(var(--space-4) - var(--border-width)); border:var(--border-width) solid transparent; border-radius:var(--radius-lg); background:var(--surface-inset); color:var(--muted-foreground); font:var(--text-xs)/1.7 var(--font-code); }@supports (corner-shape: superellipse(2)){.code-block{corner-shape:superellipse(1.65);border-radius:calc(var(--radius-lg) * 1.5)}}
+/* O `<code>` de dentro tem a fonte do navegador (`monospace`, a Consolas no Windows), que vence a da caixa: ele herda. */
+.code-block code { font-family:inherit; }
 /* O CÓDIGO EM ABAS (`CodeBlock tabs`, bloco 1 — o 3-A): a caixa é UMA — a fileira em cima e o código embaixo —, como a
    documentação da referência, medida na página dela (1280 × 663, 23/10/2026): a fileira de 37 (o texto 14, peso médio, a
    entrelinha 20 → a `--leading-normal`, 21, com 8 em cima e embaixo), as abas a 14 uma da outra e a 16 da borda; o
@@ -5835,7 +5878,7 @@ button.tag-main { cursor:pointer; }
 @media (forced-colors:active) { .demo.demo-stacked[data-collapsed] > .demo-code .code-block-wrap { -webkit-mask-image:none; mask-image:none; } }
 .demo-stacked-toggle { --step-fs:var(--text-xs); position:absolute; inset-block-end:var(--space-2); inset-inline-start:50%; translate:-50% 0; z-index:3;
   font-weight:var(--weight-medium); box-shadow:var(--shadow-sm); }
-.copy-code { position:absolute; top:var(--space-3); inset-inline-end:var(--space-3); z-index:1; }
+.copy-code { position:absolute; top:var(--space-2); inset-inline-end:var(--space-3); z-index:1; }
 /* O fim da linha fica fora do botão de copiar (achado no 3-A, 23/10/2026): no Quick Start, o `pnpm add` de uma linha
    terminava a 915 e o botão começava a 901 — o fim do comando ficava embaixo dele. O código reserva no fim o lugar do
    botão (a distância da borda, o botão e um vão), e a linha mais longa ROLA antes de chegar nele. Vale para todo bloco
@@ -5990,7 +6033,7 @@ button.tag-main { cursor:pointer; }
    log e a cor primária da Aurea são duas intenções, e ficavam indistinguíveis. `text-transform`
    porque o React passa o valor em minúsculas (é ele que casa a regra) e o nível tem de LER como
    nível. */
-.log-line { display:grid; grid-template-columns:86px 72px minmax(0,1fr); gap:var(--space-3); padding:3px 0; } .log-time { color:var(--subtle-foreground); } .log-level { color:var(--primary); text-transform:uppercase; } .log-level.info { color:var(--info-400); } .log-level.warn { color:var(--warning-400); } .log-level.error { color:var(--danger-400); }
+.log-line { display:grid; grid-template-columns:86px 72px minmax(0,1fr); gap:var(--space-3); padding:3px 0; } .log-time { color:var(--subtle-foreground); } .log-level { color:var(--muted-foreground); text-transform:uppercase; } .log-level.info { color:var(--info-400); } .log-level.warn { color:var(--warning-400); } .log-level.error { color:var(--danger-400); }
 
 /* ========================================================================== */
 /* 05. GRÁFICOS E VISUALIZAÇÃO                                                 */
@@ -6024,6 +6067,10 @@ button.tag-main { cursor:pointer; }
    elementos: `.chart .chart-cursor` (0,2,0) vence `.chart svg line` (0,1,2). Em gráfico de linha
    o cursor é <line> e em barra é <rect>, então a regra dá stroke E fill — cada um usa o seu. */
 .chart .chart-cursor { stroke:var(--border-strong); fill:var(--secondary); }
+/* A coluna sob o mouse é só o fundo (sem linha, ADR-0072); o traço fica no cursor de linha. */
+.chart .recharts-rectangle.chart-cursor { stroke:none; }
+/* O nome da ponta do eixo não é cortado: o motor mede a letra sem esta folha, e ele passa um fio da borda do desenho. */
+.chart .recharts-surface { overflow:visible; }
 /* ── O LOTE 151: OS GRÁFICOS E AS TABELAS COM VIDA (a leva 147 a 152; ADR-0096) ──────────────────────────────────────
    O DESTAQUE QUE VIAJA (`viajarDestaque`, no `vida-graficos-client.tsx`): um fundo só, por cima, na cor do destaque
    translúcida, sai da caixa de antes e chega à nova com a mola firme (o JavaScript escreve o caminho); quem chega esconde o
@@ -6099,17 +6146,20 @@ button.tag-main { cursor:pointer; }
 .calendar nav button:active:not(:disabled):not([aria-disabled="true"]) { transform:scale(.95); }
 .calendar nav button:disabled { opacity:var(--opacity-disabled); cursor:not-allowed; }
 .calendar nav svg { width:var(--icon-sm); height:var(--icon-sm); fill:currentColor; }
-.calendar-caption { display:flex; align-items:center; justify-content:flex-start; height:var(--space-6); padding-inline-start:var(--space-05); color:var(--foreground); font-size:var(--text-sm); font-weight:var(--weight-medium); }
+.calendar-caption { display:flex; align-items:center; justify-content:flex-start; height:var(--control-h-md); padding-inline-start:var(--space-05); color:var(--foreground); font-size:var(--text-sm); font-weight:var(--weight-medium); }
 /* Estas três já foram um DESFAZIMENTO: `width:auto`, `min-width:0`, `height:auto` e
    `border-bottom:0` existiam só para anular a regra de elemento da seção de dados. A regra foi
    escopada em 02/08/2026 e o antídoto saiu junto — corrigir onde nasce, não onde dói.
    O `padding:0` FICA, e não é antídoto: é o 1px que o NAVEGADOR dá a `<td>`/`<th>`. Tirá-lo
    junto com o resto engordou a célula para 38px e a grade para 266px — medido, e voltado. */
-.calendar table { border-collapse:collapse; margin-block-start:var(--space-4); }
+.calendar table { border-collapse:collapse; margin-block-start:var(--space-1); }
 .calendar th { padding:0 0 var(--space-2); text-align:center; color:var(--muted-foreground); font-size:var(--text-xs); font-weight:var(--weight-medium); }
 .calendar td { padding:0; text-align:center; }
 .calendar td button { display:flex; align-items:center; justify-content:center; width:var(--control-h-md); height:var(--control-h-md); border:0; border-radius:var(--radius-full); background:transparent; color:var(--foreground); font-size:var(--text-sm); font-weight:var(--weight-medium); font-variant-numeric:tabular-nums; cursor:pointer; }@supports (corner-shape: superellipse(2)){.calendar td button{corner-shape:round}}
 @media (hover:hover) { .calendar td button:hover:not(:disabled):not([aria-disabled="true"]) { background:var(--secondary); } }
+/* O dia escolhido continua escolhido com o mouse em cima, um tom mais escuro: a regra de cima o pintava de cinza e o
+   número sumia (branco no branco, na marca de letra branca). O do meio do período e o de fora do mês seguem a de cima. */
+@media (hover:hover) { .calendar td[data-selected]:not([data-outside],.calendar-range-middle) button:hover:not(:disabled):not([aria-disabled="true"]) { background:color-mix(in oklab, var(--primary) 90%, var(--black)); } }
 /* O lote 139: o dia apertado afunda a 0,9 (era 0,95 — a medida de 24/11/2026, a da referência) e volta com a mola firme. */
 .calendar td button:active:not(:disabled):not([aria-disabled="true"]) { transform:scale(.9); }
 .calendar td button { transition:transform var(--spring-firm),background-color var(--duration-fast) var(--ease-standard),color var(--duration-fast) var(--ease-standard); }
@@ -6146,6 +6196,7 @@ button.tag-main { cursor:pointer; }
 .calendar td.calendar-preview-middle:last-child { border-start-end-radius:var(--radius-full); border-end-end-radius:var(--radius-full); }@supports (corner-shape: superellipse(2)){.calendar td.calendar-preview-middle:last-child{corner-shape:round}}
 .calendar td[data-outside]:is(.calendar-preview-middle,.calendar-preview-start,.calendar-preview-end) { background:transparent; }
 .message { display:grid; grid-template-columns:auto minmax(0,1fr); gap:var(--space-3); } .message-bubble { padding:var(--space-3) 14px; border-radius:var(--radius-xs) var(--radius-lg) var(--radius-lg) var(--radius-lg); background:var(--secondary); }@supports (corner-shape: superellipse(2)){.message-bubble{corner-shape:superellipse(1.65);border-radius:calc(var(--radius-xs) * 1.5) calc(var(--radius-lg) * 1.5) calc(var(--radius-lg) * 1.5) calc(var(--radius-lg) * 1.5)}} .message-bubble p { margin:0; }
+.message:has(> span:empty:first-child) { column-gap:0; }
 /* Chat React (Fase 5.4): estrutura fixa em classe, não inline (auditoria 18/07, M14). */
 .message-status { display:flex; align-items:center; flex-wrap:wrap; gap:var(--space-3); margin-block-start:var(--space-2); }
 .message-composer { display:flex; align-items:center; gap:var(--space-3); flex-wrap:nowrap; } .message-composer .input-group { flex:1; min-width:0; }
@@ -6217,6 +6268,11 @@ button.tag-main { cursor:pointer; }
 .media-overlay-title>div>span { display:block; color:var(--media-muted); font-size:var(--text-xs); }
 .media-player .badge { border-color:transparent; background:var(--media-track); color:var(--media-foreground); }
 .media-controls { position:absolute; inset:auto 0 0; z-index:3; display:grid; gap:var(--space-2); padding:var(--space-3); background:var(--media-scrim); color:var(--media-foreground); }
+/* Só no áudio: o nome e o episódio ficavam ATRÁS dos controles. Os controles descem para a linha de baixo, e o nome fica
+   na de cima; num tocador mais baixo que os dois, ele cresce (`--media-h` é o mínimo). No vídeo, nada muda. */
+.media-player:has(> .media-viewport > audio) { display:grid; grid-template-columns:minmax(0,1fr); grid-template-rows:1fr auto; }
+.media-player:has(> .media-viewport > audio) > .media-viewport { position:relative; padding-block:var(--space-3); }
+.media-player:has(> .media-viewport > audio) > .media-controls { position:static; }
 .media-seek { --media-played:34%; position:relative; height:20px; display:flex; align-items:center; }
 .media-seek-track { position:absolute; inset-inline:0; height:4px; overflow:hidden; border-radius:var(--radius-full); background:var(--media-track); pointer-events:none; }@supports (corner-shape: superellipse(2)){.media-seek-track{corner-shape:round}}
 .media-seek-buffered,.media-seek-played { position:absolute; inset-block:0; inset-inline:0 auto; border-radius:inherit; }@supports (corner-shape: superellipse(2)){.media-seek-buffered,.media-seek-played{corner-shape:inherit}}
@@ -7144,7 +7200,9 @@ button.tag-main { cursor:pointer; }
 .combobox-chip { display:inline-flex; align-items:center; gap:var(--space-1); padding-block:var(--space-1); padding-inline:var(--space-3) var(--space-1); background:var(--secondary); color:var(--foreground); border-radius:var(--radius-control); font-size:var(--text-sm); }@supports (corner-shape: superellipse(2)){.combobox-chip{corner-shape:round}}
 .combobox-chip-remove { display:inline-flex; padding:0; border:0; background:transparent; color:var(--muted-foreground); border-radius:var(--radius-full); cursor:pointer; }@supports (corner-shape: superellipse(2)){.combobox-chip-remove{corner-shape:round}}
 @media (hover:hover) { .combobox-chip-remove:hover { color:var(--foreground); } }
-.combobox-chip-input { flex:1; min-width:6ch; height:var(--control-h-sm); border:0; background:transparent; padding:0 var(--space-1); color:var(--foreground); }
+.combobox-chip-input { flex:1; inline-size:6ch; min-width:6ch; height:var(--control-h-sm); border:0; background:transparent; padding:0 var(--space-1); color:var(--foreground); }
+.combobox-chip-input { font-size:var(--text-sm); }
+@media (width < 40em) { .combobox-chip-input { font-size:var(--text-base); } }
 .combobox-chip-input::placeholder { color:var(--subtle-foreground); }
 .combobox-chip-input:focus-visible { outline:none; }
 /* ── AS LISTAS COM VIDA (o lote 140, o 1.0-G, a onda 3; ADR-0096) ─────────────────────────────────────────────────────
@@ -7291,6 +7349,7 @@ button.tag-main { cursor:pointer; }
 .tree, .tree-group { margin:0; padding:0; list-style:none; }
 .tree-item { outline:none; }
 .tree-node { display:grid; grid-template-columns:auto auto minmax(0,1fr); align-items:center; column-gap:0; min-height:var(--control-h-md); padding-block:var(--space-1); padding-inline-end:var(--space-3); border-radius:var(--radius-control); color:var(--foreground); cursor:pointer; user-select:none; }@supports (corner-shape: superellipse(2)){.tree-node{corner-shape:round}}
+.tree-node { font-size:var(--text-sm); }
 @media (hover:hover) { .tree-node:hover { background:var(--surface-3); } }
 /* O item indisponível (o AUD-1, grupo 4 — 27/11/2026, *"Aprovo as duas"*): apagado, com o cursor de proibido, e o mouse não
    o acende. Continua no caminho das setas (`aria-disabled` no `treeitem`), como a linha do `NavList`. */
@@ -7355,7 +7414,7 @@ button.notification-item { cursor:pointer; }
    mesma do `EmptyState` do nativo (R-15, `IconeEmMoldura`): o fundo e a cor do ícone são os dele (`muted`). */
 .empty-state-frame { display:grid; place-items:center; flex:none; inline-size:var(--space-16); block-size:var(--space-16); border-radius:var(--radius-full); background:var(--muted); color:var(--muted-foreground); }@supports (corner-shape: superellipse(2)){.empty-state-frame{corner-shape:round}}
 .empty-state p { max-width:46ch; margin:0; }
-.empty-title { margin:0; color:var(--foreground); font-size:var(--text-base); font-weight:var(--weight-semibold); line-height:var(--leading-tight); }
+.empty-title { margin:0; font-family:var(--font-heading); color:var(--foreground); font-size:var(--text-base); font-weight:var(--weight-semibold); line-height:var(--leading-tight); }
 
 /* DataGrid (Fase 4) — TanStack Table v8 headless; aqui só a pele, que reusa
    .table-wrap/table/th/td. aria-sort fica só no th ordenado; a linha
@@ -7555,15 +7614,18 @@ th[aria-sort] .datagrid-sort-icon { color:var(--primary); }
    de 24, 5, 6 e **0** pixels. O `1fr` só recebe a sobra, e não havia sobra. Com o mínimo do
    lado da BARRA e o rótulo podendo encolher até zero, quem trunca é o texto, que já tem
    reticência para isso — e o dado, que é a barra, nunca desaparece. */
-.trace-span { display:grid; grid-template-columns:minmax(0,14rem) minmax(8rem,1fr); align-items:center; gap:var(--space-3); padding-inline-start:calc(var(--trace-depth,0) * var(--space-3)); }
-.trace-label { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:var(--text-sm); }
+.trace-span { display:grid; grid-template-columns:minmax(0,14rem) minmax(8rem,1fr); align-items:center; gap:var(--space-3); }
+/* O recuo do passo de dentro fica no NOME: no passo inteiro, ele encolhia a trilha, e o mesmo instante caía em pontos
+   diferentes. Barras que se comparam têm a mesma coluna. */
+.trace-label { padding-inline-start:calc(var(--trace-depth,0) * var(--space-3)); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:var(--text-sm); }
 .trace-track { position:relative; block-size:var(--space-3); border-radius:var(--radius-full); background:var(--surface-2); }@supports (corner-shape: superellipse(2)){.trace-track{corner-shape:round}}
 .trace-bar { position:absolute; inset-block:0; border-radius:var(--radius-full); background:var(--primary); }@supports (corner-shape: superellipse(2)){.trace-bar{corner-shape:round}}
 .trace-span[data-error] .trace-bar { background:var(--danger-400); }
 
 .health-matrix { display:grid; grid-template-columns:repeat(auto-fill,minmax(12rem,1fr)); gap:var(--space-3); margin:0; padding:0; list-style:none; }
-.health-cell { display:grid; gap:var(--space-1); padding:calc(var(--space-3) - var(--border-width)); border:var(--border-width) solid transparent; border-radius:var(--radius-card); background:var(--card); }@supports (corner-shape: superellipse(2)){.health-cell{corner-shape:superellipse(1.65);border-radius:calc(var(--radius-card) * 1.5)}}
-.health-name { font-weight:var(--weight-medium); }
+.health-cell { display:grid; align-content:start; gap:var(--space-1); padding:calc(var(--space-3) - var(--border-width)); border:var(--border-width) solid transparent; border-radius:var(--radius-card); background:var(--card); }@supports (corner-shape: superellipse(2)){.health-cell{corner-shape:superellipse(1.65);border-radius:calc(var(--radius-card) * 1.5)}}
+/* O nome tem a mesma letra quando se escolhe (é um botão) e quando não. */
+.health-name { font-size:var(--text-sm); font-weight:var(--weight-medium); }
 
 /* H.e — custo e memória.
    O número total é a métrica total da referência, e ele é UMA linha de arranjo: a escala
@@ -7575,11 +7637,13 @@ th[aria-sort] .datagrid-sort-icon { color:var(--primary); }
 .metric-total strong { font-size:var(--text-base); font-weight:var(--weight-bold); font-variant-numeric:tabular-nums; }
 
 .model-usage { display:grid; gap:var(--space-3); }
-.model-usage-list { display:grid; gap:var(--space-2); margin:0; padding:0; list-style:none; }
+/* Uma grade para a lista, e cada linha nas colunas dela (`subgrid`): com uma grade por linha, o número de cada uma
+   mudava o comprimento e o começo da barra. */
+.model-usage-list { display:grid; grid-template-columns:minmax(0,12rem) minmax(8rem,1fr) auto; gap:var(--space-2) var(--space-3); margin:0; padding:0; list-style:none; }
 /* Mesma regra do `.trace-span`, e pelo mesmo defeito medido no mesmo dia: o mínimo fica do
    lado da BARRA, e o nome do modelo encolhe com reticência. Barra sem piso desaparece antes
    do texto, e é ela que carrega o dado. */
-.model-usage-row { display:grid; grid-template-columns:minmax(0,12rem) minmax(8rem,1fr) auto; align-items:center; gap:var(--space-3); }
+.model-usage-row { display:grid; grid-column:1 / -1; grid-template-columns:subgrid; align-items:center; }
 .model-usage-name { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:var(--text-sm); }
 /* A trilha mede o MESMO que a do rastro: são os dois um `meter`, e dois medidores de
    alturas diferentes na mesma aplicação leem como coisas diferentes — não são. */
@@ -7602,7 +7666,8 @@ th[aria-sort] .datagrid-sort-icon { color:var(--primary); }
 .memory-ledger { display:grid; gap:var(--space-2); margin:0; padding:0; list-style:none; }
 .memory-entry { display:grid; gap:var(--space-1); padding:calc(var(--space-3) - var(--border-width)); border:var(--border-width) solid transparent; border-radius:var(--radius-card); background:var(--card); }@supports (corner-shape: superellipse(2)){.memory-entry{corner-shape:superellipse(1.65);border-radius:calc(var(--radius-card) * 1.5)}}
 .memory-line { display:flex; flex-wrap:wrap; align-items:baseline; gap:var(--space-2); }
-.memory-content { flex:1; min-inline-size:0; }
+/* Uma largura de partida: não cabendo ao lado dos selos, o texto desce, em vez de encolher até ficar por cima da hora. */
+.memory-content { flex:1 1 calc(var(--space-16) * 2); min-inline-size:0; }
 .memory-time { flex:none; color:var(--muted-foreground); font-family:var(--font-code); font-size:var(--text-xs); }
 /* Esquecida continua NA LISTA, riscada: o livro-razão registra o lançamento, não o estado
    final. Sumir com a linha apaga exatamente o que se procura quando o agente para de
@@ -7619,7 +7684,8 @@ th[aria-sort] .datagrid-sort-icon { color:var(--primary); }
    `InvocationPanel`, e pelo mesmo motivo — fundo colorido disputa leitura com o texto. */
 .agent-message[data-kind="error"] { border-color:transparent; background:var(--danger-bg); }
 .agent-message-line { display:flex; flex-wrap:wrap; align-items:center; gap:var(--space-2); }
-.agent-message-route { display:inline-flex; align-items:center; gap:var(--space-1); flex:1; min-inline-size:0; }
+/* O mesmo no recado: o caminho parte do tamanho dele, e o que não cabe desce. */
+.agent-message-route { display:inline-flex; flex-wrap:wrap; align-items:center; gap:var(--space-1); flex:1 1 auto; min-inline-size:0; }
 .agent-message-arrow { flex:none; color:var(--muted-foreground); }
 .agent-message-time { flex:none; color:var(--muted-foreground); font-family:var(--font-code); font-size:var(--text-xs); }
 .agent-message-body { margin:0; }
@@ -7703,7 +7769,7 @@ th[aria-sort] .datagrid-sort-icon { color:var(--primary); }
 .health-matrix[data-gliding] .health-cell[data-selected] { background:var(--card); }
 .health-highlight { position:absolute; top:0; left:0; border-radius:var(--radius-card); background:color-mix(in oklab,var(--primary) 14%,transparent); pointer-events:none; }@supports (corner-shape: superellipse(2)){.health-highlight{corner-shape:superellipse(1.65);border-radius:calc(var(--radius-card) * 1.5)}}
 .health-cell:has(> .health-select) { position:relative; }
-.health-select { appearance:none; margin:0; padding:0; border:0; background:none; color:inherit; font:inherit; text-align:start; cursor:pointer; }
+.health-select { appearance:none; margin:0; padding:0; border:0; background:none; color:inherit; font-family:inherit; line-height:inherit; text-align:start; cursor:pointer; }
 .health-select::after { content:""; position:absolute; inset:0; border-radius:inherit; }@supports (corner-shape: superellipse(2)){.health-select::after{corner-shape:inherit}}
 .health-select:focus-visible { outline:none; }
 .health-cell:has(> .health-select:focus-visible) { outline:var(--focus-width) solid var(--focus-strong); outline-offset:var(--focus-offset); }
@@ -8153,6 +8219,8 @@ button.graph-node-body { cursor:pointer; }
 .media-player { container-type:inline-size; }
 @container (width <= 400px) {
   .media-controls { flex-wrap:wrap; overflow:visible!important; gap:var(--space-2); }
+  /* Os botões que não cabem numa linha (o volume saía cortado) descem. */
+  .media-control-row { flex-wrap:wrap; }
   .media-control { min-width:var(--target-min); min-height:var(--target-min); }
 }
 @media(pointer:coarse){
@@ -8329,14 +8397,39 @@ button.graph-node-body { cursor:pointer; }
 .badge-primary.badge-outline:not(:where([data-brand="ember"],[data-brand="ember"] *)) { color:var(--badge-accent); }
 /* O registro ganhou o fundo dos campos; o nível `info` (o azul) caía a 4,08:1 sobre ele no claro. A mesma letra 20% para o texto. */
 .log-stream .log-level.info { color:color-mix(in oklab,var(--info-400) 80%,var(--foreground)); }
-.step:not(.step-done,.step-active,.step-error,.done,.active) .step-dot { background-color:var(--fill-3-solid); }
+/* O mesmo para o atenção e o erro, que no claro da marca de fundo quente ficavam em 4,15 e 4,36. Um nível sem cor própria
+   (debug, trace) usa a letra apagada da regra `.log-level`: era o amarelo, a 1,41:1. */
+.log-stream .log-level.warn { color:color-mix(in oklab,var(--warning-400) 80%,var(--foreground)); }
+.log-stream .log-level.error { color:color-mix(in oklab,var(--danger-400) 80%,var(--foreground)); }
+/* O número do passo que falta vai na cor do texto: na letra apagada, sobre este fundo, media 3,50:1. */
+.step:not(.step-done,.step-active,.step-error,.done,.active) .step-dot { background-color:var(--fill-3-solid); color:var(--foreground); }
 .avatar:not([class*="avatar-tone"],.avatar-count) { background-color:var(--fill-3-solid); }
-.graph-node-body { background-color:var(--fill-2-solid); }
+/* No escuro o mapa é o cartão, e a mistura sobre a página ficava a 1,04 dele: a base dali é o cartão. No claro, a de
+   antes. */
+:root,[data-theme] { --graph-node-base:var(--background); }
+[data-theme="dark"] { --graph-node-base:var(--card); }
+@media (prefers-color-scheme: dark){:where(:root):not([data-theme]){ --graph-node-base:var(--card); }}
+.graph-node-body { background-color:color-mix(in oklab,var(--foreground) 10%,var(--graph-node-base)); }
 .card-outline { border-color:color-mix(in oklab,var(--foreground) 10%,transparent); }
 /* O pino que se arrasta sobre a cor: branco por baixo e a cor numa bolinha por cima, 3 para dentro — o branco é
    DESENHO CHEIO, não aro; e a sombra o solta da trilha. */
 .slider-color .slider-thumb,.color-area-thumb { background:var(--white); box-shadow:var(--shadow-md); }
 .slider-color .slider-thumb::after,.color-area-thumb::after { content:""; position:absolute; inset:calc(3 * var(--border-width)); inline-size:auto; block-size:auto; border-radius:var(--radius-full); background:var(--color-checker) center/var(--space-2) var(--space-2); box-shadow:inset 0 0 0 var(--space-4) var(--slider-thumb-color,var(--color-area-thumb,var(--primary))); }@supports (corner-shape: superellipse(2)){.slider-color .slider-thumb::after,.color-area-thumb::after{corner-shape:round}}
+/* Em pé, o miolo do botão de cor é o mesmo de deitado (a medida da alça comum em pé o esticava). */
+.slider-color[data-orientation="vertical"] .slider-thumb::after { inline-size:auto; block-size:auto; }
+/* A PEÇA QUE SOME NO FUNDO DA MESMA COR (item 28 da leva 7): só ali, o fundo da ADR-0072, o texto a 10%. No cartão
+   cinza (`inset`): o trilho do `Progress`, do `ProgressCircle` e do `Slider`, a etiqueta, a chave, o selo, o código e a
+   tecla. Dentro do cartão, da janela e da gaveta: o aviso, que é da cor deles, com o texto a 6% (a 10%
+   o título colorido ficava a 4,32 no claro; é a mesma força do celular). O selo de erro no cartão de erro ganha o
+   mesmo texto a 10% e a letra puxada para a do texto: com o vermelho puro ela ficava a 3,5 na Ember. */
+.card-inset { --badge-bg:var(--fill-2); }
+.segmented { --badge-bg:var(--fill-2); }
+.card-inset :is(.progress,.slider:not(.slider-color) .slider-track,.tag:not(.tag-surface,[data-selected]),.typography-code) { background-color:var(--fill-2); }
+.card-inset :is(.segmented,.kbd) { background-color:var(--fill-1); } /* com letra cinza em cima: a 10% ela ficava a 4,3 */
+.card-inset .progress-circle-track { stroke:var(--fill-2); }
+/* só nos cartões da cor do cartão: no de contorno, no de erro e no escolhido o aviso já aparecia; o amarelo fica como era */
+:is(.card:not(.card-inset,.card-outline,.card-fill-brand,.card-danger,.card-selected),.dialog,.drawer,.popover) .alert:not(.alert-soft) { background-color:var(--fill-1); }
+.card-danger .badge-danger { background-color:var(--fill-2); color:color-mix(in oklab,var(--danger-400) 60%,var(--foreground)); }
 
 /* ═══ A PALETA DA 1.0 — passo A (ADR-0083, 26/10/2026) ═══════════════════════════════════════════════════════════
    A proposta de cores que o Victor aprovou família por família em 25 e 26/10/2026: a base Zinco profundo, o destaque

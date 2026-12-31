@@ -19,7 +19,7 @@ export function Example() {
 
   return (
     <>
-      <Button leadingIcon="magnifying-glass" kbd="⌘K" onClick={() => setOpen(true)}>Search</Button>
+      <Button leadingIcon="magnifying-glass" kbd="⌘K" onPress={() => setOpen(true)}>Search</Button>
       
       <CommandPalette open={open} onClose={() => setOpen(false)} items={[
         {id: "button", label: "Button", icon: "squares-four", group: "Components", run: () => location.assign("/button")},

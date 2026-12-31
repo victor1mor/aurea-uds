@@ -4,6 +4,18 @@ Who depends on whom, on a canvas you can pan, zoom and build on.
 
 ## Usage
 
+The map needs React Flow 12 (version 13 is not supported yet):
+
+```bash
+pnpm add "@xyflow/react@^12.11.3"
+```
+
+Optional: elkjs for the layered, tree and radial layouts, modern-screenshot for PNG and SVG export, smart-edge for edges that go around nodes:
+
+```bash
+pnpm add "elkjs@^0.12.0" "modern-screenshot@^4.7.0" "@tisoap/react-flow-smart-edge@^5.0.0"
+```
+
 ```tsx
 import {DependencyGraph} from "@aurea-uds/react/graph";
 import "@xyflow/react/dist/base.css";

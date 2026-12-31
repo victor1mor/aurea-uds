@@ -30,8 +30,6 @@ export function Example() {
 
 - It is not a Switch and not a Checkbox. A switch is a setting that applies immediately; a checkbox is a form field that gets submitted; a toggle is an action that stays on.
 
-- `Button` also accepts a `pressed` prop. It is DEPRECATED since 0.4.0 and goes away in 1.0 — it only paints and announces, and you keep the state. Twelve reference libraries were read in August 2026 and none of them puts the pressed state on the plain button.
-
 ## Examples
 
 ### Icon only, with a name

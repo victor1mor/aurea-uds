@@ -1,34 +1,10 @@
 import { Fragment as _Fragment, jsx as _jsx, jsxs as _jsxs } from "react/jsx-runtime";
-// Aurea nativo — `Popover` e `DropdownMenu`: a camada que abre PRESA ao gatilho (0.32.0).
-//
-// Os nomes e a API são os da web (`overlays.tsx` do `@aurea-uds/react`): `trigger` é um elemento,
-// `side` escolhe o lado, `arrow` liga a seta do `Popover`, e o menu recebe `items` na MESMA união
-// `MenuEntry`. A anatomia, as medidas e o comportamento são os do pacote NATIVO da referência (o
-// `Popover` e o `Menu` dela); a pele é a da Aurea — fundo `popover`, borda, canto 22 e sombra LG, a
-// mesma superfície do `Dialog`.
-//
-// ── O QUE MUDA NA TRAVESSIA ──────────────────────────────────────────────────────────────────
-//   a web (Base UI)               |  aqui
-//   ------------------------------|------------------------------------------------------------
-//   portal + posicionador         |  o `Modal` do RN (a janela de cima, sem dependência nova) e a
-//                                 |  conta de posição nossa, a partir do `measureInWindow` do gatilho
-//   `Escape` fecha                |  `onRequestClose` (o VOLTAR do Android) e `onAccessibilityEscape`
-//                                 |  (o gesto de saída do VoiceOver, que o `Modal` não ouve)
-//   clique fora fecha             |  o fundo tocável, IRMÃO do painel — a lição do `overlays.tsx`
-//   submenu ao lado               |  abre NO LUGAR, dentro do mesmo painel, como o da referência:
-//                                 |  num telefone não há "ao lado"
-//   `menuitemcheckbox`/`radio`    |  `checkbox` e `radio`: o RN não tem os papéis de menu com marca
-//
-// ⚠ **A posição não está medida em aparelho.** O `measureInWindow` do gatilho e o `Modal` com
-// `statusBarTranslucent` precisam contar do MESMO zero (o topo da tela). Com a tela de ponta a ponta
-// do Android (o padrão das versões novas) contam; num app sem ela, o painel pode sair deslocado pela
-// altura da barra de status. É pergunta para o `apps/native-smoke`, não para o dublê.
 import * as React from "react";
 import { Animated, Easing, Linking, Modal, Platform, Pressable, ScrollView, View, useWindowDimensions, } from "react-native";
 import Svg, { Path } from "react-native-svg";
 import { SafeAreaInsetsContext, initialWindowMetrics } from "react-native-safe-area-context";
 import { canto, criarFolha, estadoAcessivel, dentroDaBorda, letraDoToken } from "./estilos.js";
-import { NaSuperficie } from "./superficie.js";
+import { FundoEmVolta, NaSuperficie } from "./superficie.js";
 import { Icon } from "./icon.js";
 import { Text } from "./text.js";
 import { ForaDaMarca, useDirecaoRtl, useTokensDoApp } from "./theme.js";
@@ -36,11 +12,6 @@ import { useReduceMotion, driverNativo } from "./movimento.js";
 import { estiloDaCascata } from "./vida.js";
 import { BottomSheet } from "./overlays.js";
 import { breakpoints } from "@aurea-uds/tokens/native";
-// ─────────────────────────────────────────────────────────────────────────────────────────────
-// A folha
-// ─────────────────────────────────────────────────────────────────────────────────────────────
-// Medidas do pacote nativo da referência, escritas com o token que dá o mesmo número. Onde a escala
-// da Aurea não tem o número dela, vale o token mais perto, e a linha diz qual era.
 const folha = criarFolha((t) => ({
     camada: { flex: 1 },
     fundoDeToque: { position: "absolute", top: 0, right: 0, bottom: 0, left: 0 },
@@ -51,59 +22,29 @@ const folha = criarFolha((t) => ({
         ...canto(t.size.radiusCard),
         boxShadow: [...t.shadowLayers.shadowLg],
     },
-    // O `Popover` da referência: 12 em cima e embaixo, 16 dos lados.
     painelPopover: { paddingVertical: dentroDaBorda(t, t.size.space3), paddingHorizontal: dentroDaBorda(t, t.size.space4) },
-    // O `Menu` da referência: 12 em cima e embaixo; dos lados ela usa 6, que a escala não tem — vale
-    // o `space1` (4), o recheio do `.menu` da web. O item começa a 20 da borda do painel (4 + 16), como na web.
     painelMenu: { paddingVertical: dentroDaBorda(t, t.size.space3), paddingHorizontal: dentroDaBorda(t, t.size.space1) },
-    // O título do `Popover`: 18 em peso médio (no componente), e 4 até o corpo — o `gap-1` do exemplo
-    // da referência.
-    // Lote 131 (01/12/2026): 8, o mesmo da web (o mais comum entre as referências que têm título); era 4.
     titulo: { marginBottom: t.size.space2 },
-    // A lista rola quando passa da janela; sem crescer, para o painel ter o tamanho do conteúdo.
     rolagem: { flexGrow: 0, flexShrink: 1 },
-    // O item: 8 em cima e embaixo, como o dela. Dos lados ela usa 10 e entre as peças 10, que a escala
-    // não tem: aqui 12 (o texto fica a 16 da borda, o mesmo número dela) e 8. ⚠ A altura dela é 40
-    // (8 + a linha de 24 + 8); aqui o mínimo é o `targetMin` (44), e não `hitSlop` — o `actions.tsx`
-    // mediu que o TalkBack não enxerga o `hitSlop`.
-    // ONDE O ITEM COMEÇA (o achado 1 do 2-D, o Victor, 19/11/2026: *"Aprovo as três"*): o 12 deixava o conteúdo dentro da
-    // curva de 16 do item. Agora 16 (`space4`), no fim da curva — o mesmo da web desde a 0.74.0 e da `NavList` do nativo.
-    // O CANTO É A CÁPSULA, como o item de uma linha da web desde a 0.84.0 (o Victor, 01/12/2026, na bancada do lote 133:
-    // *"Cápsula, como na web"*). Era 16. O texto continua a 16 da borda, dentro da curva de 22 — como o da web, que fica a
-    // 16 dentro da cápsula também. O item é um `Pressable`, que existe sempre: a regra do `collapsable` do Android não pega.
     item: {
         minHeight: t.size.targetMin, flexDirection: "row", alignItems: "center",
         gap: t.size.space2, paddingVertical: t.size.space2, paddingHorizontal: t.size.space4,
         ...canto(t.size.radiusControl),
     },
-    // O toque: o fundo de destaque do `.menu-item` da web (`surface-3`) e o 0,98 da referência; no item
-    // que destrói, o fundo suave do perigo, como o dela.
     itemTocando: { backgroundColor: t.color.surface3, transform: [{ scale: 0.98 }] },
     itemTocandoPerigo: { backgroundColor: t.color.dangerBg, transform: [{ scale: 0.98 }] },
     desabilitado: { opacity: t.size.opacityDisabled },
-    // Cresce, mas sem `flex: 1`: com base zero, num painel que tem a largura do conteúdo, o rótulo
-    // não empurraria a largura e quebraria letra a letra.
     rotulo: { flexGrow: 1, flexShrink: 1, minWidth: 0 },
-    // A casa da marca: a caixa de 20 do indicador da referência, com o `check` de 16 — a mesma do
-    // `Select`. Largura FIXA, como o `.menu-mark` da web: o rótulo não anda quando a marca aparece.
     indicador: { width: t.size.iconMd, height: t.size.iconMd, alignItems: "center", justifyContent: "center" },
-    // O ponto do rádio: 8, o da referência e o `.menu-ponto` da web. Forma, não ícone.
     ponto: {
         width: t.size.space2, height: t.size.space2, ...canto(t.size.radiusFull),
-        // A cor do ponto é a do TEXTO da linha, como na web (`.menu-ponto` pinta com `currentColor`) — era o destaque, azul
-        // no claro e amarelo no escuro (bloco 1, 23/10/2026).
-        // D4 (14/11/2026): cinza, como o visto — o `.menu-ponto` da web pinta com a cor da casa da marca, agora a de apoio.
         backgroundColor: t.color.mutedForeground,
     },
-    // O rótulo de seção: 14 em peso médio e esmaecido (no componente), alinhado ao texto dos itens.
     rotuloDoGrupo: { paddingHorizontal: t.size.space4, paddingTop: t.size.space2, paddingBottom: t.size.space1 },
     separador: {
         height: t.size.borderWidth, marginVertical: t.size.space2, marginHorizontal: t.size.space2,
         backgroundColor: t.color.border,
     },
-    // O submenu aberto é uma superfície acima do menu, como o da referência: o fundo, a linha e a
-    // sombra numa camada própria ATRÁS das linhas. Ela nasce já pintada (montada só com o submenu
-    // aberto) — caixa que ganha cor depois de montada perde o raio no Android (react-native#52415).
     fundoDoSubmenu: {
         position: "absolute", top: 0, right: 0, bottom: 0, left: 0,
         backgroundColor: t.color.popover,
@@ -112,19 +53,9 @@ const folha = criarFolha((t) => ({
         boxShadow: [...t.shadowLayers.shadowMd],
     },
 }));
-// A seta do `Popover`: a da referência tem 20 de largura e 12 de altura (`space5` × `space3`).
 const larguraDaSeta = (t) => t.size.space5;
 const alturaDaSeta = (t) => t.size.space3;
 const preso = (v, min, max) => Math.max(min, Math.min(v, max));
-/**
- * Onde o painel fica. Centrado no gatilho, como o da referência (o alinhamento padrão dela e o da
- * web), e preso dentro da janela com o recuo.
- *
- * ⚠ **Ele VIRA de lado quando não cabe e o outro lado tem mais espaço** — o que o posicionador da
- * web faz. A referência não vira: só empurra o painel para dentro da tela, e um menu pedido para
- * baixo num gatilho no pé da tela acaba EM CIMA do gatilho. Depois de virar, ele ainda é preso à
- * janela, como o dela.
- */
 function posicionar(a, c, W, H, r, d, pedido) {
     const vertical = pedido === "top" || pedido === "bottom";
     let lado = pedido;
@@ -154,16 +85,6 @@ function posicionar(a, c, W, H, r, d, pedido) {
         top: preso(top, r.top, H - r.bottom - c.height),
     };
 }
-/**
- * O gatilho da web é um ELEMENTO (`render={trigger}` no Base UI); aqui ele é clonado com o toque que
- * abre, a REF que mede e o estado `expanded` — o toque do app continua valendo, depois do nosso.
- *
- * ⚠ **A medida vem da ref**, e o `Button` e o `IconButton` da Aurea a levam até o `Pressable` (no
- * React 19 a `ref` é prop). Um gatilho que a engula ainda abre: cai no `currentTarget` do toque e,
- * sem ele, no PONTO do dedo — o painel abre onde a pessoa tocou, em vez de não abrir.
- */
-// Exportados para o `DatePicker` no navegador (o AUR-017, `sistema.tsx`), que abre o calendário da Aurea na MESMA janela
-// presa ao gatilho. Internos: o `index.ts` não os reexporta, e o `menu` não está no `exports` do pacote.
 export function useCamada(trigger, aoFecharTambem) {
     const [aberto, setAberto] = React.useState(false);
     const [ancora, setAncora] = React.useState(null);
@@ -185,8 +106,6 @@ export function useCamada(trigger, aoFecharTambem) {
         if (toque)
             setAncora({ x: toque.pageX, y: toque.pageY, width: 0, height: 0 });
     }, []);
-    // A janela girou (ou mudou de tamanho) com a camada aberta: o gatilho andou, mede de novo.
-    // Só a janela entra na lista: abrir já mede no toque, e medir de novo ao abrir seria dobrado.
     const abertoAgora = React.useRef(aberto);
     abertoAgora.current = aberto;
     React.useEffect(() => { if (abertoAgora.current)
@@ -199,7 +118,6 @@ export function useCamada(trigger, aoFecharTambem) {
     }, [aoFecharTambem]);
     const aoMedirPainel = React.useCallback((e) => {
         const { width, height } = e.nativeEvent.layout;
-        // Mudar `left`/`top` dispara outro `onLayout` com o MESMO tamanho; sem a comparação, laço.
         setTamanho((antes) => antes && antes.width === width && antes.height === height ? antes : { width, height });
     }, []);
     const ref = React.useCallback((n) => {
@@ -215,8 +133,6 @@ export function useCamada(trigger, aoFecharTambem) {
         setAberto(true);
         doApp?.(e);
     }, [medir, doApp]);
-    // O estado do gatilho é ESCRITO por cima do que o botão calculou (o `...rest` dele vem depois),
-    // então o `disabled` e o `pressed` dele entram de novo aqui, para não se perderem.
     const estado = {
         ...props.accessibilityState,
         ...(props.disabled != null ? { disabled: !!props.disabled } : null),
@@ -228,56 +144,28 @@ export function useCamada(trigger, aoFecharTambem) {
     });
     return { aberto, ancora, tamanho, fechar, aoMedirPainel, gatilho };
 }
-// ─────────────────────────────────────────────────────────────────────────────────────────────
-// A camada: o `Modal`, o fundo tocável, o painel e a seta
-// ─────────────────────────────────────────────────────────────────────────────────────────────
 const SEM_RECUO = { top: 0, right: 0, bottom: 0, left: 0 };
-/**
- * A entrada é a da referência: o painel nasce invisível, é MEDIDO, vai para o lugar e só então
- * aparece — opacidade de 0 a 1, escala de 0,97 a 1 e um passo de 8 vindo do gatilho, no `durationBase`
- * (a dela é 200; a escala de duração da Aurea tem 180).
- *
- * A SAÍDA SE APAGA (o Victor, 24/11/2026: *"Se apaga rápido"*, como a web — `.menu[data-ending-style]` e
- * `.popover[data-ending-style]`): o painel volta a 0 de opacidade e a 0,97 de escala no `durationFast`, e só então o
- * `Modal` some. Antes, ele sumia na hora. ⚠ **Esperar a animação não pode deixar uma camada invisível prendendo o
- * toque** (o cuidado anotado em outubro): (1) durante a saída nada dentro dela recebe toque (`pointerEvents="none"`);
- * (2) o `Modal` some no fim da animação OU no relógio de garantia (`durationBase`, maior que a saída), o que vier
- * primeiro — se o fim da animação não chegar, o relógio fecha; (3) com "reduzir movimento" (ou sem resposta do
- * sistema), some na hora, como antes; (4) reabrir no meio da saída cancela a saída.
- */
 export function CamadaPresa({ c, side, seta = false, menu = false, label, testID, children }) {
-    // A camada sai do fluxo: o FUNDO é pintado com os tokens do APP (ADR-0063 — ver `useTokensDoApp`).
-    // O texto e o ícone de dentro leem o tema do app sozinhos, porque estão dentro do `ForaDaMarca`.
     const tf = useTokensDoApp();
     const s = folha(tf);
     const { width: W, height: H } = useWindowDimensions();
     const reduzir = useReduceMotion();
-    // O recuo da janela é o da referência (12) somado à área do sistema — do CONTEXTO, que atravessa o
-    // `Modal`; sem `SafeAreaProvider`, a medida da abertura (o mesmo caminho do `RecuoDaFolha`).
     const sa = React.useContext(SafeAreaInsetsContext) ?? initialWindowMetrics?.insets ?? SEM_RECUO;
     const recuo = {
         top: tf.size.space3 + sa.top, right: tf.size.space3 + sa.right,
         bottom: tf.size.space3 + sa.bottom, left: tf.size.space3 + sa.left,
     };
-    // A distância do gatilho: a referência usa 9, que a escala não tem — vale o `space2` (8), o mesmo
-    // do `Popover` da web. Com a seta, a altura dela: a ponta encosta no gatilho, sem passar por cima.
     const distancia = seta ? alturaDaSeta(tf) : tf.size.space2;
     const pronto = c.aberto && c.ancora != null && c.tamanho != null;
     const posAberto = pronto ? posicionar(c.ancora, c.tamanho, W, H, recuo, distancia, side) : null;
-    // O último lugar em que o painel apareceu: é nele que ele se apaga, depois que a camada já fechou.
     const retrato = React.useRef(null);
     if (posAberto)
         retrato.current = { pos: posAberto, ancora: c.ancora, tamanho: c.tamanho };
     const [saida, setSaida] = React.useState(null);
-    // A saída começa NO MESMO desenho em que a camada fecha, e não num efeito depois: com o efeito, houve um desenho com o
-    // `Modal` invisível entre o fechar e o apagar — no navegador o painel sumia de vez, e no aparelho a janela fecharia e
-    // reabriria (medido na página do nativo do site, 24/11/2026). É o "estado que acompanha a prop" do React: mudar o
-    // estado durante o desenho, comparando com o que se viu da última vez.
     const [abertoVisto, setAbertoVisto] = React.useState(c.aberto);
     if (abertoVisto !== c.aberto) {
         setAbertoVisto(c.aberto);
         const r = retrato.current;
-        // Sem lugar guardado (nunca apareceu) ou sem movimento (`!== false`: sem resposta do sistema também): some na hora.
         setSaida(!c.aberto && r != null && reduzir === false ? r : null);
         if (!c.aberto)
             retrato.current = null;
@@ -293,20 +181,16 @@ export function CamadaPresa({ c, side, seta = false, menu = false, label, testID
                 progresso.setValue(0);
                 return;
             }
-            // `!== false`, e não `=== true`: enquanto o sistema não respondeu, não anima (ver `movimento.ts`).
             if (reduzir !== false) {
                 progresso.setValue(1);
                 return;
             }
-            // O lote 137: entra com a mola (era o relógio de 180) — o menu, com a suave; a janelinha (`Popover`), com a firme,
-            // que assenta mais depressa. A saída continua no relógio rápido: sai mais rápido do que entra.
             const laco = Animated.spring(progresso, {
                 toValue: 1, ...(menu ? tf.spring.springSmooth : tf.spring.springFirm), useNativeDriver: driverNativo(),
             });
             laco.start();
             return () => laco.stop();
         }
-        // Fechado. Sem saída em curso, nada a apagar; o "reduzir movimento" ligado no meio da saída encerra na hora.
         if (!saindo) {
             progresso.setValue(0);
             return;
@@ -325,13 +209,10 @@ export function CamadaPresa({ c, side, seta = false, menu = false, label, testID
         });
         laco.start((fim) => { if (fim?.finished)
             terminar(); });
-        // O relógio de garantia: o `Modal` sai mesmo que o fim da animação não chegue.
         const relogio = setTimeout(terminar, tf.size.durationBase);
         return () => { laco.stop(); clearTimeout(relogio); };
     }, [c.aberto, pronto, saindo, reduzir, progresso, menu, tf.spring.springSmooth, tf.spring.springFirm,
         tf.size.durationBase, tf.size.durationFast, tf.easing.easeStandard]);
-    // O passo vem do lado do gatilho: abaixo dele, o painel desce; acima, sobe. O da referência é a
-    // distância, no máximo 12.
     const passo = Math.min(distancia, alturaDaSeta(tf));
     const de = pos && (pos.lado === "bottom" || pos.lado === "right") ? -passo : passo;
     const desloca = progresso.interpolate({ inputRange: [0, 1], outputRange: [de, 0] });
@@ -343,13 +224,7 @@ export function CamadaPresa({ c, side, seta = false, menu = false, label, testID
                 { scale: progresso.interpolate({ inputRange: [0, 1], outputRange: [0.97, 1] }) },
             ],
         }
-        // Antes de medido, invisível: é a medida dele que diz onde ele vai.
         : { opacity: 0 };
-    // O NOME DA JANELA (o AUR-025, a reauditoria da Codex de 21/12/2026): no navegador, o `Modal` do react-native-web é quem
-    // tem o papel `dialog` (com `aria-modal`), e o rótulo ficava só no painel de dentro — a janela do calendário e a do relógio
-    // do `DatePicker` não tinham nome, e o axe acusava `aria-dialog-name`. O rótulo vai também para o `Modal`, que o repassa ao
-    // elemento do `dialog`. Só no navegador (no aparelho o `Modal` não tem esse papel, e nada muda) e só fora do menu (o menu
-    // tem o papel e o nome dele no painel).
     const nomeDaJanela = Platform.OS === "web" && !menu && label ? { "aria-label": label } : {};
     return (_jsx(ForaDaMarca, { children: _jsx(Modal, { visible: c.aberto || saindo, transparent: true, animationType: "none", statusBarTranslucent: true, navigationBarTranslucent: true, onRequestClose: c.fechar, testID: testID, ...nomeDaJanela, children: c.aberto || saindo ? (_jsxs(View, { style: s.camada, pointerEvents: saindo ? "none" : "auto", children: [_jsx(Pressable, { style: s.fundoDeToque, onPress: saindo ? undefined : c.fechar, accessible: false, testID: testID ? `${testID}-fundo` : undefined }), _jsxs(Animated.View, { testID: testID ? `${testID}-painel` : undefined, onLayout: saindo ? undefined : c.aoMedirPainel, onAccessibilityEscape: saindo ? undefined : c.fechar, pointerEvents: pos && !saindo ? "auto" : "none", accessibilityRole: menu ? "menu" : undefined, accessibilityLabel: label, style: [
                             s.painel, menu ? s.painelMenu : s.painelPopover,
@@ -360,43 +235,28 @@ export function CamadaPresa({ c, side, seta = false, menu = false, label, testID
                                 ? _jsx(Seta, { tf: tf, lado: pos.lado, ancora: ancora, painel: { ...tamanho, x: pos.left, y: pos.top } })
                                 : null, _jsx(CascataDoMenu.Provider, { value: menu && !saindo ? progresso : null, children: children })] })] })) : null }) }));
 }
-/**
- * A seta: a medida e o lugar da referência (20 × 12, apontando para o MEIO do gatilho, a 12 das
- * pontas do painel); o desenho é o da seta da web: a PONTA FINA, dois lados retos que se encontram num bico (o Victor,
- * 24/11/2026: *"Ponta fina"*, web e celular; era uma curva só, de ponta redonda).
- * O fundo cobre a borda do painel embaixo dela, e o traço continua a borda.
- */
 function Seta({ tf, lado, ancora, painel }) {
     const w = larguraDaSeta(tf);
     const h = alturaDaSeta(tf);
     const b = tf.size.borderWidth;
-    const meio = b / 2; // o bico recua meio traço, para o traço não ser cortado pela caixa
+    const meio = b / 2;
     const vertical = lado === "top" || lado === "bottom";
-    // Ao longo da borda, contado de dentro dela (o absoluto do RN conta da caixa de recheio).
     const ao = vertical
         ? preso(ancora.x + ancora.width / 2 - painel.x - b - w / 2, tf.size.space3, painel.width - 2 * b - w - tf.size.space3)
         : preso(ancora.y + ancora.height / 2 - painel.y - b - w / 2, tf.size.space3, painel.height - 2 * b - w - tf.size.space3);
-    // Os dois lados retos: o bico fica a meio traço da ponta da caixa, para o traço não ser cortado.
-    const linha = lado === "bottom" ? `M0 ${h} L${w / 2} ${meio} L${w} ${h}` // painel embaixo: aponta para cima
-        : lado === "top" ? `M0 0 L${w / 2} ${h - meio} L${w} 0` // painel em cima: para baixo
-            : lado === "right" ? `M${h} 0 L${meio} ${w / 2} L${h} ${w}` // painel à direita: para a esquerda
-                : `M0 0 L${h - meio} ${w / 2} L0 ${w}`; // painel à esquerda: para a direita
+    const linha = lado === "bottom" ? `M0 ${h} L${w / 2} ${meio} L${w} ${h}`
+        : lado === "top" ? `M0 0 L${w / 2} ${h - meio} L${w} 0`
+            : lado === "right" ? `M${h} 0 L${meio} ${w / 2} L${h} ${w}`
+                : `M0 0 L${h - meio} ${w / 2} L0 ${w}`;
     const lugar = lado === "bottom" ? { top: -h, left: ao }
         : lado === "top" ? { bottom: -h, left: ao }
             : lado === "right" ? { left: -h, top: ao }
                 : { right: -h, top: ao };
     return (_jsx(View, { pointerEvents: "none", accessibilityElementsHidden: true, importantForAccessibility: "no-hide-descendants", style: [{ position: "absolute" }, lugar], children: _jsxs(Svg, { width: vertical ? w : h, height: vertical ? h : w, children: [_jsx(Path, { d: `${linha} Z`, fill: tf.color.popover }), _jsx(Path, { d: linha, fill: "none", stroke: tf.color.border, strokeWidth: b, strokeLinecap: "round", strokeLinejoin: "miter" })] }) }));
 }
-/**
- * A janela pequena presa ao gatilho: abre no toque, fecha no toque fora e no VOLTAR.
- *
- * ⚠ **Sem papel de diálogo**, pela razão medida no `overlays.tsx`: `role="dialog"` não mapeia em
- * plataforma nenhuma. O confinamento do leitor de tela vem do `Modal`, que é uma janela do sistema;
- * o nome vem do título, que é um cabeçalho. No iOS, o gesto de saída do VoiceOver fecha.
- */
 export function Popover({ trigger, title, children, side = "bottom", arrow = false, testID }) {
     const c = useCamada(trigger);
-    return (_jsxs(_Fragment, { children: [c.gatilho, _jsxs(CamadaPresa, { c: c, side: side, seta: arrow, testID: testID, children: [_jsx(TituloDoPopover, { title: title }), _jsx(NaSuperficie.Provider, { value: true, children: typeof children === "string" ? _jsx(Text, { size: "md", tone: "muted", children: children }) : children })] })] }));
+    return (_jsxs(_Fragment, { children: [c.gatilho, _jsxs(CamadaPresa, { c: c, side: side, seta: arrow, testID: testID, children: [_jsx(TituloDoPopover, { title: title }), _jsx(NaSuperficie.Provider, { value: true, children: _jsx(FundoEmVolta.Provider, { value: "cartao", children: typeof children === "string" ? _jsx(Text, { size: "md", tone: "muted", children: children }) : children }) })] })] }));
 }
 function TituloDoPopover({ title }) {
     const s = folha(useTokensDoApp());
@@ -404,22 +264,13 @@ function TituloDoPopover({ title }) {
         return null;
     return _jsx(Text, { size: "lg", weight: 500, accessibilityRole: "header", style: s.titulo, children: title });
 }
-// Com um submenu aberto, o resto do menu esmaece e não responde, como o da referência: o que está
-// fora do caminho aberto. A chave de cada entrada é o caminho dela (`3/1/0`).
 const apagado = (k, aberto) => aberto != null && k !== aberto && !k.startsWith(`${aberto}/`) && !aberto.startsWith(`${k}/`);
-/**
- * O menu de comandos preso ao gatilho.
- *
- * O estado de quem alterna sem ser controlado (`defaultChecked`, `defaultValue`) mora AQUI, e não no
- * painel: o painel desmonta ao fechar, e o item marcado tem de continuar marcado na próxima vez.
- */
 export function DropdownMenu({ trigger, items, side = "bottom", label, mobileSheet = false, testID }) {
     const { width: W } = useWindowDimensions();
     const tf = useTokensDoApp();
     const s = folha(tf);
     const [subAberto, setSubAberto] = React.useState(null);
     const [marcado, setMarcado] = React.useState({});
-    // Fechar o menu fecha os submenus — ele reabre do começo.
     const fecharSub = React.useCallback(() => setSubAberto(null), []);
     const c = useCamada(trigger, fecharSub);
     const marcar = React.useCallback((k, v) => setMarcado((m) => ({ ...m, [k]: v })), []);
@@ -427,11 +278,9 @@ export function DropdownMenu({ trigger, items, side = "bottom", label, mobileShe
     if (mobileSheet && W < breakpoints.breakpointMd) {
         return (_jsxs(_Fragment, { children: [c.gatilho, _jsx(BottomSheet, { open: c.aberto, onClose: c.fechar, title: label ?? "", testID: testID, children: _jsx(View, { accessibilityRole: "menu", accessibilityLabel: label, children: renderizar(items, "", null, ctx) }) })] }));
     }
-    return (_jsxs(_Fragment, { children: [c.gatilho, _jsx(CamadaPresa, { c: c, side: side, menu: true, label: label, testID: testID, children: _jsx(ScrollView, { style: s.rolagem, children: renderizar(items, "", null, ctx) }) })] }));
+    return (_jsxs(_Fragment, { children: [c.gatilho, _jsx(CamadaPresa, { c: c, side: side, menu: true, label: label, testID: testID, children: _jsx(ScrollView, { keyboardShouldPersistTaps: "handled", style: s.rolagem, children: renderizar(items, "", null, ctx) }) })] }));
 }
-/** O valor da entrada do menu, para a cascata dos itens (o lote 137). `null`: sem cascata (fechando, ou fora do menu). */
 const CascataDoMenu = React.createContext(null);
-/** Um item do primeiro nível, na cascata: entra `space1` acima, um pouco depois do anterior. */
 function ItemEmCascata({ i, children }) {
     const v = React.useContext(CascataDoMenu);
     const tf = useTokensDoApp();
@@ -440,7 +289,6 @@ function ItemEmCascata({ i, children }) {
     return _jsx(Animated.View, { style: estiloDaCascata(v, i, tf.size.space1), children: children });
 }
 function renderizar(items, prefixo, paiSub, ctx) {
-    // Só o primeiro nível entra em cascata; o submenu aberto depois aparece no lugar.
     if (prefixo === "") {
         return renderizarNivel(items, prefixo, paiSub, ctx).map((no, i) => _jsx(ItemEmCascata, { i: i, children: no }, `c${i}`));
     }
@@ -478,7 +326,6 @@ function renderizarNivel(items, prefixo, paiSub, ctx) {
                 const cb = it;
                 const ligado = cb.checked ?? ctx.marcado[k] ?? cb.defaultChecked ?? false;
                 return (_jsx(Linha, { ctx: ctx, papel: "checkbox", rotulo: cb.label, icone: cb.leadingIcon, estado: { checked: ligado }, inativo: !!cb.disabled || apagado(k, subAberto), marca: ligado ? _jsx(Icon, { name: "check", size: "sm", color: ctx.tf.color.mutedForeground }) : null, aoTocar: () => {
-                        // Alterna e FICA aberto — a escolha múltipla da referência e o item da web.
                         if (cb.checked === undefined)
                             ctx.marcar(k, !ligado);
                         cb.onCheckedChange?.(!ligado);
@@ -487,9 +334,6 @@ function renderizarNivel(items, prefixo, paiSub, ctx) {
             case "link": {
                 const l = it;
                 return (_jsx(Linha, { ctx: ctx, papel: "link", rotulo: l.label, icone: l.leadingIcon, inativo: apagado(k, subAberto), aoTocar: () => {
-                        // Endereço que nenhum app abre rejeita a promessa; não há o que dizer, e não pode virar erro solto.
-                        // Só `https:`, `mailto:` e `tel:` (06/11/2026, a D5 da auditoria externa — decisão do Victor): o menu abria
-                        // qualquer esquema (`sms:`, o de outro app…); o resto é ignorado.
                         if (/^(https|mailto|tel):/i.test(l.href.trim()))
                             void Linking.openURL(l.href).catch(() => { });
                         if (l.closeOnClick ?? true)
@@ -519,28 +363,22 @@ function Linha({ ctx, papel, rotulo, icone, marca, estado, inativo = false, dest
     const { tf, s } = ctx;
     const cor = destrutivo ? letraDoToken(tf, "destructive") ?? tf.color.destructive : tf.color.foreground;
     return (_jsxs(Pressable, { onPress: inativo ? undefined : aoTocar, disabled: inativo, 
-        // Escrito por extenso, e não `{papel}`: o check 41 lê os papéis no fonte, e só confere o que vê.
         accessibilityRole: papel === "checkbox" ? "checkbox" : papel === "radio" ? "radio"
             : papel === "link" ? "link" : "menuitem", ...estadoAcessivel({ ...estado, disabled: inativo }), style: ({ pressed }) => [
             s.item, pressed && (destrutivo ? s.itemTocandoPerigo : s.itemTocando), inativo && s.desabilitado,
         ], children: [icone ? _jsx(Icon, { name: icone, size: "md", color: cor }) : null, typeof rotulo === "string" || typeof rotulo === "number"
-                // 16 em peso médio, o título do item da referência.
                 ? _jsx(Text, { size: "md", weight: 500, tone: destrutivo ? "danger" : "default", style: s.rotulo, children: rotulo })
                 : _jsx(View, { style: s.rotulo, children: rotulo }), final, marca !== undefined ? _jsx(View, { style: s.indicador, children: marca }) : null] }));
 }
-/** O gatilho do submenu: a seta de 16 gira 90° ao abrir, como a da referência. */
 function LinhaDeSubmenu({ ctx, def, aberto, inativo, alternar, children }) {
     const { tf, s } = ctx;
     const reduzir = useReduceMotion();
-    // Na escrita da direita para a esquerda a seta se espelha (aponta para onde se lê) e o giro de abrir continua o mesmo,
-    // como na referência do celular (13/11/2026).
     const rtl = useDirecaoRtl();
     const giro = React.useRef(new Animated.Value(aberto ? 1 : 0)).current;
     const antes = React.useRef(aberto);
     React.useEffect(() => {
         const mudou = antes.current !== aberto;
         antes.current = aberto;
-        // Só anima o que MUDOU: a resposta do sistema chegando não pode virar um giro de 0 para 0.
         if (!mudou || reduzir !== false) {
             giro.setValue(aberto ? 1 : 0);
             return;

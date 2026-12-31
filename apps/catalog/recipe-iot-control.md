@@ -24,13 +24,13 @@ export function Device({fleet, limit, calibrate}) {
     <Card>
       <header>
         <Heading level={3}>{d.place}</Heading> <Status variant={d.temp > limit ? "warning" : "success"}>{d.state}</Status>
-        <Button variant="danger-ghost" leadingIcon="gauge" onClick={() => setConfirm(true)}>Calibrate</Button>
+        <Button variant="danger-ghost" leadingIcon="gauge" onPress={() => setConfirm(true)}>Calibrate</Button>
       </header>
       <Separator />
 
       {d.alert && !acknowledged && (
         <Alert variant="warning" title={`Temperature above ${limit} °C`}
-          action={<Button variant="secondary" size="sm" onClick={() => setAcknowledged(true)}>Acknowledge</Button>} />
+          action={<Button variant="secondary" size="sm" onPress={() => setAcknowledged(true)}>Acknowledge</Button>} />
       )}
       <Card variant="inset"><KPI variant="plain" label="Temperature" value={`${d.temp} °C`} tone={d.temp > limit ? "danger" : "neutral"} /></Card>
       <Progress value={d.temp / 90 * 100} label="Temperature against the scale" showLabel detail={`limit ${limit} °C`} />

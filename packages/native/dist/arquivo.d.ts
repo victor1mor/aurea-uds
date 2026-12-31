@@ -1,38 +1,34 @@
 import * as React from "react";
 import { type StyleProp, type ViewStyle } from "react-native";
 import { type AureaIcon } from "./icon.js";
-/** O arquivo escolhido: o que o `expo-document-picker` devolve, sem o conteúdo. */
 export type AureaFile = {
-    /** O endereço local do arquivo — é ele que o app envia. */
     uri: string;
     name: string;
-    /** Em bytes. Pode faltar: nem todo provedor de arquivos do Android informa. */
     size?: number;
     mimeType?: string;
 };
 export interface FileInputProps {
+    /** The chosen files (controlled): the field shows these, and onChange gets the new list. */
     value?: AureaFile[];
+    /** Called with the whole list whenever a file is added or removed. A new row opens with the firm spring. On native, a removed row closes its height before it leaves, and onChange fires at the end of that close (at once with reduced motion). */
     onChange?: (arquivos: AureaFile[]) => void;
-    /**
-     * Os tipos aceitos, em MIME: `"application/pdf"`, `["image/*", "application/pdf"]`. É o filtro
-     * do seletor do sistema, e a peça confere de novo na volta. Padrão: qualquer arquivo.
-     */
+    /** MIME types or extensions, checked on drop too — not only in the picker dialog. */
     accept?: string | string[];
-    /** Quantos arquivos cabem. Padrão: 1. Com o limite atingido, o gatilho some. */
+    /** The most files the field holds. Extra files are cut, and when it is full the drop area hides; removing a file brings it back. */
     max?: number;
-    /** O tamanho máximo, em bytes. O arquivo maior é recusado, com aviso embaixo do campo. */
+    /** Limit in bytes. Over it the file is refused with a readable message, not silently. */
     maxSize?: number;
+    /** The drop area is half faded, does not open the file picker and refuses a dropped file. The file input carries the HTML disabled, so a screen reader hears it as unavailable. On native, the add button and the remove buttons turn off as well. */
     disabled?: boolean;
-    /** O glifo do gatilho. Padrão `paperclip`; `false` tira. */
     addIcon?: AureaIcon | false;
-    /** O glifo de cada arquivo escolhido. Padrão `file-text`, o mesmo da web; `false` tira. */
     fileIcon?: AureaIcon | false;
     removeIcon?: AureaIcon;
     style?: StyleProp<ViewStyle>;
     testID?: string;
 }
-/** O tamanho para ler: a mesma conta do `formatSize` da web (`file-input.tsx`). */
+/** The readable form of a file size in bytes, with a unit of B, KB, MB or GB, such as "1.5 KB". */
 export declare function formatarTamanho(bytes: number): string;
-/** O arquivo bate com o `accept`? Sem `accept`, ou sem tipo informado, a resposta é sim. */
+/** Whether a file type matches an accept value such as "image/*". Without accept, or without a type, the answer is true. */
 export declare function aceitaTipo(mimeType: string | undefined, accept: string | string[] | undefined): boolean;
+/** Upload control with progress and validation. */
 export declare function FileInput({ value, onChange, accept, max, maxSize, disabled, addIcon, fileIcon, removeIcon, style, testID, }: FileInputProps): React.JSX.Element;

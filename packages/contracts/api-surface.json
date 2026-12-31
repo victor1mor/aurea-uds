@@ -1,18 +1,18 @@
 {
-  "_gerado": "node scripts/build-api-surface.mjs — lido da emissão do tsc, não do registry. Editar à mão é o defeito que ele existe para não repetir.",
-  "_regra": "Quando isto e a ficha do registry discordam, isto ganha: veio do compilador. O check 26 do validate.py reprova a divergência.",
+  "_generated": "node scripts/build-api-surface.mjs — read from the declarations the TypeScript compiler emits, not from the component records. Do not edit it by hand.",
+  "_rule": "When this file and a component record disagree, this file wins: it comes from the compiler.",
   "schemaVersion": "1.0",
   "totals": {
-    "modulos": 47,
-    "componentes": 163,
+    "modules": 47,
+    "components": 163,
     "hooks": 53,
-    "aliasesLiterais": 132,
-    "propsDistintas": 481,
-    "componentesPublicos": 142,
-    "componentesInternos": 21,
-    "hooksInternos": 42
+    "literalAliases": 132,
+    "distinctProps": 483,
+    "publicComponents": 142,
+    "internalComponents": 21,
+    "internalHooks": 42
   },
-  "_projecao": "entryPoints: o que cada porta do package.json exporta (o import que funciona). internal: o que nenhuma porta exporta — detalhe de implementação, fora do contrato. Em cada componente, entryPoints diz de onde ele se importa e members, os membros compostos (Card.Header).",
+  "_projection": "entryPoints: what each entry point of package.json exports (the import that works). internal: what no entry point exports — an implementation detail, outside the contract. On a component, entryPoints says where it is imported from, and members lists its compound members (Card.Header).",
   "entryPoints": {
     "@aurea-uds/react": {
       "module": "index",
@@ -7441,6 +7441,12 @@
               "values": null
             },
             {
+              "name": "source",
+              "optional": true,
+              "type": "string",
+              "values": null
+            },
+            {
               "name": "alt",
               "optional": true,
               "type": "string",
@@ -10812,6 +10818,19 @@
               "optional": true,
               "type": "HeadingLevel",
               "values": null
+            },
+            {
+              "name": "type",
+              "optional": true,
+              "type": "\"h1\" | \"h2\" | \"h3\" | \"h4\" | \"h5\" | \"h6\"",
+              "values": [
+                "h1",
+                "h2",
+                "h3",
+                "h4",
+                "h5",
+                "h6"
+              ]
             }
           ],
           "entryPoints": [
@@ -11125,6 +11144,16 @@
                 "base",
                 "sm",
                 "xs"
+              ]
+            },
+            {
+              "name": "type",
+              "optional": true,
+              "type": "\"body\" | \"body-sm\" | \"body-xs\"",
+              "values": [
+                "body",
+                "body-sm",
+                "body-xs"
               ]
             }
           ],
@@ -11687,18 +11716,6 @@
               ]
             },
             {
-              "name": "weight",
-              "optional": true,
-              "type": "TypographyWeight",
-              "values": [
-                "normal",
-                "medium",
-                "semibold",
-                "bold",
-                "extrabold"
-              ]
-            },
-            {
               "name": "truncate",
               "optional": true,
               "type": "boolean",
@@ -11726,6 +11743,12 @@
                 "h5",
                 "h6"
               ]
+            },
+            {
+              "name": "weight",
+              "optional": true,
+              "type": "TypographyWeight | 400 | 500 | 600 | 700 | 800",
+              "values": null
             },
             {
               "name": "align",
@@ -12174,6 +12197,18 @@
             },
             {
               "name": "srcDark",
+              "optional": true,
+              "type": "string",
+              "values": null
+            },
+            {
+              "name": "source",
+              "optional": true,
+              "type": "string",
+              "values": null
+            },
+            {
+              "name": "sourceDark",
               "optional": true,
               "type": "string",
               "values": null

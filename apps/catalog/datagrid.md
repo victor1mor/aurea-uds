@@ -4,6 +4,12 @@ Interactive grid with navigation, sort and selection.
 
 ## Usage
 
+This component needs one more package:
+
+```bash
+pnpm add "@tanstack/react-table@^9.3.1"
+```
+
 ```tsx
 import {DataGrid} from "@aurea-uds/react/data-grid";
 ```

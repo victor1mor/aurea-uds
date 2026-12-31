@@ -17,7 +17,7 @@ export function Example() {
 
   return (
     <>
-      <Button variant="danger" onClick={() => setOpen(true)}>Delete article</Button>
+      <Button variant="danger" onPress={() => setOpen(true)}>Delete article</Button>
       
       <ConfirmDialog
         open={open}

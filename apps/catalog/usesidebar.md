@@ -15,7 +15,7 @@ function FocusMode() {
   const sidebar = useSidebar();
   if (!sidebar) return null;
   return (
-    <Button onClick={sidebar.toggle}>
+    <Button onPress={sidebar.toggle}>
       {sidebar.collapsed ? "Show the sidebar" : "Hide the sidebar"}
     </Button>
   );

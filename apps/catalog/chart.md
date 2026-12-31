@@ -4,6 +4,12 @@ Sized, named surface that hosts a Recharts chart wearing Aurea tokens.
 
 ## Usage
 
+This component needs one more package:
+
+```bash
+pnpm add "recharts@^3.10.1"
+```
+
 ```tsx
 import {Chart} from "@aurea-uds/react/chart";
 ```

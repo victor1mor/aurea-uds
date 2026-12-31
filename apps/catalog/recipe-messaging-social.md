@@ -30,7 +30,7 @@ export function Chat({channels, threads: initialThreads, mentions}) {
       <Separator />
 
       <MessageList label={`Conversation in ${channel}`} messages={threads[channel]} />
-      <Button appearance="soft" tone="brand" size="sm" onClick={() => setReplyTo(threads[channel].at(-1))}>Reply</Button>
+      <Button appearance="soft" tone="brand" size="sm" onPress={() => setReplyTo(threads[channel].at(-1))}>Reply</Button>
       <MessageComposer label={`Message ${channel}`} attach onSend={send} replyTo={replyTo} onCancelReply={() => setReplyTo(null)} />
 
       <div>

@@ -116,6 +116,7 @@ export function Example() {
 | Prop | Type | Default | Description |
 |---|---|---|---|
 | `size` | `"base" \| "sm" \| "xs"` | "base" | Body text at 16, 14 or 12px, all with a 1.5 line height. |
+| `type` | `"body" \| "body-sm" \| "body-xs"` | — | The size with the React Native name: body, body-sm and body-xs are base, sm and xs. It wins when both are given. |
 | `color` | `"default" \| "muted"` | "default" | Two colors only: the text color or the muted one. A closed list protects contrast — both pass AA on every Aurea surface. |
 | `tone` | `"default" \| "muted" \| "subtle" \| "primary" \| "link" \| "danger" \| "success" \| "warning" \| "info"` | — | The text color, with the names of the native Text. The native Paragraph takes color instead (default or muted). link is for a real link only: the text color with the yellow highlighter behind it on the light theme, the yellow underlined on the dark one — both say "tap here". For emphasis that is not a link, use primary: the text color on the light theme, where the yellow is never text, and the yellow on the dark one, with nothing under it. The state colors are the -400 pair. It wins over color when both are given. |
 | `weight` | `"normal" \| "medium" \| "semibold" \| "bold" \| "extrabold"` | — (the role's own) | Overrides the weight of the role. Headings are semibold and body text is regular by default. "extrabold" (800, --weight-extrabold) is for a cover title; the default title weight is still semibold. |

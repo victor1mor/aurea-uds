@@ -22,7 +22,7 @@ export function Example() {
       <IconButton
         icon={theme === "light" ? "moon" : "sun"}
         label={theme === "light" ? "Switch to dark" : "Switch to light"}
-        onClick={toggleTheme}
+        onPress={toggleTheme}
       />
     </>
   );

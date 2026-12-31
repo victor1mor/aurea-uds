@@ -34,7 +34,7 @@ export function Today({initial}) {
       <Field label="Task">
         <Input value={draft} onChange={e => setDraft(e.target.value)} onKeyDown={e => e.key === "Enter" && add()} />
       </Field>
-      <Button variant="primary" leadingIcon="plus" onClick={add}>Add</Button>
+      <Button variant="primary" leadingIcon="plus" onPress={add}>Add</Button>
       {tasks.map(t => (
         <Checkbox key={t.id} label={t.label} checked={t.done}
           onChange={e => setTasks(ts => ts.map(x => x.id === t.id ? {...x, done: e.target.checked} : x))} />

@@ -16,7 +16,7 @@ export function Example() {
     <Card variant="contrast">
       <div className="cluster" style={{justifyContent:"space-between"}}>
         <strong>Storage</strong>
-        <Badge size="xs" variant="success">HEALTHY</Badge>
+        <Badge size="xs" tone="success">HEALTHY</Badge>
       </div>
       <p>412 GB</p>
     </Card>

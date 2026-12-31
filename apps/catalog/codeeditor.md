@@ -4,6 +4,12 @@ Editable code surface.
 
 ## Usage
 
+This component needs these packages:
+
+```bash
+pnpm add "codemirror@^6.0.2" "@codemirror/state@^6.7.1" "@codemirror/view@^6.43.6" "@codemirror/language@^6.12.4" "@lezer/highlight@^1.2.3"
+```
+
 ```tsx
 import {CodeEditor} from "@aurea-uds/react/code-editor";
 ```

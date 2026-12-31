@@ -43,7 +43,7 @@ export function Example() {
   return (
     <>
       <Stack align="center">
-        <Button kbd={["Ctrl", "J"]} onClick={openPalette}>Open palette</Button>
+        <Button kbd={["Ctrl", "J"]} onPress={openPalette}>Open palette</Button>
         <p role="status">Page: {page}, theme: {theme}</p>
       </Stack>
       

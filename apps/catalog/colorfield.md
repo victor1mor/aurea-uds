@@ -205,7 +205,7 @@ export function Example() {
   return (
     <>
       <Field label="Accent"><ColorField value={color} onValueChange={setColor} /></Field>
-      <Button onClick={() => setColor("#0485f7")}>Reset</Button>
+      <Button onPress={() => setColor("#0485f7")}>Reset</Button>
     </>
   );
 }

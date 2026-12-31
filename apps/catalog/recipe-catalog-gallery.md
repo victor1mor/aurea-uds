@@ -31,7 +31,7 @@ export function Catalog({initial, remove}) {
         <Heading level={3}>Brand assets</Heading> <Status variant="success">{items.length} items</Status>
         <SegmentedControl label="View" value={view} onChange={setView}
           items={[{value: "grid", label: "Grid", icon: "squares-four"}, {value: "list", label: "List", icon: "list"}]} />
-        <Button variant="danger-ghost" leadingIcon="trash" disabled={!selected.length} onClick={() => setConfirm(true)}>Remove</Button>
+        <Button variant="danger-ghost" leadingIcon="trash" disabled={!selected.length} onPress={() => setConfirm(true)}>Remove</Button>
       </header>
       <Separator />
 

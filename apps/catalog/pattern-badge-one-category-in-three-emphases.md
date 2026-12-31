@@ -14,9 +14,9 @@ import {Badge} from "@aurea-uds/react";
 export function Example() {
   return (
     <>
-      <Badge variant="teal">Research</Badge>
-      <Badge variant="teal" emphasis="solid">Research</Badge>
-      <Badge variant="teal" emphasis="outline">Research</Badge>
+      <Badge tone="teal">Research</Badge>
+      <Badge tone="teal" emphasis="solid">Research</Badge>
+      <Badge tone="teal" emphasis="outline">Research</Badge>
     </>
   );
 }

@@ -42,7 +42,7 @@ export function Booking({slotsFor, timeZone, today}) {
       </div>
       <Separator />
       <footer>
-        <Button variant="primary" disabled={!name || booked} onClick={() => setBooked(true)}>Confirm booking</Button>
+        <Button variant="primary" disabled={!name || booked} onPress={() => setBooked(true)}>Confirm booking</Button>
       </footer>
     </Card>
   );

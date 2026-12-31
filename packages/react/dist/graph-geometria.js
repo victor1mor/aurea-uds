@@ -1,6 +1,3 @@
-// ── ALINHAR E DISTRIBUIR (MNT-13.3) ─────────────────────────────────────────────────────────
-// A regra é a do draw.io e a do Figma: alinha-se pela borda MAIS EXTERNA da seleção (à esquerda,
-// a menor; à direita, a maior), e o centro é o meio da caixa que envolve todos.
 export function alinhar(caixas, borda) {
     const l = [...caixas.values()];
     const minX = Math.min(...l.map(c => c.x)), maxX = Math.max(...l.map(c => c.x + c.larg));
@@ -13,10 +10,6 @@ export function alinhar(caixas, borda) {
     }
     return saida;
 }
-/**
- * Distribuir mantém as DUAS PONTAS paradas e deixa os vãos iguais entre os do meio. Se os nós já
- * se sobrepõem (o vão daria negativo), o passo igual vai para os CENTROS, como no draw.io.
- */
 export function distribuir(caixas, eixo) {
     const h = eixo === "horizontal";
     const centro = (c) => h ? c.x + c.larg / 2 : c.y + c.alt / 2;
@@ -48,14 +41,6 @@ export function distribuir(caixas, eixo) {
     }
     return saida;
 }
-// ── O QUE UM NÓ DOMINA: a subárvore que se recolhe (MNT-16.7) ───────────────────────────────
-// Recolher um switch esconde o que SÓ se alcança passando por ele. Numa rede com cabo redundante, a
-// árvore "de quem foi achado primeiro" esconderia um switch de acesso que continua ligado pelo outro
-// núcleo — e a linha que sobra apontaria para o nada. O certo é o DOMINADOR: X domina Y quando todo
-// caminho da raiz até Y passa por X. Algoritmo iterativo de Cooper, Harvey e Kennedy ("A Simple, Fast
-// Dominance Algorithm", 2001), sobre o sentido `from → to` das arestas — o mesmo que arruma as camadas.
-// As raízes são o `raiz` pedido, os nós sem entrada e, por último, quem sobrou num ciclo sem entrada;
-// todas penduradas numa raiz virtual.
 export function subarvores(ids, arestas, raiz) {
     const sai = new Map(ids.map(i => [i, []])), entra = new Map(ids.map(i => [i, []]));
     for (const e of arestas)
@@ -70,7 +55,6 @@ export function subarvores(ids, arestas, raiz) {
     for (const i of ids)
         if (i !== raiz && entra.get(i).length === 0)
             raizes.push(i);
-    // Pós-ordem a partir da raiz virtual, sem recursão (um mapa de 500 nós em fila não estoura a pilha).
     const ordem = new Map(), posOrdem = [];
     const visitado = new Set([VIRTUAL]);
     const descer = (inicio) => {
@@ -145,14 +129,8 @@ export function subarvores(ids, arestas, raiz) {
     }
     return saida;
 }
-// ── O QUE FECHA, E QUEM FICA NO LUGAR (MNT-16.4, 16.6 e 16.7) ───────────────────────────────
-// Dois jeitos de esconder: o CONTÊINER fechado (site, andar, rack — o `parentId`) esconde tudo o que
-// está dentro dele; o nó com a subárvore recolhida esconde o que ele domina. O escondido não some do
-// mapa: as linhas dele passam a sair do REPRESENTANTE — o contêiner fechado mais de fora, ou o nó
-// recolhido mais perto da raiz —, que mostra quantos guarda.
 export function recolher(ids, pais, dominados, recolhidos, contemFilhos) {
     const porSubarvore = new Map();
-    // O de fora primeiro: quem domina outro domina MAIS nós, então a ordem por tamanho já é a de fora para dentro.
     const quem = [...recolhidos].filter(x => !contemFilhos.has(x) && dominados.has(x)).sort((a, b) => dominados.get(b).length - dominados.get(a).length);
     for (const x of quem)
         for (const d of dominados.get(x))
@@ -175,12 +153,6 @@ export function recolher(ids, pais, dominados, recolhidos, contemFilhos) {
     }
     return { rep, guardados };
 }
-/**
- * As linhas depois do fechamento. A que fica inteira dentro de um fechado some; a que saía de um
- * escondido passa a sair do representante; e as que ficaram entre o MESMO par viram UMA linha com o
- * número — a "aresta agregada" do mercado (o padrão aberto de quem fecha grupo). As inteiras ficam
- * como estavam.
- */
 export function remapear(arestas, rep) {
     const saida = [];
     const agregada = new Map();
@@ -204,12 +176,6 @@ export function remapear(arestas, rep) {
     }
     return saida;
 }
-// ── NA GRADE (MNT-28, 17/10/2026) ─────────────────────────────────────────────────────────────
-// O arranjo automático põe os nós onde o motor quer (0, 270, 540…), fora da grade de 16 do modo de
-// arrumar: o nó arrastado só voltava a 528 ou 544, e a linha ganhava um degrau (o Victor, comparando com
-// o draw.io). Com a grade ligada, cada nó vai para o ponto da grade mais perto, e a rota em ângulo reto
-// acompanha: a ponta anda com o nó, e a primeira e a última dobra corrigem só o eixo do trecho delas,
-// para o trecho continuar reto. A reta que sai do eixo vira um degrau no meio.
 export const naGrade = (v, passo) => Math.round(v / passo) * passo;
 export function rotaNaGrade(rota, dDe, dPara) {
     if (rota.length < 2)
@@ -253,7 +219,6 @@ export function guiasDoArraste(eu, outros, tolerancia, pontas = []) {
             }
         }
     }
-    // A linha reta vem DEPOIS e ganha no empate: com a mesma distância, endireitar a linha vale mais que alinhar a caixa.
     for (const p of pontas) {
         if (p.eixo === "x") {
             const e = p.outro.x - (eu.x + p.meu.x);
@@ -274,7 +239,6 @@ export function guiasDoArraste(eu, outros, tolerancia, pontas = []) {
     }
     const novo = { ...eu, x: eu.x + dx, y: eu.y + dy };
     if (retaX || retaY) {
-        // A guia da linha reta corre por cima da própria linha, de uma ponta à outra.
         const guias = [];
         if (retaX) {
             const y0 = novo.y + retaX.meu.y;
@@ -291,8 +255,6 @@ export function guiasDoArraste(eu, outros, tolerancia, pontas = []) {
 }
 function guiasDeAlinhamento(novo, outros, melhorX, melhorY) {
     const marcasX = (c) => [c.x, c.x + c.larg / 2, c.x + c.larg], marcasY = (c) => [c.y, c.y + c.alt / 2, c.y + c.alt];
-    // UMA guia por eixo: com o mesmo tamanho, alinhar o topo alinha também o meio e a base, e três linhas juntas
-    // não dizem nada. Vale a do centro, se ele alinhou; senão, a da borda. Ela vai de ponta a ponta de quem alinhou.
     const guias = [];
     const umaGuia = (eixo, marcas) => {
         const minhas = marcas(novo);
@@ -313,8 +275,6 @@ function guiasDeAlinhamento(novo, outros, melhorX, melhorY) {
         umaGuia("y", marcasY);
     return guias;
 }
-// ── O TRAÇADO (MNT-12.1 e 12.3) ───────────────────────────────────────────────────────────────
-/** Tira os pontos repetidos e os do meio de um trecho reto: a ponte e o canto contam os trechos. */
 export function simplificar(pontos) {
     const saida = [];
     for (const p of pontos) {
@@ -331,7 +291,6 @@ export function simplificar(pontos) {
     return saida;
 }
 const comprimento = (a, b) => Math.hypot(b.x - a.x, b.y - a.y);
-/** O ponto no MEIO do comprimento — onde fica o rótulo e a pastilha da linha. */
 export function meioDoTracado(pontos) {
     const total = pontos.slice(1).reduce((s, p, i) => s + comprimento(pontos[i], p), 0);
     let falta = total / 2;
@@ -348,12 +307,6 @@ export function meioDoTracado(pontos) {
 const trechos = (p) => p.slice(1).map((b, i) => ({ a: p[i], b, i }));
 const horizontal = (t) => Math.abs(t.a.y - t.b.y) < 0.5 && Math.abs(t.a.x - t.b.x) >= 0.5;
 const vertical = (t) => Math.abs(t.a.x - t.b.x) < 0.5 && Math.abs(t.a.y - t.b.y) >= 0.5;
-/**
- * AS PONTES (MNT-12.3), na técnica do draw.io: a linha desenhada DEPOIS salta sobre as de antes,
- * só onde um trecho horizontal cruza um vertical — dois trechos no mesmo eixo não se cruzam. O
- * cruzamento perto demais de uma dobra não ganha ponte (o arco bateria no canto). Pontes que se
- * encostam viram uma só, mais larga. A caixa de cada linha filtra os pares antes da conta.
- */
 export function pontes(linhas, raio, canto) {
     const caixa = (p) => ({ x0: Math.min(...p.map(q => q.x)), x1: Math.max(...p.map(q => q.x)), y0: Math.min(...p.map(q => q.y)), y1: Math.max(...p.map(q => q.y)) });
     const preparadas = linhas.map(l => ({ id: l.id, t: trechos(l.pontos), c: caixa(l.pontos) }));
@@ -373,7 +326,6 @@ export function pontes(linhas, raio, canto) {
                 for (const t of M.t) {
                     if (sh ? !vertical(t) : !horizontal(t))
                         continue;
-                    // O cruzamento: o x do vertical com o y do horizontal.
                     const cx = sh ? t.a.x : s.a.x, cy = sh ? s.a.y : t.a.y;
                     const [s0, s1] = sh ? [Math.min(s.a.x, s.b.x), Math.max(s.a.x, s.b.x)] : [Math.min(s.a.y, s.b.y), Math.max(s.a.y, s.b.y)];
                     const [t0, t1] = sh ? [Math.min(t.a.y, t.b.y), Math.max(t.a.y, t.b.y)] : [Math.min(t.a.x, t.b.x), Math.max(t.a.x, t.b.x)];
@@ -402,11 +354,6 @@ export function pontes(linhas, raio, canto) {
     }
     return saida;
 }
-/**
- * O `d` do SVG: a linha pelos pontos, com o canto arredondado (o `--radius-sm` da casa, ou menos se
- * o trecho for curto) e o salto de cada ponte — meia elipse, por cima no trecho deitado e à direita
- * no de pé, seja qual for o sentido do trecho.
- */
 export function tracado(pontos, canto, saltos, raio = 0) {
     const p = pontos;
     if (p.length < 2)
@@ -438,20 +385,16 @@ export function tracado(pontos, canto, saltos, raio = 0) {
     }
     return d;
 }
-/** De que lado do nó a linha sai (ou entra), lido do primeiro (ou último) trecho. */
 export function ladoDoTrecho(de, para, saindo) {
     const dx = para.x - de.x, dy = para.y - de.y;
     if (Math.abs(dy) >= Math.abs(dx))
         return saindo ? (dy > 0 ? "bottom" : "top") : (dy > 0 ? "top" : "bottom");
     return saindo ? (dx > 0 ? "right" : "left") : (dx > 0 ? "left" : "right");
 }
-// ── A ROTA AINDA VALE? (MNT-12.1) ─────────────────────────────────────────────────────────────
-/** O trecho atravessa o MIOLO da caixa (encostar na borda não conta — é assim que a linha chega). */
 export function trechoCruza(a, b, c) {
     const x0 = c.x + 1, x1 = c.x + c.larg - 1, y0 = c.y + 1, y1 = c.y + c.alt - 1;
     if (x1 <= x0 || y1 <= y0)
         return false;
-    // Liang–Barsky: recorta o segmento contra o retângulo; sobra pedaço, cruzou.
     let t0 = 0, t1 = 1;
     const dx = b.x - a.x, dy = b.y - a.y;
     for (const [p, q] of [[-dx, a.x - x0], [dx, x1 - a.x], [-dy, a.y - y0], [dy, y1 - a.y]]) {
@@ -483,7 +426,6 @@ export const rotaCruza = (pontos, caixas) => {
                 return true;
     return false;
 };
-/** Onde a reta entre os dois centros sai da caixa: a ponta da linha "flutuante" (arrumação radial). */
 export function bordaNaDirecao(c, para) {
     const cx = c.x + c.larg / 2, cy = c.y + c.alt / 2, dx = para.x - cx, dy = para.y - cy;
     if (!dx && !dy)
@@ -491,13 +433,7 @@ export function bordaNaDirecao(c, para) {
     const t = Math.min(dx ? (c.larg / 2) / Math.abs(dx) : Infinity, dy ? (c.alt / 2) / Math.abs(dy) : Infinity);
     return { x: cx + dx * t, y: cy + dy * t };
 }
-// ── OS RÓTULOS QUE SOMEM (MNT-12.5) ─────────────────────────────────────────────────────────
 const encostam = (a, b) => a.x < b.x + b.larg && b.x < a.x + a.larg && a.y < b.y + b.alt && b.y < a.y + a.alt;
-/**
- * Nenhum rótulo cobre outro rótulo nem um nó. Não há biblioteca livre que POSICIONE sem sobrepor;
- * o que as bibliotecas abertas fazem é ESCONDER por prioridade: o de prioridade maior fica, e no empate fica
- * o que veio antes na lista do app. Devolve os que somem.
- */
 export function rotulosQueSomem(rotulos, obstaculos) {
     const ordem = rotulos.map((r, i) => ({ ...r, i })).sort((a, b) => b.prioridade - a.prioridade || a.i - b.i);
     const ficam = [], somem = new Set();
@@ -509,13 +445,6 @@ export function rotulosQueSomem(rotulos, obstaculos) {
     }
     return somem;
 }
-// ── A NUVEM (MNT-16.5) ────────────────────────────────────────────────────────────────────────
-// Internet, nuvem pública, site remoto: o contorno de nuvem, como no mercado. É um desenho de FUNDO
-// (SVG atrás do texto) e não um recorte da caixa: o `clip-path` cortaria também o anel de foco.
-// Os gomos são arcos entre pontos ESPAÇADOS POR COMPRIMENTO numa elipse recuada — espaçados por
-// ângulo, eles se amontoariam nas pontas de uma elipse larga. O recuo é o tamanho do gomo (~0,13 da
-// altura): a nuvem enche a caixa e o gomo encosta na borda. Com 0,18, a nuvem ficava encolhida e o
-// ícone do nó, na borda da caixa, saía para fora dela (o Victor viu na bancada, 10/10/2026).
 export function contornoDeNuvem(larg, alt) {
     const recuo = alt * 0.13, rx = larg / 2 - recuo, ry = alt / 2 - recuo, cx = larg / 2, cy = alt / 2;
     if (rx <= 0 || ry <= 0)

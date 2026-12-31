@@ -14,10 +14,10 @@ import {Badge} from "@aurea-uds/react";
 export function Example() {
   return (
     <>
-      <Badge variant="success">Stable</Badge>
-      <Badge variant="info">Ready</Badge>
-      <Badge variant="warning">Draft</Badge>
-      <Badge variant="danger">Deprecated</Badge>
+      <Badge tone="success">Stable</Badge>
+      <Badge tone="info">Ready</Badge>
+      <Badge tone="warning">Draft</Badge>
+      <Badge tone="danger">Deprecated</Badge>
     </>
   );
 }

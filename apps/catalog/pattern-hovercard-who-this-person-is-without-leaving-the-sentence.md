@@ -21,7 +21,7 @@ export function Example() {
           <p className="muted">Data · joined March 2026</p>
         </div>
       </div>
-      <Badge variant="success">Available</Badge>
+      <Badge tone="success">Available</Badge>
     </HoverCard>
   );
 }

@@ -25,7 +25,7 @@ export function Example() {
     <div className="stack">
       {/* the palette adds by BUTTON: in a drag-only palette, whoever cannot drag builds nothing */}
       <div role="group" aria-label="Palette" className="cluster">
-        {kinds.map(k => <Button key={k} leadingIcon="plus" onClick={() => add(k)}>{k}</Button>)}
+        {kinds.map(k => <Button key={k} leadingIcon="plus" onPress={() => add(k)}>{k}</Button>)}
         <Status variant={tone[flow.state]}>{label[flow.state]}</Status>
       </div>
     
@@ -71,7 +71,7 @@ export function Example() {
         <div role="group" aria-label="Actions">
           <Toolbar label="Builder actions">
             <ToolbarButton>Undo</ToolbarButton><ToolbarButton>Redo</ToolbarButton>
-            {actions.map(a => <ToolbarButton key={a} onClick={() => send(a)}>{label[a]}</ToolbarButton>)}
+            {actions.map(a => <ToolbarButton key={a} onPress={() => send(a)}>{label[a]}</ToolbarButton>)}
           </Toolbar>
         </div>
       </div>

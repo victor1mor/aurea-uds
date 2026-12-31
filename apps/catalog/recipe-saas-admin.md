@@ -57,7 +57,7 @@ export function MembersAdmin({initial, seats}) {
         <Text type="body-xs" tone="muted">Settings › Workspace</Text> <Code>ws_acme</Code>
         <Heading level={3}>Members</Heading> <Status variant="success">Team plan</Status>
         <Text type="body-sm" tone="muted">{members.length} members · {selected} selected</Text>
-        <Button variant="primary" leadingIcon="user-plus" onClick={() => setOpen(true)}>Invite member</Button>
+        <Button variant="primary" leadingIcon="user-plus" onPress={() => setOpen(true)}>Invite member</Button>
       </header>
       <Separator />
 
@@ -79,8 +79,8 @@ export function MembersAdmin({initial, seats}) {
       />
 
       <Dialog open={open} onClose={() => setOpen(false)} title="Invite a member" size="sm"
-        footer={<><Button variant="ghost" onClick={() => setOpen(false)}>Cancel</Button>
-          <Button variant="primary" onClick={invite}>Send invite</Button></>}>
+        footer={<><Button variant="ghost" onPress={() => setOpen(false)}>Cancel</Button>
+          <Button variant="primary" onPress={invite}>Send invite</Button></>}>
         <Field label="Email" hint="They get a link that expires in 7 days.">
           <Input type="email" value={email} onChange={e => setEmail(e.target.value)} />
         </Field>

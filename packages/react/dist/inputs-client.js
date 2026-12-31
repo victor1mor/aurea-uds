@@ -1,8 +1,5 @@
 "use client";
 import { Fragment as _Fragment, jsx as _jsx, jsxs as _jsxs } from "react/jsx-runtime";
-// Fase 9 (achado A5): este arquivo saiu do index.tsx de 970 linhas. Um módulo por categoria
-// do registry — a taxonomia já existia e é gateada. A ordem de import entre eles é um DAG:
-// internal → system → actions → feedback → inputs → navigation → layout → data-display → resto.
 import { flushSync } from "react-dom";
 import React, { forwardRef } from "react";
 import { valorBase, peleDoEixo } from "./pure.js";
@@ -21,36 +18,13 @@ import { MOLAS } from "./molas.js";
 import { cx, useAureaStrings, useSpriteUrl, usePortalContainer, useReorder, useDeslize, controlesRotulaveis, controlesQueRecebemOErro } from "./internal.js";
 import { COLOR_CHANNELS, areaBackground, channelRange, colorName, corToHex, formatChannel, getChannel, hsbToRgb, parseColor, pureHue, setChannel, spaceOf, trackBackground } from "./color.js";
 import { Popover as BasePopover } from "@base-ui/react/popover";
-// Os seis controles abaixo saíram deste arquivo no item O1 e moram no `markup.tsx`, sem a
-// diretiva — são marcação, e quem escuta `onChange` é o consumidor. Voltam IMPORTADOS e não só
-// reexportados porque o `ehControle` do `Field` compara por IDENTIDADE de referência: dois
-// objetos diferentes com o mesmo nome quebrariam o rótulo do campo em silêncio.
 import { Textarea, Checkbox, Radio, Switch, Range, InputGroup, InputGroupAddon, ColorSwatch, Kbd, Badge, Stack, Cluster, Grid, Container, Card } from "./markup.js";
 import { Icon } from "./system.js";
 import { IconButton, Toggle } from "./actions.js";
-// O lote 140 (as listas com vida): a entrada e o destaque do menu (o lote 137), a altura que acompanha, o nome que chega,
-// o escolhido que sobe ao campo e o visto que se desenha.
 import { useDestaqueQueDesliza, useAlturaComMola, useValorQueChega, useVistoQueSeDesenha, subirAoCampo, useDestaqueAcompanhaALargura } from "./vida-client.js";
 import { SeloQueTroca } from "./vida-conteudo-client.js";
 import { useDestaqueDoRadio, crescerDoGatilho, useSaltoComMola, useForcaNoLimite, useImpulso, useLarguraComMola } from "./vida-client.js";
-// A FAMÍLIA DE COR (0.32.0, ADR-0069) — as peças INTERNAS moram aqui, no topo, antes do primeiro export (auxiliar
-// entre exports entra na fatia de outro componente — regra do check 22). As públicas (`ColorArea`, `Slider` com
-// `channel`, `ColorField`, `ColorPicker`) ficam com as irmãs delas, lá embaixo.
-//
-// A COR DE DENTRO é HSB com alfa (`Cor`, do `color.ts`), e não hex: o hex perde o matiz no cinza e no preto —
-// puxar a saturação a 0 não pode trocar a cor do fundo da área. Os três espaços (RGB, HSL, HSB) e o alfa entram por
-// ela, com as faixas de cada canal iguais às da biblioteca de acessibilidade em que a referência se apoia.
-//
-// A ÁREA (`AreaDeCor`) é o DESENHO acessível da referência, lido no código da biblioteca dela: um grupo com DOIS
-// `input type="range"` escondidos, um por eixo, anunciados como controle 2D, e o valor dito com o NOME da cor. Só um
-// dos dois fica na ordem do Tab (o do eixo que mexeu por último); o outro sai da árvore até a pessoa mexer nele pelo
-// teclado. As teclas são as dela: setas (Shift: o salto do canal), Page Up/Down no eixo de cima, Home/End no de
-// lado, invertidas na escrita da direita para a esquerda.
 const no01 = (n) => Math.min(1, Math.max(0, n));
-// COMO A PESSOA CHEGOU AQUI: a última interação foi teclado ou ponteiro? O anel de foco da área é só do teclado, e o
-// foco que chega por código (a janela do `ColorPicker` o põe na área ao abrir; o arrasto o põe no `range`) não diz
-// nada por si. É o jeito da biblioteca de acessibilidade em que a referência se apoia: ouvir o documento inteiro, uma
-// vez, e lembrar a última modalidade. Medido em 13/10/2026: abrindo o seletor com o mouse, o anel acendia.
 let modalidade = "teclado";
 let ouvindoModalidade = false;
 function ouvirModalidade() {
@@ -61,8 +35,6 @@ function ouvirModalidade() {
         modalidade = "teclado"; }, true);
     document.addEventListener("pointerdown", () => { modalidade = "ponteiro"; }, true);
 }
-/** O texto de entrada → a cor de dentro. Hex e `rgb()` não dizem o matiz do cinza: aí vale o matiz (e a saturação)
- *  da cor de antes. `hsl()`/`hsb()` dizem, e o que veio no texto vale. */
 function corDoTexto(texto, anterior) {
     const nova = texto ? parseColor(texto) : null;
     if (!nova)
@@ -71,15 +43,8 @@ function corDoTexto(texto, anterior) {
         return { ...nova, h: anterior.h, s: nova.b === 0 ? anterior.s : nova.s };
     return nova;
 }
-/** A cor que o `ColorPicker` reparte com as peças de dentro, quando o conteúdo da janela é montado por quem usa
- *  ("com campos", "com trilhas" — os exemplos da referência). */
 const CorDoSeletor = React.createContext(null);
-/** Como a peça diz ao `Form` que a pessoa mudou o valor. Os eventos do navegador não bastam: o arrasto, o impulso do
- *  `Slider` e a escolha do `Select` ao soltar o mouse não passam por tecla, clique nem digitação. */
 const MudouNaTela = React.createContext(null);
-/** O estado de cor das peças: a cor de dentro por dentro, hex por fora. Controlado, se o hex que chega é o que a peça
- *  acabou de mandar, a cor de dentro vale (com o matiz); se é outro, vira cor guardando o matiz de antes no cinza.
- *  Dentro de um `ColorPicker`, a peça sem valor próprio usa a cor DELE. */
 function useCor(value, defaultValue, onValueChange, onValueCommitted) {
     const doSeletor = React.useContext(CorDoSeletor);
     const [interno, setInterno] = React.useState(() => corDoTexto(defaultValue));
@@ -98,16 +63,11 @@ function useCor(value, defaultValue, onValueChange, onValueCommitted) {
         return [doSeletor.cor, (novo, fim) => { doSeletor.mudar(novo, fim); avisar(novo, fim); }];
     const mudar = (novo, fim) => {
         ultimo.current = novo;
-        // SEMPRE, e não só sem controle: no cinza o hex não muda com o matiz, o app devolve o MESMO valor e nada
-        // redesenharia — a trilha mexia e a área não (o teste do `ColorPicker` pegou). Este estado é o que redesenha;
-        // com controle, quem decide continua sendo o `value` (acima).
         setInterno(novo);
         avisar(novo, fim);
     };
     return [cor, mudar];
 }
-/** O espaço de uma peça de cor: o pedido, ou o que os canais exigem (vermelho/verde/azul no RGB, luminosidade no
- *  HSL, brilho no HSB). */
 function espacoDosCanais(pedido, ...canais) {
     if (pedido)
         return pedido;
@@ -126,7 +86,6 @@ function AreaDeCor({ cor, onCor, space, x: canalX, y: canalY, showDots, disabled
     const [arrastando, setArrastando] = React.useState(false);
     const [focado, setFocado] = React.useState(null);
     const [pelaTecla, setPelaTecla] = React.useState(false);
-    // O anel de foco é do TECLADO, como na referência: o foco que o arrasto põe no `range` não acende o anel.
     const [peloPonteiro, setPeloPonteiro] = React.useState(false);
     React.useEffect(ouvirModalidade, []);
     const fx = channelRange(canalX), fy = channelRange(canalY);
@@ -134,8 +93,6 @@ function AreaDeCor({ cor, onCor, space, x: canalX, y: canalY, showDots, disabled
     const vx = getChannel(cor, canalX, space), vy = getChannel(cor, canalY, space);
     const px = (vx - fx.min) / (fx.max - fx.min), py = (vy - fy.min) / (fy.max - fy.min);
     const hex = corToHex({ ...cor, a: 1 }), nome = colorName(hsbToRgb(cor), s);
-    // Antes de mexer, o leitor de tela ouve os três canais e o nome; depois de mexer pelo teclado, só o canal que
-    // mudou e o nome — como na referência (o resto ele já ouviu).
     const fala = (ch, v) => `${s.colorChannel[ch]} ${formatChannel(ch, v)}`;
     const textoDo = (eixo) => {
         const a = fala(canalX, vx), b = fala(canalY, vy), c = fala(canalZ, getChannel(cor, canalZ, space));
@@ -143,7 +100,6 @@ function AreaDeCor({ cor, onCor, space, x: canalX, y: canalY, showDots, disabled
         return `${partes.join(", ")}, ${nome}`;
     };
     const rotulo = ariaLabel ? `${ariaLabel}, ${s.colorPicker}` : ariaLabelledby ? undefined : s.colorPicker;
-    // Na grade do passo do canal: somar passos em ponto flutuante acumula erro.
     const naGrade = (v, f) => Math.round(Math.min(f.max, Math.max(f.min, v)) / f.step) * f.step;
     const com = (nx, ny) => setChannel(setChannel(cor, canalX, nx, space), canalY, ny, space);
     const pelaPosicao = (cx, cy, fim) => {
@@ -166,9 +122,6 @@ function AreaDeCor({ cor, onCor, space, x: canalX, y: canalY, showDots, disabled
         saltoDe.current = bolinha.current?.getBoundingClientRect() ?? null;
         pelaPosicao(e.clientX, e.clientY, false);
     };
-    // O lote 139: no CLIQUE, a bolinha vai de onde estava até o ponto com a mola firme (a técnica de "primeiro, último,
-    // inverte, toca": ela já está no lugar novo, e um deslocamento que zera a leva até lá). Só o primeiro passo do aperto
-    // anda assim; o arrasto que segue fica colado no dedo. Com menos movimento, ela salta.
     const bolinha = React.useRef(null);
     const saltoDe = React.useRef(null);
     React.useLayoutEffect(() => {
@@ -233,7 +186,6 @@ function AreaDeCor({ cor, onCor, space, x: canalX, y: canalY, showDots, disabled
         focar(eixo);
         onCor(com(naGrade(nx, fx), naGrade(ny, fy)), true);
     };
-    // O motor do navegador também muda o `range` (o leitor de tela pede "aumentar"): o valor chega pelo `onChange`.
     const aoMudar = (eixo) => (e) => {
         setPelaTecla(true);
         onCor(setChannel(cor, eixo === "x" ? canalX : canalY, Number(e.target.value), space), true);
@@ -255,7 +207,6 @@ function TrilhaDeCor({ cor, onCor, channel, colorSpace, label, labelHidden, show
     const { min, max, step, page } = channelRange(channel);
     const v = getChannel(cor, channel, space);
     const idDoRotulo = React.useId();
-    // O lote 148: no clique, a alça vai até lá com a mola firme (a mesma do `Slider` e da área de cor).
     const raiz = React.useRef(null);
     useSaltoComMola(raiz, !disabled);
     const fundo = trackBackground(cor, channel, space, orientation === "vertical" ? "to top" : rtl ? "to left" : "to right");
@@ -268,14 +219,6 @@ function TrilhaDeCor({ cor, onCor, channel, colorSpace, label, labelHidden, show
     };
     return _jsxs(BaseSlider.Root, { ref: raiz, id: id, "aria-labelledby": idDoRotulo, "aria-disabled": disabled || undefined, value: v, onValueChange: (n) => onCor(setChannel(cor, channel, n, space), false), onValueCommitted: (n) => onCor(setChannel(cor, channel, n, space), true), min: min, max: max, step: step, largeStep: page, orientation: orientation, disabled: disabled, className: cx("slider", "slider-color", channel === "alpha" && "slider-alpha", className), style: { "--slider-track-fill": fundo, "--slider-thumb-color": pino }, children: [_jsx("div", { id: idDoRotulo, className: labelHidden ? "sr-only" : "slider-label", children: label }), showValue && _jsx(BaseSlider.Value, { className: "slider-output", children: (_, valores) => formatChannel(channel, valores[0] ?? v) }), _jsx(BaseSlider.Control, { className: "slider-control", children: _jsx(BaseSlider.Track, { className: "slider-track", children: _jsx(BaseSlider.Thumb, { className: "slider-thumb", "aria-labelledby": idDoRotulo, getAriaValueText: (_f, n) => falado(n) }) }) }), name && _jsx("input", { type: "hidden", name: name, value: corToHex(cor), disabled: disabled })] });
 }
-// ── OS CAMPOS DE TEXTO COM VIDA (o lote 135 — o 1.0-G, a onda 3, o grupo Campos) ───────────────────────────────────
-// As peças internas que o `Field`, o `NumberField`, o `OTPField` e o `PasswordField` usam. Tudo pela regra de movimento
-// (ADR-0096): tempo e curva só dos tokens; com menos movimento, nada se move; sai mais rápido do que entra; e em REPOUSO
-// o HTML é o de antes — a linha, o número e a casa só se partem em pedaços DURANTE a troca.
-/** A linha de ajuda ou de erro do `Field`. ABRE a altura com a mola suave quando aparece (depois de a pessoa mexer na
- *  página — o erro que já veio no carregamento não "aparece"), FECHA com a firme quando some (o texto de antes fica
- *  desenhado durante o fechar, escondido do leitor de tela, que já não o ouve), e, quando a frase MUDA, só as palavras
- *  novas sobem do borrão. Em repouso: `<span class id>texto</span>`, como sempre. */
 const TEM_NUMERO = /\d/;
 function LinhaDoCampo({ className, id, children }) {
     const ref = React.useRef(null);
@@ -285,12 +228,8 @@ function LinhaDoCampo({ className, id, children }) {
     const [tinha, setTinha] = React.useState(tem);
     const [saindo, setSaindo] = React.useState(null);
     const [troca, setTroca] = React.useState(null);
-    // O lote 147: a palavra COM NÚMERO que muda ("8 caracteres" → "12 caracteres") rola algarismo por algarismo, em vez de
-    // subir. Ela nasce com o número de antes e, no quadro seguinte (`rolar`), recebe o novo — é a troca que o rolo anima.
     const [rolar, setRolar] = React.useState(false);
     const aoRolar = React.useRef(() => { });
-    // a troca de estado é lida NA RENDERIZAÇÃO (o estado derivado do React): o texto de antes precisa estar na tela no
-    // mesmo quadro em que o `error` sai das props
     if (tem !== tinha) {
         setTinha(tem);
         if (!tem && typeof window !== "undefined")
@@ -311,7 +250,6 @@ function LinhaDoCampo({ className, id, children }) {
         if (tem && jaMexeu())
             return abrirAltura(ref.current);
     }, [tem]);
-    // a frase que muda: só as palavras novas (comparadas na mesma posição) sobem
     React.useLayoutEffect(() => {
         if (!tem || typeof children !== "string" || typeof de !== "string" || de === children || !de)
             return;
@@ -342,7 +280,6 @@ function LinhaDoCampo({ className, id, children }) {
             setTroca(null);
             return;
         }
-        // a troca acaba quando as palavras pararam de subir E os números pararam de rolar
         let vivo = true, faltam = rolos + (animacoes.length ? 1 : 0);
         const um = () => { if (vivo && --faltam <= 0) {
             setTroca(null);
@@ -371,9 +308,6 @@ function LinhaDoCampo({ className, id, children }) {
     }
     return _jsx("span", { ref: ref, className: className, id: id, children: children });
 }
-/** Os algarismos do `NumberField` ROLAM quando o número muda pelos botões, pelas setas, pela roda ou pelo arrasto — nunca
- *  enquanto se digita. Uma camada por cima do campo desenha o rolo (o `NumeroQueRola`), com a mesma letra dele, e o texto
- *  do campo fica transparente só durante o rolo; no fim a camada sai. O leitor de tela ouve o campo, que nunca muda. */
 const MOTIVOS_QUE_ROLAM = new Set(["increment-press", "decrement-press", "keyboard", "wheel", "scrub"]);
 function useNumeroQueRolaNoCampo(grupo) {
     const [rolo, setRolo] = React.useState(null);
@@ -404,24 +338,16 @@ function useNumeroQueRolaNoCampo(grupo) {
         if (p.de === para || !p.de || !para)
             return;
         const cs = getComputedStyle(campo);
-        // a posição se mede PELA TELA, e não por `offsetLeft`/`offsetTop`: na hora da medida o grupo ainda não é a referência
-        // da camada (o `position:relative` só chega com o `data-rolling`), e o `offsetTop` vinha do pai de cima — a camada
-        // nascia fora da vista e o número sumia durante o rolo (o Victor achou na bancada, 02/12/2026)
         const g = grupo.current, rg = g.getBoundingClientRect(), rc = campo.getBoundingClientRect();
         const caixa = { left: rc.left - rg.left - g.clientLeft, top: rc.top - rg.top - g.clientTop, inlineSize: rc.width, blockSize: rc.height,
             font: cs.font, letterSpacing: cs.letterSpacing, color: cs.color };
         setRolo({ texto: p.de, caixa });
-        // o rolo nasce com o texto de antes e, no quadro seguinte, recebe o novo: é a troca que ele anima
         requestAnimationFrame(() => setRolo(r => r && { ...r, texto: para }));
     }, [vez]);
     const camada = rolo ? _jsx("span", { className: "number-field-roll", "aria-hidden": "true", style: rolo.caixa, children: _jsx(NumeroQueRola, { aoTerminar: () => setRolo(null), children: rolo.texto }) }) : null;
     return { aoMudar, rolando: !!rolo, camada, parar: () => { if (rolo)
             setRolo(null); } };
 }
-/** O NÚMERO FORÇA NO LIMITE (o lote 147): o toque que pediria passar do limite (no botão do limite, na seta do teclado ou no
- *  segurar que chega lá) empurra o número um `--space-1` para o lado do toque — o + para cima, o − para baixo — e ele volta
- *  com a mola firme. Toques seguidos (até 0,7 s um do outro) empurram um pouco mais, até o dobro. O número que rola, se
- *  estiver rolando, vai junto. Com menos movimento, nada se move. Devolve `forcar(lado)`. */
 const PICO_DA_FIRME = (() => {
     const { stiffness: k, damping: c, mass: m } = MOLAS.firm;
     const w0 = Math.sqrt(k / m), z = c / (2 * Math.sqrt(k * m)), wd = w0 * Math.sqrt(Math.max(1e-6, 1 - z * z));
@@ -446,11 +372,6 @@ function useNumeroQueForca(grupo) {
         parar.current = animarMola(0, 0, "firm", x => pecas().forEach(p => { p.style.translate = `0 calc(var(--space-1) * ${x.toFixed(3)})`; }), { v: -lado * alvo / PICO_DA_FIRME, eps: .002, aoFim: () => pecas().forEach(p => { p.style.translate = ""; }) });
     };
 }
-/** SEGURAR ACELERA (o lote 147): o motor repete o botão num ritmo fixo (400 ms, depois de 60 em 60). Aqui o segurar é nosso:
- *  um passo ao apertar, 400 ms de espera e então passos cada vez mais juntos (150 ms, × 0,86 a cada um, até 40). Cada passo
- *  é o CLIQUE do próprio botão (o caminho do motor, o mesmo motivo e o mesmo arredondamento). No toque do celular, como no
- *  motor: espera 50 ms para saber se o dedo está rolando a página (andou mais de 8, não conta), e o toque rápido dá um
- *  passo só. O botão do limite (o motor o deixa alcançável, `aria-disabled`) não anda: o número força (`forcar`). */
 const SEGURAR = { espera: 400, primeiro: 150, fator: .86, maisRapido: 40, toque: 50, rolagem: 8 };
 function useSegurarQueAcelera(forcar) {
     const parar = React.useRef(() => { });
@@ -459,7 +380,6 @@ function useSegurarQueAcelera(forcar) {
         const b = ev.currentTarget, raiz = b.closest(".number-field");
         if (ev.button || !raiz || raiz.hasAttribute("data-disabled") || raiz.hasAttribute("data-readonly") || b.hasAttribute("data-disabled"))
             return;
-        // o segurar do motor sai; o clique dele (a cada passo) fica
         ev.preventBaseUIHandler?.();
         parar.current();
         const toque = ev.pointerType === "touch" || ev.pointerType === "pen";
@@ -503,16 +423,12 @@ function useSegurarQueAcelera(forcar) {
                 proximo(SEGURAR.espera); }, SEGURAR.toque);
             return;
         }
-        // o mouse não tira o foco do campo, como no motor
         ev.preventDefault();
         raiz.querySelector(".number-field-input")?.focus({ preventScroll: true });
         if (passo())
             proximo(SEGURAR.espera);
     };
 }
-/** O ANEL QUE DESLIZA (o `OTPField`, o lote 147): quando o foco anda de uma casa para outra do mesmo código (digitando, com as
- *  setas ou com o clique), um anel com o foco da casa nova sai da casa velha e DESLIZA até a nova, com a mola firme; a casa
- *  nova esconde o próprio anel só durante o deslize. Parado, o foco é o de sempre, desenhado pela casa. */
 function useAnelQueDesliza(raiz) {
     React.useEffect(() => {
         const el = raiz.current;
@@ -546,10 +462,6 @@ function useAnelQueDesliza(raiz) {
         return () => { el.removeEventListener("focusin", aoFocar); el.removeEventListener("focusout", aoSair); acabar(); };
     }, []);
 }
-/** A casa do `OTPField` que recebe uma letra: a letra SOBE do borrão (uma camada por cima da casa, com a mesma letra; o
- *  texto da casa fica transparente só durante a subida). Colar enche várias casas: elas sobem em onda, da esquerda para a
- *  direita. E quando o erro APARECE, a fila balança uma vez. Com `mask`, a casa mostra a bolinha do navegador, e a
- *  camada não saberia desenhá-la igual: nada sobe, só o balanço. */
 function useCasasComVida(raiz, valor, mask, invalido) {
     const antes = React.useRef(valor);
     React.useLayoutEffect(() => {
@@ -572,7 +484,6 @@ function useCasasComVida(raiz, valor, mask, invalido) {
             f.setAttribute("aria-hidden", "true");
             f.textContent = letra;
             const cs = getComputedStyle(casa);
-            // pela tela, como o rolo do `NumberField`: a fila só vira a referência depois que a camada entra
             const rr = el.getBoundingClientRect(), rc = casa.getBoundingClientRect();
             Object.assign(f.style, { left: `${rc.left - rr.left - el.clientLeft}px`, top: `${rc.top - rr.top - el.clientTop}px`, inlineSize: `${rc.width}px`, blockSize: `${rc.height}px`, font: cs.font, color: cs.color });
             casa.setAttribute("data-rising", "");
@@ -589,7 +500,6 @@ function useCasasComVida(raiz, valor, mask, invalido) {
         const el = raiz.current;
         if (!invalido || era || !el || !podeAnimar(el) || !jaMexeu())
             return;
-        // um balanço só, de 6 que diminui, no tempo de quem abre; o fim é o lugar de sempre
         const tempo = tempoDaFolha(el, "slow", "standard");
         if (!tempo)
             return;
@@ -597,57 +507,13 @@ function useCasasComVida(raiz, valor, mask, invalido) {
         return () => a.cancel();
     }, [invalido]);
 }
-/** O olho do `PasswordField` (o lote 135): o MESMO olho nos dois estados, e um RISCO que se desenha por cima dele quando a
- *  senha fica à vista — o olho por baixo se recorta junto com o risco (a mesma máscara anda com ele). Ao esconder, o risco
- *  se apaga mais rápido. O desenho é um `AureaIcon` (o `Icon` aceita o desenho do app), com o olho do sprite por dentro; é
- *  UM componente só (trocar de componente montaria outro desenho, e nada andaria): quem diz se o risco aparece é o
- *  `data-password-visible` da ponta do campo, no CSS. */
-/** O glifo do sprite que o olho desenha (a ficha lista ele em `dependencies.icons`). */
 const OLHO = "eye";
 const OLHO_COM_RISCO = function OlhoComRisco(props) {
     const base = useSpriteUrl();
     const id = React.useId();
     return _jsxs("svg", { viewBox: "0 0 24 24", ...props, children: [_jsxs("mask", { id: `${id}-m`, maskUnits: "userSpaceOnUse", x: "0", y: "0", width: "24", height: "24", children: [_jsx("rect", { width: "24", height: "24", fill: "#fff" }), _jsx("line", { className: "password-eye-slash", x1: "4.5", y1: "3.75", x2: "19.5", y2: "20.25", pathLength: 1, stroke: "#000", strokeWidth: "4.5", strokeLinecap: "round" })] }), _jsx("use", { href: `${base}#i-${OLHO}`, width: "24", height: "24", mask: `url(#${id}-m)` }), _jsx("line", { className: "password-eye-slash", x1: "4.5", y1: "3.75", x2: "19.5", y2: "20.25", pathLength: 1, stroke: "currentColor", strokeWidth: "1.5", strokeLinecap: "round" })] });
 };
-// FileInput mora em arquivo próprio (132 linhas — upload real, aborto, progresso) e é público
-// por aqui: a categoria dele é Inputs.
 export { FileInput, matchesAccept } from "./file-input.js";
-// hint e error são DESCRIÇÃO (aria-describedby), nunca parte do NOME. Nome é o que o campo É;
-// hint e erro são sobre o VALOR.
-//
-// ISTO JÁ ESTAVA ESCRITO AQUI E ERA MENTIRA — reaberto como AUD-0001 em 12/08/2026, e o achado
-// A12 volta com ele. O comentário anterior dizia "medido em 30/07/2026, corrigido", e a marcação
-// logo abaixo mantinha `hint` e `error` DENTRO do `<label>` externo. Nome acessível medido:
-// "E-mail Usamos para entrar Endereço inválido" — os três grudados —, e a descrição repetindo o
-// que já estava no nome. Quinta vez neste repositório que comentário passou por código; a
-// diferença é que aqui ele passou por CORREÇÃO. O teste que devia pegar aceitava `/E-mail/`, que
-// casa com a frase inteira: regex frouxa é gate que dorme.
-//
-// O contêiner é `<div>` e não `<label>`, e isso resolve três coisas de uma vez: hint e erro saem
-// da árvore de nome; `Checkbox`/`Radio`/`Switch`, que trazem `<label>` próprio, param de produzir
-// `<label>` dentro de `<label>` (HTML inválido); e a ligação passa a ser explícita.
-//
-// DUAS FORMAS, e a regra que escolhe entre elas é UMA: o Field só é dono do NOME quando há um
-// filho único que não se nomeia sozinho.
-//   • dono do nome  → `<label htmlFor>`, e o filho recebe `id`/`aria-describedby`/`aria-invalid`;
-//   • não dono      → `role="group"` + `aria-labelledby`, sem `htmlFor`.
-// Os dois casos de "não dono" foram medidos, não imaginados:
-//   1. VÁRIOS FILHOS — o catálogo já faz isso (um grupo de rádios sob um rótulo). Aqui `htmlFor`
-//      apontaria para um id que não existe, o que é pior que não ligar.
-//   2. FILHO COM RÓTULO PRÓPRIO — `Switch`, `Checkbox`, `Radio` trazem `<label>` deles. Somar um
-//      `<label for>` daria DOIS rótulos ao mesmo controle, e o nome acessível vira a concatenação
-//      dos dois ("Notificações Ativo"). A detecção é a prop `label` do filho: é prop NOSSA, não
-//      é farejar tipo — todo controle que se nomeia declara ela.
-// O `role="group"` não é invenção: é o que a ficha do Field sempre declarou.
-//
-// LIMITE DECLARADO, e é o que faz o clone falhar em silêncio: componente que destrincha uma
-// lista fixa de props DESCARTA o que for injetado. `Input`, `Select`, `Textarea`, `Range` e
-// `Switch` espalham `...props` e recebem tudo. `Combobox` e `MultiCombobox` não espalhavam, e
-// por isso ganharam `aria-describedby`/`aria-invalid` explícitos abaixo. O `NumberField`, o `OTPField`, o `InputGroup`
-// e o `FileInput` não recebem `<label for>`: o `Field` liga rótulo e frase ao campo de dentro (`ligavel`, na função).
-// `SegmentedControl`, `Toggle`, `ListBox`, `TagGroup` e `ColorArea` não são controles de `Field` — a ficha diz quais são.
-// As tags que o HTML permite associar a um `<label>`. Fora desta lista (e fora dos nossos
-// componentes), o filho é layout e o Field vira grupo — ver o comentário dentro da função.
 const TAGS_ROTULAVEIS = new Set(["input", "select", "textarea", "button", "meter", "output", "progress"]);
 function filhoUnico(children) {
     const filhos = React.Children.toArray(children);
@@ -659,37 +525,20 @@ function filhoUnico(children) {
 function elementoRotulavel(tipo) {
     if (typeof tipo === "string")
         return TAGS_ROTULAVEIS.has(tipo);
-    // Componente React arbitrário pode consumir as props no wrapper e nunca entregá-las ao nó
-    // focal. Só os controles Aurea cujo encaminhamento é parte do contrato entram aqui.
-    // `PasswordField` entrou em 29/08/2026, e entrou medido: `<Field label="Senha"><PasswordField/></Field>`
-    // reprovava no axe com "Form elements must have labels". Fora desta lista o Field vira GRUPO e
-    // não pendura `htmlFor`, então o <input> de dentro ficava sem nome. Ele qualifica pela mesma
-    // regra que os outros: recebe `id` e espalha `...props` no `Input`, que é o nó focal.
     return [Input, Select, Textarea, SearchField, PasswordField, Checkbox, Radio, Switch, Range, Combobox, MultiCombobox, ColorField].includes(tipo)
-        // os que moram fora do pacote principal e se registraram (o `DatePicker`, 0.32.0)
         || (typeof tipo === "function" && controlesRotulaveis.has(tipo));
 }
-// ── ONDE ESTÁ O CONTROLE (item 8b, 29/12/2026) ─────────────────────────────────────────────────────────────────────
-// O `Field` com um só controle liga o nó que recebe o foco, onde quer que ele esteja dentro dele. Ver o controle é que muda:
-// direto; numa página de SERVIDOR, onde a peça de cliente chega com o tipo preguiçoso e a de marcação pura já chega
-// desenhada; dentro de uma caixa de leiaute; e embrulhado por um componente do app, que só o DOM mostra. Daí para a frente
-// é o mesmo caminho. Até aqui o `Field` só via o filho direto pela identidade do tipo, e numa página de servidor saía um
-// campo sem nome, sem dica e sem erro (medido em 27/12/2026 num Next de verdade).
 const PREGUICOSO = Symbol.for("react.lazy");
-// O protocolo com que o React desenha um `lazy` (o motor da Aurea o usa também, para o `render`); ainda carregando, isto
-// suspende, como desenhar a peça suspenderia.
 function abrir(no) {
     let n = no;
     while (n && typeof n === "object" && n.$$typeof === PREGUICOSO)
         n = n._init(n._payload);
     return n;
 }
-/** O elemento com o tipo de verdade, para as comparações por identidade do `Field` e do envio. */
 function abrirTipo(el) {
     const tipo = abrir(el.type);
     return tipo === el.type ? el : React.createElement(tipo, { ...el.props, key: el.key ?? undefined });
 }
-/** O único elemento de uma lista de filhos (sem contar o vazio), como ele está escrito e já aberto; `fechado`, sem abrir. */
 function unicoNoLugar(filhos, fechado) {
     const achados = [];
     const ver = (f) => {
@@ -705,23 +554,19 @@ function unicoNoLugar(filhos, fechado) {
 }
 const trocarNoLugar = (filhos, de, para) => filhos === de ? para : Array.isArray(filhos) ? filhos.map(f => trocarNoLugar(f, de, para)) : filhos;
 const temClasse = (el, classe) => String(el.props.className ?? "").split(" ").includes(classe);
-/** Os componentes que são campo (o resto é caixa, peça que não é campo ou componente do app). */
 function ehCampoDaCasa(tipo) {
     if (typeof tipo !== "function" && typeof tipo !== "object")
         return false;
     return elementoRotulavel(tipo) || controlesQueRecebemOErro.has(tipo)
         || [NumberField, OTPField, InputGroup, Slider, ColorPicker, RadioGroup, CheckboxGroup].includes(tipo);
 }
-/** Um componente que o `Field` não conhece: pode ser o embrulho do app em volta de um controle. */
 const ehDoApp = (tipo) => (typeof tipo === "function" || typeof tipo === "object") && !ehCampoDaCasa(tipo)
     && ![ColorArea, SegmentedControl, ListBox, TagGroup, Toggle].includes(tipo);
-/** Caixa de arranjo: o `Field` olha dentro. Uma caixa com nome ou papel próprios é um grupo dela, e um cartão que se clica
- *  é uma peça. */
 function ehCaixa(el) {
     const tipo = el.type, p = el.props;
     if (typeof tipo === "symbol")
-        return true; // `Fragment`, `Suspense`, `StrictMode`
-    const marca = tipo?.$$typeof?.description; // o provedor de contexto
+        return true;
+    const marca = tipo?.$$typeof?.description;
     if (marca === "react.context" || marca === "react.provider")
         return true;
     if (p.role !== undefined || p["aria-label"] !== undefined || p["aria-labelledby"] !== undefined)
@@ -731,21 +576,14 @@ function ehCaixa(el) {
     return ["div", "span", "p", "section", Stack, Cluster, Grid, Grid.Item, Container, Card].includes(tipo);
 }
 const comoVeio = (n) => n;
-// As caixas sem marcação que não seguram o que carrega. As outras (`Suspense`, `Activity`) são LIMITES do app.
 const TRANSPARENTES = [React.Fragment, React.StrictMode, React.Profiler];
 function acharDentro(el, atras = false) {
-    // Através de um limite o `Field` não abre nada: quem carrega e falha é a peça, ali dentro (se o `Field` a abrisse, quem
-    // suspendia era ele, e o `fallback` de fora tomava a tela), e o servidor e o navegador desenham o mesmo. O controle se
-    // liga depois, pelo DOM, como o embrulho do app.
     const depois = atras || (typeof el.type === "symbol" && !TRANSPARENTES.includes(el.type));
-    // Marcação pura numa página de servidor: chega o `<label>` pronto da caixa, do rádio ou da chave.
     if (el.type === "label" && ["checkbox", "switch", "radio"].some(c => temClasse(el, c))) {
         const filhos = React.Children.toArray(el.props.children);
         const campo = filhos.find(f => React.isValidElement(f) && f.type === "input");
         return campo ? { alvo: campo, comRotulo: true, depois, refazer: novo => React.cloneElement(el, undefined, ...filhos.map(f => f === campo ? novo : f)) } : null;
     }
-    // E o `InputGroup`, que também é marcação pura: o grupo pronto volta a ser a peça, para receber o que a da página de
-    // cliente recebe.
     if (el.type === "div" && temClasse(el, "input-group")) {
         const { className, ...props } = el.props;
         const resto = String(className).split(" ").filter(c => c !== "input-group").join(" ") || undefined;
@@ -770,8 +608,6 @@ function acharControle(children) {
     const el = abrirTipo(filho);
     return acharDentro(el) ?? { alvo: el, refazer: comoVeio };
 }
-// O EMBRULHO DO APP: o tipo não diz o que há dentro, e o DOM diz. Só um controle da Aurea (ou campo nativo) conta; dois ou
-// mais, e o `Field` continua grupo com nome, sem `id` repetido.
 const UNIDADES = '.radio-group,.checkbox-group,.slider,.color-picker-trigger,.input-group,.number-field,.otp-field,.file-input,.date-field,'
     + '.combobox-group,.combobox-chips,.select-trigger,label.checkbox,label.switch,label.radio,textarea,'
     + 'select:not([aria-hidden="true"]),input:not([type="hidden"]):not([aria-hidden="true"])';
@@ -781,8 +617,6 @@ function olharDentro(raiz, id, idRotulo, antes) {
     const fora = todos.filter(e => !todos.some(o => o !== e && o.contains(e)));
     if (fora.length > 1)
         return null;
-    // some (o embrulho mostra um texto enquanto está desligado): fica a resposta anterior, senão o `Field` tiraria o que
-    // passou, o campo voltaria e a conta não acabaria
     if (!fora.length)
         return antes;
     const unidade = fora[0];
@@ -804,41 +638,36 @@ function useControleEmbrulhado(raiz, ligado, id, idRotulo, atrasDeLimite) {
             const agora = olharDentro(no, id, idRotulo, antes);
             return agora && antes && agora.tipo === antes.tipo && agora.chegou === antes.chegou && agora.rotulavel === antes.rotulavel ? antes : agora;
         });
-        // Atrás de um limite, em transição: o `Suspense` que o servidor mandou pronto ainda pode estar por hidratar, e uma
-        // atualização comum nele faz o React jogar fora o HTML e avisar. Só ali: as transições esperam umas pelas outras.
         const olhar = atrasDeLimite ? () => React.startTransition(guardar) : guardar;
         olhar();
         const Vigia = no.ownerDocument.defaultView?.MutationObserver ?? MutationObserver;
-        const vigia = new Vigia(olhar); // o controle que aparece depois (a lista que ainda carregava)
+        const vigia = new Vigia(olhar);
         vigia.observe(no, { subtree: true, childList: true, attributes: true, attributeFilter: ["id", "aria-labelledby"] });
         return () => vigia.disconnect();
     }, [raiz, ligado, id, idRotulo, atrasDeLimite]);
     return ligado ? visto : null;
 }
 const LeitoresDoForm = React.createContext(null);
-const FORA_DO_ENVIO = Symbol(); // controle desligado não vai, como no HTML
-const SEM_CORRECAO = Symbol(); // fica o valor que o motor já leu
+const FORA_DO_ENVIO = Symbol();
+const SEM_CORRECAO = Symbol();
 const juntarIds = (...ids) => [...new Set(ids.filter(Boolean).join(" ").split(" ").filter(Boolean))].join(" ") || undefined;
-// pelo nome da tag, e não por `instanceof`: o nó de um `iframe` ou de uma janela solta é de outra classe
 const ehCampoNativo = (n) => !!n && /^(INPUT|TEXTAREA|SELECT)$/.test(n.nodeName);
 const porNaRef = (ref, n) => typeof ref === "function" ? ref(n) : ref ? void (ref.current = n) : undefined;
-/** A `ref` de quem usa junto com a da peça; a que devolve a limpeza (React 19) continua devolvendo. */
 const comRef = (daPeca, deFora) => (n) => {
     daPeca(n);
     const limpar = porNaRef(deFora, n);
     if (typeof limpar === "function")
         return () => { daPeca(null); limpar(); };
 };
-/** O que o envio leva deste `Field`. `doMotor`: o valor é o estado do motor (`Select`, combobox, código), não o nó. */
 function valorNoNo(raiz, desligado, ordem, nome, daRef, caixaDeTexto) {
     const todos = [...raiz.querySelectorAll("input,textarea,select")];
-    const comNome = todos.filter(e => e.name === nome && !e.closest(".input-group-addon")); // no adorno mora a unidade, não o valor
+    const comNome = todos.filter(e => e.name === nome && !e.closest(".input-group-addon"));
     const meio = caixaDeTexto || !comNome.length ? raiz.querySelector('.input-group > :is(input,textarea):not([type="hidden"]):not([aria-hidden="true"])') : null;
     const campos = daRef && raiz.contains(daRef) ? [daRef] : meio ? [meio] : comNome.length ? comNome : todos.filter(e => !raiz.contains(e.closest(".label")));
     if (desligado || (campos.length > 0 && campos.every(e => e.matches(":disabled"))))
         return FORA_DO_ENVIO;
     const marcavel = (e) => e.checked && !e.matches(":disabled");
-    if (raiz.querySelector(".checkbox-group")) { // na ordem em que se escolheu; o marcado fora dela entra no fim
+    if (raiz.querySelector(".checkbox-group")) {
         const marcadas = campos.filter(e => e.type === "checkbox" && marcavel(e)).map(e => e.value);
         return [...ordem.filter(v => marcadas.includes(v)), ...marcadas.filter(v => !ordem.includes(v))];
     }
@@ -846,13 +675,12 @@ function valorNoNo(raiz, desligado, ordem, nome, daRef, caixaDeTexto) {
         return campos.find(e => e.type === "radio" && marcavel(e))?.value ?? null;
     if (campos.length === 1 && campos[0].type === "checkbox")
         return campos[0].checked;
-    const numero = campos.find(e => e.matches('.number-field ~ input[type="number"]')); // o motor o põe ao lado
+    const numero = campos.find(e => e.matches('.number-field ~ input[type="number"]'));
     if (numero)
         return numero.value === "" ? null : Number(numero.value);
     const alcas = campos.filter(e => e.matches('.slider input[type="range"],input.range'));
     if (alcas.length)
         return alcas.length === 1 ? Number(alcas[0].value) : alcas.map(a => Number(a.value));
-    // O combobox e o código embrulhados pelo app: o motor escreve o valor em campos escondidos com o nome do `Field`.
     if (raiz.querySelector(".combobox-chips"))
         return campos.filter(e => e.type === "hidden" && e.name).map(e => e.value);
     const doMotorEscondido = campos.find(e => e.type === "text" && e.name && e.getAttribute("aria-hidden") === "true");
@@ -861,20 +689,14 @@ function valorNoNo(raiz, desligado, ordem, nome, daRef, caixaDeTexto) {
     const texto = campos.filter(e => !["hidden", "file", "checkbox", "radio", "range"].includes(e.type) && e.getAttribute("aria-hidden") !== "true");
     if (texto.length === 1)
         return texto[0].value;
-    // a data, a hora e o seletor de cor não têm campo visível: o valor é o do campo escondido
     const escondido = campos.find(e => e.type === "hidden");
     return escondido && !texto.length ? escondido.value : SEM_CORRECAO;
 }
-/** Liga o controle do `Field` com `name` ao motor e ao envio do `Form`. Sem `name`, devolve o controle como veio. */
 function useEnvioDoCampo({ name, unico, controle, vestido, refazer, daCasa, disabled, descritoFinal, ref }) {
     const leitores = React.useContext(LeitoresDoForm);
     const raiz = React.useRef(null);
     const ler = React.useRef(() => SEM_CORRECAO);
     const ordem = React.useRef(null);
-    // Para o erro do servidor sumir, o motor precisa saber que o campo MUDOU: a pessoa mexeu nele e o que ele avisa é
-    // diferente do que tinha avisado. Só o aviso não basta: o componente do app que o faz ao montar, ou a cada desenho,
-    // apagava a frase sozinho ou entrava em laço. E é NA HORA do aviso, antes de o app redesenhar: um instante depois, o
-    // apagamento vinha por cima do erro que o app acabara de mandar de novo.
     const [mudancas, setMudancas] = React.useState(0);
     const mexida = React.useRef(false);
     const aviso = React.useRef(undefined);
@@ -888,7 +710,7 @@ function useEnvioDoCampo({ name, unico, controle, vestido, refazer, daCasa, disa
             }
             catch {
                 agora = `${Math.random()}`;
-            } // o aviso do app que não vira texto conta como mudança
+            }
             const era = aviso.current;
             aviso.current = agora;
             if (agora === era)
@@ -901,20 +723,17 @@ function useEnvioDoCampo({ name, unico, controle, vestido, refazer, daCasa, disa
     };
     const avisar = React.useRef(mudou);
     avisar.current = mudou;
-    // a mesma função em todo desenho: o componente do app que a põe na lista de um efeito não dispara de novo por ela
     const doFilho = React.useRef(undefined);
     doFilho.current = unico?.props.onChange;
     const aoMudar = React.useCallback((...args) => { doFilho.current?.(...args); avisar.current(...args); }, []);
-    // o que a pessoa faz dentro da caixa do `Field` (os eventos das janelas que ele abre também sobem até aqui)
     const naRaiz = (deFora) => {
         const pessoa = (doApp) => (e) => { mexida.current = true; doApp?.(e); };
         return { onPointerDownCapture: pessoa(deFora.onPointerDownCapture), onKeyDownCapture: pessoa(deFora.onKeyDownCapture),
             onInputCapture: pessoa(deFora.onInputCapture), onDropCapture: pessoa(deFora.onDropCapture),
             onChange: e => { mexida.current = true; deFora.onChange?.(e); avisar.current(); } };
     };
-    const frase = React.useRef(null); // a frase de erro, quando está na tela
+    const frase = React.useRef(null);
     const juntarRaiz = React.useMemo(() => comRef(n => { raiz.current = n; }, ref), [ref]);
-    // A `ref` do motor só recebe campo nativo: com um `<div>` na mão ele lia `validity` de um `<div>` e quebrava.
     const refDoMotor = React.useRef(null);
     const refDoFilho = unico?.props.ref;
     const noDaRef = React.useRef(null);
@@ -933,8 +752,6 @@ function useEnvioDoCampo({ name, unico, controle, vestido, refazer, daCasa, disa
         return () => { leitores.delete(leitor); };
     }, [name, leitores]);
     const tipo = unico?.type;
-    // UM controle: uma tag de formulário ou um componente que não seja das peças que não são campo. Com dois filhos, nenhum,
-    // uma caixa de leiaute ou uma dessas peças, o `name` não embrulha nada.
     const umControle = !!unico && typeof tipo !== "symbol" && (typeof tipo === "string" ? ["input", "textarea", "select"].includes(tipo)
         : ![ColorArea, SegmentedControl, ListBox, TagGroup, Toggle, Stack, Cluster, Grid, Container, Card].includes(tipo));
     if (!name || !umControle) {
@@ -943,13 +760,9 @@ function useEnvioDoCampo({ name, unico, controle, vestido, refazer, daCasa, disa
     }
     ler.current = (no) => valorNoNo(no, !!(daCasa ? unico.props.disabled ?? disabled : unico.props.disabled), ([unico.props.value, ordem.current, unico.props.defaultValue].find(Array.isArray) ?? []), unico.props.name ?? name, noDaRef.current, tipo === InputGroup);
     const filho = (daCasa ? vestido : unico);
-    // o `Select` se registra sozinho no motor; só falta o `name`, que também vai no evento do `onChange` dele
     if (tipo === Select)
         return { controleFinal: refazer(React.cloneElement(filho, { name: filho.props.name ?? name })), refDaRaiz: juntarRaiz, frase, naRaiz: undefined };
-    // Os campos de texto, a caixa, a chave e os controles do motor recebem o motor inteiro, como o HTML deles aguenta.
     if (typeof tipo === "string" || [Input, Textarea, PasswordField, SearchField, Range, NumberField, OTPField, Slider, Combobox, MultiCombobox, Checkbox, Switch].includes(tipo)) {
-        // O `aria-describedby` vai pelo `Field.Control`, e não no elemento: no elemento ele apagava o id da frase que o motor
-        // soma, e com `hint` ou `description` o erro do servidor ficava na tela e fora do leitor de tela.
         const pelaRegra = daCasa && !!descritoFinal;
         let elemento = filho;
         if (pelaRegra) {
@@ -960,9 +773,6 @@ function useEnvioDoCampo({ name, unico, controle, vestido, refazer, daCasa, disa
         return { controleFinal: refazer(_jsx(BaseField.Control, { ...(pelaRegra ? { "aria-describedby": descritoFinal } : null), render: elemento })),
             refDaRaiz: juntarRaiz, frase, naRaiz: undefined };
     }
-    // O resto (data, hora, arquivo, grupos, rádio, cor, `InputGroup` e o controle embrulhado pelo app) recebe do motor só o
-    // inválido e a frase. O `onChange` do motor não: ele lê o evento de um campo de texto. Quem avisa a mudança, para o
-    // erro do servidor sumir, é o `value` do `Field.Control` (ver `mudou`, acima).
     const doApp = filho.props.onValueChange;
     return { refDaRaiz: juntarRaiz, frase, naRaiz, controleFinal: refazer(_jsx(BaseField.Control, { value: mudancas ? String(mudancas) : "", render: (recebido) => {
                 const p = recebido;
@@ -981,36 +791,21 @@ function useEnvioDoCampo({ name, unico, controle, vestido, refazer, daCasa, disa
 }
 export function Field({ label, hint, description, error, children, className, id, name, orientation, labelWidth, style, required, disabled, size, ref, ...props }) {
     const auto = React.useId();
-    // Fragment não cria nó no DOM. Um Fragment com um só controle é só sintaxe; com vários,
-    // Field precisa voltar para grupo em vez de pendurar `htmlFor` num id que nunca existirá.
-    // Numa caixa de leiaute, o controle é o de dentro, e `refazer` devolve as caixas (ver `acharControle`, acima).
     const achado = acharControle(children);
     const unico = achado?.alvo ?? null;
     const refazer = achado?.refazer ?? comoVeio;
-    // e o TERCEIRO caso de "não dono", que o gate achou e eu não tinha previsto: o filho único pode
-    // ser um `<div>` de LAYOUT com os controles dentro — o catálogo faz isso no `Range` ("With the
-    // number": um slider e um campo numérico lado a lado). `htmlFor` apontando para um `<div>` não
-    // nomeia nada, e o `catalog-sweep` reprovou `range.html` com duas violações de `label` no axe.
-    // A leitura é do TIPO do elemento JSX, que é API estável do React. Para tag nativa vale a lista
-    // do HTML; para componente vale a lista explícita dos controles Aurea que repassam a ligação ao
-    // nó focal. Componente arbitrário vira grupo — presumir forwarding recria o id sem alvo.
     const depois = !!achado?.depois;
     const porTipo = !depois && !!unico && (!!achado.comRotulo || elementoRotulavel(unico.type));
-    // o id que o filho já declara VENCE: sobrescrevê-lo quebraria uma ligação que o consumidor fez.
     const idControle = unico?.props.id ?? id ?? `${auto}-control`;
     const idRotulo = `${auto}-label`;
-    // As quatro peças sem `<label for>` (ver `ligacao`, mais abaixo).
     const ligavel = !depois && !porTipo && !!unico &&
         ([NumberField, OTPField, InputGroup].includes(unico.type) || (typeof unico.type === "function" && controlesQueRecebemOErro.has(unico.type)));
-    // O embrulho do app: o que há dentro só se sabe depois de desenhado.
     const doApp = !!unico && (depois || (!porTipo && !ligavel && ehDoApp(unico.type)));
     const minhaRaiz = React.useRef(null);
     const comMinhaRaiz = React.useMemo(() => comRef(n => { minhaRaiz.current = n; }, ref), [ref]);
     const visto = useControleEmbrulhado(minhaRaiz, doApp, idControle, idRotulo, depois);
     const dentro = visto && visto.tipo !== "grupo" ? visto : null;
     const rotulavel = porTipo || !!dentro;
-    // `label` é a API dos controles compostos; aria-label/labelledby são a API universal. Se uma
-    // delas já nomeia o filho, acrescentar `<label for>` daria dois donos para o mesmo nome.
     const nomeProprio = porTipo ? (!!achado.comRotulo || unico.props.label !== undefined || [unico.props["aria-label"], unico.props["aria-labelledby"]].some(v => typeof v === "string" && v.trim().length > 0))
         : dentro?.tipo === "rotulo";
     const nomeAqui = rotulavel && !nomeProprio && (porTipo || dentro.rotulavel);
@@ -1018,42 +813,25 @@ export function Field({ label, hint, description, error, children, className, id
     const idDescricao = description ? `${auto}-description` : undefined;
     const idErro = error ? `${auto}-error` : undefined;
     const descrito = [idHint, idDescricao, idErro].filter(Boolean).join(" ") || undefined;
-    // As chaves de aria só entram quando têm VALOR. Passar `undefined` explícito não é o mesmo que
-    // não passar: quando o filho vira `Field.Control` do motor (ramo do `name`), a prop explícita
-    // do elemento vence a mesclagem, e o `aria-invalid` que o motor calculou a partir do erro
-    // externo era apagado por um `undefined` nosso. Medido em 13/08/2026: o input saía com
-    // `data-invalid` e SEM `aria-invalid`, ou seja, vermelho na tela e válido para o leitor de
-    // tela — que é o pior dos dois mundos.
     const injecao = { id: idControle };
-    // o `Combobox` e o `MultiCombobox` recebem o rótulo também por `aria-labelledby`: com a lista aberta o motor esconde o
-    // `<label for>` do leitor de tela (item 9 da verificação de 27/12/2026)
     if (nomeAqui && (unico.type === Combobox || unico.type === MultiCombobox))
         injecao["aria-labelledby"] = idRotulo;
     if (dentro && !nomeProprio)
-        injecao["aria-labelledby"] = idRotulo; // o embrulho pode não dar um nó a um `<label for>`
+        injecao["aria-labelledby"] = idRotulo;
     const descritoFinal = [unico?.props["aria-describedby"], descrito].filter(Boolean).join(" ");
     if (descritoFinal)
         injecao["aria-describedby"] = descritoFinal;
     const invalidoFinal = error ? true : unico?.props["aria-invalid"];
     if (invalidoFinal !== undefined)
         injecao["aria-invalid"] = invalidoFinal;
-    // o `required` do controle é o que anuncia; o do filho, se ele já disse, vence
     if (required && unico?.props.required === undefined)
         injecao.required = true;
-    // o lote 135: o `disabled` e o `size` do campo, como no nativo (lá pelo contexto; aqui no controle único) — o do controle vence
     const doCampo = {};
     if (disabled !== undefined && unico?.props.disabled === undefined)
         doCampo.disabled = disabled;
     if (size !== undefined && unico?.props.size === undefined && unico?.type !== Range)
-        doCampo.size = size; // o `Range` não tem degrau
+        doCampo.size = size;
     const asterisco = required ? _jsx("span", { className: "label-required", "aria-hidden": "true", children: "*" }) : null;
-    // O `NumberField`, o `OTPField` e o `FileInput` têm o próprio rótulo, e o `InputGroup` é uma caixa — nenhum deles recebe o
-    // `<label for>`. Até a 0.66.0 também não recebiam o ERRO (a 0.67.0 deu o `aria-invalid`); e até a 0.67.0 o campo onde se
-    // digita não tinha nem o NOME nem a frase de erro: o `Field` virava grupo e punha o rótulo e a frase no grupo (medido em
-    // 13/11/2026 na árvore de acessibilidade do Chromium — o `NumberField` e o `InputGroup` sem nome, os quatro sem a frase).
-    // Agora o `Field` os LIGA ao campo, como a referência, onde o rótulo nomeia o campo sozinho: `aria-labelledby` para o
-    // rótulo (quando a peça não tem nome próprio), `aria-describedby` para a dica e a frase, e o `aria-invalid`. Cada peça
-    // repassa ao nó focal; o `OTPField` e o `FileInput` SOMAM o rótulo ao nome que já tinham ("Digit 1", o texto da área).
     const nomeProprioLigavel = ligavel && (unico.props.label !== undefined || [unico.props["aria-label"], unico.props["aria-labelledby"]].some(v => typeof v === "string" && v.trim().length > 0));
     const nomeLigado = (ligavel && !nomeProprioLigavel) || (!!dentro && !nomeProprio && !nomeAqui && dentro.chegou);
     const ligacao = {};
@@ -1063,38 +841,14 @@ export function Field({ label, hint, description, error, children, className, id
         ligacao["aria-describedby"] = descritoFinal;
     if (invalidoFinal !== undefined)
         ligacao["aria-invalid"] = invalidoFinal;
-    // (só nos controles da Aurea que o `Field` já conhece: componente qualquer espalharia `size` no HTML)
     const vestido = rotulavel ? React.cloneElement(unico, { ...doCampo, ...injecao }) : ligavel ? React.cloneElement(unico, { ...doCampo, ...ligacao }) : null;
-    // sem nada a passar, sai como veio; o embrulho do app sai sempre pelo mesmo caminho, para não remontar quando se ligar
     const controle = vestido ? refazer(vestido) : doApp ? refazer(unico) : children;
-    // a descrição mora no nó FOCAL quando existe um; sem filho único, no grupo — que é o que sobra
-    // para anunciar. Nos dois lugares seria anunciar duas vezes.
-    // Com `name`, o erro que o `Form` recebe de fora tem de chegar ao nó focal (`aria-invalid` e a frase): só o `Field.Root`
-    // com a frase na tela deixava o campo vermelho e válido para o leitor de tela (medido em 13/08/2026). Quem faz essa
-    // ligação, por tipo de controle, e quem diz o valor no envio é o `useEnvioDoCampo`, antes do `Field`.
-    // numa caixa, o `name` só embrulha o componente do app depois de o DOM mostrar um controle nele
     const { controleFinal, refDaRaiz, frase, naRaiz } = useEnvioDoCampo({ name, unico: doApp && achado.naCaixa && !dentro ? null : unico,
         controle, vestido, refazer, daCasa: rotulavel || ligavel, disabled, descritoFinal, ref: comMinhaRaiz });
     const estilo = labelWidth ? { ...style, "--field-label-width": labelWidth === "auto" ? "max-content" : labelWidth } : style;
     const corpo = _jsxs("div", { ref: refDaRaiz, className: cx("field", peleDoEixo("field", orientation, "vertical", "field"), className), ...(nomeAqui || nomeLigado ? {} : { role: "group", "aria-labelledby": idRotulo, ...(porTipo || ligavel || dentro?.chegou ? {} : { "aria-describedby": descrito }) }), style: estilo, ...props, ...naRaiz?.(props), children: [_jsxs("span", { className: "label", children: [nomeAqui ? _jsxs("label", { htmlFor: idControle, id: idRotulo, children: [label, asterisco] }) : _jsxs("span", { id: idRotulo, children: [label, asterisco] }), hint && _jsx("span", { className: "hint", id: idHint, children: hint })] }), controleFinal, _jsx(LinhaDoCampo, { className: "field-description", id: idDescricao, children: description }), _jsx(LinhaDoCampo, { className: "field-error", id: idErro, children: error }), name && _jsx(BaseField.Error, { ref: frase, className: "field-error" })] });
-    // `Field.Root` do motor entra SÓ quando há `name`: é ele que liga o campo à chave de `errors`
-    // do formulário. Ele não desenha nada — é contexto — então a pele não muda.
     return name ? _jsx(BaseField.Root, { name: name, invalid: error ? true : undefined, render: corpo }) : corpo;
 }
-// Form (M1): o formulário que EXIBE erro, e não o que decide o que é erro.
-//
-// A divisão saiu de pesquisa e da medição dos consumidores (13/08/2026). O padrão de mercado é
-// uma biblioteca de formulário com uma de esquema, e é o que uma das referências embrulha — mas embrulhar isso aqui obrigaria TODO
-// projeto que usa a Aurea a usar essa biblioteca de formulário, inclusive os que já validam de outro jeito (um
-// consumidor real valida com a biblioteca de esquema em server action, sem biblioteca de formulário no cliente).
-// Dependência nova também é decisão do Victor pelo BUILDING.md §3.3, e ela não foi necessária:
-// o `Form` do Base UI — motor que a Aurea JÁ paga desde a Fase 2 — declara no próprio tipo que
-// `errors` são "validation errors returned externally, typically after submission by a server or
-// a form action". Ou seja, a divisão que eu ia propor já é a do motor.
-//
-// O que a Aurea entrega: a pele, o `name` ligando campo a erro, e o envio com os valores já
-// coletados. O que ela NÃO entrega, e não vai: schema, regra, resolver, estado de campo.
-/** O foco vai ao primeiro campo com a frase ou inválido, na ordem da tela, como o motor faz. */
 function focarRecusa(form) {
     const serve = (e) => e.matches('input:not([type="hidden"]),select,textarea,button,[tabindex]') && !e.matches('[aria-hidden="true"],[tabindex="-1"],:disabled');
     const dentro = (no) => [no, ...no.querySelectorAll("*")].find(serve);
@@ -1113,8 +867,6 @@ function focarRecusa(form) {
     }
 }
 export function Form({ errors, onSubmit, children, className, ...props }) {
-    // Os valores que o motor não sabe ler: ver `valorNoNo`, antes do `Field`. Dois `Field` com o mesmo nome: o desligado
-    // nunca apaga o valor do ligado.
     const [leitores] = React.useState(() => new Set());
     const enviar = onSubmit ? (v) => {
         const lidos = new Map();
@@ -1127,18 +879,12 @@ export function Form({ errors, onSubmit, children, className, ...props }) {
             else if (lido !== SEM_CORRECAO)
                 valores[nome] = lido;
         });
-        // o envio que se adiou (no `onSubmitCapture`): o app é chamado na segunda passagem
         if (conta.pedido) {
             conta.pedido.valores = valores;
             return;
         }
         onSubmit(valores);
     } : undefined;
-    // O ERRO QUE VEIO DE UM ENVIO NÃO SEGURA O PRÓXIMO. O motor segura o envio enquanto houver erro de fora, e com `errors={{…}}`
-    // escrito na linha (um objeto novo a cada desenho) ele nunca mais passava. Quem sabe se o valor novo serve é o app: ao
-    // enviar de novo, a resposta do envio anterior sai da frente, o app é chamado, e a frase que ainda estava na tela volta, com
-    // o foco no campo, até ele dizer outra coisa. O erro que o app mostra enquanto a pessoa MEXE (a conferência dele) segura,
-    // como sempre. E a frase segue sempre o app: aqui não se compara texto para escondê-la, só para saber de onde ela veio.
     const conta = React.useRef({ textos: {}, respostas: new Set(), passou: false, mexendo: false, quadro: 0, espera: 0,
         enviado: false, reenviando: false, pedido: undefined, aguarda: undefined, focar: undefined, voltam: undefined }).current;
     const [soltos, setSoltos] = React.useState();
@@ -1151,11 +897,8 @@ export function Form({ errors, onSubmit, children, className, ...props }) {
             textos[nome] = texto;
             if (texto === conta.textos[nome])
                 continue;
-            // só é resposta a frase que apareceu DEPOIS de um envio que passou; a que já estava lá segura o envio, como sempre
             if (conta.passou && !conta.mexendo) {
                 conta.respostas.add(nome);
-                // a primeira recusa que chega depois do envio: o foco é daqui, porque o motor não tem o nó do grupo, da data, da hora,
-                // do arquivo nem do campo com prefixo (ia ao segundo erro, ou ficava no botão)
                 if (conta.aguarda) {
                     conta.focar = conta.aguarda;
                     conta.aguarda = undefined;
@@ -1169,9 +912,6 @@ export function Form({ errors, onSubmit, children, className, ...props }) {
         conta.textos = textos;
     }, [errors, conta]);
     const osQue = (fica) => Object.fromEntries(Object.entries(errors ?? {}).filter(([nome]) => fica(nome)));
-    // `mexendo` só acaba depois do próximo quadro, e não no primeiro desenho: a conferência do app num efeito vem no desenho
-    // seguinte, e a do arrasto o React desenha depois do evento. Quem liga é o evento do navegador E a peça da Aurea que
-    // mudou de valor (`MudouNaTela`): arrastar, o impulso e soltar um arquivo não têm tecla nem clique.
     const mexeu = React.useCallback(() => {
         conta.mexendo = true;
         cancelAnimationFrame(conta.quadro);
@@ -1181,17 +921,12 @@ export function Form({ errors, onSubmit, children, className, ...props }) {
             mexeu();
             props[aviso]?.(e);
         } });
-    // O motor leva o foco à recusa que chega depois do envio, na primeira vez que `errors` muda. Quando a frase volta a ele
-    // no próprio envio (abaixo), essa volta gasta a vez, e quem leva o foco é daqui, com a mesma regra.
     React.useEffect(() => {
         const form = conta.focar;
         conta.focar = undefined;
         if (!form || !Object.keys(conta.textos).length)
             return;
-        // O motor só troca as frases num desenho depois deste, e quanto depois depende da máquina: no passo seguinte a frase velha às
-        // vezes ainda estava na tela, e o foco ia ao campo dela (medido em 28/12/2026: 5 em 12). Espera-se cada campo mostrar o que
-        // o app disse, por até um terço de segundo; se nesse meio-tempo a pessoa levou o foco a outro lugar, ele fica com ela.
-        let estava; // lido no primeiro passo: o motor já levou o foco dele, se ia levar
+        let estava;
         const tentar = (faltam) => {
             conta.espera = window.setTimeout(() => {
                 if (estava === undefined)
@@ -1210,15 +945,12 @@ export function Form({ errors, onSubmit, children, className, ...props }) {
     }, [errors, conta, leitores]);
     React.useEffect(() => () => clearTimeout(conta.espera), [conta]);
     return _jsx(LeitoresDoForm.Provider, { value: leitores, children: _jsx(MudouNaTela.Provider, { value: mexeu, children: _jsx(BaseForm, { errors: soltos && soltos.de === errors ? soltos.ficam : errors, onFormSubmit: enviar, className: cx("form", className), ...props, ...mexendo("onInputCapture"), ...mexendo("onChangeCapture"), ...mexendo("onBlurCapture"), ...mexendo("onClickCapture"), ...mexendo("onKeyDownCapture"), ...mexendo("onDropCapture"), onSubmitCapture: (e) => {
-                    // O FILTRO QUE ENVIA AO ESCOLHER (`requestSubmit` dentro do `onValueChange`): a peça avisa ANTES de guardar a escolha, e o
-                    // envio levava a anterior. O envio sem botão que chega no meio de uma mudança sai de novo depois do desenho dela. Esta
-                    // passagem não chega ao app; os valores dela só valem se, até lá, o app tirar o formulário da tela.
                     conta.pedido = undefined;
                     if (!conta.reenviando && conta.mexendo && e.nativeEvent.submitter === null) {
                         const form = e.currentTarget, pedido = {};
                         conta.pedido = pedido;
                         if (!onSubmit)
-                            e.preventDefault(); // `action` do app: o navegador não envia o valor velho
+                            e.preventDefault();
                         setTimeout(() => {
                             if (!form.isConnected) {
                                 if (pedido.valores)
@@ -1241,14 +973,11 @@ export function Form({ errors, onSubmit, children, className, ...props }) {
                     conta.aguarda = undefined;
                     clearTimeout(conta.espera);
                     if (conta.respostas.size) {
-                        // o que a pessoa já apagou mexendo no campo não volta
                         const nomes = [...leitores];
                         const apagado = (nome) => nomes.some(l => l.nome === nome) && !nomes.some(l => l.nome === nome && l.temFrase());
                         const voltam = osQue(nome => !apagado(nome));
                         conta.voltam = voltam;
                         flushSync(() => setSoltos({ de: errors, ficam: osQue(nome => !apagado(nome) && !conta.respostas.has(nome)) }));
-                        // O formulário segurou o envio (outro campo): o app não foi chamado, e a tela volta ao que era. A janela é a
-                        // última a ouvir o envio, depois do motor.
                         e.currentTarget.ownerDocument.defaultView?.addEventListener("submit", () => {
                             if (!conta.enviado)
                                 setSoltos({ de: errors, ficam: voltam });
@@ -1266,7 +995,7 @@ export function Form({ errors, onSubmit, children, className, ...props }) {
                     }
                 }, children: children }) }) });
 }
-export const Input = forwardRef(function Input({ className, formatOnBlur, size, variant, onBlur, onChange, ...props }, ref) {
+export const Input = /*@__PURE__*/ forwardRef(function Input({ className, formatOnBlur, size, variant, onBlur, onChange, ...props }, ref) {
     return _jsx("input", { ref: ref, className: cx("input", peleDoEixo("input", size), variant === "secondary" && "input-secondary", className), onChange: onChange, onBlur: e => {
             if (formatOnBlur) {
                 const formatado = formatOnBlur(e.currentTarget.value);
@@ -1278,22 +1007,6 @@ export const Input = forwardRef(function Input({ className, formatOnBlur, size, 
             onBlur?.(e);
         }, ...props });
 });
-// O glifo entra por `InputGroup`/`InputGroupAddon`, e não pelo `.input-wrap`: o mesmo problema
-// tinha sido resolvido DUAS vezes localmente aqui — `.input-wrap` para o glifo do SearchField e
-// `.input-wrap-end` para o botão do PasswordField —, e o grupo é a terceira vez virando uma. O
-// merge das duas linhagens tinha trazido de volta a versão com `.input-wrap`, contra um core
-// que já não a pinta.
-// `search-field` (15/10/2026): a busca tem a medida própria da referência — 12, a lupa, 8 (ver o core).
-// O "x" DE LIMPAR (lote 134, 01/12/2026): era o do navegador — no Firefox não existia, e no Chrome e no Safari cada um
-// desenhava o seu. Agora o "x" é o da Aurea, igual nos três: o mesmo `IconButton` fantasma pequeno do `Combobox`, só
-// com texto no campo (como o nativo, `clearable`, e a referência). O do navegador fica escondido no core. Fora do Tab,
-// como na referência: pelo teclado limpa o Esc. Limpar passa pelo `onChange` do app (o campo controlado também esvazia)
-// e devolve o foco ao campo.
-// A ESPERA E O ENTER (o lote 144, a paridade com o nativo): `onSearchChange` depois de `searchDelay` (o relógio é limpo à
-// letra seguinte e ao desmontar, como no `Combobox`), `clearable` e `onSubmit`. Sem as props, nada muda.
-// O ESC NUMA JANELA (29/12/2026, o item 15a): o aperto que limpa fica no campo — a janela em volta não fecha junto —, e a
-// tecla segurada também. O aperto seguinte é da janela, mesmo que o app não tenha deixado limpar (ou ainda não tenha
-// respondido), para ninguém ficar preso. Digitar, ou sair do campo, faz o Esc voltar a limpar.
 export function SearchField({ icon = "magnifying-glass", className, size, width, onChange, onKeyDown, onBlur, onSearchChange, searchDelay = 250, clearable = true, onSubmit, ref, ...props }) {
     const s = useAureaStrings();
     const relogio = React.useRef(null);
@@ -1313,7 +1026,7 @@ export function SearchField({ icon = "magnifying-glass", className, size, width,
         relogio.current = setTimeout(() => { relogio.current = null; busca.current?.(v); }, searchDelay);
     };
     const campo = React.useRef(null);
-    const escLimpou = React.useRef(null); // o texto que o último Esc mandou limpar
+    const escLimpou = React.useRef(null);
     const [temTexto, setTemTexto] = React.useState(() => String(props.defaultValue ?? "") !== "");
     const cheio = props.value !== undefined ? String(props.value ?? "") !== "" : temTexto;
     const ligarRef = comRef(el => { campo.current = el; }, ref);
@@ -1325,13 +1038,9 @@ export function SearchField({ icon = "magnifying-glass", className, size, width,
         el.dispatchEvent(new Event("input", { bubbles: true }));
         el.focus();
     };
-    // O lote 147: o "x" ENTRA crescendo de 0,5 com a mola firme e saindo de um borrão de `--space-05` (o mesmo do "x" do
-    // `Combobox`), quando passa a existir — o que já estava na tela ao carregar não entra; e SAI encolhendo, no tempo curto,
-    // escondido do leitor de tela e do clique enquanto sai. Com menos movimento, aparece e some na hora.
     const comX = !!(clearable && cheio && !props.disabled && !props.readOnly);
     const [xSaindo, setXSaindo] = React.useState(false);
     const xRef = React.useRef(null);
-    // a saída é decidida NA RENDERIZAÇÃO (o estado derivado do React): o "x" que sai continua na tela no mesmo quadro
     const [xAntes, setXAntes] = React.useState(comX);
     if (xAntes !== comX) {
         setXAntes(comX);
@@ -1371,7 +1080,6 @@ export function SearchField({ icon = "magnifying-glass", className, size, width,
                     onKeyDown?.(e);
                     if (e.defaultPrevented)
                         return;
-                    // só leitura não se limpa (também não tem o "x"): o Esc segue para quem está em volta
                     if (e.key === "Escape" && !e.currentTarget.readOnly) {
                         const texto = e.currentTarget.value, limpa = texto !== "" && texto !== escLimpou.current;
                         if (limpa || e.repeat) {
@@ -1389,38 +1097,15 @@ export function SearchField({ icon = "magnifying-glass", className, size, width,
                     }
                 } }), (comX || xSaindo) && _jsx(InputGroupAddon, { side: "end", ref: xRef, ...(!comX ? { "aria-hidden": true, inert: true } : {}), children: _jsx(IconButton, { variant: "ghost", size: "sm", icon: "x", label: s.searchClear, tabIndex: -1, onClick: limpar }) })] });
 }
-// labelHidden: coluna de seleção de tabela precisa do rótulo POR LINHA para o leitor de
-// tela ("Select Analyst"), mas mostrá-lo engorda a coluna. O rótulo continua no DOM, só
-// sai da tela (.sr-only) — nunca trocar por aria-label solto num <label> visível vazio.
-// NumberField (Lote 1 do BUILDING.md). Um `<input type="number">` cru tem três problemas que
-// este resolve, e todos vieram do motor, não de nós: as setas nativas são alvos minúsculos e
-// somem no Safari; a roda do mouse altera o valor por acidente sobre o campo focado; e o valor
-// digitado não é formatado por locale. O Base UI trata os três.
-// A anatomia (menos · campo · mais numa peça só) é a que as referências convergem.
-// Fora de propósito: o ScrubArea do Base UI — arrastar o rótulo para variar o número. É gesto
-// que ninguém descobre sozinho e que não tem equivalente por teclado.
-// `format`/`locale`/`name` são a metade de MOEDA do item L6, e não custaram componente nenhum: o
-// comentário acima já dizia que o motor formata por locale, e a nossa casca simplesmente não
-// repassava a opção. Medido no `@base-ui/react@1.6.0`: `NumberFieldRoot` aceita
-// `format?: Intl.NumberFormatOptions` e `locale?`, e formata no BLUR — que é exatamente o momento
-// que a pesquisa de acessibilidade recomenda, e o oposto da máscara ao vivo.
-// Com isso, `<NumberField format={{style:"currency",currency:"BRL"}} locale="pt-BR"/>` substitui a
-// biblioteca de moeda que um consumidor carrega só para isso. Quem formata é o `Intl` da
-// plataforma; a Aurea não escreve formatador de dinheiro, e nem deveria.
-// `name` entra junto porque é ele que faz o motor renderizar o input escondido com o valor CRU —
-// é a trava do item ("o valor mascarado continua no DOM") entregue pelo motor, e o teste a cobra.
 export function NumberField({ value, defaultValue, onValueChange, min, max, step, disabled, readOnly, required, label, id, name, format, locale, className, scrubbable, scrubDirection, size, "aria-invalid": invalido, "aria-labelledby": rotuladoPor, "aria-describedby": descritoPor }) {
     const s = useAureaStrings();
-    // o lote 135: os algarismos rolam quando o número muda pelos botões, pelas setas, pela roda ou pelo arrasto
     const grupo = React.useRef(null);
     const rolo = useNumeroQueRolaNoCampo(grupo);
-    // o lote 147: segurar o botão acelera, e o toque que passaria do limite faz o número forçar e voltar
     const forcar = useNumeroQueForca(grupo);
     const apertar = useSegurarQueAcelera(forcar);
     const noLimite = (lado) => !!grupo.current?.querySelector(lado > 0 ? ".number-field-increment" : ".number-field-decrement")?.hasAttribute("data-disabled");
     const mexeu = React.useContext(MudouNaTela);
     return _jsx(BaseNumberField.Root, { id: id, name: name, value: value, defaultValue: defaultValue, onValueChange: (v, d) => { rolo.aoMudar(d?.reason); mexeu?.(); onValueChange?.(v); }, min: min, max: max, step: step, format: format, locale: locale, disabled: disabled, readOnly: readOnly, required: required, className: cx("number-field", className), children: _jsxs(BaseNumberField.Group, { ref: grupo, className: cx("number-field-group", peleDoEixo("number-field", size)), "data-rolling": rolo.rolando || undefined, 
-            // o botão do limite: o motor o deixa `disabled` (o React não entrega o toque a ele), e o toque sobe até aqui — o número força
             onPointerDown: e => {
                 const b = e.target.closest?.(".number-field-button");
                 if (e.button || !b || !b.hasAttribute("data-disabled") || disabled || readOnly)
@@ -1432,11 +1117,6 @@ export function NumberField({ value, defaultValue, onValueChange, min, max, step
                             forcar(lado);
                     } }), _jsx(BaseNumberField.Increment, { className: "number-field-button number-field-increment", "aria-label": s.increment, onPointerDown: apertar(1), children: _jsx(Icon, { name: "plus" }) }), rolo.camada] }) });
 }
-// AS OPÇÕES QUE AS PROPS NÃO ALCANÇAM (29/12/2026, o item 15a). Os dois grupos passam `checked`, `name` e o resto aos
-// filhos DIRETOS. Com um `Fragment`, um `Stack` ou um componente do app em volta, a opção ficava de fora: nada marcado, o
-// app sem aviso, e os dois rádios marcados. O `Radio` e o `Checkbox` são marcação de servidor, sem hook (o contexto não
-// serve): o grupo acha o `<input>` no DOM e põe nele a mesma coisa, e ouve o `change` que sobe até ele. Os filhos diretos
-// continuam recebendo as props, e o HTML do servidor é o de sempre.
 const DA_OPCAO = ["name", "disabled", "required", "aria-invalid", "aria-describedby"];
 function useOpcoesDoGrupo(raiz, tipo, como, aoEscolher) {
     const [guarda] = React.useState(() => ({ proprios: new WeakMap(), tratados: new WeakSet(),
@@ -1449,7 +1129,6 @@ function useOpcoesDoGrupo(raiz, tipo, como, aoEscolher) {
             const no = raiz.current, como = guarda.como;
             if (!no || !como)
                 return;
-            // o que mudou sem ser por aqui é o que o input tem por conta própria (o app redesenhou a opção)
             for (const r of [...registros, ...(guarda.vigia?.takeRecords() ?? [])]) {
                 const p = guarda.proprios.get(r.target), a = r.attributeName;
                 if (p && DA_OPCAO.includes(a))
@@ -1476,12 +1155,8 @@ function useOpcoesDoGrupo(raiz, tipo, como, aoEscolher) {
                 }
                 return [el, p];
             });
-            // só depois de todos os nomes: dar nome a um rádio marcado desmarca os outros do mesmo nome. E escreve mesmo quando já
-            // está assim: é pela escrita que o React fica sabendo (o navegador desmarca o rádio vizinho sem passar por ele, e o
-            // clique seguinte nele não avisava ninguém)
             for (const [el, p] of opcoes) {
                 const quer = como.marcado(el.value);
-                // o `reset` do formulário volta ao que a opção mostrava quando apareceu, como o React faz numa opção direta
                 if (p.nova) {
                     delete p.nova;
                     el.defaultChecked = quer;
@@ -1506,9 +1181,7 @@ function useOpcoesDoGrupo(raiz, tipo, como, aoEscolher) {
     }, [guarda, raiz]);
     React.useLayoutEffect(() => { guarda.como = como; guarda.vestir(); });
     return {
-        /** A opção direta já avisou o grupo pela prop injetada. */
         jaAvisou: guarda.depois,
-        /** O `change` que sobe até o grupo: é daqui o das opções que as props não alcançam. */
         aoMudar(e) {
             const el = e.target;
             if (guarda.tratados.has(e.nativeEvent) || !guarda.daqui(el))
@@ -1545,7 +1218,6 @@ export function CheckboxGroup({ label, description, error, value, defaultValue, 
             livres.add(v);
         return React.cloneElement(filho, { checked: marcados.includes(v), name: name ?? filho.props.name,
             disabled: p.disabled ?? disabled, ...(error ? { "aria-invalid": true } : null),
-            // o erro que veio do `Form` (o inválido de fora): a frase também é lida na opção que recebe o foco
             ...(props["aria-invalid"] && descritoDeFora ? { "aria-describedby": juntarIds(p["aria-describedby"], descritoDeFora) } : null),
             onChange: (e) => { opcoes.jaAvisou(e); p.onChange?.(e); trocar(v, e.currentTarget.checked); } });
     });
@@ -1558,10 +1230,7 @@ export function RadioGroup({ label, labelHidden, description, error, value, defa
     const escolher = (v, ligado) => { if (!ligado)
         return; if (value === undefined)
         setProprio(v); onValueChange?.(v); };
-    // O lote 148: na lista, a linha escolhida tem o destaque (o fundo suave, do CSS), e ele DESLIZA até a nova com a mola
-    // firme. O cartão de escolha não usa: ele sobe (o lote 139).
     const grupo = React.useRef(null);
-    // antes do destaque: ele procura o rádio marcado, também o que só o grupo marca no DOM
     const livres = new Set();
     const doDom = useOpcoesDoGrupo(grupo, "radio", { marcado: v => escolhido === v, name: name ?? auto, desligado: disabled, livres, exigido: required,
         invalido: !!(error || invalid), descrito: props["aria-invalid"] ? descritoDeFora : undefined }, escolher);
@@ -1579,13 +1248,11 @@ export function RadioGroup({ label, labelHidden, description, error, value, defa
             livres.add(v);
         return React.cloneElement(filho, { checked: escolhido === v, name: name ?? auto, required,
             disabled: p.disabled ?? disabled, ...(error || invalid ? { "aria-invalid": true } : null),
-            // o erro que veio do `Form`: a frase também é lida na opção que recebe o foco
             ...(props["aria-invalid"] && descritoDeFora ? { "aria-describedby": juntarIds(p["aria-describedby"], descritoDeFora) } : null),
             onChange: (e) => { doDom.jaAvisou(e); p.onChange?.(e); escolher(v, e.currentTarget.checked); } });
     });
     return _jsx(ValorDoGrupoDeRadio.Provider, { value: escolhido, children: _jsxs("div", { ref: juntar, role: "radiogroup", "aria-labelledby": idRotulo, "aria-describedby": juntarIds(idDescricao, idErro, descritoDeFora), "aria-orientation": orientation, "aria-required": required || undefined, "aria-invalid": error || invalid ? true : undefined, className: cx("radio-group", orientation === "horizontal" && "radio-group-horizontal", labelHidden && "radio-group-bare", variant === "card" && indicatorPlacement === "none" && "radio-group-indicator-none", indicatorPlacement === "end" && "radio-group-indicator-end", className), ...props, onChange: e => { doDom.aoMudar(e); props.onChange?.(e); }, children: [_jsx("span", { className: cx("label", labelHidden && "sr-only"), id: idRotulo, children: _jsxs("span", { children: [label, required ? _jsx("span", { className: "label-required", "aria-hidden": "true", children: "*" }) : null] }) }), description && _jsx("span", { className: "field-description", id: idDescricao, children: description }), variant === "card" ? _jsx("div", { className: "radio-group-cards", children: opcoes }) : orientation === "horizontal" ? _jsx("div", { className: "radio-group-items", children: opcoes }) : opcoes, error && _jsx("span", { className: "field-error", id: idErro, children: error })] }) });
 }
-/** O escolhido, para o `RadioGroup.Item` embrulhado: sem ele, o ícone não enchia. */
 const ValorDoGrupoDeRadio = React.createContext(undefined);
 function ItemDoGrupoDeRadio({ icon, label, ...props }) {
     const escolhido = React.useContext(ValorDoGrupoDeRadio);
@@ -1604,15 +1271,10 @@ export function ListBox({ label, items, selectionMode = "single", value, default
     const todos = React.useMemo(() => items.flatMap(x => ehSecao(x) ? x.items : [x]), [items]);
     const habilitados = todos.filter(it => !it.disabled);
     const [ativo, setAtivo] = React.useState(undefined);
-    // O item que recebe o Tab: o ativo, se AINDA está na lista e ligado (o app tira itens, a busca filtra); senão o primeiro
-    // escolhido; senão o primeiro habilitado.
     const alvo = (habilitados.some(it => it.id === ativo) ? ativo : undefined) ?? habilitados.find(it => escolhidos.includes(it.id))?.id ?? habilitados[0]?.id;
     const refs = React.useRef(new Map());
-    // O lote 140: o visto da opção que PASSA a escolhida se desenha (não ao carregar).
     const raiz = React.useRef(null);
     useVistoQueSeDesenha(raiz, ".list-box-item-indicator");
-    // O item COM o foco que some da lista (excluído, ou movido pelo app) deixaria o foco no corpo da página, e o Tab
-    // seguinte pularia a lista: o foco volta a ele, ou vai ao item do Tab, sem rolar a página. Só se ninguém mais o tem.
     const comFocoAqui = React.useRef(null);
     React.useLayoutEffect(() => {
         const id = comFocoAqui.current, lista = raiz.current;
@@ -1663,7 +1325,6 @@ export function ListBox({ label, items, selectionMode = "single", value, default
             escolher(it);
         }
         else if (e.key.length === 1 && !e.ctrlKey && !e.metaKey && !e.altKey) {
-            // a primeira letra: o próximo item, depois do atual, que começa com ela (e dá a volta)
             const letra = e.key.toLocaleLowerCase();
             const ordem = [...habilitados.slice(i + 1), ...habilitados.slice(0, i + 1)];
             const achou = ordem.find(x => textoDoItem(x).toLocaleLowerCase().startsWith(letra));
@@ -1673,8 +1334,6 @@ export function ListBox({ label, items, selectionMode = "single", value, default
             }
         }
     };
-    // O `id` do HTML é pela POSIÇÃO, e não pelo `id` do app: com um espaço ("Plano anual"), o `aria-describedby` virava dois
-    // nomes que não existem, e a opção perdia a explicação.
     let posicao = 0;
     const item = (it) => {
         const escolhido = selectionMode !== "none" && escolhidos.includes(it.id);
@@ -1716,7 +1375,6 @@ export function TagGroup({ label, labelHidden, description, errorMessage, items,
     const tirar = (it) => {
         if (!onRemove || it.disabled)
             return;
-        // o foco vai para a vizinha (a seguinte; na última, a anterior), e não se perde no documento
         const i = habilitadas.findIndex(x => x.id === it.id);
         const vizinha = habilitadas[i + 1] ?? habilitadas[i - 1];
         onRemove([it.id]);
@@ -1753,8 +1411,6 @@ export function TagGroup({ label, labelHidden, description, errorMessage, items,
     else
         refs.current.delete(itId); };
     const idRotulo = `${auto}-l`, idDesc = description ? `${auto}-d` : undefined, idErro = errorMessage ? `${auto}-e` : undefined;
-    // O lote 139: a etiqueta nova cresce e as que ficam deslizam, quando a lista muda (`useFilaQueAnda`). O lote 148: a nova
-    // chega do borrão, de 0,9 (a mesma entrada das etiquetas do `MultiCombobox`), e a tirada ENCOLHE onde estava.
     const fila = React.useRef(null);
     useFilaQueAnda(fila, items.map(it => it.id).join(""), ENTRADA_DA_ETIQUETA, { saida: true });
     return _jsxs("div", { className: cx("tag-group", className), id: id, children: [_jsx("span", { className: labelHidden ? "sr-only" : "label", id: idRotulo, children: label }), _jsx("div", { role: escolhe ? "group" : "list", "aria-labelledby": idRotulo, "aria-describedby": [idDesc, idErro].filter(Boolean).join(" ") || undefined, className: "tag-group-list", ref: fila, children: items.map(it => {
@@ -1766,9 +1422,6 @@ export function TagGroup({ label, labelHidden, description, errorMessage, items,
                                 : _jsx("span", { className: "tag-main", children: conteudo }), x] }, it.id);
                 }) }), description && _jsx("span", { className: "field-description", id: idDesc, children: description }), errorMessage && _jsx("span", { className: "field-error", id: idErro, children: errorMessage })] });
 }
-/** A ETIQUETA (o lote 148): ESCOLHER faz o visto crescer (desenha da esquerda para a direita e cresce de 0,6, como o visto da
- *  lista) e a largura acompanhar com a mola suave — as vizinhas deslizam junto, porque a fila anda com a largura. Desmarcar:
- *  o visto some na hora e a largura volta com a mesma mola. Na primeira montagem, nada se move. */
 function EtiquetaDoGrupo({ id, role, escolhida, className, disabled, children }) {
     const ref = React.useRef(null);
     useLarguraComMola(ref, escolhida);
@@ -1798,28 +1451,15 @@ function SliderDeCor({ value, defaultValue, onValueChange, onValueCommitted, ...
     return _jsx(TrilhaDeCor, { ...resto, cor: cor, onCor: mudar });
 }
 function SliderDeNumero({ label, labelHidden, value, defaultValue, onValueChange, onValueCommitted, min, max, step, largeStep, orientation = "horizontal", disabled, name, format, locale, showValue = true, thumbLabels, elastic, className, id }) {
-    // Quantas alças: tantas quantos valores houver (a faixa é uma lista).
     const atual = value ?? defaultValue;
     const alcas = Array.isArray(atual) ? atual.length : 1;
-    // O NOME DA ALÇA SAI NA MARCAÇÃO. O motor liga o `<input>` de cada alça ao rótulo por um id que ele
-    // só conhece DEPOIS de montar — no HTML do servidor (e no catálogo, que é HTML parado) as alças saíam
-    // sem nome, e o axe do catálogo acusou as cinco. O `Slider.Label` do motor não aceita id, então o
-    // rótulo é um `<div>` nosso, com id, que nomeia o grupo e cada alça — o nome já vem no HTML. E o desligado vai também para o grupo (`aria-disabled`): o motor só marca o `<input>`, e a
-    // letra esmaecida do rótulo e do valor era lida como texto de contraste baixo, e não como peça desligada.
     const idDoRotulo = React.useId();
     const elastico = !!elastic && alcas === 1 && orientation === "horizontal" && !disabled;
     const raiz = React.useRef(null);
     useSliderElastico(raiz, elastico);
-    // ── O SLIDER COM VIDA (o lote 148, o kit): no clique no trilho a alça vai até lá com a mola; com a alça na ponta, a tecla
-    // que a mandaria além a faz forçar e voltar; a bolha do valor sobe sobre a alça na mão ou no foco do teclado; os números
-    // do valor rolam quando ele muda de uma vez (tecla, clique) — no arrasto, o número acompanha o dedo, sem rolo; e, ao
-    // SOLTAR jogando (o gesto rápido, não o ajuste), a alça ainda anda um pouco, com a mola suave, até o passo mais perto.
-    // O elástico tem os efeitos dele (o lote 124) e não usa o impulso, a força e a bolha.
     useSaltoComMola(raiz, !disabled);
     useForcaNoLimite(raiz, !elastico && !disabled);
-    // O valor guardado AQUI quando o app não o controla: o impulso precisa movê-lo depois de a mão sair.
     const controlado = value !== undefined;
-    // O de partida é o do motor: `defaultValue`, ou o mínimo (o `min`, que no motor nasce 0).
     const [interno, setInterno] = React.useState(() => defaultValue ?? min ?? 0);
     const atualV = (controlado ? value : interno);
     const vivo = React.useRef(atualV);
@@ -1840,7 +1480,6 @@ function SliderDeNumero({ label, labelHidden, value, defaultValue, onValueChange
         const alvo = noPasso(de + fracao * (hi - lo));
         if (!Number.isFinite(de) || alvo === de)
             return;
-        // o motor confirma o valor de quando a mão saiu; quem confirma agora é o fim do impulso
         segurar.current = true;
         setTimeout(() => { segurar.current = false; }, 0);
         pararImpulso.current?.();
@@ -1878,7 +1517,6 @@ export function ColorField({ value, defaultValue, onValueChange, onValueCommitte
     const s = useAureaStrings();
     const doSeletor = React.useContext(CorDoSeletor);
     const [cor, mudar] = useCor(value === "" ? undefined : value, defaultValue, onValueChange, onValueCommitted);
-    // Vazio: o valor "" de fora, ou sem valor nenhum e ainda não escrito (o campo da referência começa vazio).
     const [escrito, setEscrito] = React.useState(defaultValue !== undefined);
     const vazio = !doSeletor && (value !== undefined ? value === "" : !escrito);
     const [rascunho, setRascunho] = React.useState(null);
@@ -1933,7 +1571,6 @@ export function ColorField({ value, defaultValue, onValueChange, onValueCommitte
     return _jsxs(InputGroup, { className: className, width: width, children: [comAmostra && _jsx(InputGroupAddon, { children: _jsx(ColorSwatch, { color: vazio ? "transparent" : corToHex(cor), size: "sm", "aria-hidden": "true" }) }), _jsx(Input, { id: id, size: size, variant: variant, value: rascunho ?? mostrado, placeholder: placeholder, disabled: disabled, readOnly: readOnly, required: required, spellCheck: false, autoComplete: "off", inputMode: canal ? "decimal" : undefined, role: canal ? "spinbutton" : undefined, "aria-valuenow": canal ? v : undefined, "aria-valuemin": faixa?.min, "aria-valuemax": faixa?.max, "aria-valuetext": canal ? `${formatChannel(canal, v)}, ${colorName(hsbToRgb(cor), s)}` : undefined, ...aria, onChange: (e) => setRascunho(e.target.value), onBlur: confirmar, onKeyDown: aoTeclar }), name && _jsx("input", { type: "hidden", name: name, value: vazio ? "" : corToHex(cor), disabled: disabled })] });
 }
 export function ColorPicker({ label, value, defaultValue, onValueChange, onValueCommitted, swatches, variant = "full", children, disabled, name, id, className, ...resto }) {
-    // a frase de erro, mandada pelo `Field` com `name`; o `aria-invalid` fica de fora: pintaria o rótulo do campo
     const s = useAureaStrings();
     const portal = usePortalContainer();
     const idGrupo = React.useId();
@@ -1946,51 +1583,22 @@ export function ColorPicker({ label, value, defaultValue, onValueChange, onValue
     });
     const escolhida = amostras?.find((o) => { const c = parseColor(o.color); return c !== null && corToHex(c) === hex; })?.color ?? "";
     const contexto = React.useMemo(() => ({ cor, mudar }), [cor, mudar]);
-    // O seletor escuta o teclado e o ponteiro desde que MONTA: a área só monta ao abrir, DEPOIS do clique que abriu, e
-    // a primeira abertura com o mouse acendia o anel (medido na bancada em 14/10/2026; o teste abria pelo teclado antes).
     React.useEffect(ouvirModalidade, []);
-    // A JANELA CRESCE DA AMOSTRA (o lote 148, o kit): ao abrir, ela se revela por um recorte que nasce no gatilho, com a mola
-    // suave. Com menos movimento, abre como sempre.
-    // A janela só existe depois de o motor montá-la (um desenho depois de abrir): quem começa o recorte é o `ref` dela, quando
-    // ela entra na página (e o que ele devolve desfaz, quando ela sai).
     const gatilho = React.useRef(null);
     const janela = React.useCallback((el) => el ? crescerDoGatilho(el, gatilho.current) : undefined, []);
-    // O foco fica PRESO na janela (`trap-focus`), como na referência: com quatro peças dentro, o Tab que saía depois
-    // do código fechava a janela (medido no navegador). O motor pede um botão de fechar dentro, para o leitor de tela
-    // por toque sair; ele fica invisível e fora do Tab — quem usa teclado tem o Esc, e o foco nunca some na tela.
     return _jsxs(BasePopover.Root, { modal: "trap-focus", children: [_jsxs(BasePopover.Trigger, { ref: gatilho, disabled: disabled, id: id, "aria-label": `${label}, ${nome}`, "aria-describedby": resto["aria-describedby"], className: cx("color-picker-trigger", className), children: [_jsx(ColorSwatch, { color: hex, "aria-hidden": "true" }), _jsx("span", { children: label })] }), name && _jsx("input", { type: "hidden", name: name, value: hex, disabled: disabled }), _jsx(BasePopover.Portal, { container: portal, children: _jsx(BasePopover.Positioner, { className: "positioner", side: "bottom", align: "start", sideOffset: 6, children: _jsxs(BasePopover.Popup, { ref: janela, className: "popover color-picker-popover", "aria-label": label, children: [_jsx(CorDoSeletor.Provider, { value: contexto, children: children ?? _jsxs(_Fragment, { children: [variant !== "swatches" && _jsxs(_Fragment, { children: [_jsx(AreaDeCor, { cor: cor, onCor: mudar, space: "hsb", x: "saturation", y: "brightness", "aria-label": label }), _jsx(TrilhaDeCor, { cor: cor, onCor: mudar, channel: "hue", label: s.colorChannel.hue, labelHidden: true, showValue: false })] }), amostras && _jsx(ColorSwatch, { options: amostras, name: `${idGrupo}-amostras`, label: s.colorSwatches, value: escolhida, onChange: (e) => mudar(corDoTexto(e.target.value, cor), true) }), _jsx(ColorField, { "aria-label": s.colorHex })] }) }), _jsx(BasePopover.Close, { className: "sr-only", tabIndex: -1, children: s.close })] }) }) })] });
 }
-// OTPField (Lote 1 do BUILDING.md). Um campo por dígito, com o comportamento que ninguém acerta
-// à mão: colar o código inteiro distribui pelos campos, Backspace volta um, e o
-// `autocomplete="one-time-code"` deixa o iOS oferecer o código do SMS. Tudo do motor.
-// Uma referência resolve isto com um pacote npm separado; aqui não entra dependência nova —
-// o `@base-ui/react`, que já é a única dependência de runtime da biblioteca, tem `otp-field`.
-// `length` é obrigatório de propósito: sem ele o campo não sabe quando está completo.
-// CADA caixa leva nome próprio, e não só o grupo. O `catalog-sweep` pegou isto no primeiro
-// lote: com `aria-label` só na raiz, o axe acusou `label` em todas as seis — seis campos de
-// formulário anônimos. Um leitor de tela anunciaria "editar texto" seis vezes seguidas sem
-// dizer qual é qual. O grupo continua nomeado (`role="group"`), que é o que diz para que serve
-// o código; o nome de cada caixa é o que diz onde você está.
-// 15/10/2026 (o Victor: "A, B, C, pode"), como o campo de código da referência: `groupSize` põe o TRACINHO a cada N
-// caixas (o 3 + 3 da vitrine dela; o `Separator` do motor, de 6 × 2), e `variant="secondary"` dá às caixas o fundo
-// neutro do `Input` secundário. Sem os dois, a marcação é a de antes.
 export function OTPField({ length, value, defaultValue, onValueChange, mask, disabled, required, label, id, className, groupSize, variant, "aria-invalid": invalido, "aria-labelledby": rotuladoPor, "aria-describedby": descritoPor }) {
     const s = useAureaStrings();
-    // o id de cada casa: a ligação soma o rótulo de fora ao "Digit n" da própria casa (o `aria-labelledby` lê o `aria-label`
-    // de quem ele aponta, e o campo pode apontar para si mesmo)
     const idCasa = React.useId();
-    // o lote 135: a letra sobe do borrão na casa dela, colar entra em onda, e o erro que aparece balança a fila uma vez
     const raiz = React.useRef(null);
     const [atual, setAtual] = React.useState(value ?? defaultValue ?? "");
     useCasasComVida(raiz, value ?? atual, mask, invalido === true || invalido === "true");
-    // o lote 147: o anel do foco desliza de uma casa para a outra
     useAnelQueDesliza(raiz);
     return _jsx(BaseOTPField.Root, { ref: raiz, id: id, length: length, value: value, defaultValue: defaultValue, onValueChange: (v) => { setAtual(v); onValueChange?.(v); }, mask: mask, disabled: disabled, required: required, role: "group", "aria-label": label, className: cx("otp-field", className), children: Array.from({ length }, (_, i) => _jsxs(React.Fragment, { children: [_jsx(BaseOTPField.Input, { render: _jsx("input", { id: `${idCasa}-${i}`, "aria-label": `${s.otpDigit} ${i + 1}`, "aria-labelledby": rotuladoPor ? `${rotuladoPor} ${idCasa}-${i}` : undefined, "aria-describedby": descritoPor, "aria-invalid": invalido }), className: cx("input otp-slot", variant === "secondary" && "input-secondary") }), groupSize && groupSize > 0 && (i + 1) % groupSize === 0 && i < length - 1 ? _jsx(BaseOTPField.Separator, { className: "otp-separator" }) : null] }, i)) });
 }
 export function SegmentedControl({ items, value, onChange, label, fullWidth, size = "md", selectedStyle, wrap, orientation = "horizontal", justify = "start", disabled, className }) {
     const s = useAureaStrings();
-    // S-04 (05/11/2026): o escolhido DESLIZA de um segmento ao outro, em vez de pular (`useDeslize`, no `internal`). Só na
-    // escolha: com `href` a troca é de página, e a página nova já nasce com o escolhido no lugar.
     const fila = React.useRef(null);
     useDeslize(fila, ".active", value);
     const classe = cx("segmented", fullWidth && "segmented-full", size === "sm" && "segmented-sm", size === "lg" && "segmented-lg", size === "xl" && "segmented-xl", size === "2xl" && "segmented-2xl", wrap && orientation !== "vertical" && "segmented-wrap", orientation === "vertical" && "segmented-vertical", !fullWidth && justify !== "start" && `segmented-justify-${justify}`, className);
@@ -1998,7 +1606,6 @@ export function SegmentedControl({ items, value, onChange, label, fullWidth, siz
         if (i.badge == null)
             return null;
         const texto = i.value === value ? i.selectedBadge ?? i.badge : i.badge;
-        // o rolo é o do selo (o `SeloQueTroca` com `rola`: o número do `KPI`, e a largura que acompanha)
         return _jsx(Badge, { size: "sm", variant: i.value === value ? "success" : "neutral", className: "segmented-badge", children: i.rollingBadge ? _jsx(SeloQueTroca, { rola: true, children: texto }) : texto });
     };
     const miolo = (i) => i.icon || i.badge != null ? _jsxs(_Fragment, { children: [i.icon && _jsx(Icon, { name: i.icon, weight: i.value === value ? "fill" : "regular" }), i.label, selo(i)] }) : i.label;
@@ -2007,18 +1614,6 @@ export function SegmentedControl({ items, value, onChange, label, fullWidth, siz
     return _jsx(BaseRadioGroup, { ref: fila, className: classe, "data-segment-style": selectedStyle, "aria-label": label ?? s.optionsLabel, "aria-orientation": orientation === "vertical" ? "vertical" : undefined, value: value, disabled: disabled, onValueChange: v => onChange?.(String(v)), children: items.map(i => _jsx(BaseRadio.Root, { value: i.value, className: i.value === value ? "active" : undefined, disabled: i.disabled, nativeButton: true, render: _jsx("button", { type: "button" }), children: miolo(i) }, i.value)) });
 }
 const ehAgrupado = (items) => items != null && items.length > 0 && typeof items[0] === "object" && items[0] != null && "items" in items[0];
-// UM renderizador e UMA lista para os dois combobox: duas cópias da mesma árvore é como a
-// segunda fica para trás na mudança seguinte.
-// A COLUNA DO CHECK EXISTE SEMPRE (A-01, 23/09/2026). O `ItemIndicator` do Base UI não põe
-// NADA no DOM quando o item não está escolhido; com um filho só, o texto caía na primeira coluna
-// da grade — a de 16px — e quebrava em duas ou três linhas. O invólucro fica montado sempre, como
-// o `.menu-mark` do `Menu` já faz, e o indicador aparece e some DENTRO dele.
-// Com `description`, o item é o do menu com explicação (`overlays.tsx`): o nome e a explicação em `.menu-item-text`, o nome
-// ligado por `aria-labelledby` e a explicação por `aria-describedby` — sem isso o nome da opção seria as duas linhas coladas.
-// O DESATIVADO NÃO REAGE AO MOUSE (o mesmo conserto do item da `CommandPalette`, lote 117): o motor acende o item que o
-// mouse cruza (o `onMouseMove` da navegação da lista), também o desativado, e o fundo do acendido aparecia. O item desativado
-// impede esse passo do motor (`preventBaseUIHandler`, o caminho que o próprio motor oferece). O teclado continua chegando
-// nele, e ele não se escolhe.
 const semRealceDoMouse = (e) => e.preventBaseUIHandler?.();
 function ComboboxItemComDescricao({ item }) {
     const id = React.useId();
@@ -2030,45 +1625,29 @@ const renderComboboxItem = (item) => item.description != null && item.descriptio
 const listaCombobox = (items) => _jsx(BaseCombobox.List, { children: ehAgrupado(items)
         ? (group) => _jsxs(BaseCombobox.Group, { items: group.items, className: "combobox-section", children: [_jsx(BaseCombobox.GroupLabel, { className: "combobox-group-label", children: group.label }), _jsx(BaseCombobox.Collection, { children: renderComboboxItem })] }, group.label)
         : renderComboboxItem });
-// A LISTA COM VIDA (o lote 140, o 1.0-G): a lista do `Combobox` e do `MultiCombobox` usa o que o menu ganhou no lote 137 —
-// a marca `data-menu-vida` (a lista cresce de perto do campo com a mola e as opções entram uma depois da outra) e o fundo
-// que desliza de opção em opção com o mouse (`useDestaqueQueDesliza`; pelo teclado, pula). E mais duas, só da lista: a
-// altura acompanha o filtro com a mola suave (`useAlturaComMola`, pela chave do texto digitado), e o visto da opção que
-// passa a escolhida se desenha. O fim da lista (`onEndReached`) mora aqui também: a lista é quem rola.
-// A antecedência do fim é a do nativo (`ANTECEDENCIA_DE_PAGINA` do `busca.tsx`, 0,5): meia altura visível antes do fim.
 const FIM_DA_LISTA = 0.5;
 function PopupDoCombobox({ texto, quantos, carregando, onEndReached, children }) {
     const ref = React.useRef(null);
-    // a altura anda quando o filtro muda, e também quando a resposta da busca do app chega (a lista e o "carregando" mudam)
     useDestaqueQueDesliza(ref);
     useDestaqueAcompanhaALargura(ref);
     useVistoQueSeDesenha(ref, ".combobox-check > *");
     useAlturaComMola(ref, `${texto}|${quantos}|${carregando ? 1 : 0}`);
-    // avisa uma vez por fim: só volta a avisar quando a lista cresceu (a página nova chegou)
     const avisado = React.useRef(-1);
     const conferirFim = React.useCallback(() => {
         const el = ref.current;
         if (!el || !onEndReached || carregando)
-            return; // enquanto a busca do app não volta, não pede a próxima página
+            return;
         if (el.scrollHeight - el.scrollTop - el.clientHeight > el.clientHeight * FIM_DA_LISTA || avisado.current === el.scrollHeight)
             return;
         avisado.current = el.scrollHeight;
         onEndReached();
     }, [onEndReached, carregando]);
-    // como o `FlatList` do nativo: a lista que não enche a altura também chegou ao fim
     React.useLayoutEffect(() => { if (quantos > 0)
         conferirFim(); }, [quantos, conferirFim]);
     return _jsx(BaseCombobox.Popup, { ref: ref, className: "menu combobox-popup", "data-menu-vida": "", onScroll: onEndReached ? conferirFim : undefined, children: children });
 }
 const quantasOpcoes = (items) => ehAgrupado(items) ? items.reduce((n, g) => n + g.items.length, 0) : items.length;
-// A OPÇÃO SE RECONHECE PELO `value`, e não pelo objeto (item 9 da verificação de 27/12/2026): a lista recriada a cada
-// desenho, a resposta da busca e a escolha salva são objetos novos da MESMA opção. Sem isto nada aparecia marcado e, no
-// `MultiCombobox`, clicar duas vezes punha duas etiquetas iguais.
 const mesmaOpcao = (opcao, escolhida) => opcao.value === escolhida.value;
-// E a escolha escrita na própria linha (`value={{value,label}}`) é um objeto novo a cada desenho, que o motor lia como
-// troca: o texto que a pessoa digitava na busca voltava ao rótulo. Enquanto o conteúdo for o mesmo, vale o objeto de
-// antes. No `Combobox`, depois de a pessoa escolher ou limpar pelo "x" (`vez`), vale o que o app mandar, para o que ele
-// recusou voltar à tela; esvaziar o campo digitando não conta, ou a resposta da busca apagava o que se digita em seguida.
 const mesmoConteudo = (a, b) => Object.is(a, b) || (!!a && !!b && typeof a === "object" && typeof b === "object"
     && Object.keys(a).length === Object.keys(b).length && Object.keys(a).every(k => Object.is(a[k], b[k])));
 function useMesmaEscolha(valor, vez = 0) {
@@ -2081,20 +1660,10 @@ function useMesmaEscolha(valor, vez = 0) {
     setGuardada({ valor, vez });
     return valor;
 }
-// O NOME DO CAMPO COM A LISTA ABERTA: o motor põe `aria-hidden` em tudo o que está fora dela, também no `<label for>`, e o
-// campo ficava sem nome. O `aria-labelledby` vale mesmo apontando para o escondido. O nome que o app deu continua ganhando,
-// e sem nada a apontar o atributo nem vai (um `undefined` escrito apagaria o que o motor liga).
 const nomeDoCampo = (deFora, aria, doRotulo) => {
     const ids = deFora ?? (aria ? undefined : doRotulo);
     return ids ? { "aria-labelledby": ids } : null;
 };
-// `aria-describedby` e `aria-invalid` são explícitos e não caem em `...props` por acidente: este
-// componente destrincha uma lista fixa, então o que não está aqui é DESCARTADO em silêncio — e era
-// exatamente isso que fazia o `Field` não alcançar o input do Combobox (AUD-0001, 12/08/2026).
-// Vão para o `Input`, que é o nó focal: no contêiner eles não seriam anunciados.
-// `disabled` vai na ROOT, não no Input: `Input`, `Trigger`, `Clear` e `ChipRemove` leem todos o
-// mesmo `selectors.disabled` do store do Base UI (@base-ui/react 1.6.0). Desabilitar o Input
-// deixaria os dois botões vivos — abrir a lista de um campo desabilitado é o defeito, não o texto.
 export function Combobox({ items, value, defaultValue, onValueChange, name, required, placeholder, label, empty, disabled, size, id, className, "aria-describedby": descrito, "aria-invalid": invalido, "aria-label": rotulo, "aria-labelledby": rotuladoPor, onSearchChange, searchDelay = 250, loading, onEndReached, searchPlaceholder, clearable = true }) {
     const s = useAureaStrings();
     const portal = usePortalContainer();
@@ -2106,8 +1675,6 @@ export function Combobox({ items, value, defaultValue, onValueChange, name, requ
     const campo = React.useRef(null);
     const [texto, setTexto] = React.useState("");
     const [aberto, setAberto] = React.useState(false);
-    // A ESPERA da busca (a mesma do nativo): o relógio é limpo à letra seguinte e ao desmontar — sem isso, sair da tela com
-    // uma busca pendente chamaria o app depois.
     const relogio = React.useRef(null);
     const busca = React.useRef(onSearchChange);
     busca.current = onSearchChange;
@@ -2115,7 +1682,6 @@ export function Combobox({ items, value, defaultValue, onValueChange, name, requ
         clearTimeout(relogio.current); }, []);
     const aoDigitar = (v, d) => {
         setTexto(v);
-        // só o que a PESSOA escreveu (digitar, colar, apagar); escolher uma opção também troca o texto, e isso não é busca
         if (!busca.current || !d.reason.startsWith("input-") || d.reason === "input-blur")
             return;
         if (relogio.current != null)
@@ -2126,7 +1692,6 @@ export function Combobox({ items, value, defaultValue, onValueChange, name, requ
         }
         relogio.current = setTimeout(() => { relogio.current = null; busca.current?.(v); }, searchDelay);
     };
-    // O lote 140: o escolhido sobe ao campo, saindo do borrão (só quando a pessoa escolhe uma opção).
     const mexeu = React.useContext(MudouNaTela);
     const aoEscolher = (v, d) => {
         if (v && d.reason === "item-press")
@@ -2138,16 +1703,6 @@ export function Combobox({ items, value, defaultValue, onValueChange, name, requ
     };
     return _jsxs(BaseCombobox.Root, { items: items, value: escolhida, defaultValue: defaultValue, onValueChange: aoEscolher, name: name, required: required, disabled: disabled, itemToStringLabel: (i) => i.label, itemToStringValue: (i) => i.value, isItemEqualToValue: mesmaOpcao, filter: onSearchChange ? null : undefined, onInputValueChange: aoDigitar, onOpenChange: (o) => setAberto(o), children: [_jsxs("div", { className: cx("field", className), children: [label && _jsx("label", { className: "label", id: idDoRotulo, htmlFor: inputId, children: label }), _jsxs(BaseCombobox.InputGroup, { className: "combobox-group", children: [_jsx(BaseCombobox.Input, { ref: campo, id: inputId, placeholder: aberto && searchPlaceholder != null ? searchPlaceholder : placeholder, className: cx("input", peleDoEixo("input", size)), "aria-describedby": descrito, "aria-invalid": invalido, "aria-label": rotulo, ...nomeDoCampo(rotuladoPor, rotulo, idDoRotulo) }), _jsxs("span", { className: "combobox-actions", children: [clearable && _jsx(BaseCombobox.Clear, { render: _jsx(IconButton, { variant: "ghost", size: "sm", icon: "x", label: s.comboboxClear, className: "combobox-clear" }) }), _jsx(BaseCombobox.Trigger, { render: _jsx(IconButton, { variant: "ghost", size: "sm", icon: "caret-down", label: s.comboboxOpen }) })] })] })] }), _jsx(BaseCombobox.Portal, { container: portal, children: _jsx(BaseCombobox.Positioner, { className: "positioner", sideOffset: 6, children: _jsxs(PopupDoCombobox, { texto: texto, quantos: quantasOpcoes(items), carregando: loading, onEndReached: onEndReached, children: [_jsx(BaseCombobox.Empty, { className: "combobox-empty", children: loading ? s.comboboxLoading : (empty ?? s.comboboxEmpty) }), loading && quantasOpcoes(items) > 0 && _jsx("div", { className: "combobox-empty", role: "status", children: s.comboboxLoading }), listaCombobox(items)] }) }) })] });
 }
-// MultiCombobox (Fase 4): multi-seleção com chips, opções agrupadas e filtro
-// externo (async). Reusa .combobox-popup/-item/-empty do básico.
-// - Agrupar: passar ComboboxOptGroup[] em items (label + items). Detecção pela
-//   presença de .items no 1º elemento — não misturar plano com agrupado.
-// - Async: passar onInputChange; o filtro interno do Base UI desliga
-//   (filter={null}) e o consumidor troca os items conforme a busca retorna.
-//   loading só troca o texto do vazio para não piscar "Nenhum resultado".
-// O lote 140: a etiqueta nova cresce de 0,9 saindo do borrão e as que ficam deslizam (a fila do lote 139, `useFilaQueAnda`).
-// Mora num filho de render (dentro do `Combobox.Value`) para ler as posições de antes no mesmo desenho em que as etiquetas
-// mudam. Não desenha nada.
 const ENTRADA_DA_ETIQUETA = [{ scale: ".9", opacity: 0, filter: "blur(5px)" }, { scale: "1", opacity: 1, filter: "blur(0)" }];
 function FilaDeEtiquetas({ raiz, chave }) { useFilaQueAnda(raiz, chave, ENTRADA_DA_ETIQUETA); return null; }
 export function MultiCombobox({ items, value, defaultValue, onValueChange, name, required, onInputChange, loading, placeholder, label, empty, disabled, id, className, "aria-describedby": descrito, "aria-invalid": invalido, "aria-label": rotulo, "aria-labelledby": rotuladoPor }) {
@@ -2162,9 +1717,6 @@ export function MultiCombobox({ items, value, defaultValue, onValueChange, name,
     const campo = React.useRef(null);
     const etiquetas = React.useRef(null);
     const mexeu = React.useContext(MudouNaTela);
-    // Esc com a lista FECHADA: o motor apagaria todas as escolhas (no seletor de colunas da `DataGrid`, o segundo Esc
-    // escondia todas). Aqui não se apaga, e a tecla segue para quem está em volta (o `Dialog` fecha). Com a lista aberta o
-    // Esc nem passa por aqui: ele só a fecha.
     const aoEscolher = (v, d) => {
         if (d.reason === "escape-key") {
             d.cancel();
@@ -2174,9 +1726,6 @@ export function MultiCombobox({ items, value, defaultValue, onValueChange, name,
         mexeu?.();
         onValueChange?.(v);
     };
-    // O TEXTO DA ETIQUETA ABRE A LISTA. O motor procura em volta um ancestral com `tabindex` e, achando o painel das `Tabs`,
-    // a `Table` ou a célula da `DataGrid`, toma o clique por de outro controle — e nada acontecia. Só a etiqueta é tratada
-    // aqui; o "x" dela, o campo, o resto da caixa e o botão direito continuam do motor.
     const apertarEtiqueta = (e) => {
         const alvo = e.target;
         if (e.button !== 0 || alvo === e.currentTarget || alvo.closest("button,input"))
@@ -2192,7 +1741,6 @@ export function MultiCombobox({ items, value, defaultValue, onValueChange, name,
             onInputChange(v); }, children: [_jsxs("div", { className: cx("field", className), children: [label && _jsx("label", { className: "label", id: idDoRotulo, htmlFor: inputId, children: label }), _jsxs(BaseCombobox.InputGroup, { className: "combobox-multi", children: [_jsx(BaseCombobox.Chips, { ref: etiquetas, className: "combobox-chips", onMouseDown: apertarEtiqueta, children: _jsx(BaseCombobox.Value, { children: (selected) => _jsxs(_Fragment, { children: [_jsx(FilaDeEtiquetas, { raiz: etiquetas, chave: selected.map((i) => i.value).join("\u0000") }), selected.map((item) => _jsxs(BaseCombobox.Chip, { "data-fila": item.value, className: "combobox-chip", children: [item.label, _jsx(BaseCombobox.ChipRemove, { className: "combobox-chip-remove", "aria-label": `${s.comboboxRemove} ${item.label}`, children: _jsx(Icon, { name: "x", size: "sm" }) })] }, item.value)), _jsx(BaseCombobox.Input, { ref: campo, id: inputId, placeholder: selected.length ? undefined : placeholder, className: "combobox-chip-input", "aria-describedby": descrito, "aria-invalid": invalido, "aria-label": rotulo, ...nomeDoCampo(rotuladoPor, rotulo, idDoRotulo) })] }) }) }), _jsxs("span", { className: "combobox-actions", children: [_jsx(BaseCombobox.Clear, { render: _jsx(IconButton, { variant: "ghost", size: "sm", icon: "x", label: s.comboboxClear, className: "combobox-clear" }) }), _jsx(BaseCombobox.Trigger, { render: _jsx(IconButton, { variant: "ghost", size: "sm", icon: "caret-down", label: s.comboboxOpen }) })] })] })] }), _jsx(BaseCombobox.Portal, { container: portal, children: _jsx(BaseCombobox.Positioner, { className: "positioner", sideOffset: 6, children: _jsxs(PopupDoCombobox, { texto: texto, quantos: quantasOpcoes(items), children: [_jsx(BaseCombobox.Empty, { className: "combobox-empty", children: loading ? s.comboboxLoading : (empty ?? s.comboboxEmpty) }), listaCombobox(items)] }) }) })] });
 }
 const ehGrupoDoSelect = (i) => typeof i === "object" && i != null && "items" in i;
-// Lê `<option>`/`<optgroup>` como o navegador lê: `value` ausente vale o TEXTO da opção.
 function opcoesDosFilhos(children) {
     const lista = [];
     React.Children.forEach(children, filho => {
@@ -2208,7 +1756,6 @@ function opcoesDosFilhos(children) {
     });
     return lista;
 }
-// A LISTA DO `Select` COM VIDA (o lote 140): a mesma da lista do `Combobox`, sem o filtro.
 function PopupDoSelect({ children }) {
     const ref = React.useRef(null);
     useDestaqueQueDesliza(ref);
@@ -2217,12 +1764,11 @@ function PopupDoSelect({ children }) {
     return _jsx(BaseSelect.Popup, { ref: ref, className: "menu combobox-popup", "data-menu-vida": "", children: children });
 }
 const itemDoSelect = (o) => _jsxs(BaseSelect.Item, { value: o.value, disabled: o.disabled, className: "menu-item combobox-item", children: [_jsx("span", { className: "combobox-check", "aria-hidden": "true", children: _jsx(BaseSelect.ItemIndicator, { children: _jsx(Icon, { name: "check", size: "sm" }) }) }), _jsx(BaseSelect.ItemText, { children: o.label })] }, o.value);
-export const Select = forwardRef(function Select({ items, children, value, defaultValue, onChange, onValueChange, placeholder, name, required, disabled, size, chevron, className, ...props }, ref) {
+export const Select = /*@__PURE__*/ forwardRef(function Select({ items, children, value, defaultValue, onChange, onValueChange, placeholder, name, required, disabled, size, chevron, className, ...props }, ref) {
     const portal = usePortalContainer();
     const lista = items ?? opcoesDosFilhos(children);
     const planas = lista.flatMap(i => ehGrupoDoSelect(i) ? i.items : [i]);
     const inicial = value === undefined && defaultValue === undefined && placeholder === undefined ? planas.find(o => !o.disabled)?.value : defaultValue;
-    // O lote 140: o nome novo chega no gatilho — de baixo se a opção vem DEPOIS da de antes, de cima se vem antes.
     const [interno, setInterno] = React.useState(inicial);
     const nome = React.useRef(null);
     useValorQueChega(nome, value !== undefined ? value : interno, planas.map(o => o.value));
@@ -2242,8 +1788,6 @@ export function BlockEditor({ blocks, onReorder, onRemove, label, className, ...
     const s = useAureaStrings();
     const bid = React.useId();
     const n = blocks.length;
-    // O protocolo de arrasto acessível é o MESMO da `SortableList` — extraído para o `internal` em
-    // vez de copiado, porque duas cópias garantem que a próxima correção entre em uma só.
     const r = useReorder({ count: n, order: blocks, onReorder,
         rowSelector: ".block-item", handleSelector: ".block-handle" });
     return _jsxs(_Fragment, { children: [_jsx("ol", { ref: r.ref, className: cx("block-editor", className), "aria-label": label ?? s.blockEditorLabel, ...props, children: blocks.map((b, i) => {
@@ -2259,8 +1803,6 @@ export function PasswordField({ className, size, defaultVisible = false, visible
         setInterno(novo); onVisibleChange?.(novo); };
     const auto = React.useId();
     const campoId = id ?? auto;
-    // O lote 147: a cada troca (depois de a pessoa tocar no olho, nunca ao carregar), o texto do campo aparece do borrão —
-    // de 0,35 e um borrão de `--space-05`, no tempo de quem abre. O fundo é do grupo: só a letra se mexe.
     const campo = React.useRef(null);
     const eraVisivel = React.useRef(visivel);
     React.useLayoutEffect(() => {
@@ -2278,7 +1820,5 @@ export function PasswordField({ className, size, defaultVisible = false, visible
     const { ref: refDeFora, ...resto } = props;
     const ligar = comRef(el => { campo.current = el; }, refDeFora);
     return _jsxs(InputGroup, { className: className, children: [leading != null && _jsx(InputGroupAddon, { children: leading }), _jsx(Input, { id: campoId, type: visivel ? "text" : "password", className: peleDoEixo("input", size) || undefined, autoComplete: "current-password", disabled: disabled, ...resto, ref: ligar }), _jsx(InputGroupAddon, { side: "end", layout: "inline", "data-password-visible": visivel || undefined, children: _jsx(IconButton, { variant: "ghost", size: valorBase(size) === "lg" ? "md" : "sm", 
-                    // o lote 135: o MESMO olho, e o risco que se desenha por cima quando a senha fica à vista (era trocar o
-                    // `eye` pelo `eye-slash`). O olho fica indisponível com o campo (antes ele continuava apertável).
                     icon: OLHO_COM_RISCO, label: visivel ? s.passwordHide : s.passwordShow, "aria-controls": campoId, onClick: trocar, disabled: disabled }) })] });
 }

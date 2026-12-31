@@ -25,8 +25,8 @@ export function Workbench({files, tree, runTests}) {
     <Card>
       <header>
         <Heading level={3}>{open}</Heading> <Status variant={editing ? "warning" : "success"}>{editing ? "Editing" : "Saved"}</Status>
-        <Button variant="secondary" onClick={() => setEditing(e => !e)}>{editing ? "Done" : "Edit"}</Button>
-        <Button variant="primary" leadingIcon="play" onClick={async () => { const next = await runTests(); setLines(l => [...l, ...next]); }}>Run tests</Button>
+        <Button variant="secondary" onPress={() => setEditing(e => !e)}>{editing ? "Done" : "Edit"}</Button>
+        <Button variant="primary" leadingIcon="play" onPress={async () => { const next = await runTests(); setLines(l => [...l, ...next]); }}>Run tests</Button>
       </header>
       <Separator />
 

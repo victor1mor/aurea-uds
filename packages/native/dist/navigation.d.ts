@@ -7,165 +7,54 @@ export interface AureaNavItem {
     id: string;
     label: React.ReactNode;
     icon?: AureaIcon;
-    /** O contador de não lidos. Número vira selo; `true` vira ponto. */
     badge?: number | boolean;
     onPress?: () => void;
     disabled?: boolean;
 }
 export type AureaBottomNavVariant = "floating" | "edge";
-/** Quanto a pílula ocupa: a tela menos a margem (`full`, o de sempre) ou só as abas (`content`). */
 export type AureaBottomNavWidth = "full" | "content";
 export type AureaBottomNavIndicator = "none" | "subtle" | "pill" | "circle" | "circle-raised" | "circle-outline" | "circle-bold" | "capsule" | "expand";
-/**
- * A cor do item atual (ADR-0084, 27/10/2026) — o `indicator` escolhe a forma, o `currentStyle` a cor. Os treze estilos da
- * web, aprovados pelo Victor em 26/10/2026, na barra flutuante e na fixa.
- */
 export type AureaBottomNavCurrentStyle = "current" | "neutral" | "contrast" | "brand" | "ring" | "plain" | "brand-white" | "white-ring" | "brand-gradient" | "bar-ink" | "bar-ring" | "bar-plain" | "bar-light";
 export interface BottomNavProps extends ViewProps {
+    /** The navigation, as data — the SAME type Sidebar takes, on purpose: one list feeds the sidebar on desktop and the bar on the phone, and two lists of one menu drift apart. Each item is {id, label, href?, icon?, badge?, onPress?, onClick?}. onClick is an alias of onPress. A nested `items` is ignored here: a bottom bar is flat. `badge` hangs off the icon's top corner and is sized against it (16px on a 24px icon, the ratio measured in shipping apps); pass an EMPTY badge (`badge: ""`) to get the plain dot that means "something new". An item may carry render (a ReactElement, your router's link) instead of href — it receives the item's skin, the current-page state and the item's content. An item with disabled is dimmed, shows the not-allowed cursor and does nothing when tapped; it becomes a <button aria-disabled> (a disabled link does not exist in HTML) and stays in the Tab order, like the unavailable row of NavList. */
     items: AureaNavItem[];
-    /** O `id` do item corrente. */
+    /** The id of the item you are on. It gets aria-current="page", which is also what the skin paints — one source for both, so they cannot drift apart. */
     current?: string;
+    /** Where the BAR sits: floating as a loose pill, or edge against the screen with a hairline above it. It says nothing about how the current item is marked — that is `indicator`, and keeping the two apart is the point. The older names (flat, surface, pill, dock) are still accepted and map onto the pair; they are deprecated, not removed. */
     variant?: AureaBottomNavVariant;
-    /**
-     * Como a aba escolhida se marca. Padrão: `capsule` — o amarelo da marca POR TRÁS do ícone, como o botão primário
-     * (decisão do Victor, 24/10/2026: *"O amarelo por trás, como o botão, na barra de baixo e na aba escolhida."*). ~~Era
-     * `none`: só a cor no ícone e no nome — no tema claro, o azul da letra de destaque.~~
-     */
+    /** The SHAPE that marks the current item. The meaning never changes with the shape: current is always the brand gold. `none` marks by color alone; `subtle` and `pill` wrap icon and label in a tinted container and differ only in radius; `circle`, `circle-raised` and `circle-outline` wrap only the icon, by fill, by elevation or by a ring; `circle-bold` is a solid disc around icon and label, the only one that flips the whole foreground; `capsule` is a 56 × 28 capsule behind the icon (the active indicator of the design reference, kept at the bar's height), behind the icon; `expand` draws only icons and grows the current item into a gold capsule with its label — the others keep theirs for the screen reader. Every other indicator keeps every label visible. No measure depends on which item is current, so the bar never moves. */
     indicator?: AureaBottomNavIndicator;
-    /**
-     * `content` põe a pílula do tamanho das abas, no centro, em vez de ir de uma borda à outra.
-     * Vale só no `floating`: a `edge` encosta na borda e continua da largura da tela.
-     */
+    /** How wide the floating pill is. `full` spans the screen minus the margin, as it always has; `content` sizes the pill to its items and centres it. Items then measure their own content instead of sharing the width equally, with the item's own touch target (--control-h-lg) as the minimum. Ignored on `edge`, which sits against the screen edge and stays full width. */
     width?: AureaBottomNavWidth;
-    /** Nome da barra para o leitor de tela. Sem ele, a frase do provider. */
+    /** Accessible name of the <nav>. Two navigation landmarks with the same name fail axe, and a page with a bottom bar usually has a Topbar or Sidebar too — name it. */
     label?: string;
-    /**
-     * A COR do item atual (ADR-0084), a mesma da web: `current` (o de sempre — o padrão), `neutral` (o cinza), `contrast`
-     * (o grafite), `brand` (o amarelo cheio), `ring` (o aro amarelo), `plain` (só o ícone cheio e o nome em semibold);
-     * `brand-white` (o amarelo com o branco — ⚠ REPROVA a WCAG: 1,91:1), `white-ring` (o branco com o aro amarelo) e
-     * `brand-gradient` (o degradê; no React Native sem degradê, o amarelo cheio); e a barra inteira amarela: `bar-ink`,
-     * `bar-ring`, `bar-plain` e `bar-light`. A cor vai onde o formato pinta: o item no `pill`, no `subtle` e no `expand`; a
-     * moldura do ícone no `circle`, no `circle-outline`, no `circle-raised` e no `capsule`; o disco no `circle-bold`. O
-     * `none` não tem fundo, e não muda.
-     */
+    /** The COLOR of the current item — indicator picks the shape, currentStyle the color. current (the default), neutral (gray), contrast (graphite), brand (solid yellow), ring (a yellow ring, no fill), plain (only the filled icon and a semibold label); brand-white (yellow with white — it FAILS WCAG: white on the yellow measures 1.91:1, chosen knowing it), white-ring (white with a yellow ring, ink inside) and brand-gradient (a yellow gradient — the one gradient in a navigation component; on React Native without gradients, solid yellow); and the whole bar in yellow, with every icon and label in ink: bar-ink, bar-ring, bar-plain and bar-light. The color goes where the shape paints: the item in pill, subtle and expand; the icon frame in circle, circle-outline, circle-raised and capsule; the disc in circle-bold. The none indicator has no fill and does not change. Floating and edge bars alike. Written as data-current-style; the same attribute on a container sets it for every bar inside. Web and React Native. */
     currentStyle?: AureaBottomNavCurrentStyle;
 }
-/**
- * A barra inferior — a pele da navegação, **não a navegação**.
- *
- * ```tsx
- * <BottomNav
- *   current={aba}
- *   items={[
- *     {id: "painel", label: "Painel", icon: "squares-four", onPress: () => ir("painel")},
- *     {id: "avisos", label: "Avisos", icon: "bell", badge: 8, onPress: () => ir("avisos")},
- *   ]} />
- * ```
- *
- * ⚠ **Ela respeita a área do sistema sozinha, e desde 19/09/2026 POR FORA da pílula.** No
- * `floating` a folga vira `marginBottom`: a borda de baixo fica exatamente `space4` acima do topo
- * da área do sistema, seja ela a faixa dos três botões do Android (≈48), a linha de gesto (≈16)
- * ou o indicador do iPhone. No `edge`, que encosta na borda, ela continua sendo recheio por
- * dentro — igual à web, onde `.bottom-nav-edge` faz exatamente isso.
- *
- * ⚠ **Não é `Tabs`, e isso é decisão registrada**, não esquecimento — ver o bloco acima.
- *
- * ── COMO MONTAR AS ABAS, com `expo-router` ou `react-navigation` ─────────────────────────────
- *
- * ```tsx
- * import {Tabs} from "expo-router";
- * import {BottomNav, BottomNavProvider} from "@aurea-uds/native";
- *
- * const ROTAS = [
- *   {name: "index",  titulo: "Início", icone: "home"},
- *   {name: "perfil", titulo: "Perfil", icone: "user"},
- * ];
- *
- * <BottomNavProvider>
- *   <Tabs
- *     screenOptions={{headerShown: false}}
- *     tabBar={({state, navigation}) => (
- *       <BottomNav
- *         label="Menu principal"
- *         current={state.routes[state.index].name}
- *         items={ROTAS.map((r) => ({
- *           id: r.name, label: r.titulo, icon: r.icone,
- *           onPress: () => navigation.navigate(r.name),
- *         }))} />
- *     )} />
- * </BottomNavProvider>
- * ```
- *
- * E as telas, sem conta nenhuma de respiro: `<Screen scroll edges={["top"]}>`.
- *
- * 🔴 **O `BottomNav` VAI SOLTO NO `tabBar`, SEM `View` EM VOLTA — e esta linha já mandou o
- * contrário.** Até a `0.8.7` a documentação aqui mandava embrulhar a barra num `View` pintado com
- * o fundo do tema, porque a barra ficava no FLUXO e o que aparecia atrás dela era a raiz do app,
- * que no Android é branca. O consumidor seguiu, e o resultado em aparelho foi uma **caixa cinza
- * em volta da pílula**: ela não flutuava, e a tela terminava acima dela.
- *
- * ✅ **Hoje o `floating` é `position: absolute`** — ele sai do fluxo e passa por cima da tela,
- * que volta a ocupar a altura inteira. Não há nada atrás da pílula para pintar, então **o
- * embrulho não é mais necessário e atrapalha**: ele é quem desenha a faixa.
- *
- * ⚠ **O `edge` continua no fluxo**, e para ELE o conselho antigo continua valendo: embrulhe os
- * dois num `View` com `flex: 1` e `backgroundColor: t.color.background`, senão sobra a faixa
- * branca do Android no pé da tela.
- *
- * ⚠ **E o sintoma engana.** Visto em foto no aparelho em 10/09/2026: com a faixa branca a barra
- * *parece* flutuando longe do pé, que é exatamente o sinal de que o respiro virou SOMA em vez de
- * `Math.max`. A conta estava certa; o branco é que empurrava a leitura. **Antes de acusar a
- * aritmética, pinte o fundo.**
- *
- * 🔴 **FLUTUAR TEM UM PREÇO, E A BIBLIOTECA É QUEM PAGA:** o fim da rolagem fica atrás da pílula.
- * É para isso que o `BottomNavProvider` existe — a barra mede a própria altura e conta para ele,
- * e o `Screen scroll` reserva o espaço sozinho. **O app não calcula nada.** Para uma tela que não
- * usa `Screen` (uma fileira de botões presa no pé, por exemplo), o número está em
- * `useBottomNavSpace()`. Fora de um provedor os dois valem zero, e nada muda.
- */
+/** Floating bar pinned to the bottom that holds an application's top-level navigation. */
 export declare function BottomNav({ items, current, variant, indicator, width, label, currentStyle, style, ...rest }: BottomNavProps): React.JSX.Element;
 export type AureaHeaderVariant = "floating" | "flush" | "pill";
-/** O recuo dos lados da `flush`: `bar` (20, o de sempre), `page` (16, o da `Screen`) ou `none`. */
 export type AureaHeaderInset = "bar" | "page" | "none";
-/** @deprecated Nome antigo do `AureaHeaderVariant` (07/10/2026). Continua valendo. */
+/** @deprecated Old name of `AureaHeaderVariant`. It still works. */
 export type AureaTopbarVariant = AureaHeaderVariant;
-/** @deprecated Nome antigo do `AureaHeaderInset` (07/10/2026). Continua valendo. */
+/** @deprecated Old name of `AureaHeaderInset`. It still works. */
 export type AureaTopbarInset = AureaHeaderInset;
 export interface HeaderProps extends ViewProps {
+    /** The skin. floating is a detached card; flush merges into the background so the bar frames the window; pill is a centered capsule for a site header — not for a shell, because search plus density plus theme plus command do not fit in a capsule. */
     variant?: AureaHeaderVariant;
-    /**
-     * Só na `flush` — R-02, 24/09/2026. Por padrão a barra recua 20 dos lados e a `Screen` recua 16,
-     * então o título fica 4 para dentro do conteúdo. `page` alinha os dois; `none` serve para a
-     * barra que já vai dentro de um conteúdo com recuo. As outras duas variantes são caixas com
-     * margem própria e ignoram esta prop.
-     */
+    /** Only on the flush bar: the space on its sides. bar is the usual 20; page is the 16 of the page content, so the title lines up with the text below; none is for a bar that already sits inside padded content. The same prop as the native package. */
     inset?: AureaHeaderInset;
+    /** The lockup. It lives here and not in the sidebar: the top crosses the full width and the side panel starts below it. Inside a shell this is also where the drawer toggle sits, injected before what you pass. */
     brand?: React.ReactNode;
+    /** Everything beside the brand: sections, search, actions, account. Presentational — the bar never decides what collapses. It wraps by content, so text at 200% breaks it to a second line instead of overflowing; hide what is secondary with hide-below-md/lg. */
     children?: React.ReactNode;
 }
-/** @deprecated Nome antigo do `HeaderProps` (07/10/2026). Continua valendo. */
+/** @deprecated Old name of `HeaderProps`. It still works. */
 export type TopbarProps = HeaderProps;
-/**
- * A barra de cima.
- *
- * ⚠ **Ela NÃO gruda sozinha.** Na web o `.topbar` é `position: sticky`, que não existe no React
- * Native. Aqui a barra fica parada porque a TELA a põe fora do `ScrollView`:
- *
- * ```tsx
- * <Screen padded={false}>
- *   <Header brand={<Text weight={700}>Aurea</Text>} />
- *   <ScrollView>…</ScrollView>
- * </Screen>
- * ```
- *
- * ⚠ **E não é `banner`.** A ficha da web declara `role="banner"`, que é um *landmark* do HTML —
- * e **não há landmarks no RN**. Um papel inventado diria uma coisa errada; a barra fica sem papel,
- * e quem nomeia a tela é o conteúdo dela.
- */
+/** The top bar of an app or a website — also called header, navbar or top bar. Brand, the site's links with the current page marked, actions, and on a phone a menu button that drops the links below the bar. */
 export declare function Header({ variant, inset, brand, children, style, ...rest }: HeaderProps): React.JSX.Element;
-/** @deprecated `Topbar` é o nome antigo do `Header` (07/10/2026). Continua funcionando, igual; use `Header`. */
+/** @deprecated Old name of `Header`. It works the same; use `Header`. */
 export declare function Topbar(props: HeaderProps): React.JSX.Element;
-/** Um sinal da linha (AN-04): fixada, silenciada. O `label` não aparece; é o que o leitor de tela lê. */
 export interface AureaNavListIndicator {
     icon: AureaIcon;
     label: string;
@@ -174,53 +63,29 @@ export interface AureaNavListItem {
     id: string;
     label: React.ReactNode;
     description?: React.ReactNode;
-    /** O valor à direita — um número, um estado, uma data. */
     value?: React.ReactNode;
     icon?: AureaIcon;
     onPress?: () => void;
     disabled?: boolean;
-    /**
-     * A foto da linha (AN-04, 03/10/2026) — o formato do `Avatar` daqui (`source`, `fallback`), no
-     * tamanho padrão dele (`md`, 48 desde a 0.32.0). Toma o lugar do `icon`.
-     */
     avatar?: {
         source?: ImageSourcePropType | string;
         fallback?: React.ReactNode;
     };
-    /** Os sinais ao lado do `value` (AN-04): pequenos e apagados, cada um com nome. */
     indicators?: AureaNavListIndicator[];
-    /** A cor de categoria do círculo do ícone, no `size="lg"` (as cores do `Badge`). O mesmo nome da web. */
     tone?: AureaBadgeCategory;
-    /**
-     * A linha da tela em que se está (o lote 136, a paridade com a web): o fundo `--fill-2`, o estado escolhido para o leitor de
-     * tela, e o selo `currentLabel` no lugar da seta.
-     */
     current?: boolean;
 }
 export interface NavListProps extends ViewProps {
+    /** The rows, as data — the house idiom, the same one Sidebar, BottomNav, Timeline and Breadcrumb use. Each item is {id, label, description?, value?, icon?, avatar?, indicators?, href?, onPress?, onClick?, disabled?}. onClick is an alias of onPress. `description` is the second line and it is optional on purpose: a settings row often needs it ("Notifications" / "Push, email") and a plain destination row does not. `value` is the trailing accessory and takes any node, so Badge, Status or plain text compose in without this component knowing about them. `href` decides the element AND the chevron: with it the row is a link and gets the arrow, without it the row is a button and carries none — an arrow promises the row opens something. `disabled` forces the button form and marks it aria-disabled. An item may carry render (a ReactElement, your router's link) instead of href — it receives the item's skin, the current-page state and the item's content. `avatar` ({src?, fallback?}, the same shape as ChatMessage.avatar) puts a photo at the start of the row, in place of the icon. `indicators` ([{icon, label}]) are small muted signs before the value — pinned, muted — and each label is read by the screen reader, not drawn. avatar takes src, or source (the React Native name), and fallback. */
     items: AureaNavListItem[];
-    /** O glifo de "isto abre", à direita. Registre-o, ou passe `false`. */
+    /** The "this opens" arrow at the end of a row with a destination: a sprite name, the app's own drawing, or false for no arrow. The default arrow turns around in right-to-left writing; a drawing the app passes stays as it came. The same prop as the native package. */
     chevron?: AureaIcon | false;
-    /**
-     * `lg` (o lote 136, a paridade com a web — o menu do celular do site B): a linha em cápsula de 56 (o círculo de 40 + 8 em
-     * cima e embaixo), 16 entre o círculo e o nome, a letra 18 seminegrito; o ícone num círculo de 40 tingido pelo `tone`.
-     */
+    /** lg is the large list (the phone menu): a 56 capsule row (a 40 circle and 8 above and below), 16 between the circle and the name, 18 semibold letters; the 20 icon sits in a 40 circle tinted by the item's tone. */
     size?: "md" | "lg";
-    /** O texto do selo da linha atual (só aparece com `current` num item). */
+    /** The text of the badge on the current row ("You are here"), the solid primary Badge. */
     currentLabel?: React.ReactNode;
 }
-/**
- * A lista de destinos DENTRO da página — a tela de ajustes, não a moldura do app.
- *
- * ~~⚠ **A distinção com o `BottomNav` decidiu o desenho, e a ficha da web a escreve:** aquele é
- * *chrome de aplicativo* e marca a seção corrente; este é *conteúdo*, e **não tem item corrente**
- * — não há o que estar "atual" numa lista em que se entra e da qual se volta. Por isso aqui não
- * existe `current`, e não é lacuna.~~ → a web ganhou `current` e `currentLabel` no site B (01/11/2026, o menu do celular, onde
- * a lista É a navegação), e o nativo os recebe com o mesmo nome (o lote 136, a regra da paridade de 24/11/2026).
- *
- * ⚠ **Linha indisponível continua ALCANÇÁVEL pelo leitor de tela** (`accessibilityState.disabled`,
- * não sumir da árvore): quem usa leitor precisa descobrir que ela existe.
- */
+/** A list of tappable rows that open something: leading icon, label, an optional second line, an optional trailing value, and the chevron that says "this goes somewhere". The brick of every settings screen. */
 export declare function NavList({ items, chevron, size, currentLabel, style, ...rest }: NavListProps): React.JSX.Element;
 export type AureaStepState = "default" | "active" | "done" | "error";
 export interface AureaStepItem {
@@ -228,50 +93,30 @@ export interface AureaStepItem {
     state?: AureaStepState;
     optional?: React.ReactNode;
     onPress?: () => void;
-    /**
-     * A etapa que ainda não se pode abrir (o AUD-1, grupos 7 e 8 — 27/11/2026): apagada (`opacityDisabled`) e o toque não
-     * age; o leitor de tela a ouve como indisponível e continua chegando nela, como a linha da `NavList`. O mesmo nome da web.
-     */
     disabled?: boolean;
 }
-/** Os jeitos do `Stepper`, com os nomes da web: o de sempre, o caminho que escolhe (`path`) e a barra em partes (`bar`). */
 export type AureaStepperVariant = "default" | "path" | "bar";
 export interface StepperProps extends ViewProps {
+    /** REQUIRED. One entry per step: label, state, optional note, and an optional handler. The number comes from the position, so it can never drift. */
     items: AureaStepItem[];
+    /** Accessible name of the whole list. */
     label?: string;
-    /**
-     * O jeito (o lote 136 — a paridade com a web, o site B): `default`, o de sempre; `path`, o caminho que escolhe (a bolinha
-     * de `controlHXl` no cartão, com a sombra pequena e o número na fonte de código; a escolhida invertida e maior; um trilho de
-     * `space2` de ponta a ponta; estreito — até o `breakpointXs` —, 4 por linha e sem trilho); `bar`, a barra em partes (cada
-     * etapa uma parte de `space3`, a feita no verde). Nos dois, o nome da etapa fica para o leitor de tela.
-     */
+    /** path: a path you choose on — 50 dots (--control-h-xl) on the card with the small shadow, numbers in the code font, one 8 rail (--fill-2) end to end, the chosen step inverted and 56; the labels stay for screen readers; under a 30rem container, four per row and no rail. bar: progress in parts — each step is a 12 part of the bar, 6 apart, the link or button of its step, green when done; the label stays for screen readers. */
     variant?: AureaStepperVariant;
-    /** `"vertical"`: um passo embaixo do outro, para a coluna estreita (PV-08). O padrão, `"horizontal"`, não muda. Só no `default`. */
+    /** vertical: one step under the other, for a narrow column — the dot on the start side, the label beside it (--space-3), the optional note under the label, --space-6 between steps, and the connecting line running down between the dots (yellow when the next step is done or current). Only with variant="default"; path and bar keep their own layout. On native, when a horizontal step name is wider than its column (a phone), only the current step name is drawn, under the row; the other names stay for the screen reader. */
     orientation?: "horizontal" | "vertical";
-    /** No `path`, a ponta do começo, que não se toca (no amarelo); no `bar`, o nome antes da barra. */
+    /** path: the two ends that do not click (the start one in the brand yellow). bar: the name before the bar (600) and the count after it (code font, role=status, announced when it changes). */
     startContent?: React.ReactNode;
-    /** No `path`, a ponta do fim, que não se toca; no `bar`, a contagem depois da barra (anunciada quando muda). */
+    /** path: the two ends that do not click (the start one in the brand yellow). bar: the name before the bar (600) and the count after it (code font, role=status, announced when it changes). */
     endContent?: React.ReactNode;
-    /** Glifos de `done` e `error`. Registre-os, ou o passo mostra o número. */
+    /** The drawing of a finished step: a sprite name or the app's own drawing. false shows the number. The path variant always shows the number. The same prop as the native package. */
     doneIcon?: AureaIcon | false;
+    /** The drawing of a step with an error: a sprite name or the app's own drawing. false shows the number. The same prop as the native package. */
     errorIcon?: AureaIcon | false;
-    /**
-     * O CONTEÚDO DA ETAPA ATUAL (o lote 149 — o formulário de várias etapas), o mesmo da web: vai embaixo dos passos, num quadro
-     * que, quando a etapa atual muda, recebe o conteúdo novo entrando `space2` do lado para onde se anda (adiante, do fim da
-     * linha; voltando, do começo) e vai da altura de antes à nova com a mola suave. Só no `default`.
-     */
+    /** The content of the current step (a multi-step form), under the steps. When the current step changes, the new content comes in --space-2 from the side you are moving to (forward, from the end of the line; back, from the start) and the frame springs from the old height to the new one. A step note (optional) that changes rises in. Only with the default variant. Web and native. */
     children?: React.ReactNode;
 }
-/**
- * A trilha de passos — o onboarding de 3 passos que o consumidor já tem.
- *
- * ⚠ **`aria-current="step"` não tem par no RN.** A web marca o passo ativo com ele; aqui o mais
- * próximo é `accessibilityState={{selected}}`, que é o que os leitores anunciam. Não é o mesmo
- * vocabulário — é o vocabulário que existe, e dizer isso é melhor que fingir paridade.
- *
- * ⚠ **Sem `href` nas etapas, como o `LinkButton`:** não há navegação por documento no aparelho; quem leva a outro lugar é o
- * `onPress`, do app.
- */
+/** Progress through numbered steps, for a task that happens in a fixed order. */
 export declare function Stepper({ items, label, variant, orientation, startContent, endContent, doneIcon, errorIcon, style, children, ...rest }: StepperProps): React.JSX.Element;
 export interface AureaTabItem {
     id: string;
@@ -280,65 +125,22 @@ export interface AureaTabItem {
     disabled?: boolean;
 }
 export interface TabsProps extends ViewProps {
+    /** Tab and panel together, because they are one thing: a tab with no panel is a button. */
     tabs: AureaTabItem[];
-    /** O `id` da aba aberta. Controlado — quem guarda o estado é o consumidor, como na web. */
+    /** The id of the open tab. Controlled. */
     value: string;
+    /** Fires on click and on arrow keys. */
     onChange?: (id: string) => void;
-    /** Nome da fila de abas para o leitor de tela. */
+    /** Accessible name of the tab list. */
     label?: string;
-    /** Onde a fila de abas fica quando cabe: `start` (padrão), `center` ou `end` (E3). */
+    /** Where the row of tabs sits when it fits on the line. Only on the horizontal primary row: the secondary row fills the line, so it has nowhere to move. The same prop as the native package. */
     justify?: AureaFilaJustify;
-    /**
-     * O jeito da fila, com os nomes da referência (R-12, 01/10/2026):
-     * - `primary` (padrão): a cápsula, com a aba aberta num fundo `secondary`.
-     * - `secondary`: sem cápsula — um fio fino embaixo da fila inteira e o **fio amarelo** da casa
-     *   embaixo da aba aberta, o mesmo do `SegmentedControl`.
-     */
+    /** secondary has no track, a hairline under the list, the chosen tab marked by the Aurea selected line. Laid flat, the tabs fill the row and share it equally (never narrower than their label; when they do not fit, the row scrolls). */
     variant?: AureaTabsVariant;
-    /**
-     * O painel (C9 e MNT-05, 06/10/2026):
-     * - `card` (padrão): um cartão `inset`, como sempre — o conteúdo entra o recheio do cartão.
-     * - `plain`: sem caixa. O conteúdo começa na mesma linha do que está fora do `Tabs`, como o
-     *   painel da referência. É o caso de um conteúdo que já é cartão, tabela ou lista: dentro de um
-     *   painel-cartão, vira caixa dentro de caixa.
-     */
+    /** The panel. `card` is an inset card. `plain` drops the box: the content starts on the same line as what is outside the Tabs, with only the space-2 gap above it. Both panels sit space-2 below the tabs. Use it when the content already has a frame (Table, DataGrid, a list of cards), which would otherwise be a box inside a box. The same prop on native. */
     panel?: AureaTabsPanel;
 }
-/** Os dois jeitos da fila de abas, com os nomes do `Tabs` da referência. */
 export type AureaTabsVariant = "primary" | "secondary";
-/** O painel do `Tabs`: cartão (padrão) ou sem caixa. O mesmo nome na web. */
 export type AureaTabsPanel = "card" | "plain";
-/**
- * As abas DENTRO da tela — trocar o painel, não trocar de página.
- *
- * ⚠ **E essa frase é a fronteira com o `BottomNav`, que o Lote 3 quase errou ao contrário.** Lá
- * a ficha da web proíbe `tab` com a razão pronta — *"a tab swaps a panel inside the page, a
- * bottom bar changes page"* —, e há um teste cujo único trabalho é reprovar essa palavra na barra
- * de baixo. **Aqui é o caso certo**, então `tablist`/`tab` são os papéis honestos.
- * Medido antes de escrever: os dois estão no tipo do RN **e** no enum Kotlin
- * (`ReactAccessibilityDelegate.kt:368,370`), que é a interseção que o `check 41` cobra.
- *
- * ⚠ **A fila ROLA na horizontal, e a web não rola — divergência deliberada, com fonte.** A
- * referência máxima de desenho deste projeto tem estados de rolagem na lista de abas
- * (rolagem à esquerda, à direita e dos dois lados, no inventário), e num telefone de 360dp
- * quatro rótulos já não cabem. Espremer todas seria a outra saída, e ela apaga o rótulo — que é
- * o defeito que o app mediu no `SegmentedControl`. **A cápsula, o respiro e o raio continuam
- * sendo os do CSS**; o que muda é o transbordo.
- *
- * ⚠ **O painel inativo NÃO fica montado.** Na web o motor mantém os painéis no DOM e esconde;
- * aqui montar todos custaria memória e um painel com lista longa pagaria por telas que ninguém
- * está vendo. **A consequência está declarada e não é neutra:** o estado interno de um painel
- * (rolagem, texto digitado) **se perde** ao trocar de aba. Quem precisar do contrário guarda o
- * estado fora, como já faz com `value`.
- *
- * ⚠ **A aba escolhida NÃO usa a cor da marca, e isso é de propósito.** O `.tab.active` da web é
- * `--foreground` sobre `--secondary`, e ele **desliga o fio amarelo**
- * (`aurea.css:1128`, `:after { display:none }`) que o `.segmented` recebe. São dois sinais
- * diferentes para duas coisas diferentes: escolher um valor é uma coisa, trocar de painel é
- * outra. **Não "harmonize" isto com o `SegmentedControl`** — a diferença foi escrita à mão lá.
- *
- * ⚠ **Sem orientação VERTICAL.** A web tem (`aurea.css:1122-1126`), e ela resolve um problema de
- * largura de tela grande. Não há tablet medido neste projeto, e no nativo vale demanda antes de
- * cobertura — a mesma decisão da `Table` do Lote 6.
- */
+/** Switch between peer views in the same context. */
 export declare function Tabs({ tabs, value, onChange, label, justify, variant, panel, style, ...rest }: TabsProps): React.JSX.Element;

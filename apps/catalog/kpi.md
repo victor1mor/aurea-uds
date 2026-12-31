@@ -27,7 +27,7 @@ import {Grid, KPI} from "@aurea-uds/react";
 
 export function Example() {
   return (
-    <Grid min="sm">
+    <Grid minColumnWidth="sm">
       <KPI countUp label="Customers" value="12,480" />
       <KPI countUp label="Revenue" value="$98.3k" />
       <KPI countUp label="Satisfaction" value="97%" />
@@ -89,7 +89,7 @@ export function Example() {
 | Prop | Type | Default | Description |
 |---|---|---|---|
 | `label` | `ReactNode` | — | What is being measured. Sits above the number, in muted text. |
-| `value` | `ReactNode` | — | The number itself, already formatted — the component does not format. To keep a currency symbol on the same line as the number in a narrow column, join them with a no-break space (U+00A0): `value={"R$\u00a012,400"}`. `Intl.NumberFormat` with `style: "currency"` already puts one there. A text or number value rolls when it changes: each digit turns the way the number moved, and the columns stop from left to right. At rest it is the same text. |
+| `value` | `ReactNode` | — | The number itself, already formatted — the component does not format. To keep a currency symbol on the same line as the number in a narrow column, join them with a no-break space (U+00A0): `value={"R$\u00a012,400"}`. `Intl.NumberFormat` with `style: "currency"` already puts one there. A text or number value rolls when it changes: each digit turns the way the number moved, and the columns stop from left to right. At rest it is the same text. It never splits a number: in a narrow card the letters shrink to fit, down to the text size. A number that is still too long for the card needs a wider card or a shorter format, such as 12.3B. |
 | `trend` | `ReactNode` | — | The change, as a node and not a number: the sign, the unit and the wording belong to the domain, not to a card. |
 | `direction` | `up \| down \| flat` | — | Where the number went. Draws the arrow (trend-up, trend-down, minus), colors the trend and puts a word in front of it for screen readers — so the direction never depends on color alone. |
 | `tone` | `success \| danger \| neutral` | from direction | The color of the trend. By default up is success, down is danger and flat is neutral; set it when going up is bad (cost, errors). Without direction it paints nothing: color never travels alone. |

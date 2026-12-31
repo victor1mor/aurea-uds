@@ -2,89 +2,42 @@ import * as React from "react";
 import { type StyleProp, type ViewStyle } from "react-native";
 import type { AureaIcon } from "./icon.js";
 import { type AureaFieldSize } from "./inputs.js";
-/**
- * Os tamanhos do `NumberField`: os três do campo e mais o `display` (R-16, 01/10/2026), o número
- * grande de destaque. Nenhuma referência da fila tem esse tamanho (o `NumberField` da principal,
- * na web, só tem `variant`; no telefone ela nem tem a peça; a segunda também não), então ele é
- * peça nossa —
- * e as medidas saem de escalas que JÁ existem, nenhuma nova:
- *   letra    `text3xl` (30) em seminegrito — o título 2 (`h2` do B-02). Escolha do Victor.
- *   altura   o degrau acima do `lg` na escala de toque (`touchControlHLg + space2`, 64 no
- *            confortável; até a 0.31.0 era o `controlHXl`, 50), como o `Button xl`.
- *   largura  `space24` (96): o `space16` (64) do campo comum não cabe "1.234" em 30.
- *   botões   os do `lg`, o maior do `IconButton`.
- */
 export type AureaNumberFieldSize = AureaFieldSize | "display";
-/** Os separadores de um locale, derivados de um número-sonda. */
 export type AureaSeparadores = {
     decimal: string;
     grupo: string;
 };
-/** Descobre o separador decimal e o de milhar do locale. Memoizado por locale. */
 export declare function separadoresDoLocale(locale?: string): AureaSeparadores;
-/**
- * Formata um número para EXIBIÇÃO. Nunca para o valor que o app guarda.
- *
- * ⚠ Sem `Intl`, devolve o número cru com o separador decimal do locale — **não** uma moeda
- * montada à mão. Ver a nota no topo do módulo.
- */
 export declare function formatarNumero(n: number, locale?: string, format?: Intl.NumberFormatOptions): string;
-/**
- * Lê de volta o que a pessoa digitou. **Devolve `null` quando não há número** — e `null` não é
- * zero: um campo vazio e um campo com `0` são coisas diferentes num lançamento.
- *
- * Aceita o que a pessoa realmente digita ou cola: `R$ 1.234,50`, `1 234,50`, `-12,4`, `12.4`.
- * A regra é simples e por isso previsível — **tudo que não é dígito, sinal ou o separador
- * decimal DO LOCALE é lixo** e sai fora, inclusive o separador de milhar.
- */
 export declare function lerNumero(texto: string, locale?: string): number | null;
 export interface NumberFieldProps {
-    /** Controlado. `null` é **vazio**, e é diferente de `0`. */
+    /** Controlled or uncontrolled. `null` means empty, which is not the same as zero. */
     value?: number | null;
+    /** Controlled or uncontrolled. `null` means empty, which is not the same as zero. */
     defaultValue?: number;
+    /** Fires with the parsed number, or null when the field is cleared. When the buttons, the arrow keys, the wheel or the drag change the number, its digits roll toward the side the number moved; typing never rolls, and the screen reader hears the field, which does not change. With reduced motion, nothing rolls. Holding a button repeats after 400 ms, faster at each step (from 150 ms down to 40 ms). A press that would pass a limit (the button at the limit, an arrow key, or a hold that reaches it) nudges the number a little toward the press, and it springs back; presses in a row nudge a little further. On native the button at the limit stays disabled, so the nudge comes from a hold. */
     onValueChange?: (v: number | null) => void;
+    /** Bounds. The engine clamps and disables the control that would cross them. */
     min?: number;
+    /** Bounds. The engine clamps and disables the control that would cross them. */
     max?: number;
-    /** Quanto os botões somam e tiram. Padrão **1**. */
+    /** How much each press moves the value. */
     step?: number;
-    /**
-     * As opções do `Intl.NumberFormat`. **Mesma prop, mesmo tipo e mesmo significado da web** —
-     * lá elas iam para o Base UI, aqui vão para o `Intl` direto.
-     *
-     *     moeda    {style: "currency", currency: "BRL"}          com locale "pt-BR"
-     *     medida   {maximumFractionDigits: 1}                    12,4
-     *     contador nenhuma — o padrão já é o inteiro agrupado
-     *
-     * ⚠ **`notation: "compact"` não é aceito**, e a recusa é medida: está quebrado no motor nos
-     * dois sistemas (motor#768, motor#1035). Em `__DEV__` sai aviso; em produção a opção é
-     * ignorada, porque um "1,2 mi" errado numa tela de lançamento é pior que "1.234.567".
-     */
+    /** Currency, percent or unit, formatted by the platform's Intl — {style: "currency", currency: "BRL"} replaces the money-formatting library a consumer would otherwise install for this alone. The engine formats when focus LEAVES the field, which is what accessibility guidance recommends and the opposite of a live mask. */
     format?: Intl.NumberFormatOptions;
-    /** O locale do `Intl`. Sem ele, o do aparelho. */
+    /** Which locale formats the number. Pass it when the value's locale is a property of the data (a price in BRL) rather than of the reader. */
     locale?: string;
+    /** Standard form states, forwarded to the input and to both buttons. */
     disabled?: boolean;
-    /** Mostra o valor e não deixa editar — os botões também somem. */
+    /** Standard form states, forwarded to the input and to both buttons. */
     readOnly?: boolean;
-    /**
-     * `sm` · `md` · `lg`, como os outros campos, e `display`: o número grande de destaque, com a
-     * letra do título 2 (30). Ver `AureaNumberFieldSize`.
-     */
+    /** The field's step: the height and the letter of the field and of both buttons. The same name as on native; inside a Field with size, it arrives on its own. */
     size?: AureaNumberFieldSize;
-    /**
-     * Ocupa a largura disponível. Desde o lote 131 é o que o campo já faz sem ela (como a web e as
-     * referências: nenhuma fixa a largura do número); continua aceita, para quem já a passa.
-     */
     fullWidth?: boolean;
-    /** O nome para o leitor de tela quando não há `Field` em volta. */
+    /** Accessible name of the field. Use with `Field` when there is a visible label. */
     label?: string;
     placeholder?: string;
-    /**
-     * O teclado. Sem ele a escolha é derivada: **`decimal-pad`**, ou o teclado com sinal quando
-     * `min` é negativo — porque o `decimal-pad` do iOS **não tem tecla de menos**, e um campo que
-     * aceita −5 e não deixa digitá-lo é um campo quebrado.
-     */
     keyboardType?: "numeric" | "decimal-pad" | "number-pad" | "numbers-and-punctuation";
-    /** Os glifos dos botões. Registre-os, ou passe `false` para tirar os dois. */
     icons?: {
         increment: AureaIcon;
         decrement: AureaIcon;
@@ -92,4 +45,5 @@ export interface NumberFieldProps {
     style?: StyleProp<ViewStyle>;
     testID?: string;
 }
+/** Numeric field with decrease and increase controls, for a quantity you nudge. */
 export declare function NumberField({ value, defaultValue, onValueChange, min, max, step, format, locale, disabled, readOnly, size, fullWidth, label, placeholder, keyboardType, icons, style, testID, }: NumberFieldProps): React.JSX.Element;
