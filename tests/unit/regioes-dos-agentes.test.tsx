@@ -1,4 +1,5 @@
 import {render, screen} from "@testing-library/react";
+import {axe} from "jest-axe";
 import {describe, expect, test} from "vitest";
 import {AureaProvider, CostMeter, EventStream, HumanApproval, ModelUsage, ToolPermission} from "../../packages/react/src/index";
 
@@ -13,13 +14,16 @@ const PECAS = [
 
 describe("dois na mesma página não viram duas regiões com o mesmo nome", () => {
   for (const [peca, nome, no] of PECAS) {
-    test(peca, () => {
+    test(peca, async () => {
       const {container} = render(<AureaProvider>{no}{no}</AureaProvider>);
       expect(screen.queryAllByRole("region", {name: nome})).toHaveLength(0);
-      // o nome continua: são dois grupos com ele, e o elemento é o mesmo de antes
+      // o nome continua: são dois grupos com ele. Num `<div>`: o axe conta todo `<section>` com nome como região, mesmo com
+      // o papel trocado (a varredura do site reprovou, 30/12/2026).
       const grupos = screen.getAllByRole("group", {name: nome});
       expect(grupos).toHaveLength(2);
-      expect(grupos.every((g) => g.tagName === "SECTION" && container.contains(g))).toBe(true);
+      expect(grupos.every((g) => g.tagName === "DIV" && container.contains(g))).toBe(true);
+      const r = await axe(container, {rules: {"landmark-unique": {enabled: true}}});
+      expect(r.violations.filter((v) => v.id === "landmark-unique")).toEqual([]);
     });
   }
 

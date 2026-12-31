@@ -603,7 +603,8 @@ site e nas provas. O que muda na tela foi aprovado pelo Victor na mostra, em 30/
 - Alinhamentos no `Calendar`, no rótulo com dica, no `Alert` de uma linha, na `HealthMatrix`, na `Table` e no `Accordion`; a `Textarea` pequena,
   a amostra branca, o sol do `ThemeToggle`, o `Header` sem ações e o `EmptyState`.
 - **A mola termina na hora certa** numa tela que desenha poucos quadros (também no nativo).
-- **Leitor de tela:** `CostMeter`, `ModelUsage`, `ToolPermission` e `EventStream` são grupos, e não regiões repetidas da página.
+- **Leitor de tela:** `CostMeter`, `ModelUsage`, `ToolPermission` e `EventStream` são grupos (`<div role="group">`; eram `<section>`), e não
+  regiões repetidas da página.
 - **Um app que leva só o `Button` carrega um quarto:** 17 KB comprimidos, e não 67.
 
 ### Corrigido no nativo
