@@ -28,7 +28,7 @@
   },
   "packages": {
     "@aurea-uds/contracts": {
-      "version": "0.120.0",
+      "version": "0.121.0",
       "license": "Apache-2.0",
       "dependencies": [],
       "optionalPeers": [],
@@ -38,7 +38,7 @@
       ]
     },
     "@aurea-uds/core": {
-      "version": "0.120.0",
+      "version": "0.121.0",
       "license": "Apache-2.0",
       "dependencies": [],
       "optionalPeers": [],
@@ -48,7 +48,7 @@
       ]
     },
     "@aurea-uds/fonts": {
-      "version": "0.120.0",
+      "version": "0.121.0",
       "license": "OFL-1.1",
       "dependencies": [],
       "optionalPeers": [],
@@ -58,17 +58,18 @@
       ]
     },
     "@aurea-uds/icons": {
-      "version": "0.120.0",
+      "version": "0.121.0",
       "license": "Apache-2.0",
       "dependencies": [],
       "optionalPeers": [],
       "entryPoints": [
         "./carbon-para-phosphor.json",
+        "./carbon-to-phosphor.json",
         "./sprite"
       ]
     },
     "@aurea-uds/native": {
-      "version": "0.120.0",
+      "version": "0.121.0",
       "license": "Apache-2.0",
       "dependencies": [
         "@aurea-uds/tokens"
@@ -87,7 +88,7 @@
       ]
     },
     "@aurea-uds/react": {
-      "version": "0.120.0",
+      "version": "0.121.0",
       "license": "Apache-2.0",
       "dependencies": [
         "@base-ui/react"
@@ -139,7 +140,7 @@
       ]
     },
     "@aurea-uds/tokens": {
-      "version": "0.120.0",
+      "version": "0.121.0",
       "license": "Apache-2.0",
       "dependencies": [],
       "optionalPeers": [],
@@ -324,13 +325,13 @@
       "native": 5,
       "web": 15
     },
-    "paginas_total": 692,
+    "paginas_total": 693,
     "paginas": {
       "component": 230,
       "pattern": 246,
       "block": 15,
       "recipe": 23,
-      "doc": 166,
+      "doc": 167,
       "area": 12
     },
     "conteudo_rico": {
@@ -384,23 +385,23 @@
       "Ready": 51,
       "Stable": 110
     },
-    "testes_unit": 3629,
+    "testes_unit": 3698,
     "componentes_citados_no_teste": {
       "web": 140,
       "so_nativo": 12,
       "hook": 11
     },
-    "specs_visuais": 203,
+    "specs_visuais": 216,
     "baselines": 48,
     "baselines_linux": 24,
     "classes_core": 1292,
-    "token_declaracoes": 1914,
-    "token_nomes": 247,
+    "token_declaracoes": 1887,
+    "token_nomes": 228,
     "token_usados": 202,
-    "token_sem_uso": 45
+    "token_sem_uso": 26
   },
   "gates": {
     "validate": 48,
-    "playwrightSpecs": 203
+    "playwrightSpecs": 216
   }
 }
