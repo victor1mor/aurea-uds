@@ -17,6 +17,12 @@ em inglês e ficam como estão: são registro.
 
 ## [Unreleased]
 
+### O registro da 0.120.0 (31/12/2026)
+
+- **A 0.120.0 publicada** (a seção dela, abaixo); o `released-surface.json` regravado da junção do pedido #225: nenhum componente novo e
+  uma frase nova no nativo, `holdToConfirm`.
+- Não muda nenhum pacote publicado.
+
 ### O registro da 0.119.0 (30/12/2026)
 
 - **A 0.119.0 publicada** (a seção dela, abaixo); o `released-surface.json` regravado da junção do pedido #224: nenhum componente e
@@ -567,6 +573,9 @@ como deveria funcionar"*.
 ---
 
 ## [0.120.0] — 2026-12-30
+
+✅ **Publicada em 31/12/2026, entre 08:00 e 08:01 (Brasília, medido no npm: `native` e `react` às 08:00, depois `contracts`, `core`, `fonts`,
+`icons` e `tokens` às 08:01), pela publicação em etapa, da junção do pedido #225** (`3b755b75d`).
 
 **A quarta parte dos consertos da verificação de prontidão da 1.0** (27/12/2026): 41 itens, nas peças da web, nas do celular, nos pacotes, no
 site e nas provas. O que muda na tela foi aprovado pelo Victor na mostra, em 30/12/2026. Falta ver num celular de verdade.
