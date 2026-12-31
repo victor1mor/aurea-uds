@@ -1,4 +1,4 @@
-import {test, expect} from "@playwright/test";
+import {test, expect, type Page} from "@playwright/test";
 
 // E17 e E18 (achados do app, 10 e 14/10/2026) MEDIDOS no navegador, com o código do nativo montado (`packages/native/dist`)
 // rodando pelo `react-native-web` nas páginas do nativo do site. O dublê dos testes de unidade não calcula layout; aqui
@@ -12,8 +12,19 @@ const caixas = (sel: string) => `Array.from(document.querySelectorAll('${sel} [r
   return {altura: Math.round(c.height), largura: Math.round(c.width), alvo: Math.round(a.width)};
 })`;
 
+// Antes de acender, o exemplo é o HTML pronto do servidor (os dois temas, sem a largura da caixa). Aceso, quem o desenhou foi o
+// React da página, e é a peça viva que se mede.
+const aceso = async (p: Page, sel: string) => {
+  const previa = p.locator(`${sel} [data-vivo-nativo]`).first();
+  await previa.locator("xpath=..").scrollIntoViewIfNeeded();
+  await expect.poll(() => previa.evaluate((el) => !!el.firstElementChild
+    && Object.keys(el.firstElementChild).some((k) => k.startsWith("__reactFiber")))).toBe(true);
+};
+
 test("E18 · o Button de largura inteira tem a altura do tamanho: 40, 48 e 56", async ({page: p}) => {
   await p.goto("/apps/catalog/native-button.html", {waitUntil: "networkidle"});
+  await aceso(p, "#full-width");
+  await aceso(p, "#sizes");
   await expect(p.locator("#full-width [role='button']")).toHaveCount(3);
   const largos = await p.evaluate(caixas("#full-width"));
   expect(largos.map((b) => b.altura)).toEqual([40, 48, 56]);
@@ -24,6 +35,8 @@ test("E18 · o Button de largura inteira tem a altura do tamanho: 40, 48 e 56", 
 
 test("E18 · o de largura inteira continua ocupando a largura toda", async ({page: p}) => {
   await p.goto("/apps/catalog/native-button.html", {waitUntil: "networkidle"});
+  await aceso(p, "#full-width");
+  await aceso(p, "#sizes");
   const largos = await p.evaluate(caixas("#full-width"));
   const caixa = await p.evaluate(() => Math.round(
     document.querySelector("#full-width [role='button']")!.parentElement!.getBoundingClientRect().width));
@@ -35,6 +48,7 @@ test("E18 · o de largura inteira continua ocupando a largura toda", async ({pag
 
 test("E17 · com um título comprido, a ação da direita fica dentro da barra", async ({page: p}) => {
   await p.goto("/apps/catalog/native-header.html", {waitUntil: "networkidle"});
+  await aceso(p, "#a-long-title");
   const acao = p.locator("#a-long-title [role='button'][aria-label='More options']");
   await expect(acao).toBeVisible();
   const r = await p.evaluate(() => {
@@ -50,6 +64,7 @@ test("E17 · com um título comprido, a ação da direita fica dentro da barra",
 
 test("E17 · o título encolhe e termina em reticências, sem passar da barra", async ({page: p}) => {
   await p.goto("/apps/catalog/native-header.html", {waitUntil: "networkidle"});
+  await aceso(p, "#a-long-title");
   const r = await p.evaluate(() => {
     const exemplo = document.querySelector("#a-long-title")!;
     const titulo = Array.from(exemplo.querySelectorAll("div, span"))

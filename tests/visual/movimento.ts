@@ -6,17 +6,23 @@
 //   2. `porQuadro` amostra por `ms` e, depois, até a peça MUDAR E PARAR (o valor igual em 5 quadros e nenhuma animação do
 //      CSS em andamento), no máximo 6 s a mais. O que se cobra da amostra não muda: ela só não para antes da hora;
 //   3. o que anda por CSS ou por `animate()` anda no relógio, e com poucos quadros a amostra não vê o meio: aí vale também
-//      a animação DECLARADA (`gravarAnimacoes`). O que anda por código (a mola quadro a quadro) se mede pela amostra.
+//      a animação DECLARADA (`gravarAnimacoes`). O que anda por código (a mola quadro a quadro) se mede pela amostra;
+//   4. no WebKit, enquanto se amostra, o que anda no relógio anda em CÂMERA LENTA (31/12/2026: na rodada dos três navegadores
+//      ainda reprovavam 11, com 2 a 4 posições vistas onde se pedem mais de 4). A peça tem de andar do mesmo jeito; o que
+//      muda é haver quadros para vê-la.
 import {expect, type Page} from "@playwright/test";
 
 export const TELA_1X = {deviceScaleFactor: 1} as const;
 
 /** Amostra a leitura `ler` a cada quadro: por `ms`, e depois até a peça parar. */
 export function porQuadro<T>(page: Page, ms: number, ler: string): Promise<T[]> {
-  return page.evaluate(([ms, ler]) => new Promise<T[]>((ok) => {
+  const lenta = page.context().browser()?.browserType().name() === "webkit" ? "sim" : "";
+  return page.evaluate(([ms, ler, lenta]) => new Promise<T[]>((ok) => {
     const f = new Function(`return (${ler})`) as () => T; const v: T[] = []; const t0 = performance.now();
     let iguais = 0, mudou = false, anterior: string | undefined;
     const passo = () => {
+      if (lenta) for (const a of document.getAnimations())
+        if (a.playbackRate === 1 && a.effect?.getComputedTiming().iterations !== Infinity) a.playbackRate = 0.25;
       const x = f(); v.push(x);
       const s = JSON.stringify(x); mudou ||= anterior !== undefined && s !== anterior;
       iguais = s === anterior ? iguais + 1 : 0; anterior = s;
@@ -26,7 +32,7 @@ export function porQuadro<T>(page: Page, ms: number, ler: string): Promise<T[]> 
       if (t < Number(ms) || ((!mudou || iguais < 5 || andando()) && t < Number(ms) + 6000)) requestAnimationFrame(passo); else ok(v);
     };
     requestAnimationFrame(passo);
-  }), [String(ms), ler] as const);
+  }), [String(ms), ler, lenta] as const);
 }
 
 /** Guarda toda animação DECLARADA na página: os quadros-chave de cada `animate()` e a propriedade de cada transição do

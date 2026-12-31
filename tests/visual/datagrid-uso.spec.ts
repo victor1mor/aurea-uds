@@ -115,7 +115,10 @@ test("a lista de um Select aberto numa célula não leva o cabeçalho embora", a
   await p.getByRole("combobox").nth(12).click();
   const lista = p.getByRole("listbox");
   await expect(lista).toBeVisible();
-  await lista.hover();
+  // O mouse vai à parte da lista que se vê. O `lista.hover()` leva o MEIO dela à tela (são 2.100 de altura por dentro) e, no
+  // Firefox, quem rolava a página até lá era a ferramenta de teste.
+  const caixa = (await p.locator(".combobox-popup").boundingBox())!;
+  await p.mouse.move(caixa.x + caixa.width / 2, caixa.y + 20);
   for (let i = 0; i < 3; i++) await p.mouse.wheel(0, 200);
   await p.waitForTimeout(150); // a medida da grade vem no quadro seguinte à rolagem
   await noTopo(p, "com a lista aberta");
@@ -227,6 +230,8 @@ for (const [nome, query] of [["simples", "forma=simples"], ["agrupado", "forma=g
     await abrir(p, query);
     await p.locator("[data-teste=antes]").focus();
     await p.keyboard.press("Tab");
+    // O Firefox para o Tab na própria caixa que rola (o cabeçalho preso), antes de entrar nela: é dele, em toda página.
+    if (await p.evaluate(() => document.activeElement!.matches(".table-wrap"))) await p.keyboard.press("Tab");
     const percorre = async (onde: string) => {
       const n = await p.locator(".datagrid thead tr").first().locator("th").count();
       for (let i = 0; i < n; i++) {

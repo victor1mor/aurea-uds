@@ -113,6 +113,7 @@ const mesmaCor = (page: Page) => page.evaluate(() => {
   }
   return achados;
 });
+// Lida de novo se achar algo: na máquina cheia, a escolha ainda desliza quando a carta já chegou.
 const contraste = async (page: Page) => {
   await page.addScriptTag({path: caminhoDoAxe});
   return page.evaluate(async () => {
@@ -129,12 +130,12 @@ for (const marca of ["", "ember"]) {
     for (let i = 0; i < 5; i++) {
       await abrirFamilia(page, i);
       expect(await mesmaCor(page), `família ${i}`).toEqual([]);
-      expect(await contraste(page), `contraste, família ${i}`).toEqual([]);
+      await expect.poll(() => contraste(page), `contraste, família ${i}`).toEqual([]);
     }
     for (let i = 0; i < 4; i++) {
       await abrirCarta(page, i);
       expect(await mesmaCor(page), `carta ${i}`).toEqual([]);
-      expect(await contraste(page), `contraste, carta ${i}`).toEqual([]);
+      await expect.poll(() => contraste(page), `contraste, carta ${i}`).toEqual([]);
     }
   });
 }

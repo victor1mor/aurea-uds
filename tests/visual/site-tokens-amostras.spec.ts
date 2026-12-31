@@ -33,10 +33,12 @@ async function contraste(page: Page, secao: string, amostra: string) {
         x: r.left - base.left, y: r.top - base.top, l: r.width, a: r.height};
     });
   }, amostra);
-  const foto = (await onde.screenshot({animations: "disabled"})).toString("base64");
+  const foto = (await onde.screenshot({animations: "disabled", scale: "css"})).toString("base64");
   return page.evaluate(async ({foto, caixas}) => {
-    const img = await createImageBitmap(await (await fetch(`data:image/png;base64,${foto}`)).blob());
-    const c = new OffscreenCanvas(img.width, img.height).getContext("2d", {willReadFrequently: true})!;
+    // `Image` e `<canvas>` da página: nem todo WebKit tem `OffscreenCanvas`.
+    const img = Object.assign(new Image(), {src: `data:image/png;base64,${foto}`});
+    await img.decode();
+    const c = Object.assign(document.createElement("canvas"), {width: img.width, height: img.height}).getContext("2d", {willReadFrequently: true})!;
     c.drawImage(img, 0, 0);
     return caixas.map(({nome, x, y, l, a}) => {
       const miolo = c.getImageData(Math.round(x + l / 2), Math.round(y + a / 2), 1, 1).data;

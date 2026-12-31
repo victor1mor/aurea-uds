@@ -52,6 +52,8 @@ function medir(marcas: string[]) {
       if (tom(e) !== daRaiz) defeitos.push(`${onde}: --secondary no ${nome} ${tom(e)} × tema ${daRaiz}`);
     }
     a.forEach((e, i) => {
+      // O que está escondido (o "More" da barra que cabe inteira) não tem cor na tela, e o WebKit guarda a de antes da troca.
+      if (!e.checkVisibility()) return;
       pares++;
       const x = cores(e), y = cores(b[i]);
       for (const k of Object.keys(x) as (keyof typeof x)[]) {

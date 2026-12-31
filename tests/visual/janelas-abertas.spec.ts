@@ -56,7 +56,8 @@ for (const tema of ["light", "dark"]) for (const pagina of PAGINAS) {
           const r = await (window as any).axe.run({include: alvos,
             // Os dois guardas de foco que o motor põe em volta da janela são focáveis e escondidos de propósito: quem chega
             // neles é mandado de volta para dentro.
-            exclude: [["[data-base-ui-focus-guard]"]]},
+            // E o X do aviso ainda fechado: apagado na tela, o motor o devolve ao leitor de tela quando o foco chega nele.
+            exclude: [["[data-base-ui-focus-guard]"], [".toast-close[aria-hidden=true]"]]},
           {resultTypes: ["violations"], runOnly: ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22a", "wcag22aa"]});
           return r.violations.flatMap((x: any) => x.nodes.map((k: any) => `${x.id} · ${k.html.slice(0, 90)}`));
         }, ABERTO);

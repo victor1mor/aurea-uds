@@ -8,7 +8,9 @@ const BANCO = "/apps/keyboard-probe/out/combobox.html";
 
 async function abrir(page: Page, caso: string) {
   const erros: string[] = [];
-  page.on("pageerror", (e) => erros.push(e.message));
+  // "ResizeObserver loop…" não é erro do código: é o navegador dizendo que deixou uma medida para o quadro seguinte (o WebKit o
+  // entrega como erro da página).
+  page.on("pageerror", (e) => { if (!e.message.startsWith("ResizeObserver loop")) erros.push(e.message); });
   await page.goto(`${BANCO}?caso=${caso}`, {waitUntil: "networkidle"});
   return erros;
 }

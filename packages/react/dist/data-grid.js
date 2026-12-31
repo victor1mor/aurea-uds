@@ -109,8 +109,14 @@ function topoParado(caixa) {
 function usePresoNaPagina(ligado, grade, montagem) {
     React.useLayoutEffect(() => {
         const tabela = grade.current;
-        if (!ligado || !tabela)
+        if (!tabela)
             return;
+        if (!ligado) {
+            for (const th of tabela.querySelectorAll("thead th"))
+                if (th.style.translate)
+                    th.style.translate = "";
+            return;
+        }
         const caixa = tabela.closest(".table-wrap");
         if (!caixa)
             return;
@@ -136,15 +142,7 @@ function usePresoNaPagina(ligado, grade, montagem) {
         const titulos = typeof MutationObserver === "undefined" ? null : new MutationObserver(pedir);
         if (tabela.tHead)
             titulos?.observe(tabela.tHead, { childList: true, subtree: true });
-        return () => {
-            cancelAnimationFrame(quadro);
-            removeEventListener("scroll", pedir, { capture: true });
-            removeEventListener("resize", pedir);
-            vigia?.disconnect();
-            titulos?.disconnect();
-            for (const th of tabela.querySelectorAll("thead th"))
-                th.style.translate = "";
-        };
+        return () => { cancelAnimationFrame(quadro); removeEventListener("scroll", pedir, { capture: true }); removeEventListener("resize", pedir); vigia?.disconnect(); titulos?.disconnect(); };
     }, [ligado, grade, montagem]);
 }
 export function DataGrid({ data, columns, label, filterable, pageSize, selectable, isRowSelectable, onSelectionChange, getRowId, className, sorting: sortingProp, onSortingChange, globalFilter: globalFilterProp, onGlobalFilterChange, page, onPageChange, rowSelection: rowSelectionProp, onRowSelectionChange, manualSorting, manualFiltering, manualPagination, rowCount, filters, columnFilters: columnFiltersProp, onColumnFiltersChange, bulkActions, stickyHeader, dividers, fit, hideableColumns, columnVisibility: columnVisibilityProp, onColumnVisibilityChange, resizableColumns, columnSizing: columnSizingProp, onColumnSizingChange, state, stateMessage, renderDetail, detailRowId: detailRowIdProp, onDetailRowIdChange, onExport }) {
@@ -415,8 +413,11 @@ export function DataGrid({ data, columns, label, filterable, pageSize, selectabl
                     voltar();
             });
         };
-        const parar = () => { clearTimeout(espera); janela.removeEventListener("focusout", saiu); };
+        const vigia = new MutationObserver(() => { if (!janela.isConnected)
+            saiu(); });
+        const parar = () => { clearTimeout(espera); janela.removeEventListener("focusout", saiu); vigia.disconnect(); };
         janela.addEventListener("focusout", saiu);
+        vigia.observe(janela.getRootNode(), { childList: true, subtree: true });
         return parar;
     }, [linhaAberta?.id]);
     React.useEffect(() => {

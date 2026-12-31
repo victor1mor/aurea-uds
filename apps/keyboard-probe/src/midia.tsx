@@ -122,8 +122,8 @@ function Foto() {
 function Enfeite() {
   return <div style={{width: 320, display: "grid", gap: 8}}>
     <div data-teste="enfeite"><Image src="/teste-midia/ruim-enfeite.svg" alt="" ratio="1/1" /></div>
-    <div data-teste="enfeite-botao"><Image src="/teste-midia/ruim-botao.svg" alt="" ratio="1/1" fallback={<button type="button">Try the photo again</button>} /></div>
-    <div data-teste="sem-alt"><Image src="/teste-midia/ruim-semalt.svg" ratio="1/1" fallback={<button type="button">Send the photo again</button>} /></div>
+    <div data-teste="enfeite-botao"><Image src="/teste-midia/ruim-botao.svg" alt="" ratio="1/1" fallback={<Button size="sm">Try the photo again</Button>} /></div>
+    <div data-teste="sem-alt"><Image src="/teste-midia/ruim-semalt.svg" ratio="1/1" fallback={<Button size="sm">Send the photo again</Button>} /></div>
     <div data-teste="legenda"><Gallery label="With captions" items={[{id: "c1", src: "/teste-midia/ruim-legenda.svg", alt: "Photo 2", caption: "Lobby"}]} /></div>
   </div>;
 }

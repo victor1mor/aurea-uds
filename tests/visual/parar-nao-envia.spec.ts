@@ -429,9 +429,13 @@ test("dois cliques em Parar, 180 ms, e a página ocupada logo depois da troca: n
     });
     m.observe(el, {attributes: true});
   });
-  const um = page.mouse.click(x, y);
+  // O mouse já está no lugar, e o clique é só descer e subir: no Firefox, o `mouse.click` manda antes um movimento e espera a
+  // página responder a ele — o segundo dedo só descia depois dos 700 ms, e a prova media outro caso.
+  await page.mouse.move(x, y);
+  const clicarJa = () => Promise.all([page.mouse.down(), page.mouse.up()]);
+  const um = clicarJa();
   await new Promise((r) => setTimeout(r, 180));
-  const dois = page.mouse.click(x, y);
+  const dois = clicarJa();
   await um; await dois;
   await page.waitForTimeout(200);
   await esperado(1, []);

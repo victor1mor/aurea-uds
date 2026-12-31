@@ -79,6 +79,13 @@ export function MediaPlayer({kind="video",src,poster,title,subtitle,className,ch
   const syncVol=()=>{const el=m();if(el){setVolume(el.volume);setMuted(el.muted)}};
   const syncBuf=()=>{const el=m();if(el&&el.buffered.length)setBuffered(el.buffered.end(el.buffered.length-1))};
   const onMeta=()=>{const el=m();if(el){setDuration(el.duration);setHasCaptions(el.textTracks.length>0);setCaptionsOn(el.textTracks[0]?.mode==="showing");syncVol()}};
+  // A LEGENDA QUE MUDA POR FORA (31/12/2026): o menu do próprio navegador (a tela cheia do iPhone) e o app também a ligam e
+  // desligam, e o Safari pode ligar a `default` depois de os dados da mídia chegarem. O botão diz o que está na tela.
+  React.useEffect(()=>{const el=m(),faixas=el?.textTracks;if(!el||!faixas?.addEventListener)return;
+    const ler=()=>{if(el.readyState<1)return;setHasCaptions(faixas.length>0);setCaptionsOn(faixas[0]?.mode==="showing")};
+    const quando=["change","addtrack","removetrack"];
+    quando.forEach(q=>faixas.addEventListener(q,ler));return()=>quando.forEach(q=>faixas.removeEventListener(q,ler));
+  },[kind]);
   const playedPct=duration>0?Math.min(100,(current/duration)*100):0;
   const bufferedPct=duration>0?Math.min(100,(buffered/duration)*100):0;
   const volPct=muted?0:Math.round(volume*100);

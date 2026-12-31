@@ -490,6 +490,16 @@ test.describe("MediaPlayer: o `autoPlay` e o `muted` na troca de tipo", () => {
     await expect.poll(() => midiaDe(page, "legendas").evaluate((v: HTMLMediaElement) => v.textTracks[0].mode)).toBe("hidden");
     await expect(de(page, "legendas").getByRole("button", {name: "Show captions"})).toHaveCount(1);
   });
+
+  test("a legenda ligada e desligada por fora (o menu do navegador): o botão acompanha", async ({page}) => {
+    await abrir(page);
+    const naTela = (modo: TextTrackMode) => midiaDe(page, "legendas").evaluate((v: HTMLMediaElement, m) => { v.textTracks[0].mode = m; }, modo);
+    await expect.poll(() => midiaDe(page, "legendas").evaluate((v: HTMLMediaElement) => v.readyState)).toBeGreaterThan(0);
+    await naTela("disabled");
+    await expect(de(page, "legendas").getByRole("button", {name: "Show captions"})).toHaveAttribute("aria-pressed", "false");
+    await naTela("showing");
+    await expect(de(page, "legendas").getByRole("button", {name: "Hide captions"})).toHaveAttribute("aria-pressed", "true");
+  });
 });
 
 test.describe("Image: o enfeite com conteúdo do app, e o aviso de uma foto só", () => {
