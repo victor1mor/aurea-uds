@@ -221,6 +221,8 @@ const folha = criarFolha((t: AureaTokens) => ({
 type ContextoDeCampo = {
   label?: string;
   hint?: string;
+  invalid: boolean;
+  /** @deprecated Nome antigo do `invalid` (item 82, 30/12/2026). Continua valendo. */
   invalido: boolean;
   disabled?: boolean;
   size: AureaFieldSize;
@@ -228,9 +230,12 @@ type ContextoDeCampo = {
 const CampoCtx = React.createContext<ContextoDeCampo | null>(null);
 
 /** O que os controles leem do `Field` acima deles. Público porque um controle novo vai precisar. */
-export function useCampo(): ContextoDeCampo | null {
+export function useField(): ContextoDeCampo | null {
   return React.useContext(CampoCtx);
 }
+
+/** @deprecated Nome antigo do `useField` (item 82, 30/12/2026). Continua valendo. */
+export const useCampo = useField;
 
 // ─────────────────────────────────────────────────────────────────────────────────────────────
 // O GRUPO DE CAMPO — a caixa que aceita um glifo na frente e um botão atrás.
@@ -249,14 +254,19 @@ interface ContextoDeGrupo {
   size: AureaFieldSize;
   disabled: boolean;
   /** O campo avisa o grupo quando ganha e perde o foco — no RN não existe `:focus-within`. */
+  onFocusChange: (v: boolean) => void;
+  /** @deprecated Nome antigo do `onFocusChange` (item 82, 30/12/2026). Continua valendo. */
   aoFocar: (v: boolean) => void;
 }
 const GrupoDeCampo = React.createContext<ContextoDeGrupo | null>(null);
 
 /** O grupo em volta do campo, quando existe um. `null` quando o campo está sozinho. */
-export function useGrupoDeCampo(): ContextoDeGrupo | null {
+export function useInputGroup(): ContextoDeGrupo | null {
   return React.useContext(GrupoDeCampo);
 }
+
+/** @deprecated Nome antigo do `useInputGroup` (item 82, 30/12/2026). Continua valendo. */
+export const useGrupoDeCampo = useInputGroup;
 
 export interface FieldProps extends ViewProps {
   label?: string;
@@ -398,7 +408,7 @@ export function Field({
     // Lote 131: a dica continua na tela com o erro, e o leitor ouve as duas, o erro primeiro (a web lê as duas também).
     hint: [invalido && typeof error === "string" ? error : undefined, typeof hint === "string" ? hint : undefined]
       .filter(Boolean).join(". ") || undefined,
-    invalido, disabled, size,
+    invalid: invalido, invalido, disabled, size,
   }), [label, hint, error, invalido, disabled, size]);
 
   return (
@@ -772,7 +782,7 @@ export function InputGroup({size, disabled, children, style, testID, ...rest}: I
   // O contexto muda de identidade a cada render se for objeto literal, e isso re-renderiza todo
   // campo de todo formulário a cada tecla. Mesma memoização do `Field`.
   const ctx = React.useMemo<ContextoDeGrupo>(
-    () => ({size: tam, disabled: inativo, aoFocar: setFocado}),
+    () => ({size: tam, disabled: inativo, onFocusChange: setFocado, aoFocar: setFocado}),
     [tam, inativo],
   );
 

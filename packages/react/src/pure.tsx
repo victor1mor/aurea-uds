@@ -165,7 +165,7 @@ export const defaultSpriteUrl="/aurea-icons.svg";
  *  `G-AXIS-06` deixou de ser: número repetido em CSS, tipo, `matchMedia` e observer são quatro
  *  lugares para divergir. Agora há um. */
 export type {Breakpoint, ContainerBreakpoint} from "./escala.js";
-export {ESCALA, ESCALA_CONTAINER} from "./escala.js";
+export {BREAKPOINTS, CONTAINER_BREAKPOINTS, ESCALA, ESCALA_CONTAINER} from "./escala.js";
 import type {Breakpoint, ContainerBreakpoint} from "./escala.js";
 
 /** O valor, e SÓ o valor.

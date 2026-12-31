@@ -48,7 +48,9 @@ export interface FilaRolanteProps {
 }
 
 /** Onde a fila fica, na linha, quando cabe. O nome é o do `Cluster` (R-09): o eixo da fileira. */
-export type AureaFilaJustify = "start" | "center" | "end";
+export type AureaRowJustify = "start" | "center" | "end";
+/** @deprecated Nome antigo do `AureaRowJustify` (item 82, 30/12/2026). Continua valendo. */
+export type AureaFilaJustify = AureaRowJustify;
 const JUSTIFICAR = {center: "center", end: "flex-end"} as const;
 
 /**

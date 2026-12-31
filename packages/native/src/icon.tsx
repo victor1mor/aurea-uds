@@ -56,7 +56,10 @@ export type AureaIconRegistry =
  * escrita como constante no módulo do app, a referência é estável — e um registro recriado a cada
  * render invalidaria o `useMemo` de todo componente que o recebe.
  */
-export const criarRegistroDeIcones = <T extends AureaIconRegistry>(r: T): T => r;
+export const createIconRegistry = <T extends AureaIconRegistry>(r: T): T => r;
+
+/** @deprecated Nome antigo do `createIconRegistry` (item 82, 30/12/2026). Continua valendo. */
+export const criarRegistroDeIcones = createIconRegistry;
 
 /**
  * A tinta de uma forma. Sem `fill`, ela pinta com a cor que o `Icon` passar (a do tema, por
@@ -78,23 +81,31 @@ interface Pintura {
   strokeLinecap?: "butt" | "round" | "square";
   strokeLinejoin?: "miter" | "round" | "bevel";
 }
-export interface AureaGlifoCaminho extends Pintura { d: string; fillRule?: "nonzero" | "evenodd" }
-export interface AureaGlifoCirculo extends Pintura { cx: number; cy: number; r: number }
-export interface AureaGlifoRetangulo extends Pintura {
+export interface AureaGlyphPath extends Pintura { d: string; fillRule?: "nonzero" | "evenodd" }
+export interface AureaGlyphCircle extends Pintura { cx: number; cy: number; r: number }
+export interface AureaGlyphRect extends Pintura {
   x: number; y: number; width: number; height: number; rx?: number;
 }
+/** @deprecated Nome antigo do `AureaGlyphPath` (item 82, 30/12/2026). Continua valendo. */
+export type AureaGlifoCaminho = AureaGlyphPath;
+/** @deprecated Nome antigo do `AureaGlyphCircle` (item 82, 30/12/2026). Continua valendo. */
+export type AureaGlifoCirculo = AureaGlyphCircle;
+/** @deprecated Nome antigo do `AureaGlyphRect` (item 82, 30/12/2026). Continua valendo. */
+export type AureaGlifoRetangulo = AureaGlyphRect;
 /**
  * A tinta declarada aqui vale para TODAS as formas, como os atributos no `<svg>` raiz de um
  * arquivo. A tinta de cada forma vence a do desenho.
  */
-export interface AureaGlifoDesenho extends Pintura {
+export interface AureaGlyphDrawing extends Pintura {
   /** Padrão `"0 0 32 32"`, a caixa dos glifos do Carbon. */
   viewBox?: string;
-  rects?: readonly AureaGlifoRetangulo[];
-  circles?: readonly AureaGlifoCirculo[];
+  rects?: readonly AureaGlyphRect[];
+  circles?: readonly AureaGlyphCircle[];
   /** Um caminho SVG por item — a string solta vale por `{d}`. */
-  paths?: readonly (string | AureaGlifoCaminho)[];
+  paths?: readonly (string | AureaGlyphPath)[];
 }
+/** @deprecated Nome antigo do `AureaGlyphDrawing` (item 82, 30/12/2026). Continua valendo. */
+export type AureaGlifoDesenho = AureaGlyphDrawing;
 
 /** `"currentColor"` vira a cor do `Icon`; o resto passa como veio. */
 const tinta = (v: string | undefined, color: string) => (v === "currentColor" ? color : v);
@@ -141,7 +152,7 @@ function pintar(forma: Pintura, desenho: Pintura, color: string) {
  * ⚠ **Não traz peso novo:** o `react-native-svg` já é dependência obrigatória, e o `Chart` o usa
  * pela mesma porta.
  */
-export function criarGlifo(desenho: AureaGlifoDesenho): AureaIconComponent {
+export function createGlyph(desenho: AureaGlyphDrawing): AureaIconComponent {
   const {viewBox = "0 0 32 32", rects = [], circles = [], paths = []} = desenho;
   const Glifo = ({size = 32, color = "#000000"}: {size?: number; color?: string}) => (
     <Svg width={size} height={size} viewBox={viewBox}>
@@ -155,6 +166,9 @@ export function criarGlifo(desenho: AureaGlifoDesenho): AureaIconComponent {
   );
   return Glifo;
 }
+
+/** @deprecated Nome antigo do `createGlyph` (item 82, 30/12/2026). Continua valendo. */
+export const criarGlifo = createGlyph;
 
 const Contexto = React.createContext<AureaIconRegistry | null>(null);
 

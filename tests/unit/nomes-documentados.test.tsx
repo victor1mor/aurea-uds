@@ -7,10 +7,14 @@ import {describe, expect, it} from "vitest";
 
 const NOMES: Record<string, string[]> = {
   "packages/react/dist": ["ESCALA", "ESCALA_CONTAINER", "buttonSkin", "spokenTime", "aureaEditorTheme",
-    "aureaHighlightStyle", "highlightLanguages"],
+    "aureaHighlightStyle", "highlightLanguages", "BREAKPOINTS", "CONTAINER_BREAKPOINTS"],
   "packages/native/dist": ["AUREA_UNIVERSAL_STATES", "ICONE_DA_VARIANTE", "useCampo", "useGrupoDeCampo",
-    "formatarContagem", "gravidadeDoEstado", "aceitaTipo", "formatarTamanho", "Toast"],
-  "packages/tokens/dist": ["REM_EM_DP"],
+    "formatarContagem", "gravidadeDoEstado", "aceitaTipo", "formatarTamanho", "Toast",
+    // item 82: os nomes novos
+    "ALERT_ICONS", "useField", "useInputGroup", "formatBadgeCount", "stateSeverity", "matchesAccept", "formatSize",
+    "createStyles", "withOpacity", "resolveTokens", "createIconRegistry", "createGlyph", "formatNumber", "parseNumber",
+    "localeSeparators"],
+  "packages/tokens/dist": ["REM_EM_DP", "REM_IN_DP"],
   "packages/fonts/dist": ["AUREA_FONT_FILES"],
 };
 

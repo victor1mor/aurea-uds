@@ -253,11 +253,17 @@ writeFileSync(ESCALA_TS, `// GERADO por scripts/build-responsive-layer.mjs — n
 
 /** Os pontos da escala, em pixels. UMA escala para os dois mensuráveis — o prefixo da classe
  *  (\`vp-\` / \`ct-\`) é que diz de quê são os pixels. */
-export const ESCALA={${ORDEM.map(([n, px]) => `"${n}":${px}`).join(",")}} as const;
+export const BREAKPOINTS={${ORDEM.map(([n, px]) => `"${n}":${px}`).join(",")}} as const;
+
+/** @deprecated Nome antigo do \`BREAKPOINTS\` (item 82, 30/12/2026). Continua valendo. */
+export const ESCALA:typeof BREAKPOINTS={...BREAKPOINTS};
 
 /** O subconjunto que o CONTAINER consulta. Contêiner de 1280px é raro o bastante para não valer
  *  regra, e ponto que ninguém usa é peso morto na folha. Cresce por medição. */
-export const ESCALA_CONTAINER={${ORDEM.filter(([, px]) => px <= ATE_CONTAINER).map(([n, px]) => `"${n}":${px}`).join(",")}} as const;
+export const CONTAINER_BREAKPOINTS={${ORDEM.filter(([, px]) => px <= ATE_CONTAINER).map(([n, px]) => `"${n}":${px}`).join(",")}} as const;
+
+/** @deprecated Nome antigo do \`CONTAINER_BREAKPOINTS\` (item 82, 30/12/2026). Continua valendo. */
+export const ESCALA_CONTAINER:typeof CONTAINER_BREAKPOINTS={...CONTAINER_BREAKPOINTS};
 
 export type Breakpoint=${uniao(nomes)};
 export type ContainerBreakpoint=${uniao(nomesContainer)};

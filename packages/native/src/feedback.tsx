@@ -440,13 +440,16 @@ export function Progress({value, label, detail, tone = "brand", style, testID}: 
 export type AureaAlertVariant = "neutral" | "info" | "success" | "warning" | "danger";
 
 /** Mesmos quatro glifos do `feedback-client.tsx:43`. */
-export const ICONE_DA_VARIANTE: Readonly<Record<AureaAlertVariant, IconName>> = {
+export const ALERT_ICONS: Readonly<Record<AureaAlertVariant, IconName>> = {
   neutral: "info",
   info: "info",
   success: "check-circle",
   warning: "warning",
   danger: "x-circle",
 };
+
+/** @deprecated Nome antigo do `ALERT_ICONS` (item 82, 30/12/2026). Continua valendo. */
+export const ICONE_DA_VARIANTE = ALERT_ICONS;
 
 export interface AlertProps extends ViewProps {
   variant?: AureaAlertVariant;

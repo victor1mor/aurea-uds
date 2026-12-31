@@ -298,7 +298,12 @@ export interface LugarNaPilha {
   aoTocarAtras: () => void;
 }
 
-export function Toast({toast, onClose, pilha}: {toast: AureaToast; onClose: () => void; pilha?: LugarNaPilha}) {
+export function Toast({toast, onClose, stack, pilha: pilhaAntiga}: {
+  toast: AureaToast; onClose: () => void; stack?: LugarNaPilha;
+  /** @deprecated Nome antigo do `stack` (item 82, 30/12/2026). Continua valendo. */
+  pilha?: LugarNaPilha;
+}) {
+  const pilha = stack ?? pilhaAntiga;
   const t = useAureaTokens();
   const s = folha(t);
   const strings = useAureaStrings();

@@ -28,6 +28,7 @@
   ],
   "exports": {
     "./sprite": "./dist/aurea-icons.svg",
+    "./carbon-to-phosphor.json": "./carbon-para-phosphor.json",
     "./carbon-para-phosphor.json": "./carbon-para-phosphor.json"
   },
   "scripts": {

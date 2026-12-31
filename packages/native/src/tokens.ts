@@ -149,7 +149,7 @@ function normalizarEscala(entrada: AureaFontInput | undefined, familiaCrua: stri
  * Android. Passar `p3` a um `style` faz a cor ser DESCARTADA, em silêncio. Os campos `p3` e
  * `oklch` seguem no alvo de tokens como intenção registrada; aqui eles não passam.
  */
-export function resolverTokens(
+export function resolveTokens(
   theme: AureaThemeName,
   density: AureaDensity,
   fontFamilies?: AureaFontFamilies,
@@ -188,3 +188,6 @@ export function resolverTokens(
 
   return {theme, density, brand: brand ?? null, color, size, font, shadow, shadowLayers: {...shadowLayers, ...themeShadowLayers[theme]}, easing, spring: springs, tracking: {...tracking}, remInDp: REM_EM_DP};
 }
+
+/** @deprecated Nome antigo do `resolveTokens` (item 82, 30/12/2026). Continua valendo. */
+export const resolverTokens = resolveTokens;

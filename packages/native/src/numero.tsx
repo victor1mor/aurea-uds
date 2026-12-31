@@ -124,6 +124,8 @@ const TEM_INTL = (() => {
 })();
 
 /** Os separadores de um locale, derivados de um número-sonda. */
+export type AureaSeparators = {decimal: string; group: string};
+/** @deprecated Nome antigo do `AureaSeparators` (item 82, 30/12/2026), com o campo `grupo`. Continua valendo. */
 export type AureaSeparadores = {decimal: string; grupo: string};
 
 // A sonda é `12345.6`: ela tem separador de grupo E casa decimal, então a saída carrega os dois
@@ -137,15 +139,15 @@ export type AureaSeparadores = {decimal: string; grupo: string};
 // de detalhe que uma tabela escrita à mão erra, e que o `formatToParts` resolveria — se ele
 // existisse no iOS.
 const SONDA = 12345.6;
-const cacheDeSeparadores = new Map<string, AureaSeparadores>();
+const cacheDeSeparadores = new Map<string, AureaSeparators>();
 
 /** Descobre o separador decimal e o de milhar do locale. Memoizado por locale. */
-export function separadoresDoLocale(locale?: string): AureaSeparadores {
+export function localeSeparators(locale?: string): AureaSeparators {
   const chave = locale ?? "";
   const guardado = cacheDeSeparadores.get(chave);
   if (guardado) return guardado;
 
-  let achado: AureaSeparadores = {decimal: ".", grupo: ","};
+  let achado: AureaSeparators = {decimal: ".", group: ","};
   if (TEM_INTL) {
     try {
       const amostra = new Intl.NumberFormat(locale).format(SONDA);
@@ -153,7 +155,7 @@ export function separadoresDoLocale(locale?: string): AureaSeparadores {
       if (naoDigitos.length >= 1) {
         achado = {
           decimal: naoDigitos.slice(-1),
-          grupo: naoDigitos.length >= 2 ? naoDigitos.slice(0, 1) : "",
+          group: naoDigitos.length >= 2 ? naoDigitos.slice(0, 1) : "",
         };
       }
     } catch {
@@ -165,6 +167,18 @@ export function separadoresDoLocale(locale?: string): AureaSeparadores {
   return achado;
 }
 
+// O nome antigo devolve o mesmo objeto de antes, com o campo `grupo` e sem o `group`: quem comparava o resultado inteiro
+// continua igual. Um por locale, como o outro.
+const cacheDosAntigos = new WeakMap<AureaSeparators, AureaSeparadores>();
+
+/** @deprecated Nome antigo do `localeSeparators` (item 82, 30/12/2026), com o campo `grupo`. Continua valendo. */
+export function separadoresDoLocale(locale?: string): AureaSeparadores {
+  const novo = localeSeparators(locale);
+  let antigo = cacheDosAntigos.get(novo);
+  if (!antigo) cacheDosAntigos.set(novo, antigo = {decimal: novo.decimal, grupo: novo.group});
+  return antigo;
+}
+
 const cacheDeFormatos = new Map<string, Intl.NumberFormat>();
 
 /**
@@ -173,7 +187,7 @@ const cacheDeFormatos = new Map<string, Intl.NumberFormat>();
  * ⚠ Sem `Intl`, devolve o número cru com o separador decimal do locale — **não** uma moeda
  * montada à mão. Ver a nota no topo do módulo.
  */
-export function formatarNumero(
+export function formatNumber(
   n: number, locale?: string, format?: Intl.NumberFormatOptions,
 ): string {
   if (TEM_INTL) {
@@ -187,9 +201,12 @@ export function formatarNumero(
       // Opção que este motor não conhece. Cai para o cru em vez de derrubar a tela.
     }
   }
-  const {decimal} = separadoresDoLocale(locale);
+  const {decimal} = localeSeparators(locale);
   return String(n).replace(".", decimal);
 }
+
+/** @deprecated Nome antigo do `formatNumber` (item 82, 30/12/2026). Continua valendo. */
+export const formatarNumero = formatNumber;
 
 /**
  * Lê de volta o que a pessoa digitou. **Devolve `null` quando não há número** — e `null` não é
@@ -199,8 +216,8 @@ export function formatarNumero(
  * A regra é simples e por isso previsível — **tudo que não é dígito, sinal ou o separador
  * decimal DO LOCALE é lixo** e sai fora, inclusive o separador de milhar.
  */
-export function lerNumero(texto: string, locale?: string): number | null {
-  const {decimal} = separadoresDoLocale(locale);
+export function parseNumber(texto: string, locale?: string): number | null {
+  const {decimal} = localeSeparators(locale);
   const negativo = /-/.test(texto);
   // `\p{Nd}` e não `[0-9]`: o teclado de alguns locales entrega dígitos que não são ASCII, e um
   // filtro ASCII os jogaria fora em silêncio — devolvendo `null` para um número que a pessoa vê
@@ -219,6 +236,9 @@ export function lerNumero(texto: string, locale?: string): number | null {
   return negativo ? -n : n;
 }
 
+/** @deprecated Nome antigo do `parseNumber` (item 82, 30/12/2026). Continua valendo. */
+export const lerNumero = parseNumber;
+
 const prender = (n: number, min?: number, max?: number) => {
   let v = n;
   if (min != null && v < min) v = min;
@@ -231,7 +251,7 @@ const prender = (n: number, min?: number, max?: number) => {
 // "R$ 1.234,50" com o cursor no meio é o defeito que uma das bibliotecas de referência filmou.
 const paraEdicao = (n: number | null, locale?: string): string => {
   if (n == null) return "";
-  const {decimal} = separadoresDoLocale(locale);
+  const {decimal} = localeSeparators(locale);
   return String(n).replace(".", decimal);
 };
 

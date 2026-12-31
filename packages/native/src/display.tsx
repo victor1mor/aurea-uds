@@ -128,8 +128,11 @@ export type AureaBadgeAnchor = "top-end" | "top-start" | "bottom-end" | "bottom-
 export type AureaBadgeFit = "auto" | "content";
 
 /** `count > max ? `${max}+` : String(count)` — a mesma linha do `markup.tsx:140`. */
-export const formatarContagem = (count: number, max = 99): string =>
+export const formatBadgeCount = (count: number, max = 99): string =>
   count > max ? `${max}+` : String(count);
+
+/** @deprecated Nome antigo do `formatBadgeCount` (item 82, 30/12/2026). Continua valendo. */
+export const formatarContagem = formatBadgeCount;
 
 export interface BadgeProps extends ViewProps {
   /**

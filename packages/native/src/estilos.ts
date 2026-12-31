@@ -40,7 +40,7 @@ import {base} from "@aurea-uds/tokens/native";
 // e `ImageStyle` são públicos, e é deles que ele se compõe — sem depender de detalhe interno.
 type NamedStyles<T> = {[P in keyof T]: ViewStyle | TextStyle | ImageStyle};
 
-export function criarFolha<T extends NamedStyles<T> | NamedStyles<Record<string, unknown>>>(
+export function createStyles<T extends NamedStyles<T> | NamedStyles<Record<string, unknown>>>(
   descrever: (t: AureaTokens) => T & NamedStyles<Record<string, unknown>>,
 ): (t: AureaTokens) => T {
   const cache = new Map<string, T>();
@@ -56,6 +56,9 @@ export function criarFolha<T extends NamedStyles<T> | NamedStyles<Record<string,
     return folha;
   };
 }
+
+/** @deprecated Nome antigo do `createStyles` (item 82, 30/12/2026). Continua valendo. */
+export const criarFolha = createStyles;
 
 /**
  * O `color-mix(in srgb, X 12%, transparent)` do CSS, traduzido.
@@ -74,10 +77,13 @@ export function criarFolha<T extends NamedStyles<T> | NamedStyles<Record<string,
  * dentro, e o app que precisava de um fundo translúcido sobre a cor do tema (o círculo atrás de
  * um ícone) não tinha como escrevê-lo sem número à mão. O `check 39` cobra o teste dele.
  */
-export const comOpacidade = (cor: string, pct: number): string =>
+export const withOpacity = (cor: string, pct: number): string =>
   /^#[0-9a-fA-F]{6}$/.test(cor)
     ? cor + Math.round(Math.max(0, Math.min(1, pct)) * 255).toString(16).padStart(2, "0")
     : cor;
+
+/** @deprecated Nome antigo do `withOpacity` (item 82, 30/12/2026). Continua valendo. */
+export const comOpacidade = withOpacity;
 
 /**
  * SEM LINHA (16/10/2026), a sugestão: o fundo TRANSLÚCIDO da cor do texto, que se separa de qualquer fundo atrás —

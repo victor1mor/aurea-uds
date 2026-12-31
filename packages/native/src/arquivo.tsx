@@ -88,7 +88,7 @@ export interface FileInputProps {
 }
 
 /** O tamanho para ler: a mesma conta do `formatSize` da web (`file-input.tsx`). */
-export function formatarTamanho(bytes: number): string {
+export function formatSize(bytes: number): string {
   if (bytes < 1024) return `${bytes} B`;
   const unidades = ["KB", "MB", "GB"];
   let n = bytes / 1024, i = 0;
@@ -96,8 +96,11 @@ export function formatarTamanho(bytes: number): string {
   return `${n < 10 ? n.toFixed(1) : Math.round(n)} ${unidades[i]}`;
 }
 
+/** @deprecated Nome antigo do `formatSize` (item 82, 30/12/2026). Continua valendo. */
+export const formatarTamanho = formatSize;
+
 /** O arquivo bate com o `accept`? Sem `accept`, ou sem tipo informado, a resposta é sim. */
-export function aceitaTipo(mimeType: string | undefined, accept: string | string[] | undefined): boolean {
+export function matchesAccept(mimeType: string | undefined, accept: string | string[] | undefined): boolean {
   if (accept == null || !mimeType) return true;
   const tipo = mimeType.toLowerCase();
   return (Array.isArray(accept) ? accept : [accept]).some((padrao) => {
@@ -106,6 +109,9 @@ export function aceitaTipo(mimeType: string | undefined, accept: string | string
     return p.endsWith("/*") && tipo.startsWith(p.slice(0, -1));
   });
 }
+
+/** @deprecated Nome antigo do `matchesAccept` (item 82, 30/12/2026). Continua valendo. */
+export const aceitaTipo = matchesAccept;
 
 type Recusado = {nome: string; motivo: "tamanho" | "tipo"};
 
