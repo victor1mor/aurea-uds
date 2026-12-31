@@ -56,6 +56,9 @@ test.describe("item 32 · as seis", () => {
       const linha = 'tr:has(.btn-link[aria-pressed="true"]) td:last-child';
       const acesa = await cor(page, "main", "color-mix(in oklab,var(--primary) 10%,var(--card))");
       expect(await estilo(page, linha, "background-color")).toBe(acesa);
+      // Um traço só embaixo do nome: o sublinhado do link. Com a linha inteira acesa, o fio do botão ligado (Ember) sobra.
+      expect(await link.evaluate((e) => getComputedStyle(e, "::after").content)).toBe("none");
+      expect(await link.evaluate((e) => getComputedStyle(e).textDecorationLine)).toBe("underline");
       await link.hover();
       await page.waitForTimeout(400);
       expect(await link.evaluate((e) => getComputedStyle(e).backgroundColor)).toBe("rgba(0, 0, 0, 0)");

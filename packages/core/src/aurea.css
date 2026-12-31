@@ -6065,6 +6065,8 @@ button.graph-node-body { cursor:pointer; }
 :is(.table,.datagrid,.table-wrap) tbody tr:has(.btn-link[aria-pressed="true"]) > :is(td,th) { background:color-mix(in oklab,var(--primary) 10%,var(--card)); }
 :is(.table,.datagrid,.table-wrap) tbody tr .btn-link[aria-pressed="true"] { --btn-bg:transparent; --btn-fg:var(--foreground); background:transparent; color:var(--foreground); }
 @media (hover:hover) { :is(.table,.datagrid,.table-wrap) tbody tr .btn-link[aria-pressed="true"]:hover:not(:disabled):not([aria-disabled="true"]) { --btn-bg:transparent; --btn-fg:var(--foreground); background:transparent; color:var(--foreground); } }
+/* E com a linha inteira acesa, o fio que o botão ligado da Ember tem embaixo sobra: ficavam dois traços sob o nome. */
+:is(.table,.datagrid,.table-wrap) tbody tr .btn-link[aria-pressed="true"]::after { content:none; }
 .datagrid-empty { padding:var(--space-6); color:var(--muted-foreground); text-align:center; }
 
 /* ========================================================================== */
