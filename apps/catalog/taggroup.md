@@ -26,7 +26,7 @@ export function Example() {
 
 - One Tab stop for the group; arrows, Home and End move between the tags.
 
-- description and errorMessage under the tags, read with the group.
+- description and error under the tags, read with the group.
 
 - Three sizes — 20, 24 and 32 high — and a variant for gray surfaces.
 
@@ -120,7 +120,8 @@ export function Example() {
 | `onSelectionChange` | `(keys: string[]) => void` | — | Called with the new list. |
 | `onRemove` | `(ids: string[]) => void` | — | With it each tag gets the X, and Delete/Backspace remove the active one; the focus goes to the neighbour. The removed tag shrinks away where it was and the others glide to their new places; a new tag arrives from a blur. |
 | `description` | `ReactNode` | — | Help under the tags, in aria-describedby. |
-| `errorMessage` | `ReactNode` | — | The error under the tags, in aria-describedby. |
+| `error` | `ReactNode` | — | The error under the tags, in aria-describedby. |
+| `errorMessage` | `ReactNode` | — | Deprecated: use `error`. Still works, as an alias; with both, `error` wins. |
 | `size` | `"sm" \| "md" \| "lg"` | "md" | 20, 24, 32 high. |
 | `variant` | `"default" \| "surface"` | "default" | The neutral fill, or the card fill (for a tag on a gray surface). |
 | `className` | `string` | — | Added to the group. |

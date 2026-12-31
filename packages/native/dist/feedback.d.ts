@@ -27,6 +27,8 @@ export interface SkeletonProps {
     style?: StyleProp<ViewStyle>;
     testID?: string;
     /** false swaps the box for the real content (children). The box and the content take turns in the same place. The same prop as the native package. */
+    loading?: boolean;
+    /** @deprecated use `loading`. Still works, as an alias; with both, `loading` wins. */
     isLoading?: boolean;
     children?: React.ReactNode;
     /** pulse or none. With reduced motion requested by the system, it never pulses. */
@@ -43,7 +45,7 @@ export declare function usePulsoDoEsqueleto(ativo: boolean): Animated.Value;
 export declare function useFaseDoEsqueleto(ativo: boolean): Animated.Value;
 export declare function ondaDoEsqueleto(fase: Animated.Value, vez: number, passo: number): Animated.Interpolation<0.55 | 1>;
 /** Placeholder shown while content loads. */
-export declare function Skeleton({ width, height, radius, style, testID, isLoading, children, animation }: SkeletonProps): React.JSX.Element;
+export declare function Skeleton({ width, height, radius, style, testID, loading, isLoading: isLoadingAntigo, children, animation }: SkeletonProps): React.JSX.Element;
 export type AureaProgressTone = "brand" | "neutral" | "success" | "warning" | "danger" | "info";
 export interface ProgressProps {
     /** Percentage, 0 to 100. Clamped once and used for both the fill and aria-valuenow, so what is drawn and what is announced cannot drift apart. Without a value the bar is indeterminate: a piece two fifths wide runs across the track in 1.5 s, instead of a 0% that reads as stalled. With reduced motion it does not run: the whole bar, dimmed, never a still piece that would read as 40% done. */
@@ -61,9 +63,13 @@ export interface ProgressProps {
 export declare function Progress({ value, label, detail, tone, style, testID }: ProgressProps): React.JSX.Element;
 export type AureaAlertVariant = "neutral" | "info" | "success" | "warning" | "danger";
 /** The icon Alert shows for each variant when you do not pass one. */
+export declare const ALERT_ICONS: Readonly<Record<AureaAlertVariant, IconName>>;
+/** @deprecated Old name of `ALERT_ICONS`. It still works; it is the same value. */
 export declare const ICONE_DA_VARIANTE: Readonly<Record<AureaAlertVariant, IconName>>;
 export interface AlertProps extends ViewProps {
-    /** Tone and, with it, the live region: `danger` renders role="alert", which interrupts the screen reader; the others render role="status", which waits for a pause. `neutral` (the default) paints the icon and the title in the text color. `accent` uses Aurea's link color. The state color paints the icon and the title, on the card surface. Color is never the only signal — what carries the meaning is the text. */
+    /** Tone and, with it, the live region: `danger` renders role="alert", which interrupts the screen reader; the others render role="status", which waits for a pause. `neutral` (the default) paints the icon and the title in the text color. `accent` uses Aurea's link color. The state color paints the icon and the title, on the card surface. Color is never the only signal — what carries the meaning is the text. `brand` is the same notice as `accent`, which still works, as an alias. */
+    tone?: AureaAlertVariant;
+    /** @deprecated use `tone`. Still works, as an alias; with both, `tone` wins. */
     variant?: AureaAlertVariant;
     /** Universal state (Part J) — an axis of its own alongside `variant`, because the two answer different questions: `variant` is how serious this is, `state` is what is happening. Merging them would put “out of date” next to “danger” and force the caller to pick one. It sets `data-state`, derives the severity when no `variant` is given — waiting states inform, the rest warn, and none of the seven is `danger`, because in all seven the screen still works — and supplies the message when there are no children. */
     state?: AureaUniversalState;
@@ -81,7 +87,7 @@ export interface AlertProps extends ViewProps {
     children?: React.ReactNode;
 }
 /** Inline message that stays in context. */
-export declare function Alert({ variant, state, title, icon, onDismiss, appearance, action, children, style, accessibilityLabel, accessibilityHint, ...rest }: AlertProps): React.JSX.Element;
+export declare function Alert({ variant, tone, state, title, icon, onDismiss, appearance, action, children, style, accessibilityLabel, accessibilityHint, ...rest }: AlertProps): React.JSX.Element;
 export interface EmptyStateProps {
     /** Glyph above the title, rendered at size xl. Defaults to `document--blank`. */
     icon?: AureaIcon;

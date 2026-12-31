@@ -178,6 +178,8 @@ export interface ListBoxItem {
     description?: ReactNode;
     icon?: IconName;
     disabled?: boolean;
+    destructive?: boolean;
+    /** @deprecated use `destructive`. Still works, as an alias; with both, `destructive` wins. */
     danger?: boolean;
     kbd?: string;
 }
@@ -222,6 +224,8 @@ export interface TagGroupProps {
     /** Help under the tags, in aria-describedby. */
     description?: ReactNode;
     /** The error under the tags, in aria-describedby. */
+    error?: ReactNode;
+    /** @deprecated use `error`. Still works, as an alias; with both, `error` wins. */
     errorMessage?: ReactNode;
     /** REQUIRED. {id, label, textValue?, icon?, disabled?}. */
     items: readonly TagItem[];
@@ -245,7 +249,7 @@ export interface TagGroupProps {
     id?: string;
 }
 /** A wrapping row of tags with a label: none, one or several can be selected, and each can be removed. */
-export declare function TagGroup({ label, labelHidden, description, errorMessage, items, selectionMode, selectedKeys, defaultSelectedKeys, onSelectionChange, onRemove, size, variant, className, id }: TagGroupProps): React.JSX.Element;
+export declare function TagGroup({ label, labelHidden, description, error, errorMessage: errorMessageAntigo, items, selectionMode, selectedKeys, defaultSelectedKeys, onSelectionChange, onRemove, size, variant, className, id }: TagGroupProps): React.JSX.Element;
 export type SliderOrientation = "horizontal" | "vertical";
 export interface SliderBase {
     label: ReactNode;
@@ -439,7 +443,7 @@ export declare function OTPField({ length, value, defaultValue, onValueChange, m
 export type SegmentedControlSelectedStyle = "current" | "neutral" | "contrast" | "brand" | "ring" | "dot" | "emphasis";
 export type SegmentedControlJustify = "start" | "center" | "end";
 /** Choose one option from a compact inline set. */
-export declare function SegmentedControl({ items, value, onChange, label, fullWidth, size, selectedStyle, wrap, orientation, justify, disabled, className }: {
+export declare function SegmentedControl({ items, value, onValueChange, onChange, label, fullWidth, size, selectedStyle, wrap, orientation, justify, disabled, className }: {
     /** The options. Two to five: past that it is a Select, not a segmented control. With href on EVERY item, the control is a <nav> of links — the current one gets aria-current="page" — instead of a choice: going to another page is navigation, and a screen reader hears "link", not "option". It is the Web | Native switch of this site. */
     items: Array<{
         value: string;
@@ -454,6 +458,8 @@ export declare function SegmentedControl({ items, value, onChange, label, fullWi
     /** The selected value. Controlled by design — one of many always has an owner. */
     value: string;
     /** Fires with the new value. Not needed when the items are links (href). */
+    onValueChange?: (v: string) => void;
+    /** @deprecated use `onValueChange`. Still works, as an alias; with both, both run. */
     onChange?: (v: string) => void;
     /** Accessible name of the set. */
     label?: string;

@@ -4,15 +4,17 @@ import { type TomDeCor } from "./estilos.js";
 import { type AureaUniversalState } from "./strings.js";
 import type { AureaTokens } from "./tokens.js";
 export type AureaBadgeCategory = "red" | "orange" | "green" | "teal" | "cyan" | "blue" | "violet" | "pink";
-export type AureaBadgeTone = TomDeCor | AureaBadgeCategory;
+export type AureaBadgeTone = TomDeCor | "brand" | AureaBadgeCategory;
 export type AureaBadgeEmphasis = "soft" | "outline" | "solid";
 export type AureaBadgeSize = "xs" | "sm" | "md" | "lg";
 export type AureaBadgeAnchor = "top-end" | "top-start" | "bottom-end" | "bottom-start";
 export type AureaBadgeFit = "auto" | "content";
 /** The number a badge shows: the count, or "max+" above max (99 by default). */
-export declare const formatarContagem: (count: number, max?: number) => string;
+export declare const formatBadgeCount: (count: number, max?: number) => string;
+/** @deprecated Old name of `formatBadgeCount`. It still works; it is the same function. */
+export declare const formatarContagem: typeof formatBadgeCount;
 export interface BadgeProps extends ViewProps {
-    /** The color, with the native package's name — the same names on web and native. The same axis as variant; it wins when both are given. */
+    /** The color, with the native package's name — the same names on web and native. The same axis as variant; it wins when both are given. `brand` is the name of the yellow, as in `Button`; `primary` still works, as an alias. */
     tone?: AureaBadgeTone;
     /** How loud the tone is. `soft` is the tinted pill you already know; `outline` is contour only; `solid` fills with the accent and is what a notification counter wants. All 36 combinations of variant × emphasis × theme were measured for contrast — the lowest is 5.6:1, and the skin spec keeps it that way. flat is the soft tone without the line around it. */
     emphasis?: AureaBadgeEmphasis;
@@ -34,6 +36,8 @@ export interface BadgeProps extends ViewProps {
     fit?: AureaBadgeFit;
     /** Switches to the OVERLAY shape: `children` becomes the thing being decorated (a bell, an avatar, a menu row) and the badge hangs off that corner. Without it, `children` is the pill's content and nothing about the old usage changes. */
     anchor?: AureaBadgeAnchor;
+    /** `circle` pulls the badge 14% back into the corner. Without it a counter on a round avatar floats off the edge. */
+    anchorShape?: "square" | "circle";
     /** What the overlay shows when it is not a number. Named after a reference library's prop and not `content`, which collides with the HTML attribute of that name. */
     badgeContent?: React.ReactNode;
     /** Hides the overlay without moving the child. Use it when the count is loading rather than absent. */
@@ -48,7 +52,7 @@ export declare const LETRA_DO_SELO: (t: AureaTokens, size: string) => {
     lineHeight: number;
 };
 /** Short metadata label or status marker. */
-export declare function Badge({ tone, emphasis, size, dot, count, max, showZero, leading, trailing, fit, anchor, badgeContent, invisible, ring, children, style, ...rest }: BadgeProps): React.JSX.Element;
+export declare function Badge({ tone: tomPedido, emphasis, size, dot, count, max, showZero, leading, trailing, fit, anchor, anchorShape, badgeContent, invisible, ring, children, style, ...rest }: BadgeProps): React.JSX.Element;
 export type ChipProps = BadgeProps;
 /** Another name for Badge, for those who know this piece as a chip. Identical in everything: the same props, the same look, the same behavior. */
 export declare function Chip(props: BadgeProps): React.JSX.Element;
@@ -56,6 +60,8 @@ export declare const coresDaCategoria: (t: AureaTokens) => Record<AureaBadgeCate
 export type AureaStatusVariant = "neutral" | "online" | "offline" | "busy" | "away" | "success" | "warning" | "danger" | "info";
 export interface StatusProps extends ViewProps {
     /** Which condition, and therefore which dot. The operational names (online/busy/away) and the semantic ones (success/warning/danger) map to the same theme-aware tokens — pick the vocabulary of your domain. */
+    tone?: AureaStatusVariant;
+    /** @deprecated use `tone`. Still works, as an alias; with both, `tone` wins. */
     variant?: AureaStatusVariant;
     /** Universal state (Part J) — an axis of its own alongside `variant`: the variant is the color of the dot, the state is the condition. It sets `data-state` and, when no `variant` is given, derives one: `offline` keeps the hollow dot it has always had, the other six fall back to severity. With no children the label comes from the shared string table, so the same condition reads the same on every screen. */
     state?: AureaUniversalState;
@@ -63,7 +69,7 @@ export interface StatusProps extends ViewProps {
     children?: React.ReactNode;
 }
 /** Operational condition of a thing: a colored dot plus a readable label. */
-export declare function Status({ variant, state, children, style, ...rest }: StatusProps): React.JSX.Element;
+export declare function Status({ variant: variantAntigo, tone, state, children, style, ...rest }: StatusProps): React.JSX.Element;
 export type AureaAvatarSize = "sm" | "md" | "lg";
 export interface AvatarProps {
     /** The picture with the React Native name: the same as src, and it wins when both are given. */

@@ -14,7 +14,7 @@ import {Avatar, Badge, DataList, Status} from "@aurea-uds/react";
 export function Example() {
   return (
     <DataList items={[
-      {term: "Result", value: <Status variant="success">Succeeded</Status>},
+      {term: "Result", value: <Status tone="success">Succeeded</Status>},
       {term: "Owner", value: <Avatar fallback="AN" size="sm" />},
       {term: "Version", value: <Badge>v1.4.0</Badge>},
     ]} />

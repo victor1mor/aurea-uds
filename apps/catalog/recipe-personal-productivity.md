@@ -25,12 +25,12 @@ export function Today({initial}) {
   return (
     <Card>
       <header>
-        <Heading level={3}>Today</Heading> <Status variant={offline ? "warning" : "success"}>{offline ? "Offline" : "Synced"}</Status>
+        <Heading level={3}>Today</Heading> <Status tone={offline ? "warning" : "success"}>{offline ? "Offline" : "Synced"}</Status>
         <Switch label="Work offline" checked={offline} onChange={e => setOffline(e.target.checked)} />
       </header>
       <Separator />
 
-      {offline && <Banner variant="info" title="Offline — your changes are saved here">They sync when the connection returns.</Banner>}
+      {offline && <Banner tone="info" title="Offline — your changes are saved here">They sync when the connection returns.</Banner>}
       <Field label="Task">
         <Input value={draft} onChange={e => setDraft(e.target.value)} onKeyDown={e => e.key === "Enter" && add()} />
       </Field>

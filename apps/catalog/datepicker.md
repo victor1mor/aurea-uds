@@ -137,10 +137,10 @@ export function Example() {
     <>
       <Cluster gap="tight">
         <div style={{width: "10rem"}}>
-          <DatePicker aria-label="From" icon={false} disabled={anyDate} value={from} onChange={setFrom} />
+          <DatePicker aria-label="From" icon={false} disabled={anyDate} value={from} onValueChange={setFrom} />
         </div>
         <div style={{width: "10rem"}}>
-          <DatePicker aria-label="To" icon={false} disabled={anyDate} value={to} onChange={setTo}
+          <DatePicker aria-label="To" icon={false} disabled={anyDate} value={to} onValueChange={setTo}
             aria-invalid={wrong} aria-describedby={wrong ? "dates-error" : undefined} />
         </div>
       </Cluster>
@@ -157,7 +157,8 @@ export function Example() {
 |---|---|---|---|
 | `value` | `Date \| DateRange \| null` | — | The chosen date (controlled). With range, {from, to}. null is empty, and it is how you clear the field from outside (a Clear button sets null). undefined clears it too once your app has sent a value; on the web, if your app never sent one, the component keeps what was picked in it. With range and a value your app controls, keep every change you receive, including the one that only has the start: if you store null or undefined instead, the second end never arrives, and if you keep the previous range, the second day comes paired with the previous start. When it changes, only the parts of the text that differ move: up for a later date or time, down for an earlier one. |
 | `defaultValue` | `Date \| DateRange \| null` | — | The starting date when you do not control it. |
-| `onChange` | `(value) => void` | — | Called on every pick. A single date closes the calendar; a range closes on the second pick. |
+| `onValueChange` | `(value) => void` | — | Called on every pick. A single date closes the calendar; a range closes on the second pick. |
+| `onChange` | `(value) => void` | — | Deprecated: use `onValueChange`. Still works, as an alias; with both, both run. |
 | `range` | `boolean` | false | Pick a range instead of one date. Every time the calendar opens, the first pick is one end and the second is the other, in any order — it does not stretch the range that was there. The panel grows out of the trigger; before the second click the band follows the pointer, and the ends glide between days. |
 | `mode` | `"date" \| "time"` | "date" | time asks for the time instead of the date: the hour and minute typed in parts (the TimeField), with no calendar, and the value a Date as in the native package. |
 | `minimumDate` | `Date` | — | Days before it are disabled, and the calendar does not go back past its month. |

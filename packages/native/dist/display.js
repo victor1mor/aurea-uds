@@ -50,11 +50,13 @@ const folha = criarFolha((t) => ({
     barrasNomes: { flexDirection: "row", gap: t.size.space2 },
     barraNome: { flex: 1, alignItems: "center" },
 }));
-export const formatarContagem = (count, max = 99) => count > max ? `${max}+` : String(count);
+export const formatBadgeCount = (count, max = 99) => count > max ? `${max}+` : String(count);
+export const formatarContagem = formatBadgeCount;
 export const LETRA_DO_SELO = (t, size) => size === "lg" ? { fontSize: t.size.textBase, lineHeight: t.size.space6 }
     : size === "md" ? { fontSize: t.size.textSm, lineHeight: t.size.space5 }
         : { fontSize: t.size.textXs, lineHeight: t.size.space4 };
-export function Badge({ tone = "neutral", emphasis = "soft", size = "md", dot, count, max = 99, showZero, leading, trailing, fit = "auto", anchor, badgeContent, invisible, ring, children, style, ...rest }) {
+export function Badge({ tone: tomPedido = "neutral", emphasis = "soft", size = "md", dot, count, max = 99, showZero, leading, trailing, fit = "auto", anchor, anchorShape = "square", badgeContent, invisible, ring, children, style, ...rest }) {
+    const tone = tomPedido === "brand" ? "primary" : tomPedido;
     const t = useAureaTokens();
     const s = folha(t);
     const categoria = ehCategoria(tone) ? coresDaCategoria(t)[tone] : null;
@@ -92,6 +94,14 @@ export function Badge({ tone = "neutral", emphasis = "soft", size = "md", dot, c
         if (!medida || medida.w !== w || medida.h !== h)
             setMedida({ w, h });
     } : undefined;
+    const [alvo, setAlvo] = React.useState(null);
+    const redondo = anchor && anchorShape === "circle";
+    const aoMedirOAlvo = redondo ? (e) => {
+        const { width: w, height: h } = e.nativeEvent.layout;
+        if (!alvo || alvo.w !== w || alvo.h !== h)
+            setAlvo({ w, h });
+        rest.onLayout?.(e);
+    } : rest.onLayout;
     const ehTexto = typeof miolo === "string" || typeof miolo === "number";
     const linhaDaLetra = anchor ? Math.min(LETRA_DO_SELO(t, size).lineHeight, minimo - 2 * t.size.borderWidth) : LETRA_DO_SELO(t, size).lineHeight;
     const letraDoSelo = (x) => _jsx(Text, { weight: 500, style: [LETRA_DO_SELO(t, size),
@@ -142,7 +152,7 @@ export function Badge({ tone = "neutral", emphasis = "soft", size = "md", dot, c
         return () => a.stop();
     }, [saindo]);
     const Caixa = (anchor ? Animated.View : View);
-    const posicao = anchor ? posicaoDaAncora(anchor, folga, medida?.w ?? minimo, medida?.h ?? minimo) : null;
+    const posicao = anchor ? posicaoDaAncora(anchor, folga, medida?.w ?? minimo, medida?.h ?? minimo, redondo ? alvo : null) : null;
     const selo = (_jsxs(Caixa, { onLayout: (e) => { aoMedir?.(e); largura.aoMedir(e); }, style: [
             s.selo, s[`selo_${size}`], peleNoFundo,
             fit === "content" && !anchor && s.justo,
@@ -164,7 +174,7 @@ export function Badge({ tone = "neutral", emphasis = "soft", size = "md", dot, c
         return selo;
     if (!escondido)
         ultimo.current = selo;
-    return _jsxs(View, { style: s.ancora, ...rest, children: [children, escondido ? saindo : selo] });
+    return _jsxs(View, { style: s.ancora, ...rest, onLayout: aoMedirOAlvo, children: [children, escondido ? saindo : selo] });
 }
 function useLarguraDoSelo(chave, ativo, segura) {
     const t = useAureaTokens();
@@ -240,17 +250,21 @@ export const coresDaCategoria = (t) => ({
     pink: [t.color.categoryPink, t.color.categoryPinkBg],
 });
 const MINIMO_PRESO = (t, size) => size === "lg" ? t.size.space8 : size === "md" ? t.size.space7 : t.size.space4;
-function posicaoDaAncora(anchor, folga, w, h) {
-    const fora = 0.25;
+function posicaoDaAncora(anchor, folga, w, h, redondo) {
+    const fora = redondo ? 0.5 : 0.25;
+    const dentro = 0.14;
     const emCima = anchor === "top-end" || anchor === "top-start";
     const noFim = anchor === "top-end" || anchor === "bottom-end";
+    const emX = folga + (redondo ? (redondo.w - 2 * folga) * dentro : 0);
+    const emY = folga + (redondo ? (redondo.h - 2 * folga) * dentro : 0);
     return {
-        ...(emCima ? { top: folga } : { bottom: folga }),
-        ...(noFim ? { right: folga } : { left: folga }),
+        ...(emCima ? { top: emY } : { bottom: emY }),
+        ...(noFim ? { right: emX } : { left: emX }),
         transform: [{ translateX: (noFim ? 1 : -1) * w * fora }, { translateY: (emCima ? -1 : 1) * h * fora }],
     };
 }
-export function Status({ variant, state, children, style, ...rest }) {
+export function Status({ variant: variantAntigo, tone, state, children, style, ...rest }) {
+    const variant = tone ?? variantAntigo;
     const t = useAureaTokens();
     const s = folha(t);
     const strings = useAureaStrings();

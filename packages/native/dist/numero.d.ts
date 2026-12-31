@@ -3,13 +3,27 @@ import { type StyleProp, type ViewStyle } from "react-native";
 import type { AureaIcon } from "./icon.js";
 import { type AureaFieldSize } from "./inputs.js";
 export type AureaNumberFieldSize = AureaFieldSize | "display";
+export type AureaSeparators = {
+    decimal: string;
+    group: string;
+};
+/** @deprecated Old name of `AureaSeparators`, with the thousands separator in `grupo`. It still works. */
 export type AureaSeparadores = {
     decimal: string;
     grupo: string;
 };
+/** The decimal and the thousands separator of a locale. */
+export declare function localeSeparators(locale?: string): AureaSeparators;
+/** @deprecated Old name of `localeSeparators`. It still works; it is the same function. */
 export declare function separadoresDoLocale(locale?: string): AureaSeparadores;
-export declare function formatarNumero(n: number, locale?: string, format?: Intl.NumberFormatOptions): string;
-export declare function lerNumero(texto: string, locale?: string): number | null;
+/** Formats a number for display in a locale, with Intl options. Use it for what the user reads, not for the stored value. */
+export declare function formatNumber(n: number, locale?: string, format?: Intl.NumberFormatOptions): string;
+/** @deprecated Old name of `formatNumber`. It still works; it is the same function. */
+export declare const formatarNumero: typeof formatNumber;
+/** Reads the number the user typed in a locale. It returns null when there is no number, so an empty field is not zero. */
+export declare function parseNumber(texto: string, locale?: string): number | null;
+/** @deprecated Old name of `parseNumber`. It still works; it is the same function. */
+export declare const lerNumero: typeof parseNumber;
 export interface NumberFieldProps {
     /** Controlled or uncontrolled. `null` means empty, which is not the same as zero. */
     value?: number | null;

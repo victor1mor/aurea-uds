@@ -17,7 +17,7 @@ export function Example() {
       layout="app"
       brand={<strong>Acme</strong>}
       navigation={<nav aria-label="Sections"><a href="/inbox" aria-current="page">Inbox</a><a href="/archive">Archive</a></nav>}
-      topbar={<><IconButton icon="bell" label="Notifications" /><Button variant="primary" size="sm">New</Button></>}
+      header={<><IconButton icon="bell" label="Notifications" /><Button variant="primary" size="sm">New</Button></>}
     >
       <h1>Inbox</h1>
       <p>Nothing needs your attention.</p>

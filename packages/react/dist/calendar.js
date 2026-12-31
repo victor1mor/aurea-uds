@@ -102,7 +102,7 @@ function useLimpaComUndefined(doApp, limpar) {
     }
 }
 function HoraDoDatePicker(props) {
-    const { value, defaultValue, onChange, locale, disabled, size, name, id, className } = props;
+    const { value, defaultValue, onValueChange, onChange, locale, disabled, size, name, id, className } = props;
     const auto = React.useId(), meuId = id ?? auto;
     const [rotulo, setRotulo] = React.useState();
     React.useLayoutEffect(() => {
@@ -112,7 +112,7 @@ function HoraDoDatePicker(props) {
     const [interno, setInterno] = React.useState(defaultValue ?? undefined);
     useLimpaComUndefined(value, () => setInterno(undefined));
     const base = value !== undefined ? value : interno;
-    return _jsx(TimeField, { limparSempre: true, id: meuId, locale: locale?.code, disabled: disabled, size: size, name: name, className: className, value: value !== undefined ? horaDe(value) ?? null : undefined, defaultValue: horaDe(defaultValue) ?? null, "aria-label": props["aria-label"], "aria-labelledby": props["aria-labelledby"] ?? rotulo, "aria-describedby": props["aria-describedby"], "aria-invalid": props["aria-invalid"], onChange: h => {
+    return _jsx(TimeField, { limparSempre: true, id: meuId, locale: locale?.code, disabled: disabled, size: size, name: name, className: className, value: value !== undefined ? horaDe(value) ?? null : undefined, defaultValue: horaDe(defaultValue) ?? null, "aria-label": props["aria-label"], "aria-labelledby": props["aria-labelledby"] ?? rotulo, "aria-describedby": props["aria-describedby"], "aria-invalid": props["aria-invalid"], onValueChange: h => {
             if (!h)
                 return;
             const [hh, mm] = h.split(":").map(Number);
@@ -120,6 +120,7 @@ function HoraDoDatePicker(props) {
             d.setHours(hh, mm, 0, 0);
             if (value === undefined)
                 setInterno(d);
+            onValueChange?.(d);
             onChange?.(d);
         } });
 }
@@ -198,6 +199,7 @@ function DataDoDatePicker(props) {
                     : dia < inicio ? { from: dia, to: inicio } : { from: inicio, to: dia };
                 if (props.value === undefined)
                     setInterno(r);
+                props.onValueChange?.(r);
                 props.onChange?.(r);
                 if (cliques.current >= 2)
                     fecharDepois();
@@ -207,6 +209,7 @@ function DataDoDatePicker(props) {
                     return;
                 if (props.value === undefined)
                     setInterno(d);
+                props.onValueChange?.(d);
                 props.onChange?.(d);
                 fecharDepois();
             } });

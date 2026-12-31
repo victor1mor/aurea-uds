@@ -23,7 +23,7 @@ export function Checkout({order}) {
       <header>
         <Code>{order.id}</Code>
         <Heading level={3}>{order.total}</Heading>
-        <Status variant={state === "paid" ? "success" : "warning"}>{state === "paid" ? "Paid" : "Payment pending"}</Status>
+        <Status tone={state === "paid" ? "success" : "warning"}>{state === "paid" ? "Paid" : "Payment pending"}</Status>
         {state === "pending" && (
           <Button variant="primary" leadingIcon="credit-card"
             onPress={() => { setState("paid"); add(`Charged ${order.total}`, order.card); }}>Pay {order.total}</Button>

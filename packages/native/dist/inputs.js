@@ -2,7 +2,7 @@ import { Fragment as _Fragment, jsx as _jsx, jsxs as _jsxs } from "react/jsx-run
 import * as React from "react";
 import { Animated, Easing, KeyboardAvoidingView as KeyboardAvoidingViewRN, Modal, Platform, Pressable, ScrollView, TextInput, View, } from "react-native";
 import Svg, { Path } from "react-native-svg";
-import { canto, cantosDeCima, criarFolha, estadoAcessivel, peleDoCartao, peleDoCartaoEscolhido, preenchimento, fundoDeCampo, bordaDeFoco, dentroDaBorda, semAnelDaWeb, marcaDoControle, aroDoEstilo, peleDoSegmento, marcaDoEstilo, contornoDeErro, acentoDoTom } from "./estilos.js";
+import { juntarAvisos, canto, cantosDeCima, criarFolha, estadoAcessivel, peleDoCartao, peleDoCartaoEscolhido, preenchimento, fundoDeCampo, bordaDeFoco, dentroDaBorda, semAnelDaWeb, marcaDoControle, aroDoEstilo, peleDoSegmento, marcaDoEstilo, contornoDeErro, acentoDoTom } from "./estilos.js";
 import { useFundoEmVolta, useNaSuperficie } from "./superficie.js";
 import { useMaisContraste } from "./contraste.js";
 import { marcaHC, useRegraDoAltoContraste } from "./altocontraste.js";
@@ -19,7 +19,8 @@ import { useAureaStrings, useAureaTokens, useTokensDoApp, usePeleSobreAMarca, Fo
 export const alturaDoTamanho = (t, s) => s === "sm" ? t.size.touchControlHSm : s === "lg" ? t.size.touchControlHLg : t.size.touchControlHMd;
 const fonteDoTamanho = (t, s) => s === "sm" ? t.size.textSm : s === "lg" ? t.size.textLg : t.size.textBase;
 export const respiroDoTamanho = (t, s) => s === "lg" ? t.size.space4 : t.size.space3;
-export const respiroDoGatilho = (t, s) => s === "sm" ? respiroDoTamanho(t, s) : t.size.space4;
+export const PONTA_DO_ICONE = (t) => t.size.space4;
+export const recuoDoBotaoNaPonta = (t, borda) => PONTA_DO_ICONE(t) - (t.size.targetMin - t.size.iconSm) / 2 - borda;
 const folha = criarFolha((t) => ({
     campo: { gap: t.size.space2 },
     rotulo: { flexDirection: "row", justifyContent: "space-between", gap: t.size.space3 },
@@ -82,13 +83,15 @@ const folha = criarFolha((t) => ({
     indicador: { width: t.size.iconMd, height: t.size.iconMd, alignItems: "center", justifyContent: "center" },
 }));
 const CampoCtx = React.createContext(null);
-export function useCampo() {
+export function useField() {
     return React.useContext(CampoCtx);
 }
+export const useCampo = useField;
 const GrupoDeCampo = React.createContext(null);
-export function useGrupoDeCampo() {
+export function useInputGroup() {
     return React.useContext(GrupoDeCampo);
 }
+export const useGrupoDeCampo = useInputGroup;
 function FraseQueTroca({ children, tone, onLayout }) {
     const t = useAureaTokens();
     const reduzir = useReduceMotion();
@@ -180,7 +183,7 @@ export function Field({ label, hint, error, disabled, size = "md", required, chi
         label,
         hint: [invalido && typeof error === "string" ? error : undefined, typeof hint === "string" ? hint : undefined]
             .filter(Boolean).join(". ") || undefined,
-        invalido, disabled, size,
+        invalid: invalido, invalido, disabled, size,
     }), [label, hint, error, invalido, disabled, size]);
     return (_jsx(CampoCtx.Provider, { value: ctx, children: _jsxs(View, { style: [s.campo, style], ...rest, children: [label != null && (() => {
                     const nome = invalido && typeof label === "string" && !(React.isValidElement(children) && children.type === Switch)
@@ -262,7 +265,13 @@ export function InputGroup({ size, disabled, children, style, testID, ...rest })
     const tam = size ?? campo?.size ?? "md";
     const inativo = disabled ?? campo?.disabled ?? false;
     const [focado, setFocado] = React.useState(false);
-    const ctx = React.useMemo(() => ({ size: tam, disabled: inativo, aoFocar: setFocado }), [tam, inativo]);
+    const temBotaoRedondo = (no) => React.isValidElement(no) && (no.type === IconButton || temBotaoRedondo(no.props.children));
+    const pecas = React.Children.toArray(children);
+    const botaoNoInicio = temBotaoRedondo(pecas[0]);
+    const botaoNoFim = pecas.length > 1 && temBotaoRedondo(pecas[pecas.length - 1]);
+    const borda = focado ? t.size.focusWidth : t.size.borderWidth;
+    const recheio = (botao) => botao ? recuoDoBotaoNaPonta(t, borda) : respiroDoTamanho(t, tam) - borda;
+    const ctx = React.useMemo(() => ({ size: tam, disabled: inativo, onFocusChange: setFocado, aoFocar: setFocado }), [tam, inativo]);
     return (_jsx(View, { testID: testID, style: [
             s.grupo,
             fundoDeCampo(t, naSuperficie, maisContraste),
@@ -272,6 +281,8 @@ export function InputGroup({ size, disabled, children, style, testID, ...rest })
             focado && campo?.invalido && s.invalido,
             peleDaMarca,
             peleDaMarca && focado && { borderWidth: t.size.borderWidth * 2 },
+            (botaoNoInicio || botaoNoFim)
+                && { paddingHorizontal: undefined, paddingStart: recheio(botaoNoInicio), paddingEnd: recheio(botaoNoFim) },
             inativo && s.desabilitado,
             style,
         ], ...rest, children: _jsx(GrupoDeCampo.Provider, { value: ctx, children: children }) }));
@@ -430,7 +441,7 @@ const juntarMarcas = (a, b) => {
     return da || db ? { dataSet: { ...da, ...db } } : {};
 };
 const GrupoDeRadio = React.createContext(null);
-function RaizDoGrupoDeRadio({ value, onValueChange, disabled, invalid, label, orientation = "vertical", indicatorPlacement, variant = "list", style, children, ...rest }) {
+function RaizDoGrupoDeRadio({ value, onValueChange, disabled, invalid, label, labelHidden, orientation = "vertical", indicatorPlacement, variant = "list", style, children, ...rest }) {
     const t = useAureaTokens();
     const lista = variant === "list";
     const grupo = React.useRef(null);
@@ -446,8 +457,11 @@ function RaizDoGrupoDeRadio({ value, onValueChange, disabled, invalid, label, or
     const alvo = caixa ? { x: caixa.x - t.size.space3, y: caixa.y - t.size.space2, width: caixa.width + 2 * t.size.space3,
         height: caixa.height + 2 * t.size.space2 } : null;
     const contexto = React.useMemo(() => ({ value, onValueChange, disabled, invalid, indicatorPlacement, variant, medir: lista ? medir : undefined, grupo }), [value, onValueChange, disabled, invalid, indicatorPlacement, variant, lista, medir]);
+    const nomeNaTela = !labelHidden && !!label;
+    const deitado = orientation === "horizontal";
     return (_jsx(GrupoDeRadio.Provider, { value: contexto, children: _jsxs(View, { ref: grupo, accessibilityRole: "radiogroup", accessibilityLabel: label, ...estadoAcessivel({ disabled: !!disabled }), 
-            style: [{ gap: lista ? t.size.space4 : t.size.space3, flexDirection: orientation === "horizontal" ? "row" : "column" }, style], ...rest, children: [lista && _jsx(IndicadorQueDesliza, { alvo: alvo, aoFicarPronto: setPronto, style: { backgroundColor: preenchimento(t, 1), ...canto(t.size.radiusCard) } }), children] }) }));
+            style: [{ gap: lista ? t.size.space4 : t.size.space3, flexDirection: deitado ? "row" : "column" },
+                nomeNaTela && deitado && { flexWrap: "wrap" }, style], ...rest, children: [lista && _jsx(IndicadorQueDesliza, { alvo: alvo, aoFicarPronto: setPronto, style: { backgroundColor: preenchimento(t, 1), ...canto(t.size.radiusCard) } }), nomeNaTela && (_jsx(Label, { style: [deitado && { width: "100%" }, !lista && { marginBottom: t.size.space1 }], children: invalid ? _jsx(Text, { size: "sm", weight: 500, tone: "danger", children: label }) : label })), children] }) }));
 }
 function ItemDoGrupoDeRadio({ value, label, description, disabled, invalid, indicatorPlacement, icon, style, accessibilityLabel, children, ...rest }) {
     const t = useAureaTokens();
@@ -552,7 +566,8 @@ export function Switch({ label, description, checked, onChange, onCheckedChange,
                     ] }) }), temTexto && (_jsxs(View, { style: [{ flex: 1 }, textoNoTopo], children: [typeof label === "string" ? _jsx(Text, { size: "sm", children: label }) : label, description != null && (typeof description === "string"
                         ? _jsx(Text, { size: "xs", tone: "muted", children: description }) : description)] }))] }));
 }
-export function SegmentedControl({ items, value, onChange, label, disabled, justify, fullWidth, selectedStyle, size = "md", wrap, orientation = "horizontal", style, ...rest }) {
+export function SegmentedControl({ items, value, onValueChange, onChange: onChangeAntigo, label, disabled, justify, fullWidth, selectedStyle, size = "md", wrap, orientation = "horizontal", style, ...rest }) {
+    const onChange = juntarAvisos(onValueChange, onChangeAntigo);
     const t = useAureaTokens();
     const s = folha(t);
     const pele = peleDoSegmento(t, selectedStyle);
@@ -596,7 +611,8 @@ export function SegmentedControl({ items, value, onChange, label, disabled, just
 }
 import { useValorQueChega as useNomeQueChega, useEntradaQueAssenta as useEntradaDaFolha, estiloDaCascata as cascataDaOpcao } from "./vida.js";
 export const indicadorDaEscolhida = (t) => (_jsx(View, { style: folha(t).indicador, children: _jsx(Icon, { name: "check", size: "sm", color: t.color.mutedForeground }) }));
-export function Select({ items, value, onChange, placeholder, disabled, size, chevron = "caret-down", style, testID, }) {
+export function Select({ items, value, onValueChange, onChange: onChangeAntigo, placeholder, disabled, size, chevron = "caret-down", style, testID, }) {
+    const onChange = juntarAvisos(onValueChange, onChangeAntigo);
     const t = useAureaTokens();
     const naSuperficie = useNaSuperficie();
     const maisContraste = useMaisContraste();
@@ -616,12 +632,12 @@ export function Select({ items, value, onChange, placeholder, disabled, size, ch
                     fundoDeCampo(t, naSuperficie, maisContraste),
                     { flexDirection: "row", alignItems: "center", justifyContent: "space-between",
                         gap: t.size.space3, height: alturaDoTamanho(t, tam),
-                        paddingHorizontal: dentroDaBorda(t, respiroDoGatilho(t, tam)) },
+                        paddingStart: dentroDaBorda(t, respiroDoTamanho(t, tam)), paddingEnd: dentroDaBorda(t, PONTA_DO_ICONE(t)) },
                     campo?.invalido && s.invalido,
                     peleDaMarca,
                     inativo && s.desabilitado,
                     style,
-                ], children: [_jsx(Animated.View, { style: [{ flexShrink: 1, minWidth: 0 }, chega], children: _jsx(Text, { size: tam === "sm" ? "xs" : tam === "lg" ? "base" : "md", tone: escolhido ? "default" : "subtle", numberOfLines: 1, children: escolhido?.label ?? placeholder ?? "" }) }), chevron && _jsx(Icon, { name: chevron, size: "sm", color: peleDaMarca?.color ?? t.color.subtleForeground })] }), _jsx(ForaDaMarca, { children: _jsx(Modal, { visible: aberto, transparent: true, animationType: "slide", statusBarTranslucent: true, navigationBarTranslucent: true, onRequestClose: () => setAberto(false), children: _jsxs(View, { style: sf.fundoDaLista, children: [_jsx(Pressable, { style: sf.fundoDeToque, onPress: () => setAberto(false), accessible: false }), _jsxs(View, { style: sf.lista, onAccessibilityEscape: () => setAberto(false), children: [_jsx(ScrollView, { keyboardShouldPersistTaps: "handled", children: items.map((it, i) => (_jsx(Animated.View, { style: cascataDaOpcao(entrada, i, tf.size.space1), children: _jsxs(Pressable, { disabled: it.disabled, onPress: () => { onChange?.(it.value); setAberto(false); }, accessibilityRole: "menuitem", ...estadoAcessivel({ selected: it.value === value, disabled: !!it.disabled }), style: [sf.opcao, it.disabled && sf.desabilitado], children: [_jsx(Text, { size: "md", weight: 500, style: { flex: 1, minWidth: 0 }, children: it.label }), it.value === value && indicadorDaEscolhida(tf)] }) }, it.value))) }), _jsx(RecuoDaFolha, {})] })] }) }) })] }));
+                ], children: [_jsx(Animated.View, { style: [{ flexShrink: 1, minWidth: 0 }, chega], children: _jsx(Text, { size: tam === "sm" ? "xs" : tam === "lg" ? "lg" : "md", tone: escolhido ? "default" : "subtle", numberOfLines: 1, children: escolhido?.label ?? placeholder ?? "" }) }), chevron && _jsx(Icon, { name: chevron, size: "sm", color: peleDaMarca?.color ?? t.color.subtleForeground })] }), _jsx(ForaDaMarca, { children: _jsx(Modal, { visible: aberto, transparent: true, animationType: "slide", statusBarTranslucent: true, navigationBarTranslucent: true, onRequestClose: () => setAberto(false), children: _jsxs(View, { style: sf.fundoDaLista, children: [_jsx(Pressable, { style: sf.fundoDeToque, onPress: () => setAberto(false), accessible: false }), _jsxs(View, { style: sf.lista, onAccessibilityEscape: () => setAberto(false), children: [_jsx(ScrollView, { keyboardShouldPersistTaps: "handled", children: items.map((it, i) => (_jsx(Animated.View, { style: cascataDaOpcao(entrada, i, tf.size.space1), children: _jsxs(Pressable, { disabled: it.disabled, onPress: () => { onChange?.(it.value); setAberto(false); }, accessibilityRole: "menuitem", ...estadoAcessivel({ selected: it.value === value, disabled: !!it.disabled }), style: [sf.opcao, it.disabled && sf.desabilitado], children: [_jsx(Text, { size: "md", weight: 500, style: { flex: 1, minWidth: 0 }, children: it.label }), it.value === value && indicadorDaEscolhida(tf)] }) }, it.value))) }), _jsx(RecuoDaFolha, {})] })] }) }) })] }));
 }
 export function Form({ children, style, ...rest }) {
     const s = folha(useAureaTokens());

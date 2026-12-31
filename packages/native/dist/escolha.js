@@ -31,10 +31,10 @@ const folha = criarFolha((t) => ({
     alcaEmPe: { width: t.size.space5, height: t.size.space7 },
     bolinha: { flex: 1, ...canto(t.size.radiusFull), backgroundColor: t.color.controlThumb,
         boxShadow: [...t.shadowLayers.shadowSm] },
-    codigo: { alignSelf: "flex-start" },
+    codigo: { alignSelf: "flex-start", maxWidth: "100%" },
     casas: { flexDirection: "row", alignItems: "center", gap: t.size.space2 },
     casa: {
-        width: t.size.space10 + t.size.space1, height: t.size.touchControlHMd,
+        width: t.size.touchControlHMd, aspectRatio: 1, flexShrink: 1, minWidth: 0,
         alignItems: "center", justifyContent: "center",
         borderWidth: t.size.borderWidth, borderColor: "transparent",
         ...canto(t.size.radiusControl),
@@ -514,7 +514,8 @@ function VistoDaEtiqueta({ ligado, cor, icons }) {
         return null;
     return _jsx(Animated.View, { style: { transform: [{ scale: v }] }, children: _jsx(Icon, { name: "check", weight: "bold", size: t.size.space3, color: cor, icons: icons }) });
 }
-export function TagGroup({ label, labelHidden, description, errorMessage, items, selectionMode = "none", selectedKeys, defaultSelectedKeys, onSelectionChange, onRemove, size = "md", variant = "default", icons, style, testID, }) {
+export function TagGroup({ label, labelHidden, description, error, errorMessage: errorMessageAntigo, items, selectionMode = "none", selectedKeys, defaultSelectedKeys, onSelectionChange, onRemove, size = "md", variant = "default", icons, style, testID, }) {
+    const errorMessage = error ?? errorMessageAntigo;
     const t = useAureaTokens();
     useRegraDoAltoContraste();
     const s = folha(t);

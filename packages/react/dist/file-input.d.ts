@@ -28,7 +28,7 @@ export declare function matchesAccept(file: {
 }, accept?: string): boolean;
 export declare function formatSize(bytes: number): string;
 /** Upload control with progress and validation. */
-export declare function FileInput({ accept, maxSize, max, value, onChange, multiple, onFilesChange, upload, label, hint, id, className, initialQueue, onQueueChange, preview, checksum, disabled, "aria-invalid": invalido, "aria-labelledby": rotuladoPor, "aria-describedby": descritoPor }: {
+export declare function FileInput({ accept, maxSize, max, value, onValueChange, onChange, multiple, onFilesChange, upload, label, hint, id, className, initialQueue, onQueueChange, preview, checksum, disabled, "aria-invalid": invalido, "aria-labelledby": rotuladoPor, "aria-describedby": descritoPor }: {
     /** MIME types or extensions, checked on drop too — not only in the picker dialog. */
     accept?: string;
     /** Limit in bytes. Over it the file is refused with a readable message, not silently. */
@@ -68,6 +68,8 @@ export declare function FileInput({ accept, maxSize, max, value, onChange, multi
     /** The chosen files (controlled): the field shows these, and onChange gets the new list. */
     value?: readonly File[];
     /** Called with the whole list whenever a file is added or removed. A new row opens with the firm spring. On native, a removed row closes its height before it leaves, and onChange fires at the end of that close (at once with reduced motion). */
+    onValueChange?: (files: File[]) => void;
+    /** @deprecated use `onValueChange`. Still works, as an alias; with both, both run. */
     onChange?: (files: File[]) => void;
 }): React.JSX.Element;
 export {};

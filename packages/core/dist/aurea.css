@@ -111,28 +111,9 @@
   --media-control-hover:oklch(1 0 0 / 0.14);
   --text-muted:var(--muted-foreground);
   --success-400:#42d392;
-  --success-500:#22c875;
-  --success-700:#147a4d;
   --warning-400:oklch(0.72 0.175 60);
-  --warning-500:oklch(0.727 0.149 60);
-  --warning-800:oklch(0.443 0.092 61);
   --danger-400:#ff7180;
-  --danger-500:#e94b58;
-  --danger-800:#7f2029;
   --info-400:#8ec5ff;
-  --info-500:#2b7fff;
-  --info-800:#1447e6;
-  --oracle-50:oklch(0.96 0.025 251.813);
-  --oracle-100:oklch(0.9 0.06 251.813);
-  --oracle-200:oklch(0.85 0.09 251.813);
-  --oracle-300:var(--chart-1);
-  --oracle-400:var(--chart-2);
-  --oracle-500:var(--chart-3);
-  --oracle-600:var(--chart-4);
-  --oracle-700:var(--chart-5);
-  --oracle-800:oklch(0.38 0.2 265.638);
-  --oracle-900:oklch(0.31 0.16 265.638);
-  --oracle-950:oklch(0.23 0.11 265.638);
   --weight-regular:400;
   --weight-medium:500;
   --weight-semibold:600;
@@ -409,27 +390,25 @@
   --warning-400:#8a3707;
   --danger-400:#b10e1c;
   --info-400:#006cbf;
-  --oracle-300:var(--chart-4);
-  --oracle-400:var(--chart-4);
   --selection:oklch(0.795 0.184 86.047 / 0.18);
-  --success-bg:#f1faf1;
-  --warning-bg:#fff9f5;
-  --danger-bg:#fdf3f4;
-  --info-bg:#f3f9fd;
-  --category-red:oklch(0.52 0.15 25);
-  --category-red-bg:oklch(0.96 0.019 25);
+  --success-bg:#e7f2e7;
+  --warning-bg:#feece2;
+  --danger-bg:#f9e7e9;
+  --info-bg:#e8f3fb;
+  --category-red:oklch(0.47 0.15 25);
+  --category-red-bg:oklch(0.925 0.038 25);
   --category-orange:oklch(0.47 0.115 55);
   --category-orange-bg:oklch(0.925 0.044 55);
-  --category-green:oklch(0.52 0.141 150);
-  --category-green-bg:oklch(0.96 0.035 150);
+  --category-green:oklch(0.47 0.141 150);
+  --category-green-bg:oklch(0.925 0.055 150);
   --category-teal:oklch(0.47 0.084 180);
   --category-teal-bg:oklch(0.925 0.055 180);
-  --category-cyan:oklch(0.52 0.097 225);
-  --category-cyan-bg:oklch(0.96 0.025 225);
+  --category-cyan:oklch(0.47 0.097 225);
+  --category-cyan-bg:oklch(0.925 0.04 225);
   --category-blue:oklch(0.47 0.15 260);
   --category-blue-bg:oklch(0.925 0.035 260);
-  --category-violet:oklch(0.52 0.15 300);
-  --category-violet-bg:oklch(0.96 0.022 300);
+  --category-violet:oklch(0.47 0.15 300);
+  --category-violet-bg:oklch(0.925 0.04 300);
   --category-pink:oklch(0.47 0.15 350);
   --category-pink-bg:oklch(0.925 0.044 350);
   --success:#107c10;
@@ -445,7 +424,6 @@
   --link-mark:rgba(240,177,0,0.45);
   --link-underline:var(--primary);
   --control-thumb:#ffffff;
-  --warning-500:#d07612;
   --shadow-sm:0 2px 4px rgba(0,0,0,0.04), 0 1px 2px rgba(0,0,0,0.06), 0 0 1px rgba(0,0,0,0.06);
   --shadow-md:0 2px 8px rgba(0,0,0,0.06), 0 -6px 12px rgba(0,0,0,0.03), 0 14px 28px rgba(0,0,0,0.08);
   --shadow-lg:0 2px 8px rgba(0,0,0,0.06), 0 -6px 12px rgba(0,0,0,0.03), 0 14px 28px rgba(0,0,0,0.08);
@@ -511,27 +489,25 @@
   --warning-400:#8a3707;
   --danger-400:#b10e1c;
   --info-400:#006cbf;
-  --oracle-300:var(--chart-4);
-  --oracle-400:var(--chart-4);
   --selection:oklch(0.795 0.184 86.047 / 0.18);
-  --success-bg:#f1faf1;
-  --warning-bg:#fff9f5;
-  --danger-bg:#fdf3f4;
-  --info-bg:#f3f9fd;
-  --category-red:oklch(0.52 0.15 25);
-  --category-red-bg:oklch(0.96 0.019 25);
+  --success-bg:#e7f2e7;
+  --warning-bg:#feece2;
+  --danger-bg:#f9e7e9;
+  --info-bg:#e8f3fb;
+  --category-red:oklch(0.47 0.15 25);
+  --category-red-bg:oklch(0.925 0.038 25);
   --category-orange:oklch(0.47 0.115 55);
   --category-orange-bg:oklch(0.925 0.044 55);
-  --category-green:oklch(0.52 0.141 150);
-  --category-green-bg:oklch(0.96 0.035 150);
+  --category-green:oklch(0.47 0.141 150);
+  --category-green-bg:oklch(0.925 0.055 150);
   --category-teal:oklch(0.47 0.084 180);
   --category-teal-bg:oklch(0.925 0.055 180);
-  --category-cyan:oklch(0.52 0.097 225);
-  --category-cyan-bg:oklch(0.96 0.025 225);
+  --category-cyan:oklch(0.47 0.097 225);
+  --category-cyan-bg:oklch(0.925 0.04 225);
   --category-blue:oklch(0.47 0.15 260);
   --category-blue-bg:oklch(0.925 0.035 260);
-  --category-violet:oklch(0.52 0.15 300);
-  --category-violet-bg:oklch(0.96 0.022 300);
+  --category-violet:oklch(0.47 0.15 300);
+  --category-violet-bg:oklch(0.925 0.04 300);
   --category-pink:oklch(0.47 0.15 350);
   --category-pink-bg:oklch(0.925 0.044 350);
   --success:#107c10;
@@ -547,7 +523,6 @@
   --link-mark:rgba(240,177,0,0.45);
   --link-underline:var(--primary);
   --control-thumb:#ffffff;
-  --warning-500:#d07612;
   --shadow-sm:0 2px 4px rgba(0,0,0,0.04), 0 1px 2px rgba(0,0,0,0.06), 0 0 1px rgba(0,0,0,0.06);
   --shadow-md:0 2px 8px rgba(0,0,0,0.06), 0 -6px 12px rgba(0,0,0,0.03), 0 14px 28px rgba(0,0,0,0.08);
   --shadow-lg:0 2px 8px rgba(0,0,0,0.06), 0 -6px 12px rgba(0,0,0,0.03), 0 14px 28px rgba(0,0,0,0.08);
@@ -597,8 +572,8 @@
   --control-selected-dot:oklch(1 0 0);
   --primary-mark:oklch(0.16 0.02 250);
   --overlay:oklch(0 0 0 / 0.6);
-  --chart-1:oklch(0.74 0.18 50);
-  --chart-2:oklch(0.84 0.14 88);
+  --chart-1:oklch(0.84 0.14 88);
+  --chart-2:oklch(0.74 0.18 50);
   --chart-3:oklch(0.72 0.15 158);
   --chart-4:oklch(0.7 0.13 235);
   --chart-5:oklch(0.68 0.16 320);
@@ -671,8 +646,8 @@
   --control-selected-dot:oklch(1 0 0);
   --primary-mark:oklch(0.16 0.02 250);
   --overlay:oklch(0 0 0 / 0.6);
-  --chart-1:oklch(0.74 0.18 50);
-  --chart-2:oklch(0.84 0.14 88);
+  --chart-1:oklch(0.84 0.14 88);
+  --chart-2:oklch(0.74 0.18 50);
   --chart-3:oklch(0.72 0.15 158);
   --chart-4:oklch(0.7 0.13 235);
   --chart-5:oklch(0.68 0.16 320);
@@ -742,8 +717,8 @@
   --control-selected-dot:oklch(1 0 0);
   --primary-mark:oklch(1 0 0);
   --overlay:oklch(0.16 0.018 250 / 0.45);
-  --chart-1:oklch(0.682 0.197 44.5);
-  --chart-2:oklch(0.82 0.15 88);
+  --chart-1:oklch(0.82 0.15 88);
+  --chart-2:oklch(0.682 0.197 44.5);
   --chart-3:oklch(0.66 0.15 155);
   --chart-4:oklch(0.62 0.13 235);
   --chart-5:oklch(0.6 0.16 320);
@@ -772,7 +747,6 @@
   --brand-yellow-ink:#242424;
   --warning-foreground:#242424;
   --control-thumb:var(--primary-mark);
-  --warning-500:oklch(0.727 0.149 60);
 }
 @media not all and (prefers-color-scheme: dark){[data-brand="ember"]:where(:root):not([data-theme]){
   --background:oklch(0.984 0.004 70);
@@ -816,8 +790,8 @@
   --control-selected-dot:oklch(1 0 0);
   --primary-mark:oklch(1 0 0);
   --overlay:oklch(0.16 0.018 250 / 0.45);
-  --chart-1:oklch(0.682 0.197 44.5);
-  --chart-2:oklch(0.82 0.15 88);
+  --chart-1:oklch(0.82 0.15 88);
+  --chart-2:oklch(0.682 0.197 44.5);
   --chart-3:oklch(0.66 0.15 155);
   --chart-4:oklch(0.62 0.13 235);
   --chart-5:oklch(0.6 0.16 320);
@@ -846,7 +820,6 @@
   --brand-yellow-ink:#242424;
   --warning-foreground:#242424;
   --control-thumb:var(--primary-mark);
-  --warning-500:oklch(0.727 0.149 60);
 }}
 [data-brand="sun"][data-theme="dark"],[data-brand="sun"] [data-theme="dark"]{
   --primary:#facc15;
@@ -1133,7 +1106,7 @@
   --warning:#f5a524;
   --warning-hover:#f7b04e;
   --warning-400:#8c5b00;
-  --warning-bg:#fffbf6;
+  --warning-bg:#fdedd3;
 }
 @media not all and (prefers-color-scheme: dark){[data-brand="orange"]:where(:root):not([data-theme]){
   --primary:#ff7a1a;
@@ -1162,7 +1135,7 @@
   --warning:#f5a524;
   --warning-hover:#f7b04e;
   --warning-400:#8c5b00;
-  --warning-bg:#fffbf6;
+  --warning-bg:#fdedd3;
 }}
 [data-brand="magenta"][data-theme="dark"],[data-brand="magenta"] [data-theme="dark"]{
   --primary:#e0196e;
@@ -2841,6 +2814,9 @@ img,svg { display:block; }
    esmaecido; 16 antes do grupo. Era 12, em maiúsculas espaçadas, esmaecido. */
 .sidebar-group-label { margin:var(--space-4) var(--sidebar-item-x, var(--space-3)) var(--space-1); color:var(--sidebar-foreground); font-size:var(--text-sm); font-weight:var(--weight-medium); }
 .sidebar-sub { padding-inline-start:var(--space-5); }
+/* O item de dentro começa onde começa o NOME do item de cima (o item 32): com o pai de ícone, o recuo é o ícone mais o vão
+   dele (eram 20, e o filho começava atrás do pai). */
+.sidebar-sub:where(.sidebar-item:has(> .icon) ~ *) { padding-inline-start:calc(var(--icon-md) + var(--space-2)); }
 /* RECOLHIDA — a lateral vira trilho de ícones. O rótulo NÃO some do DOM: o React troca a
    classe dele por `.sr-only`, então quem usa leitor de tela continua ouvindo o nome. Ícone
    sozinho não nomeia nada, e essa é a falha clássica do padrão de trilho. */
@@ -3694,6 +3670,10 @@ img,svg { display:block; }
 @media (hover:hover) { .btn-soft.btn-tone-warning:hover:not(:disabled,[aria-disabled="true"]) { --btn-bg:color-mix(in oklab, var(--warning) 8%, var(--warning-bg)); } }
 .btn-soft.btn-tone-info { --btn-bg:var(--info-bg); }
 @media (hover:hover) { .btn-soft.btn-tone-info:hover:not(:disabled,[aria-disabled="true"]) { --btn-bg:color-mix(in oklab, var(--info) 8%, var(--info-bg)); } }
+/* No claro, o fundo suave do info ficou um tom mais forte (o item 29): com os 8% de sempre por cima, a letra cairia a 4,27:1.
+   Com 4%, fica em 4,55:1; no escuro, nada muda. */
+@media (hover:hover) { [data-theme="light"] .btn-soft.btn-tone-info:hover:not(:disabled,[aria-disabled="true"]):where(:not([data-theme="dark"],[data-theme="dark"] *),[data-theme="dark"] [data-theme="light"] :not([data-theme="dark"],[data-theme="dark"] [data-theme="light"] [data-theme="dark"] *),[data-theme="dark"] [data-theme="light"] [data-theme="dark"] [data-theme="light"] :not([data-theme="dark"])) { --btn-bg:color-mix(in oklab, var(--info) 4%, var(--info-bg)); }
+@media not all and (prefers-color-scheme: dark){:where(:root):not([data-theme]) .btn-soft.btn-tone-info:hover:not(:disabled,[aria-disabled="true"]):where(:not([data-theme],[data-theme] *)){ --btn-bg:color-mix(in oklab, var(--info) 4%, var(--info-bg)); }} }
 @media (hover:hover) { .btn-nav:hover:not(:disabled):not([aria-disabled="true"]) { --btn-fg:var(--foreground); } }
 /* O botão só de ícone é REDONDO, em todos os tamanhos — decisão do Victor, 25/09/2026
    (ADR-0052). Era um quadrado de canto 10px (6px nos dois menores). A referência faz o
@@ -3970,9 +3950,10 @@ img,svg { display:block; }
 .number-field-scrub-cursor { z-index:var(--z-modal); display:inline-flex; padding:var(--space-1); border-radius:var(--radius-control); background:var(--popover); color:var(--popover-foreground); box-shadow:var(--shadow-md); }@supports (corner-shape: superellipse(2)){.number-field-scrub-cursor{corner-shape:round}}
 /* OTPField (Lote 1): um quadrado por dígito. O lado é a altura de controle, então a fila mede o
    mesmo que qualquer campo ao lado dela; o padding zera porque o dígito é centralizado. */
-.otp-field { display:inline-flex; align-items:center; gap:var(--space-2); }
-/* 0.32.0: a casa da referência — 38 × 40, o número 18 em seminegrito (era 36 × 36, letra 14). */
-.otp-slot { width:calc(var(--space-10) - var(--space-05)); block-size:var(--space-10); padding:0; text-align:center; font-family:var(--font-ui); font-size:var(--text-lg); font-weight:var(--weight-semibold); }
+.otp-field { display:inline-flex; align-items:center; gap:var(--space-2); max-inline-size:100%; }
+/* 0.32.0: o número 18 em seminegrito (era letra 14). A casa é um CÍRCULO de 40 (o item 32: 38 × 40 lia como bola torta);
+   `min-width:0` deixa a fila encolher um fio numa tela muito estreita em vez de passar da borda. */
+.otp-slot { width:var(--space-10); min-width:0; block-size:var(--space-10); padding:0; text-align:center; font-family:var(--font-ui); font-size:var(--text-lg); font-weight:var(--weight-semibold); }
 /* O tracinho entre os grupos (15/10/2026): o da referência, 6 × 2 com a ponta arredondada. Só desenho — o leitor de
    tela segue de caixa em caixa. */
 .otp-separator { flex:none; inline-size:calc(var(--space-1) + var(--space-05)); block-size:var(--space-05); border-radius:var(--radius-sm); background:var(--border-strong); }@supports (corner-shape: superellipse(2)){.otp-separator{corner-shape:superellipse(1.65);border-radius:calc(var(--radius-sm) * 1.5)}}
@@ -5304,7 +5285,7 @@ img,svg { display:block; }
    A densidade continua da Aurea: o recheio de cima e de baixo sai do `--row-h` (no confortável, 12, o
    dela). */
 .table-wrap,.table-region { --table-head-h:calc(var(--space-4) + 2 * (var(--space-2) + var(--space-05))); --table-cell-r:calc(var(--radius-card) - var(--space-1)); overflow:auto; padding:0 var(--space-1) var(--space-1); border-radius:var(--radius-card); background:var(--surface-2); }@supports (corner-shape: superellipse(2)){.table-wrap,.table-region{corner-shape:superellipse(1.65);border-radius:calc(var(--radius-card) * 1.5)}}
-.table,.table-wrap table { width:100%; border-collapse:separate; border-spacing:0; min-width:720px; font-size:var(--text-sm); }
+.table,.table-wrap table { width:100%; border-collapse:separate; border-spacing:0; font-size:var(--text-sm); }
 /* GAR-16 (0.28.0): a tabela inteira com algarismos da mesma largura — a coluna de preço e de ano
    alinha. Só os algarismos mudam; o texto das outras colunas fica igual. */
 .table th,.table td,.table-wrap th,.table-wrap td { padding:calc((var(--row-h) - var(--space-5)) / 2 - var(--space-05)) var(--space-4); text-align:start; line-height:var(--space-5); border-bottom:var(--border-width) solid transparent; font-variant-numeric:tabular-nums; }
@@ -5375,7 +5356,9 @@ img,svg { display:block; }
 /* O melhor valor: negrito. O selo "Melhor", em TEXTO, é um `Badge` que o site põe na célula — a
    cor sozinha não diz nada a quem não a enxerga (WCAG 1.4.1). */
 .table td[data-best],.table-wrap td[data-best] { font-weight:var(--weight-semibold); }
-/* `fit`: sem o mínimo de 720 — a comparação de dois itens cabe num celular de 360. */
+/* A tabela CABE na caixa por padrão (o item 30, 30/12/2026): sem largura mínima, ela encolhe, o texto das células quebra, e a
+   caixa só rola de lado quando nem assim cabe (a maior palavra de cada coluna). O mínimo de 720 de antes cortava a última coluna
+   até em tela grande. O `fit` continua valendo: ele também vence um mínimo que o app tenha posto na `.table`. */
 .table.table-fit { min-width:0; }
 /* E na `DataGrid` (S-02, *"Pode, com fit"*, 05/11/2026): o mesmo `fit` — as tabelas do site, numa coluna de texto de ~680,
    passavam do mínimo de 720 e saíam cortadas, rolando de lado. */
@@ -5514,6 +5497,12 @@ img,svg { display:block; }
 .progress-circle-indeterminate > svg { animation:spin 1s linear infinite; }
 /* o giro sem fim com menos movimento (3 s) mora junto da regra global de `prefers-reduced-motion`, que ele precisa vencer */
 @media (prefers-reduced-motion:reduce) { .progress-circle-fill { transition:none; } }
+/* Na Ember escura o `--surface-3` é mais escuro que o cartão (1,04:1), e o "carregando" e o trilho sumiam. Vale o
+   `--secondary-hover`, um cinza que ela já tem (1,33:1 contra o fundo, como o da Gold) — o item 31. */
+[data-theme="dark"] :is(.skeleton,.progress):where([data-brand="ember"],[data-brand="ember"] *):where(:not([data-theme="light"],[data-theme="light"] *),[data-theme="light"] [data-theme="dark"] :not([data-theme="light"],[data-theme="light"] [data-theme="dark"] [data-theme="light"] *),[data-theme="light"] [data-theme="dark"] [data-theme="light"] [data-theme="dark"] :not([data-theme="light"])) { background:var(--secondary-hover); }
+@media (prefers-color-scheme: dark){:where(:root):not([data-theme]) :is(.skeleton,.progress):where([data-brand="ember"],[data-brand="ember"] *):where(:not([data-theme],[data-theme] *)){ background:var(--secondary-hover); }}
+[data-theme="dark"] .progress-circle-track:where([data-brand="ember"],[data-brand="ember"] *):where(:not([data-theme="light"],[data-theme="light"] *),[data-theme="light"] [data-theme="dark"] :not([data-theme="light"],[data-theme="light"] [data-theme="dark"] [data-theme="light"] *),[data-theme="light"] [data-theme="dark"] [data-theme="light"] [data-theme="dark"] :not([data-theme="light"])) { stroke:var(--secondary-hover); }
+@media (prefers-color-scheme: dark){:where(:root):not([data-theme]) .progress-circle-track:where([data-brand="ember"],[data-brand="ember"] *):where(:not([data-theme],[data-theme] *)){ stroke:var(--secondary-hover); }}
 /* TAGGROUP (0.32.0): as etiquetas da referência — 24 de altura (sm 20, lg 32), 8 dos lados (lg 10), letra
    de 12 peso médio (lg 14), ícone de 12, 4 entre as partes, 6 entre as etiquetas; o fundo neutro (ou o de
    cartão, `surface`), a escolhida no clarinho. O canto é a cápsula da Aurea. O anel de foco vai na
@@ -6021,7 +6010,8 @@ button.tag-main { cursor:pointer; }
    quem não passa nada. A causa é medida em 11/08/2026: a altura era FIXA, e por isso três prévias
    do catálogo gastavam 240px para mostrar três linhas de log e rolavam dentro da caixa de
    demonstração, contra a ADR-0002. Altura é decisão da página, e não vira prop (check 23). */
-.log-stream { height:var(--log-h,240px); overflow:auto; padding:calc(14px - var(--border-width)); border:var(--border-width) solid transparent; border-radius:var(--radius-md); background:var(--surface-inset); font:var(--text-xs)/1.65 var(--font-code); }@supports (corner-shape: superellipse(2)){.log-stream{corner-shape:superellipse(1.65);border-radius:calc(var(--radius-md) * 1.5)}}
+/* O canto de 22, o mesmo dos outros painéis de texto de máquina, como o bloco de código (o item 32). */
+.log-stream { height:var(--log-h,240px); overflow:auto; padding:calc(14px - var(--border-width)); border:var(--border-width) solid transparent; border-radius:var(--radius-card); background:var(--surface-inset); font:var(--text-xs)/1.65 var(--font-code); }@supports (corner-shape: superellipse(2)){.log-stream{corner-shape:superellipse(1.65);border-radius:calc(var(--radius-card) * 1.5)}}
 /* UM MECANISMO SÓ para o nível, e o merge de 28/08/2026 é o que permitiu escolher.
    Havia dois: o valor como MODIFICADOR do `.log-level`, e três regras DESCENDENTES pintadas a
    partir de uma classe no container (`.log-warn .log-level`). O comentário que justificava as
@@ -7384,7 +7374,8 @@ button.tag-main { cursor:pointer; }
    (não é pill, como o .menu-item; o .tree-node virou cápsula em 04/10/2026). O painel NÃO é live region — a
    chegada é anunciada por um role=status à parte no React. */
 .notification-trigger { position:relative; display:inline-flex; }
-.notification-count { position:absolute; inset-block-start:-4px; inset-inline-end:-4px; display:inline-flex; align-items:center; justify-content:center; min-width:18px; height:18px; padding:0 var(--space-1); border-radius:var(--radius-control); background:var(--primary); color:var(--primary-foreground); font-size:var(--text-xs); font-weight:var(--weight-semibold); line-height:var(--leading-none); pointer-events:none; }@supports (corner-shape: superellipse(2)){.notification-count{corner-shape:round}}
+/* O número do sino é vermelho, como o contador da barra de baixo e o dos outros avisos (o item 32). */
+.notification-count { position:absolute; inset-block-start:-4px; inset-inline-end:-4px; display:inline-flex; align-items:center; justify-content:center; min-width:18px; height:18px; padding:0 var(--space-1); border-radius:var(--radius-control); background:var(--destructive); color:var(--destructive-foreground); font-size:var(--text-xs); font-weight:var(--weight-semibold); line-height:var(--leading-none); pointer-events:none; }@supports (corner-shape: superellipse(2)){.notification-count{corner-shape:round}}
 .notification-panel { width:min(360px,calc(100vw - 32px)); max-width:none; padding:0; gap:0; display:flex; flex-direction:column; overflow:hidden; }
 .notification-head { display:flex; align-items:center; justify-content:space-between; gap:var(--space-3); padding:var(--space-3) var(--space-4); border-block-end:var(--border-width) solid transparent; }
 /* A divisão de dentro volta (ADR-0072, o Victor, 19/11/2026, *"Aprovo as três"*): a linha clara, o texto a 10%. */
@@ -7780,6 +7771,9 @@ th[aria-sort] .datagrid-sort-icon { color:var(--primary); }
 .health-latency svg,.cost-meter-line { display:block; inline-size:100%; block-size:var(--space-12); overflow:visible; }
 .health-latency path,.cost-meter-line path { fill:none; stroke-width:calc(var(--border-width) * 2); stroke-linejoin:round; stroke-linecap:round; }
 .health-latency path { stroke:var(--chart-1); transition:d var(--spring-smooth); }
+/* Na Ember, o gráfico de uma série começa pelo laranja dela, que é o `--chart-2` (o item 31). */
+.health-latency path:where([data-brand="ember"] *) { stroke:var(--chart-2); }
+.chart-bar.alt:where([data-brand="ember"] *) { fill:var(--chart-2); }
 /* A LINHA DO GASTO (o `CostMeter`, `history`): na cor da barra; passou do teto, no vermelho dela. */
 .cost-meter-line path { stroke:var(--primary); }
 .cost-meter[data-state="over"] .cost-meter-line path { stroke:var(--danger-400); }
@@ -8092,6 +8086,13 @@ button.graph-node-body { cursor:pointer; }
 /* 0.32.0: as células têm o fundo de cartão (o corpo da tabela da referência), então o escolhido pinta
    a CÉLULA — na linha, ele ficava por baixo delas. É o clarinho da Aurea. */
 .datagrid tbody tr[data-selected] > :is(td,th) { background:color-mix(in oklab,var(--primary) 10%,var(--card)); }
+/* O ITEM ESCOLHIDO NUMA LISTA ACENDE A LINHA INTEIRA (o item 32): o botão-link ligado dentro de uma tabela não vira uma
+   tarja colada na letra — a linha dele ganha o mesmo fundo da linha selecionada, e o link fica na cor do texto. */
+:is(.table,.datagrid,.table-wrap) tbody tr:has(.btn-link[aria-pressed="true"]) > :is(td,th) { background:color-mix(in oklab,var(--primary) 10%,var(--card)); }
+:is(.table,.datagrid,.table-wrap) tbody tr .btn-link[aria-pressed="true"] { --btn-bg:transparent; --btn-fg:var(--foreground); background:transparent; color:var(--foreground); }
+@media (hover:hover) { :is(.table,.datagrid,.table-wrap) tbody tr .btn-link[aria-pressed="true"]:hover:not(:disabled):not([aria-disabled="true"]) { --btn-bg:transparent; --btn-fg:var(--foreground); background:transparent; color:var(--foreground); } }
+/* E com a linha inteira acesa, o fio que o botão ligado da Ember tem embaixo sobra: ficavam dois traços sob o nome. */
+:is(.table,.datagrid,.table-wrap) tbody tr .btn-link[aria-pressed="true"]::after { content:none; }
 .datagrid-empty { padding:var(--space-6); color:var(--muted-foreground); text-align:center; }
 
 /* ========================================================================== */
@@ -8126,6 +8127,14 @@ button.graph-node-body { cursor:pointer; }
 /* D12 (lote 134): o `.btn-icon` e o `.media-control` saíram daqui — a regra de toque deles (os 44 de largura E de
    altura) mora na seção do player, mais abaixo, e vinha repetida aqui com o mesmo valor. */
 @media (pointer:coarse) { .btn:not(.btn-link):not(.close-button),.tabs,.segmented,.pagination button,.pagination-link,.schedule-grid button,.nav-list-row { min-height:var(--target-min); } .pagination-link { min-width:var(--target-min); } }
+/* O ITEM 33: no toque, o campo, a aba e a opção da lista têm 44 (`--target-min`), como o botão. Na aba, só a área do dedo
+   cresce (invisível, sobre a cápsula, que já tem 44): o desenho dela não muda. Caixa, rádio e chave ficam como estão
+   (decisão de 24/10). */
+@media (pointer:coarse) {
+  .input,.select,.input-group,.combobox-multi,.date-field,.list-box-item,.combobox-item,.command-item { min-block-size:var(--target-min); }
+  .input-group>.input,.input-group>.select { min-block-size:calc(var(--target-min) - 2 * var(--border-width)); }
+  .tab::before { content:""; position:absolute; inset-inline:0; inset-block:min(0px,calc((100% - var(--target-min)) / 2)); }
+}
 @media (forced-colors:active) {
   :focus-visible { outline:var(--focus-width) solid CanvasText; outline-offset:var(--focus-offset); box-shadow:none; }
   .badge,.pattern-gallery button[aria-pressed="true"],.device-grid button[aria-pressed="true"] { border:var(--border-width) solid transparent; }

@@ -24,7 +24,7 @@ export function Automation({flow, steps, edges, runLog, run}) {
   return (
     <Card>
       <header>
-        <Heading level={3}>{flow.name}</Heading> <Status variant={enabled ? "success" : "neutral"}>{enabled ? "On" : "Off"}</Status>
+        <Heading level={3}>{flow.name}</Heading> <Status tone={enabled ? "success" : "neutral"}>{enabled ? "On" : "Off"}</Status>
         <Switch label="Enabled" checked={enabled} onChange={e => setEnabled(e.target.checked)} />
         <Button variant="primary" leadingIcon="play" disabled={!enabled}
           onPress={async () => { const next = await run(); setLines(l => [...l, ...next]); }}>Run now</Button>

@@ -104,6 +104,7 @@ export function useDeslize(ref, seletor, chave, { manterFundo = false } = {}) {
         a.onfinish = () => { encerra(); };
     }, [chave]);
 }
+export const moverPelaMao = Symbol("moverPelaMao");
 export function useReorder({ count, order, onReorder, rowSelector, handleSelector }) {
     const s = useAureaStrings();
     const ref = useRef(null);
@@ -257,7 +258,10 @@ export function useReorder({ count, order, onReorder, rowSelector, handleSelecto
             mao.current = { linha, y0: e.clientY, topo0: linha.offsetTop, y: e.clientY };
         }
     };
-    return { ref, grabbed: pego, announcement: aviso, onHandleKeyDown: teclado, onHandlePointerDown: ponteiroBaixo, onPointerMove: ponteiroMove, onPointerUp: ponteiroSolta };
+    const moverEDizer = (de, para) => { if (para < 0 || para >= count)
+        return; mover(de, para); setFoco(para); anuncia(s.sortableMoved, para); };
+    return { ref, grabbed: pego, announcement: aviso, onHandleKeyDown: teclado, onHandlePointerDown: ponteiroBaixo, onPointerMove: ponteiroMove, onPointerUp: ponteiroSolta,
+        [moverPelaMao]: moverEDizer };
 }
 export function avisarSeJaQuebrou(img) {
     if (!img?.complete || img.naturalWidth || !(img.hasAttribute("src") || img.hasAttribute("srcset")))

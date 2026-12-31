@@ -8,5 +8,7 @@ export interface FilaRolanteProps {
     justify?: AureaFilaJustify;
     fill?: boolean;
 }
-export type AureaFilaJustify = "start" | "center" | "end";
+export type AureaRowJustify = "start" | "center" | "end";
+/** @deprecated Old name of `AureaRowJustify`. It still works. */
+export type AureaFilaJustify = AureaRowJustify;
 export declare function FilaRolante({ children, style, testID, justify, fill, marca }: FilaRolanteProps): React.JSX.Element;

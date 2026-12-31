@@ -105,9 +105,13 @@ export interface StepperProps extends ViewProps {
     variant?: AureaStepperVariant;
     /** vertical: one step under the other, for a narrow column — the dot on the start side, the label beside it (--space-3), the optional note under the label, --space-6 between steps, and the connecting line running down between the dots (yellow when the next step is done or current). Only with variant="default"; path and bar keep their own layout. On native, when a horizontal step name is wider than its column (a phone), only the current step name is drawn, under the row; the other names stay for the screen reader. */
     orientation?: "horizontal" | "vertical";
-    /** path: the two ends that do not click (the start one in the brand yellow). bar: the name before the bar (600) and the count after it (code font, role=status, announced when it changes). */
+    /** What comes before the steps: the start end of `path`, or the name before the bar in `bar`. The same name as in `Button` and `Badge`. */
+    leading?: React.ReactNode;
+    /** What comes after the steps: the end of `path`, or the count after the bar in `bar`. */
+    trailing?: React.ReactNode;
+    /** @deprecated use `leading`. Still works, as an alias; with both, `leading` wins. */
     startContent?: React.ReactNode;
-    /** path: the two ends that do not click (the start one in the brand yellow). bar: the name before the bar (600) and the count after it (code font, role=status, announced when it changes). */
+    /** @deprecated use `trailing`. Still works, as an alias; with both, `trailing` wins. */
     endContent?: React.ReactNode;
     /** The drawing of a finished step: a sprite name or the app's own drawing. false shows the number. The path variant always shows the number. The same prop as the native package. */
     doneIcon?: AureaIcon | false;
@@ -117,7 +121,7 @@ export interface StepperProps extends ViewProps {
     children?: React.ReactNode;
 }
 /** Progress through numbered steps, for a task that happens in a fixed order. */
-export declare function Stepper({ items, label, variant, orientation, startContent, endContent, doneIcon, errorIcon, style, children, ...rest }: StepperProps): React.JSX.Element;
+export declare function Stepper({ items, label, variant, orientation, leading, trailing, startContent: inicioAntigo, endContent: fimAntigo, doneIcon, errorIcon, style, children, ...rest }: StepperProps): React.JSX.Element;
 export interface AureaTabItem {
     id: string;
     label: React.ReactNode;
@@ -130,6 +134,8 @@ export interface TabsProps extends ViewProps {
     /** The id of the open tab. Controlled. */
     value: string;
     /** Fires on click and on arrow keys. */
+    onValueChange?: (id: string) => void;
+    /** @deprecated use `onValueChange`. Still works, as an alias; with both, both run. */
     onChange?: (id: string) => void;
     /** Accessible name of the tab list. */
     label?: string;
@@ -143,4 +149,4 @@ export interface TabsProps extends ViewProps {
 export type AureaTabsVariant = "primary" | "secondary";
 export type AureaTabsPanel = "card" | "plain";
 /** Switch between peer views in the same context. */
-export declare function Tabs({ tabs, value, onChange, label, justify, variant, panel, style, ...rest }: TabsProps): React.JSX.Element;
+export declare function Tabs({ tabs, value, onValueChange, onChange: onChangeAntigo, label, justify, variant, panel, style, ...rest }: TabsProps): React.JSX.Element;

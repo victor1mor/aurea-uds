@@ -4,7 +4,8 @@ import { Animated, Easing, View } from "react-native";
 import { driverNativo, useReduceMotion } from "./movimento.js";
 import Svg, { Circle, Path, Rect } from "react-native-svg";
 import { useAureaTokens } from "./theme.js";
-export const criarRegistroDeIcones = (r) => r;
+export const createIconRegistry = (r) => r;
+export const criarRegistroDeIcones = createIconRegistry;
 const tinta = (v, color) => (v === "currentColor" ? color : v);
 function pintar(forma, desenho, color) {
     const stroke = tinta(forma.stroke ?? desenho.stroke, color);
@@ -18,14 +19,15 @@ function pintar(forma, desenho, color) {
         }),
     };
 }
-export function criarGlifo(desenho) {
-    const { viewBox = "0 0 32 32", rects = [], circles = [], paths = [] } = desenho;
+export function createGlyph(desenho) {
+    const { viewBox = "0 0 256 256", rects = [], circles = [], paths = [] } = desenho;
     const Glifo = ({ size = 32, color = "#000000" }) => (_jsxs(Svg, { width: size, height: size, viewBox: viewBox, children: [rects.map((r, i) => _jsx(Rect, { ...r, ...pintar(r, desenho, color) }, `r${i}`)), circles.map((c, i) => _jsx(Circle, { ...c, ...pintar(c, desenho, color) }, `c${i}`)), paths.map((p, i) => {
                 const c = typeof p === "string" ? { d: p } : p;
                 return _jsx(Path, { ...c, ...pintar(c, desenho, color) }, `p${i}`);
             })] }));
     return Glifo;
 }
+export const criarGlifo = (desenho) => createGlyph({ ...desenho, viewBox: desenho.viewBox ?? "0 0 32 32" });
 const Contexto = React.createContext(null);
 export function IconRegistryProvider({ registry, children }) {
     return _jsx(Contexto.Provider, { value: registry, children: children });
@@ -117,7 +119,7 @@ export function Icon({ name, size = "md", color, icons, label, weight }) {
             console.warn(`Aurea Icon: "${name}" is not in the registry. Import it from its deep path and ` +
                 `add it to the registry:\n` +
                 `  import Glyph from "@aurea-uds/native/icons/${name}";\n` +
-                `  criarRegistroDeIcones({"${name}": Glyph, …})\n` +
+                `  createIconRegistry({"${name}": Glyph, …})\n` +
                 `The "@aurea-uds/native/icons" barrel exists but is NOT the documented way: it brings ` +
                 `every icon into the bundle.`);
         }

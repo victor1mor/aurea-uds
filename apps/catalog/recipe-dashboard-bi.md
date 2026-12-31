@@ -27,8 +27,8 @@ export function RevenueDashboard({periods, plans, onExport}) {
       <header>
         <Avatar size="lg" tone="brand" emphasis="soft" fallback={<Icon name="chart-bar" />} />
         <Text type="body-xs" tone="muted">Analytics</Text>
-        <Heading level={3}>Revenue</Heading> <Status variant="success">Up to date</Status>
-        <SegmentedControl label="Period" value={period} onChange={setPeriod}
+        <Heading level={3}>Revenue</Heading> <Status tone="success">Up to date</Status>
+        <SegmentedControl label="Period" value={period} onValueChange={setPeriod}
           items={[{value: "7d", label: "7 days"}, {value: "30d", label: "30 days"}, {value: "90d", label: "90 days"}]} />
         <Button variant="secondary" leadingIcon="download-simple" onPress={() => onExport(period)}>Export {period}</Button>
       </header>

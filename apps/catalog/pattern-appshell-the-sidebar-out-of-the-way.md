@@ -26,7 +26,7 @@ export function Example() {
       ]}
       currentNavId="editor"
       sidebarCollapsed={collapsed}
-      topbar={<Button size="sm" variant="ghost" onPress={() => setCollapsed(c => !c)}>Toggle</Button>}
+      header={<Button size="sm" variant="ghost" onPress={() => setCollapsed(c => !c)}>Toggle</Button>}
     >
       <h1>Editor</h1>
     </AppShell>

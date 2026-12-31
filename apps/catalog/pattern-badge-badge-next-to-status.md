@@ -15,7 +15,7 @@ export function Example() {
   return (
     <>
       <Badge>api</Badge>
-      <Status variant="online">operational</Status>
+      <Status tone="online">operational</Status>
     </>
   );
 }

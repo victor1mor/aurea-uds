@@ -9,19 +9,39 @@ import { NumeroQueRola } from "./vida-client.js";
 import { LinhaQueAnda, FitaQueCresce, NoQueCresce, ParticulasDoFluxo } from "./vida-graficos-client.js";
 const MARCAS = new Set([Bar, Line, Area, Pie, Radar, RadialBar, Scatter, Funnel, Treemap]);
 const CURVA = curvaDaMola("smooth");
-function comOsTempos(no) {
+function comOsTempos(no, deitado = false, topo = topoDasPilhas(no)) {
     return React.Children.map(no, (f) => {
         if (!React.isValidElement(f))
             return f;
         if (f.type === React.Fragment)
-            return React.cloneElement(f, undefined, comOsTempos(f.props.children));
+            return React.cloneElement(f, undefined, comOsTempos(f.props.children, deitado, topo));
         if (f.type === ReferenceLine && f.props.shape == null)
             return React.cloneElement(f, { shape: linhaQueAnda });
         if (f.type === XAxis && f.props.interval == null)
             return React.cloneElement(f, { interval: "preserveStartEnd" });
-        const extra = temposQueFaltam(f);
-        return extra ? React.cloneElement(f, extra) : f;
+        const extra = { ...temposQueFaltam(f), ...pontaQueFalta(f, deitado, topo) };
+        return Object.keys(extra).length ? React.cloneElement(f, extra) : f;
     });
+}
+const PONTA = 4;
+function topoDasPilhas(no, mapa = new Map()) {
+    React.Children.forEach(no, (f) => {
+        if (!React.isValidElement(f))
+            return;
+        if (f.type === React.Fragment)
+            topoDasPilhas(f.props.children, mapa);
+        else if (f.type === Bar && f.props.stackId != null)
+            mapa.set(f.props.stackId, f.props);
+    });
+    return mapa;
+}
+function pontaQueFalta(f, deitado, topo) {
+    if (f.type !== Bar)
+        return {};
+    const p = f.props;
+    if (p.radius != null || (p.stackId != null && topo.get(p.stackId) !== p))
+        return {};
+    return { radius: deitado ? [0, PONTA, PONTA, 0] : [PONTA, PONTA, 0, 0] };
 }
 function temposQueFaltam(f) {
     if (!MARCAS.has(f.type))
@@ -45,7 +65,7 @@ export function Chart({ children, label, className, particles }) {
         ...(children.props.node == null ? { node: noQueCresce } : {}),
     } : {};
     const desenho = React.isValidElement(children)
-        ? React.cloneElement(children, { ...(children.props.title == null ? { title: nome } : {}), ...temposQueFaltam(children), ...doFluxo }, comOsTempos(children.props.children))
+        ? React.cloneElement(children, { ...(children.props.title == null ? { title: nome } : {}), ...temposQueFaltam(children), ...doFluxo }, comOsTempos(children.props.children, children.props.layout === "vertical"))
         : children;
     return _jsxs("div", { className: cx("chart", className), role: "group", "aria-label": nome, "data-particles": fluxo && particles ? "" : undefined, children: [_jsx(ResponsiveContainer, { width: "100%", height: "100%", children: desenho }), fluxo && particles ? _jsx(ParticulasDoFluxo, {}) : null] });
 }

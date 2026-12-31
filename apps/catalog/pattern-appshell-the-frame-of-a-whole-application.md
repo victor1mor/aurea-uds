@@ -18,8 +18,8 @@ export function Example() {
       navItems={items}
       currentNavId="tasks"
       sidebarFooter={<Sidebar.User avatar={<Avatar fallback="KM" alt="" />} name="Kate Moore" description="Admin" />}
-      topbar={<Breadcrumb items={[{label: "Acme", href: "/"}, {label: "Tasks"}]} />}
-      topbarActions={
+      header={<Breadcrumb items={[{label: "Acme", href: "/"}, {label: "Tasks"}]} />}
+      headerActions={
         <Badge anchor="top-end" anchorShape="circle" count={4} tone="danger" emphasis="solid">
           <IconButton icon="bell" label="Notifications, 4 new" />
         </Badge>

@@ -16,7 +16,7 @@ export function Example() {
     <KPI
       label="Failed runs"
       value="17"
-      trend={<Status variant="danger">up 6 since Monday</Status>}
+      trend={<Status tone="danger">up 6 since Monday</Status>}
     />
   );
 }

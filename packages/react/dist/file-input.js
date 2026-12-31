@@ -49,7 +49,7 @@ function desenharVisto(el) {
     el.animate([{ clipPath: rtl ? "inset(0 0 0 100%)" : "inset(0 100% 0 0)" }, { clipPath: "inset(0)" }], abre);
     el.animate([{ scale: ".6" }, { scale: "1" }], firme);
 }
-export function FileInput({ accept, maxSize, max, value, onChange, multiple, onFilesChange, upload, label, hint, id, className, initialQueue, onQueueChange, preview, checksum, disabled, "aria-invalid": invalido, "aria-labelledby": rotuladoPor, "aria-describedby": descritoPor }) {
+export function FileInput({ accept, maxSize, max, value, onValueChange, onChange, multiple, onFilesChange, upload, label, hint, id, className, initialQueue, onQueueChange, preview, checksum, disabled, "aria-invalid": invalido, "aria-labelledby": rotuladoPor, "aria-describedby": descritoPor }) {
     const s = useAureaStrings();
     const autoId = React.useId();
     const inputId = id ?? autoId;
@@ -94,6 +94,7 @@ export function FileInput({ accept, maxSize, max, value, onChange, multiple, onF
         filesRef.current = next;
         setFiles(next);
         onFilesChange?.(arquivos);
+        onValueChange?.(arquivos);
         onChange?.(arquivos);
         avisoDaFila.current?.(paraFila(next));
     };

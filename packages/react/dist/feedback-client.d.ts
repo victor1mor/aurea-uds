@@ -5,16 +5,20 @@ import { type IconName } from "./system.js";
 import { type OverlaySide } from "./overlays.js";
 export type StatusVariant = "neutral" | "online" | "offline" | "busy" | "away" | "running" | "success" | "warning" | "danger" | "info";
 /** Operational condition of a thing: a colored dot plus a readable label. */
-export declare function Status({ variant, state, children, className, ...props }: HTMLAttributes<HTMLSpanElement> & RefAttributes<HTMLSpanElement> & {
+export declare function Status({ variant: variantAntigo, tone, state, children, className, ...props }: HTMLAttributes<HTMLSpanElement> & RefAttributes<HTMLSpanElement> & {
     /** Which condition, and therefore which dot. The operational names (online/busy/away) and the semantic ones (success/warning/danger) map to the same theme-aware tokens — pick the vocabulary of your domain. */
+    tone?: StatusVariant;
+    /** @deprecated use `tone`. Still works, as an alias; with both, `tone` wins. */
     variant?: StatusVariant;
     /** Universal state (Part J) — an axis of its own alongside `variant`: the variant is the color of the dot, the state is the condition. It sets `data-state` and, when no `variant` is given, derives one: `offline` keeps the hollow dot it has always had, the other six fall back to severity. With no children the label comes from the shared string table, so the same condition reads the same on every screen. */
     state?: UniversalState;
 }): React.JSX.Element;
-export type AlertVariant = "neutral" | "info" | "success" | "warning" | "danger" | "accent";
+export type AlertVariant = "neutral" | "info" | "success" | "warning" | "danger" | "brand" | "accent";
 /** Inline message that stays in context. */
-export declare function Alert({ variant, state, title, icon, onDismiss, action, appearance, children, className, ...props }: HTMLAttributes<HTMLDivElement> & RefAttributes<HTMLDivElement> & {
-    /** Tone and, with it, the live region: `danger` renders role="alert", which interrupts the screen reader; the others render role="status", which waits for a pause. `neutral` (the default) paints the icon and the title in the text color. `accent` uses Aurea's link color. The state color paints the icon and the title, on the card surface. Color is never the only signal — what carries the meaning is the text. */
+export declare function Alert({ variant, tone, state, title, icon, onDismiss, action, appearance, children, className, ...props }: HTMLAttributes<HTMLDivElement> & RefAttributes<HTMLDivElement> & {
+    /** Tone and, with it, the live region: `danger` renders role="alert", which interrupts the screen reader; the others render role="status", which waits for a pause. `neutral` (the default) paints the icon and the title in the text color. `accent` uses Aurea's link color. The state color paints the icon and the title, on the card surface. Color is never the only signal — what carries the meaning is the text. `brand` is the same notice as `accent`, which still works, as an alias. */
+    tone?: AlertVariant;
+    /** @deprecated use `tone`. Still works, as an alias; with both, `tone` wins. */
     variant?: AlertVariant;
     /** Universal state (Part J) — an axis of its own alongside `variant`, because the two answer different questions: `variant` is how serious this is, `state` is what is happening. Merging them would put “out of date” next to “danger” and force the caller to pick one. It sets `data-state`, derives the severity when no `variant` is given — waiting states inform, the rest warn, and none of the seven is `danger`, because in all seven the screen still works — and supplies the message when there are no children. */
     state?: UniversalState;
@@ -39,7 +43,9 @@ export interface ConsentCategory {
 export type ConsentChoice = Record<string, boolean>;
 export type ConsentAction = "accept-all" | "reject" | "custom";
 export interface BannerProps extends Omit<HTMLAttributes<HTMLDivElement>, "title">, RefAttributes<HTMLDivElement> {
-    /** Tone, and the same live-region rule as Alert: `danger` is role="alert", the rest role="status". `consent` is the cookie notice: a region named by its h2, the text, and three buttons of the SAME weight — reject the non-essential, accept all, choose — then the confirmation, which takes the focus. Put it at the top of the page, before the skip link, and do not fix it to the screen. */
+    /** The color of the banner: info, success, warning or danger. */
+    tone?: Exclude<BannerVariant, "consent">;
+    /** The kind of banner: `consent` is the cookie notice. For the color, use `tone`; a color written here still works, as an alias (with both, `tone` wins). */
     variant?: BannerVariant;
     /** Universal state (Part J) — same axis and same derivation as on Alert: `variant` is severity, `state` is the condition. It sets `data-state`, picks the severity when no `variant` is given, and supplies the message when there are no children. A banner is the page-width place to say “no connection” or “working with reduced capability”, which is why it carries the same vocabulary as the inline alert instead of a second one. */
     state?: UniversalState;
@@ -138,10 +144,12 @@ export interface NotificationItem {
     onClick?: () => void;
 }
 /** Inbox surface aggregating notifications. */
-export declare function NotificationCenter({ items, onItemClick, onMarkAllRead, label, icon, side }: {
+export declare function NotificationCenter({ items, onItemPress, onItemClick, onMarkAllRead, label, icon, side }: {
     /** The feed, as data: {id, title, description?, time?, icon?, read?, group?, onPress?, onClick?} — onClick is an alias of onPress. Read and unread are yours — the panel is presentational. So is the order: groups are formed in order of first appearance and never re-sorted. */
     items: NotificationItem[];
     /** Fires for every item. An item that has neither this nor its own onPress or onClick renders as a <div>, not a button — nothing that does nothing is focusable. */
+    onItemPress?: (item: NotificationItem) => void;
+    /** @deprecated use `onItemPress`. Still works, as an alias; with both, both run. */
     onItemClick?: (item: NotificationItem) => void;
     /** Draws the mark-all action, and only while something is unread. */
     onMarkAllRead?: () => void;

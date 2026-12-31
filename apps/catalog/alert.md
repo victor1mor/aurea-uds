@@ -14,8 +14,8 @@ import {Alert, Button} from "@aurea-uds/react";
 export function Example() {
   return (
     <>
-      <Alert variant="info" title="Heads up">Contextual information.</Alert>
-      <Alert variant="danger" title="Upload failed">The file exceeds 10 MB.</Alert>
+      <Alert tone="info" title="Heads up">Contextual information.</Alert>
+      <Alert tone="danger" title="Upload failed">The file exceeds 10 MB.</Alert>
       <Alert title="You have 2 credits left" action={<Button variant="tertiary">Upgrade</Button>}>
         Get a paid plan for more credits
       </Alert>
@@ -36,11 +36,11 @@ import {Alert} from "@aurea-uds/react";
 export function Example() {
   return (
     <>
-      <Alert variant="info">A info alert.</Alert>
-      <Alert variant="success">A success alert.</Alert>
-      <Alert variant="warning">A warning alert.</Alert>
-      <Alert variant="danger">A danger alert.</Alert>
-      <Alert variant="accent">A accent alert.</Alert>
+      <Alert tone="info">A info alert.</Alert>
+      <Alert tone="success">A success alert.</Alert>
+      <Alert tone="warning">A warning alert.</Alert>
+      <Alert tone="danger">A danger alert.</Alert>
+      <Alert tone="brand">A brand alert.</Alert>
     </>
   );
 }
@@ -89,7 +89,8 @@ export function Example() {
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
-| `variant` | `neutral \| info \| success \| warning \| danger \| accent` | neutral | Tone and, with it, the live region: `danger` renders role="alert", which interrupts the screen reader; the others render role="status", which waits for a pause. `neutral` (the default) paints the icon and the title in the text color. `accent` uses Aurea's link color. The state color paints the icon and the title, on the card surface. Color is never the only signal — what carries the meaning is the text. |
+| `tone` | `neutral \| info \| success \| warning \| danger \| accent` | neutral | Tone and, with it, the live region: `danger` renders role="alert", which interrupts the screen reader; the others render role="status", which waits for a pause. `neutral` (the default) paints the icon and the title in the text color. `accent` uses Aurea's link color. The state color paints the icon and the title, on the card surface. Color is never the only signal — what carries the meaning is the text. `brand` is the same notice as `accent`, which still works, as an alias. |
+| `variant` | `neutral \| info \| success \| warning \| danger \| accent` | neutral | Deprecated: use `tone`. Still works, as an alias; with both, `tone` wins. |
 | `title` | `ReactNode` | — | Rendered as a <strong> above the body. Optional on purpose: a one-line alert reads better without one. |
 | `children` | `ReactNode` | — | The message. An Alert stays in the reading flow, in context — a page-width warning is a Banner and a transient one is a Toast. |
 | `state` | `waiting_user \| waiting_approval \| waiting_dependency \| offline \| stale \| partial \| degraded` | — | Universal state (Part J) — an axis of its own alongside `variant`, because the two answer different questions: `variant` is how serious this is, `state` is what is happening. Merging them would put “out of date” next to “danger” and force the caller to pick one. It sets `data-state`, derives the severity when no `variant` is given — waiting states inform, the rest warn, and none of the seven is `danger`, because in all seven the screen still works — and supplies the message when there are no children. |

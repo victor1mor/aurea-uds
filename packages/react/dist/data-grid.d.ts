@@ -104,7 +104,7 @@ export declare function DataGrid<T extends RowData>({ data, columns, label, filt
     stickyHeader?: boolean | "page";
     /** A light line between the body rows, none after the last — the frame stays. The line is the text color at 10%, the same light line as the outline card, and no measurement changes. A named exception to the no-line rule, drawn only when the app asks for it; the Ember brand stays without it. */
     dividers?: boolean;
-    /** The grid fits its box, without the 720px minimum that makes a wide table scroll sideways — the same fit as Table. For a grid of a few columns in a narrow column of text. */
+    /** Kept for compatibility: the grid already fits its box by default, and scrolls sideways only when its content does not fit — the same as Table. */
     fit?: boolean;
     /** Adds a picker that turns columns on and off — the same multi-select the facet filter uses, because choosing several from a list is that component. When it is the only control, the search field keeps the full width it always had; the two only share a row when both are there. */
     hideableColumns?: boolean;

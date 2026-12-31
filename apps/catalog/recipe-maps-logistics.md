@@ -25,7 +25,7 @@ export function Route({stops}: {stops: Stop[]}) {
   return (
     <Card>
       <header>
-        <Heading level={3}>Harbour loop</Heading> <Status variant="running">On the road</Status>
+        <Heading level={3}>Harbour loop</Heading> <Status tone="running">On the road</Status>
         {done < stops.length && (
           <Button variant="primary" onPress={() => setDone(d => d + 1)}>Mark {stops[done].stop} as delivered</Button>
         )}
@@ -41,7 +41,7 @@ export function Route({stops}: {stops: Stop[]}) {
 
       <div>
         <DataList items={[{term: "Address", value: stop?.address}, {term: "Note", value: stop?.note}]} />
-        <Alert variant="warning" title="Position 3 min old">The ETA uses the last known position.</Alert>
+        <Alert tone="warning" title="Position 3 min old">The ETA uses the last known position.</Alert>
       </div>
     </Card>
   );

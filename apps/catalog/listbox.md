@@ -61,7 +61,7 @@ export function Example() {
     <ListBox label="File" selectionMode="none" onAction={run} items={[
       {id: "rename", label: "Rename", icon: "pencil-simple"},
       {id: "share", label: "Share", icon: "share-network"},
-      {id: "delete", label: "Delete file", icon: "trash", danger: true},
+      {id: "delete", label: "Delete file", icon: "trash", destructive: true},
     ]} />
   );
 }
@@ -81,7 +81,7 @@ export function Example() {
         {id: "new", label: "New file", description: "Create a new file", icon: "plus-square", kbd: "⌘N"},
         {id: "edit", label: "Edit file", description: "Make changes", icon: "pencil-simple", kbd: "⌘E"}]},
       {title: "Danger zone", items: [
-        {id: "delete", label: "Delete file", description: "Move to trash", icon: "trash", kbd: "⌘⇧D", danger: true}]},
+        {id: "delete", label: "Delete file", description: "Move to trash", icon: "trash", kbd: "⌘⇧D", destructive: true}]},
     ]} />
   );
 }

@@ -19,7 +19,7 @@ export function Example() {
       orientation="vertical"
       label="Settings"
       value={section}
-      onChange={setSection}
+      onValueChange={setSection}
       tabs={[
         {id: "profile", label: "Profile", content: <Profile />},
         {id: "notifications", label: "Notifications", content: <Notifications />},

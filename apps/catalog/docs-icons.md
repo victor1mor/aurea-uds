@@ -142,12 +142,12 @@ Without React, point straight at the symbol. The id is `i-` plus the name, and `
 ```tsx
 import House from "@aurea-uds/native/icons/house";
 import HouseFill from "@aurea-uds/native/icons/house-fill";
-import {AureaProvider, criarRegistroDeIcones} from "@aurea-uds/native";
+import {AureaProvider, createIconRegistry} from "@aurea-uds/native";
 // Your app's own components (not part of Aurea): replace with yours.
 import {App} from "./your-app";
 
 export function Example() {
-  const ICONS = criarRegistroDeIcones({house: House, "house-fill": HouseFill});
+  const ICONS = createIconRegistry({house: House, "house-fill": HouseFill});
 
   return (
     <AureaProvider icons={ICONS}>
@@ -159,7 +159,7 @@ export function Example() {
 
 Components look icons up by name in this registry. Register the filled form under the `-fill` key; when it is missing, the regular form is drawn. A name that is not registered draws nothing, and a warning names it during development.
 
-Color does not inherit on React Native. `Icon` uses the text color of the theme unless you pass `color`. For your own glyph, `criarGlifo` builds one from rectangles, circles and paths, and you declare its name in `AureaIconNames` from `@aurea-uds/native`.
+Color does not inherit on React Native. `Icon` uses the text color of the theme unless you pass `color`. For your own glyph, `createGlyph` builds one from rectangles, circles and paths (give it the `viewBox` of your drawing; without it the box is 256 by 256), and you declare its name in `AureaIconNames` from `@aurea-uds/native`.
 
 ## What is left out
 

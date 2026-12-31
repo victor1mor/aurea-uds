@@ -14,6 +14,6 @@ import {CodeEditor} from "@aurea-uds/react/code-editor";
 export function Example() {
   const query = "select count(*)\nfrom runs\nwhere status = 'failed'";
 
-  return <CodeEditor ariaLabel="Query" defaultValue={query} />;
+  return <CodeEditor aria-label="Query" defaultValue={query} />;
 }
 ```

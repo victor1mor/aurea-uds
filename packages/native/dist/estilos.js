@@ -1,6 +1,6 @@
 import { Platform, StyleSheet } from "react-native";
 import { base } from "@aurea-uds/tokens/native";
-export function criarFolha(descrever) {
+export function createStyles(descrever) {
     const cache = new Map();
     return (t) => {
         const chave = `${t.theme}:${t.density}:${t.brand ?? ""}`;
@@ -12,9 +12,11 @@ export function criarFolha(descrever) {
         return folha;
     };
 }
-export const comOpacidade = (cor, pct) => /^#[0-9a-fA-F]{6}$/.test(cor)
+export const criarFolha = createStyles;
+export const withOpacity = (cor, pct) => /^#[0-9a-fA-F]{6}$/.test(cor)
     ? cor + Math.round(Math.max(0, Math.min(1, pct)) * 255).toString(16).padStart(2, "0")
     : cor;
+export const comOpacidade = withOpacity;
 export const preenchimento = (t, nivel) => comOpacidade(t.color.foreground, nivel === 1 ? 0.06 : nivel === 2 ? 0.1 : 0.2);
 export const fundoDeCampo = (t, _naSuperficie, maisContraste = false) => ({
     ...(t.theme === "light"
@@ -134,6 +136,13 @@ export const peleDoCartao = (t) => ({
     borderColor: "transparent",
 });
 export const peleDoCartaoEscolhido = (t) => ({ borderColor: "transparent", backgroundColor: comOpacidade(t.color.primary, 0.12) });
+export function juntarAvisos(novo, antigo) {
+    if (!novo)
+        return antigo;
+    if (!antigo)
+        return novo;
+    return (...a) => { novo(...a); antigo(...a); };
+}
 export const acentoDoTom = (t, tom) => tom === "primary" ? t.color.primaryEmphasis
     : tom === "info" ? t.color.info400 ?? t.color.info
         : tom === "success" ? t.color.success400 ?? t.color.success

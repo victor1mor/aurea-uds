@@ -19,7 +19,7 @@ export function Example() {
           label="Components"
           current="button"
           items={[
-            {id: "button", label: "Button", icon: "plus", href: "../button.html", badge: <Badge tone="primary">12</Badge>},
+            {id: "button", label: "Button", icon: "plus", href: "../button.html", badge: <Badge tone="brand">12</Badge>},
             {id: "navlist", label: "NavList", icon: "list-bullets", href: "../navlist.html"},
             {id: "sidebar", label: "Sidebar", icon: "layout", href: "../sidebar.html"},
           ]}
@@ -316,7 +316,7 @@ export function Example() {
         <main style={{flex: 1, minWidth: 0, overflow: "hidden"}}>
           <Header variant="flush" size="sm" brand={<Text type="h6">Components</Text>} actions={<Sidebar.Toggle />} />
         </main>
-        <Sidebar placement="right" label="Components" current="button" items={items} />
+        <Sidebar side="right" label="Components" current="button" items={items} />
       </div>
     </Sidebar.Provider>
   );
@@ -643,5 +643,6 @@ export function Example() {
 | `Sidebar.Show` | `component` | — | Content shown only while the sidebar is expanded (when="expanded": the search field, a highlight card) or only while it is collapsed (when="collapsed": the search button). |
 | `Sidebar.Provider` | `component` | — | The sidebar state outside AppShell (collapsed or not, controlled with collapsed and onCollapsedChange, or not with defaultCollapsed), the collapse style (collapsible) and the Ctrl+B shortcut (Cmd+B on a Mac; shortcut, on by default). The shortcut does not act while the person is typing in a field, so the bold of an editor keeps working. Every Sidebar inside follows it, and Sidebar.Toggle and useSidebar read it. AppShell uses the same provider inside, when sidebarCollapsible is set. |
 | `Sidebar.Toggle` | `component` | — | The collapse button, anywhere under a provider: next to the page title, inside the sidebar next to the brand, or as a row at the bottom (variant="item", "Collapse sidebar"). It carries aria-expanded and aria-controls pointing to the sidebar. Outside a provider it renders nothing. |
-| `placement` | `left \| right` | left | Which side the sidebar lives on. On the right, the flush variant's line moves to the inner side. It is the AppShell's aside column. |
+| `side` | `left \| right` | left | Which side the sidebar lives on. On the right, the flush variant's line moves to the inner side. It is the AppShell's aside column. |
+| `placement` | `left \| right` | left | Deprecated: use `side`. Still works, as an alias; with both, `side` wins. |
 | `scrollbar` | `hover \| visible` | hover | hover is a light scrollbar that is invisible at rest and comes back with the pointer over the sidebar, with keyboard focus inside it, and always on a screen without hover (touch). It stays native and keeps its width, so nothing jumps when it shows. visible keeps the bar on screen all the time, for whoever needs it. |

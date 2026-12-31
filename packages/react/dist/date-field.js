@@ -2,7 +2,7 @@
 import { jsx as _jsx, jsxs as _jsxs } from "react/jsx-runtime";
 import React from "react";
 import { cx, controlesQueRecebemOErro } from "./internal.js";
-import { peleDoEixo } from "./pure.js";
+import { juntarToque, peleDoEixo } from "./pure.js";
 import { molaDoToken, podeAnimar } from "./vida-client.js";
 function pedacos(locale, hora, hora12) {
     const opcoes = hora
@@ -334,9 +334,10 @@ export function DateField(props) {
         comeco: () => daData(props.value !== undefined ? props.value : props.defaultValue) });
     const mudar = (v, digitando, fechouOAno) => {
         const existe = queExiste(v), agora = texto(existe), avisa = agora !== null || texto(tela) !== null;
-        escrever(digitando && !fechouOAno ? v : existe, digitando, avisa && props.onChange ? agora : undefined);
+        const avisar = juntarToque(props.onValueChange, props.onChange);
+        escrever(digitando && !fechouOAno ? v : existe, digitando, avisa && avisar ? agora : undefined);
         if (avisa)
-            props.onChange?.(agora ? dataDe(existe.year, existe.month, existe.day) : null);
+            avisar?.(agora ? dataDe(existe.year, existe.month, existe.day) : null);
     };
     return _jsx(CampoPorPartes, { hora: false, valores: tela, algarismos: algarismos, aoMudar: mudar, aoEntrar: entrar, aoSairDoCampo: sair, campo: campo, props: props });
 }
@@ -375,9 +376,10 @@ export function TimeField(props) {
         refazer(v => noRelogio(v, em12));
     const mudar = (v, digitando) => {
         const agora = texto(v), avisa = agora !== null || texto(tela) !== null;
-        escrever(v, digitando, avisa && props.onChange && (agora || !limparSempre) ? agora : undefined);
+        const avisar = juntarToque(props.onValueChange, props.onChange);
+        escrever(v, digitando, avisa && avisar && (agora || !limparSempre) ? agora : undefined);
         if (avisa)
-            props.onChange?.(agora);
+            avisar?.(agora);
     };
     return _jsx(CampoPorPartes, { hora: true, hora12: props.hourCycle ? props.hourCycle === 12 : undefined, valores: tela, algarismos: algarismos, aoMudar: mudar, aoEntrar: entrar, aoSairDoCampo: sair, campo: campo, props: { ...props, locale } });
 }

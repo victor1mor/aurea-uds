@@ -21,7 +21,7 @@ export function Lesson({lessons, parts, question}) {
   return (
     <Card>
       <header>
-        <Heading level={3}>Lesson {done + 1} · {lessons[done]}</Heading> <Status variant="info">In progress</Status>
+        <Heading level={3}>Lesson {done + 1} · {lessons[done]}</Heading> <Status tone="info">In progress</Status>
         <Button variant="primary" disabled={!checked || !right}
           onPress={() => { setDone(d => d + 1); setAnswer(""); setChecked(false); }}>Mark as complete</Button>
       </header>
@@ -33,7 +33,7 @@ export function Lesson({lessons, parts, question}) {
         {question.options.map(o => <Radio key={o.value} value={o.value} label={o.label} />)}
       </RadioGroup>
       <Button appearance="soft" tone="brand" disabled={!answer} onPress={() => setChecked(true)}>Check the answer</Button>
-      {checked && <Alert variant={right ? "success" : "warning"} title={right ? "Right" : "Not quite"}>{question.why}</Alert>}
+      {checked && <Alert tone={right ? "success" : "warning"} title={right ? "Right" : "Not quite"}>{question.why}</Alert>}
 
       <div>
         <Progress value={done / lessons.length * 100} label="Module progress" showLabel />

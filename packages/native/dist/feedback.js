@@ -12,9 +12,10 @@ import { animarMola, useAlturaQueSegue, useCaixaQueAbre, useCaixaQueFecha, useSo
 import { gravidadeDoEstado } from "./strings.js";
 import { Text } from "./text.js";
 import { useAureaStrings, useAureaTokens } from "./theme.js";
+const cinzaDeCarga = (t) => (t.brand === "ember" && t.theme === "dark" ? t.color.secondaryHover : t.color.surface3);
 const folha = criarFolha((t) => ({
-    esqueleto: { ...canto(7), backgroundColor: t.color.surface3 },
-    trilho: { height: t.size.space2, ...canto(t.size.radiusFull), backgroundColor: t.color.surface3, overflow: "hidden" },
+    esqueleto: { ...canto(7), backgroundColor: cinzaDeCarga(t) },
+    trilho: { height: t.size.space2, ...canto(t.size.radiusFull), backgroundColor: cinzaDeCarga(t), overflow: "hidden" },
     preenchimento: { height: "100%", ...canto(t.size.radiusFull), backgroundColor: t.color.primary },
     campoProgresso: { gap: t.size.space1 },
     apoioProgresso: { alignSelf: "flex-end" },
@@ -89,7 +90,8 @@ export function ondaDoEsqueleto(fase, vez, passo) {
     const atrasada = Animated.modulo(Animated.add(fase, 1 - Math.min(vez, 5) * passo), 1);
     return atrasada.interpolate({ inputRange: [0, 0.5, 1], outputRange: [1, 0.55, 1], easing: Easing.inOut(Easing.ease) });
 }
-export function Skeleton({ width, height, radius, style, testID, isLoading, children, animation }) {
+export function Skeleton({ width, height, radius, style, testID, loading, isLoading: isLoadingAntigo, children, animation }) {
+    const isLoading = loading ?? isLoadingAntigo;
     const t = useAureaTokens();
     const s = folha(t);
     const reduzir = useReduceMotion();
@@ -191,19 +193,20 @@ export function Progress({ value, label, detail, tone = "brand", style, testID }
                 ? _jsx(Text, { type: "body-sm", weight: 500, tone: "muted", style: [s.apoioProgresso, s.algarismos], children: emTexto })
                 : _jsx(View, { style: s.apoioProgresso, children: detail }), _jsx(View, { onLayout: medir, style: [s.trilho, noInset], children: preenchimento })] }));
 }
-export const ICONE_DA_VARIANTE = {
+export const ALERT_ICONS = {
     neutral: "info",
     info: "info",
     success: "check-circle",
     warning: "warning",
     danger: "x-circle",
 };
-export function Alert({ variant, state, title, icon, onDismiss, appearance, action, children, style, 
+export const ICONE_DA_VARIANTE = ALERT_ICONS;
+export function Alert({ variant, tone, state, title, icon, onDismiss, appearance, action, children, style, 
 accessibilityLabel, accessibilityHint, ...rest }) {
     const t = useAureaTokens();
     const s = folha(t);
     const strings = useAureaStrings();
-    const v = variant ?? (state ? gravidadeDoEstado(state) : "neutral");
+    const v = tone ?? variant ?? (state ? gravidadeDoEstado(state) : "neutral");
     const corDoIcone = v === "success" ? (t.color.success400 ?? t.color.success)
         : v === "warning" ? (t.color.warning400 ?? t.color.warning)
             : v === "danger" ? (t.color.danger400 ?? t.color.destructive)

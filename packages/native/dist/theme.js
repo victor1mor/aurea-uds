@@ -24,14 +24,17 @@ const DENSIDADE_PADRAO = "comfortable";
 const TEMA_PADRAO = "light";
 const Contexto = React.createContext(null);
 export function AureaProvider({ children, theme, density, brand, defaultTheme, defaultDensity, fontFamilies, icons, strings, direction, highContrast, textSize, onThemeChange, onDensityChange, }) {
-    const deFora = React.useContext(Contexto)?.modos ?? SEM_MODOS;
-    const alto = highContrast ?? deFora.alto, texto = textSize ?? deFora.texto;
+    const deFora = React.useContext(Contexto);
+    const alto = highContrast ?? deFora?.modos?.alto ?? false, texto = textSize ?? deFora?.modos?.texto ?? "md";
     const modos = React.useMemo(() => ({ alto, texto }), [alto, texto]);
     const doAparelho = useColorScheme();
     const [temaInterno, setTemaInterno] = React.useState(defaultTheme ?? null);
-    const [densidadeInterna, setDensidadeInterna] = React.useState(defaultDensity ?? DENSIDADE_PADRAO);
-    const temaEfetivo = theme ?? temaInterno ?? doAparelho ?? TEMA_PADRAO;
-    const densidadeEfetiva = density ?? densidadeInterna;
+    const [densidadeInterna, setDensidadeInterna] = React.useState(defaultDensity ?? null);
+    const temaProprio = theme ?? temaInterno;
+    const temaEfetivo = temaProprio ?? deFora?.tokens.theme ?? doAparelho ?? TEMA_PADRAO;
+    const densidadeEfetiva = density ?? densidadeInterna ?? deFora?.controle.density ?? DENSIDADE_PADRAO;
+    const fontes = fontFamilies ?? deFora?.fontes;
+    const marca = brand ?? deFora?.marca ?? null;
     const controlado = theme !== undefined;
     const densidadeControlada = density !== undefined;
     const setTheme = React.useCallback((t) => {
@@ -44,21 +47,26 @@ export function AureaProvider({ children, theme, density, brand, defaultTheme, d
             setDensidadeInterna(d);
         onDensityChange?.(d);
     }, [densidadeControlada, onDensityChange]);
-    const valor = React.useMemo(() => ({
-        controle: {
-            theme: temaEfetivo,
-            density: densidadeEfetiva,
-            setTheme,
-            setDensity,
-            toggleTheme: () => setTheme(temaEfetivo === "dark" ? "light" : "dark"),
-        },
-        tokens: aplicarModos(resolverTokens(temaEfetivo, densidadeEfetiva, fontFamilies, brand), modos),
-        modos,
-        strings: strings ? { ...defaultStrings, ...strings } : defaultStrings,
-        fontes: fontFamilies,
-        marca: brand ?? null,
-        raiz: null,
-    }), [temaEfetivo, densidadeEfetiva, setTheme, setDensity, fontFamilies, strings, brand, modos]);
+    const valor = React.useMemo(() => {
+        const comTema = (tema) => aplicarModos(resolverTokens(tema, densidadeEfetiva, fontes, marca), modos);
+        const proprio = {
+            controle: {
+                theme: temaEfetivo,
+                density: densidadeEfetiva,
+                setTheme,
+                setDensity,
+                toggleTheme: () => setTheme(temaEfetivo === "dark" ? "light" : "dark"),
+            },
+            tokens: comTema(temaEfetivo),
+            modos,
+            strings: strings ? { ...(deFora?.strings ?? defaultStrings), ...strings } : deFora?.strings ?? defaultStrings,
+            fontes,
+            marca,
+            raiz: null,
+        };
+        const app = temaProprio == null ? deFora?.raiz : null;
+        return app ? { ...proprio, raiz: { ...proprio, tokens: comTema(app.tokens.theme) } } : proprio;
+    }, [temaEfetivo, temaProprio, densidadeEfetiva, setTheme, setDensity, fontes, strings, marca, modos, deFora]);
     const comIcones = icons
         ? _jsx(IconRegistryProvider, { registry: icons, children: children })
         : children;

@@ -12,7 +12,7 @@ export type AureaThemeControl = {
 };
 export type AureaTextSize = "md" | "lg";
 export type AureaProviderProps = {
-    /** Your application. Put the provider once, at the root — everything below it reads the context. */
+    /** Your application. Put the provider once, at the root — everything below it reads the context. A second provider inside it keeps whatever it does not say from the one above: the sentences, the direction and the icons, on the web also where windows open, and on native also theme, density, brand, fonts and the reading modes. On the web, theme, density and brand live on the html element, so they are the page's. */
     children: React.ReactNode;
     /** Controlled theme. Pass it to command; the provider then never writes it on its own. "system" follows the computer's light/dark (prefers-color-scheme) and changes with it. */
     theme?: AureaThemeName;

@@ -6,6 +6,8 @@ export interface DatePickerProps {
     /** The chosen date (controlled). With range, {from, to}. null is empty, and it is how you clear the field from outside (a Clear button sets null). undefined clears it too once your app has sent a value; on the web, if your app never sent one, the component keeps what was picked in it. With range and a value your app controls, keep every change you receive, including the one that only has the start: if you store null or undefined instead, the second end never arrives, and if you keep the previous range, the second day comes paired with the previous start. When it changes, only the parts of the text that differ move: up for a later date or time, down for an earlier one. */
     value?: Date | null;
     /** Called on every pick. A single date closes the calendar; a range closes on the second pick. */
+    onValueChange?: (d: Date) => void;
+    /** @deprecated use `onValueChange`. Still works, as an alias; with both, both run. */
     onChange?: (d: Date) => void;
     /** time asks for the time instead of the date: the hour and minute typed in parts (the TimeField), with no calendar, and the value a Date as in the native package. */
     mode?: "date" | "time";
@@ -28,7 +30,7 @@ export interface DatePickerProps {
     testID?: string;
 }
 /** A field that opens a calendar to pick a date, or a range of dates. */
-export declare function DatePicker({ value: doApp, onChange, mode, minimumDate, maximumDate, disabled, size, format, placeholder, icon: iconeDado, label, style, testID, }: DatePickerProps): React.JSX.Element;
+export declare function DatePicker({ value: doApp, onValueChange, onChange: onChangeAntigo, mode, minimumDate, maximumDate, disabled, size, format, placeholder, icon: iconeDado, label, style, testID, }: DatePickerProps): React.JSX.Element;
 export type AureaPhoto = {
     uri: string;
     width?: number;
@@ -39,6 +41,8 @@ export interface PhotoInputProps {
     /** The photos chosen. */
     value?: AureaPhoto[];
     /** Called with the new list. */
+    onValueChange?: (fotos: AureaPhoto[]) => void;
+    /** @deprecated use `onValueChange`. Still works, as an alias; with both, both run. */
     onChange?: (fotos: AureaPhoto[]) => void;
     /** How many photos; the add button goes away at the limit. */
     max?: number;
@@ -62,4 +66,4 @@ export interface PhotoInputProps {
     testID?: string;
 }
 /** Takes or picks photos on the phone, shows them as square thumbnails that open large, with a remove button outside each one. Native only. */
-export declare function PhotoInput({ value, onChange, max, source, disabled, offerSettings, onPermissionDenied, exif, addIcon, removeIcon, style, testID, }: PhotoInputProps): React.JSX.Element;
+export declare function PhotoInput({ value, onValueChange, onChange: onChangeAntigo, max, source, disabled, offerSettings, onPermissionDenied, exif, addIcon, removeIcon, style, testID, }: PhotoInputProps): React.JSX.Element;

@@ -3,7 +3,7 @@ import { type Responsive } from "./pure.js";
 import type { ComponentSize } from "./actions.js";
 import type { SidebarItem } from "./navigation-client.js";
 export type BadgeCategory = "red" | "orange" | "green" | "teal" | "cyan" | "blue" | "violet" | "pink";
-export type BadgeVariant = "neutral" | "primary" | "info" | "success" | "warning" | "danger" | "running" | "paused" | "offline" | "review" | BadgeCategory;
+export type BadgeVariant = "neutral" | "brand" | "primary" | "info" | "success" | "warning" | "danger" | "running" | "paused" | "offline" | "review" | BadgeCategory;
 export type AvatarSize = "sm" | "md" | "lg";
 export type HeaderVariant = "floating" | "flush" | "pill";
 /** @deprecated `Topbar` is the old name of `Header`. The type still works; use `HeaderVariant`. */
@@ -206,7 +206,7 @@ export declare function DataList({ items, layout }: {
     layout?: DataListLayout;
 }): React.JSX.Element;
 export type TimelineVariant = "default" | "ring" | "latest" | "time" | "contrast";
-export type TimelineTone = "neutral" | "primary" | "info" | "success" | "warning" | "danger";
+export type TimelineTone = "neutral" | "brand" | "primary" | "info" | "success" | "warning" | "danger";
 export interface TimelineItem {
     title: ReactNode;
     description?: ReactNode;
@@ -218,7 +218,7 @@ export interface TimelineItem {
 }
 /** Chronological sequence of events. */
 export declare function Timeline({ items, variant }: {
-    /** The events, rendered as an <ol> because the order IS the information. `time` is a node, so an absolute date and a relative one are equally welcome. `icon` puts a glyph in a 40px round frame in place of the dot (a node on the web, such as <Icon name="check" />; an icon name or drawing on React Native); `tone` colors that frame with the Badge words (neutral, primary, info, success, warning, danger); `trailing` goes to the right of the title; `between` is written beside the line, up to the next item, and never after the last one. One item with an icon gives every item a 40px marker column. Web and React Native. */
+    /** The events, rendered as an <ol> because the order IS the information. `time` is a node, so an absolute date and a relative one are equally welcome. `icon` puts a glyph in a 40px round frame in place of the dot (a node on the web, such as <Icon name="check" />; an icon name or drawing on React Native); `tone` colors that frame with the Badge words (neutral, primary, info, success, warning, danger); `trailing` goes to the right of the title; `between` is written beside the line, up to the next item, and never after the last one. One item with an icon gives every item a 40px marker column. Web and React Native. `brand` is the name of the yellow, as in `Button`; `primary` still works, as an alias. */
     items: TimelineItem[];
     /** The style, all on the fixed rail that runs under the dots and stops at the last one: default (the solid yellow dot), ring (a hollow dot with a yellow ring), latest (muted dots, only the last one yellow with a halo), time (the time in a column on the left, right-aligned; the rail moves with the dot) or contrast (dots in the text color). Written as data-timeline-style. Web and React Native; on React Native an item with an icon keeps its frame in every style. */
     variant?: TimelineVariant;
@@ -231,7 +231,7 @@ export type TypographyWeight = "normal" | "medium" | "semibold" | "bold" | "extr
 export type TypographyAlign = "start" | "center" | "end" | "justify";
 export type HeadingLevel = 1 | 2 | 3 | 4 | 5 | 6;
 export type ParagraphSize = "base" | "sm" | "xs";
-export type TypographyTone = "default" | "muted" | "subtle" | "primary" | "link" | "danger" | "success" | "warning" | "info";
+export type TypographyTone = "default" | "muted" | "subtle" | "brand" | "primary" | "link" | "danger" | "success" | "warning" | "info";
 interface TypographyBase {
     align?: TypographyAlign;
     color?: TypographyColor;
@@ -292,7 +292,7 @@ export declare function formatBadgeCount(count: number, max?: number): string;
 export interface BadgeProps extends HTMLAttributes<HTMLSpanElement>, RefAttributes<HTMLSpanElement> {
     /** Tone of the label. The four operational ones exist because the state of a job is metadata as often as it is a condition; when it is a condition standing on its own, use Status. The eight color names (red, orange, green, teal, cyan, blue, violet, pink) are CATEGORIES, not states — they mark a group (a section, a type of item) and say nothing about health. They skip yellow, which belongs to the brand, and pass AA in both themes in all three emphases. Pair the color with a word or a leading icon: color alone is never the label. */
     variant?: BadgeVariant;
-    /** The color, with the native package's name — the same names on web and native. The same axis as variant; it wins when both are given. */
+    /** The color, with the native package's name — the same names on web and native. The same axis as variant; it wins when both are given. `brand` is the name of the yellow, as in `Button`; `primary` still works, as an alias. */
     tone?: BadgeVariant;
     /** How loud the tone is. `soft` is the tinted pill you already know; `outline` is contour only; `solid` fills with the accent and is what a notification counter wants. All 36 combinations of variant × emphasis × theme were measured for contrast — the lowest is 5.6:1, and the skin spec keeps it that way. flat is the soft tone without the line around it. */
     emphasis?: BadgeEmphasis;
@@ -366,10 +366,12 @@ export interface SkeletonProps extends HTMLAttributes<HTMLDivElement>, RefAttrib
     /** The corner of the box: sm (the usual one), control (the capsule) or card. The native package takes a number. */
     radius?: SkeletonRadius;
     /** false swaps the box for the real content (children). The box and the content take turns in the same place. The same prop as the native package. */
+    loading?: boolean;
+    /** @deprecated use `loading`. Still works, as an alias; with both, `loading` wins. */
     isLoading?: boolean;
 }
 /** Placeholder shown while content loads. */
-export declare function Skeleton({ animation, width, height, radius, isLoading, className, style, children, ...props }: SkeletonProps): React.JSX.Element;
+export declare function Skeleton({ animation, width, height, radius, loading, isLoading: isLoadingAntigo, className, style, children, ...props }: SkeletonProps): React.JSX.Element;
 /** Overlapping stack of avatars, with a count for the ones that do not fit. */
 export declare function AvatarGroup({ children, max, total, label, size, className }: {
     /** REQUIRED. The Avatar elements. They overlap in source order. */

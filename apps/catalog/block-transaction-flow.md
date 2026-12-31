@@ -5,82 +5,180 @@ What is being bought, what it adds up to, which saved method pays for it, and �
 ## Usage
 
 ```tsx
-import {Alert, DataList, Status, Toolbar, ToolbarButton} from "@aurea-uds/react";
+import {Alert, Avatar, Card, Code, DataList, Heading, Icon, Separator, Status, Text, Toolbar, ToolbarButton} from "@aurea-uds/react";
 ```
 
 ```tsx
-import {Alert, DataList, Status, Toolbar} from "@aurea-uds/react";
+import {Alert, Avatar, Card, Code, DataList, Heading, Icon, Separator, Status, Text, Toolbar, ToolbarButton} from "@aurea-uds/react";
 
-export function Example() {
-  // Which actions exist is a fact about the TRANSACTION, so it comes from its own state
-  // machine. This contract has no "actions" region, so each action lives in the region it
-  // affects: refund in `reversal`, cancel and authorize in `review`, next to the sentence
-  // that says what they will do. Three of the six actions have no transition at all, and
-  // settle/fail/dispute are transitions without an action — the acquirer settles, the
-  // network declines, and the cardholder disputes through the issuer. Never this screen.
-  const actions = allowedFrom(tx.state);   // settled -> ["refund"]
-  // Money is an INTEGER in minor units: there is still no decimal type in JavaScript
-  // (TC39 Decimal is stage 1). Sum in integers, divide by 100 only to format.
-  const total = subtotal + fees.reduce((t, f) => t + f.cents, 0);
-  const money = new Intl.NumberFormat(locale, {style: "currency", currency, currencyDisplay: "code"});
-  const show = cents => money.format(cents / 100);
+// Money is an integer in minor units; format it only at the edge, with
+// Intl.NumberFormat and currencyDisplay "code". The payment method is a reference held by the
+// provider: there are no card fields on this screen.
+const screenCss = `
+.screen { container: screen / inline-size; }
+.screen-body { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-5); align-items: start; }
+.screen-body:has(> .screen-side) { grid-template-columns: minmax(0, 1fr) var(--border-width) minmax(0, calc(var(--space-24) * 2 + var(--space-12))); }
+.screen-main, .screen-side { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-4); min-inline-size: 0; }
+.screen-divider { align-self: stretch; background: var(--border); }
+@container screen (width <= 46rem) {
+  .screen-body:has(> .screen-side) { grid-template-columns: minmax(0, 1fr); }
+  .screen-divider { block-size: var(--border-width); }
+}
+`;
 
+export function TransactionFlow() {
   return (
-    <div className="stack">
-      {/* Status says what state it is IN; the Alert announces what just happened —
-          Alert is role="status" on its own, and role="alert" when it is a failure */}
-      <div role="group" aria-label="Status">
-        <div className="cluster" style={{justifyContent:"space-between"}}>
-          <strong>{tx.id} · {tx.reference}</strong>
-          {/* requires_action IS the universal waiting_user: pass the state and
-              the sentence comes from the vocabulary, so there is no second wording */}
-          {tx.state === "requires_action"
-            ? <Status state="waiting_user" />
-            : <Status variant={tone[tx.state]}>{label[tx.state]}</Status>}
-        </div>
-        {notice && <Alert variant={notice.variant}>{notice.text}</Alert>}
-      </div>
-    
-      <div className="grid" style={{gridTemplateColumns:"1fr 1fr"}}>
-        <div>
-          <div role="group" aria-label="Items">
-            <DataList items={tx.items.map(i => ({term: i.label, value: show(i.cents)}))} />
+    <>
+      <style>{screenCss}</style>
+      <div className="screen" style={{inlineSize: "100%", minInlineSize: 0}}>
+        <Card>
+          <div style={{display: "grid", gap: "var(--space-5)", minInlineSize: 0}}>
+            <header
+              style={{
+                display: "flex",
+                flexWrap: "wrap",
+                alignItems: "flex-start",
+                justifyContent: "space-between",
+                gap: "var(--space-4)",
+              }}
+            >
+              <div
+                style={{
+                  display: "flex",
+                  alignItems: "flex-start",
+                  gap: "var(--space-3)",
+                  minInlineSize: 0,
+                  flex: "1 1 calc(var(--space-24) * 3)",
+                }}
+              >
+                <span style={{flex: "none", display: "inline-flex"}}>
+                  <Avatar size="lg" tone="brand" emphasis="soft" fallback={<Icon name="receipt" />} />
+                </span>
+                <div style={{display: "grid", gap: "var(--space-1)", minInlineSize: 0}}>
+                  <div
+                    style={{
+                      display: "flex",
+                      flexWrap: "wrap",
+                      alignItems: "center",
+                      gap: "var(--space-2)",
+                    }}
+                  >
+                    <Text type="body-xs" tone="muted">Billing</Text>
+                    <Code>tx_9c4e</Code>
+                  </div>
+                  <div
+                    style={{
+                      display: "flex",
+                      flexWrap: "wrap",
+                      alignItems: "center",
+                      gap: "var(--space-3)",
+                    }}
+                  >
+                    <Heading level={3}>Invoice #1043</Heading>
+                    <div role="group" aria-label="Status">
+                      <Status variant="success">Settled</Status>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </header>
+            <Separator spacing="none" />
+            <div className="screen-body">
+              <div className="screen-main">
+                <Alert variant="success">Charged USD 199.74. The receipt below is final.</Alert>
+                <Card variant="outline">
+                  <div style={{display: "grid", gap: "var(--space-3)", minInlineSize: 0}}>
+                    <Text type="body-xs" tone="muted" weight="semibold">Order</Text>
+                    <div
+                      style={{
+                        display: "grid",
+                        gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 14rem), 1fr))",
+                        gap: "var(--space-4)",
+                        alignItems: "start",
+                      }}
+                    >
+                      <div role="group" aria-label="Items">
+                        <DataList
+                          items={[
+                            {term: "Professional plan · 2 × USD 24.00", value: "USD 48.00"},
+                            {term: "Onboarding session", value: "USD 150.00"},
+                          ]}
+                        />
+                      </div>
+                      <div role="group" aria-label="Amounts">
+                        <DataList
+                          items={[
+                            {term: "Subtotal", value: "USD 198.00"},
+                            {term: "Processing fee", value: "USD 1.74"},
+                            {term: "Total", value: <strong>USD 199.74</strong>},
+                          ]}
+                        />
+                      </div>
+                    </div>
+                  </div>
+                </Card>
+                <div role="group" aria-label="Reversal">
+                  <div
+                    style={{
+                      display: "flex",
+                      flexWrap: "wrap",
+                      alignItems: "center",
+                      gap: "var(--space-2)",
+                      justifyContent: "space-between",
+                    }}
+                  >
+                    <Text type="body-sm" tone="muted">
+                      A refund returns USD 199.74 to Visa ending 4242 and keeps rcp_5d81.
+                    </Text>
+                    <Toolbar label="Reversal">
+                      <ToolbarButton variant="outline">Refund</ToolbarButton>
+                    </Toolbar>
+                  </div>
+                </div>
+              </div>
+              <span className="screen-divider" role="presentation" />
+              <div className="screen-side">
+                <div role="group" aria-label="Payment">
+                  <div style={{display: "grid", gap: "var(--space-2)"}}>
+                    <Text type="body-xs" tone="muted" weight="semibold">Payment</Text>
+                    <DataList
+                      items={[
+                        {term: "Method", value: "Visa ending 4242"},
+                        {term: "Stored by", value: "Payment provider · pm_3e81"},
+                      ]}
+                    />
+                  </div>
+                </div>
+                <Separator spacing="none" />
+                <div role="group" aria-label="Receipt">
+                  <div style={{display: "grid", gap: "var(--space-2)"}}>
+                    <Text type="body-xs" tone="muted" weight="semibold">Receipt</Text>
+                    <DataList
+                      items={[
+                        {term: "Receipt", value: "rcp_5d81 · 09:41"},
+                        {term: "Idempotency key", value: "idem_7f3c9a"},
+                      ]}
+                    />
+                  </div>
+                </div>
+              </div>
+            </div>
+            <Separator spacing="none" />
+            <footer
+              style={{
+                display: "flex",
+                flexWrap: "wrap",
+                alignItems: "center",
+                justifyContent: "space-between",
+                gap: "var(--space-3)",
+              }}
+            >
+              <Text type="body-sm" tone="muted">Card details stay with the payment provider.</Text>
+            </footer>
           </div>
-          {/* the total is SUMMED, never written beside the numbers it sums */}
-          <div role="group" aria-label="Amounts">
-            <DataList items={[{term:"Subtotal", value: show(subtotal)},
-                              ...fees.map(f => ({term: f.label, value: show(f.cents)})),
-                              {term:"Total", value: <strong>{show(total)}</strong>}]} />
-          </div>
-        </div>
-        <div>
-          {/* the method is a REFERENCE to something the provider holds. No card number, no
-              CVV, no expiry: under PCI DSS 4.0.1 those fields belong to the provider's
-              iframe or redirect, never to this page */}
-          <div role="group" aria-label="Payment"><DataList items={tx.method} /></div>
-          {/* immutable receipt on every terminal result, and it carries the idempotency key —
-              the only thing that answers "did the double click charge me twice?" */}
-          {tx.receipt &&
-            <div role="group" aria-label="Receipt"><DataList items={tx.receipt} /></div>}
-        </div>
+        </Card>
       </div>
-    
-      {/* amount, currency, fees and CONSEQUENCE before the commit — the number inside the
-          sentence is the same show(total), so the two can never disagree */}
-      {!tx.receipt &&
-        <div role="group" aria-label="Review">
-          <div className="hint">{card} will be charged {show(total)} once. Retrying with the
-            same Idempotency-Key does not charge twice.</div>
-          {review.length > 0 && <Toolbar label="Review decision">…</Toolbar>}
-        </div>}
-    
-      {/* a reversal never erases: it points back at the original receipt */}
-      {(tx.reversal || refund.length > 0) &&
-        <div role="group" aria-label="Reversal">
-          {tx.reversal && <div className="hint">{tx.reversal}</div>}
-          {refund.length > 0 && <Toolbar label="Reversal">…</Toolbar>}
-        </div>}
-    </div>
+    </>
   );
 }
 ```

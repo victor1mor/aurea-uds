@@ -40,19 +40,28 @@ const folha = criarFolha((t) => ({
     },
     acaoDaMarca: { marginTop: t.size.space3 },
 }));
+function vaoDoGap(gap, medidas) {
+    if (gap == null || gap === "normal")
+        return false;
+    const medida = gap === "tight" ? medidas.space2 : gap === "loose" ? medidas.space6 : medidas[`space${gap}`];
+    return medida != null && { gap: medida };
+}
 const ALINHAR_COLUNA = { start: "flex-start", center: "center", end: "flex-end", stretch: "stretch" };
 const JUSTIFICAR_COLUNA = { start: "flex-start", center: "center", end: "flex-end", between: "space-between" };
-export function Stack({ align, justify, style, ...rest }) {
-    const s = folha(useAureaTokens());
-    return _jsx(View, { style: [s.stack, align != null && { alignItems: ALINHAR_COLUNA[align] },
+export function Stack({ align, justify, gap, style, ...rest }) {
+    const t = useAureaTokens();
+    const s = folha(t);
+    return _jsx(View, { style: [s.stack, vaoDoGap(gap, t.size), align != null && { alignItems: ALINHAR_COLUNA[align] },
             justify != null && { justifyContent: JUSTIFICAR_COLUNA[justify] }, style], ...rest });
 }
 const ALINHAR = { start: "flex-start", center: "center", end: "flex-end", baseline: "baseline" };
 const JUSTIFICAR = { start: "flex-start", center: "center", end: "flex-end", between: "space-between" };
-export function Cluster({ align, justify, wrap, style, ...rest }) {
-    const s = folha(useAureaTokens());
+export function Cluster({ align, justify, wrap, gap, style, ...rest }) {
+    const t = useAureaTokens();
+    const s = folha(t);
     return (_jsx(View, { style: [
             s.cluster,
+            vaoDoGap(gap, t.size),
             align != null && { alignItems: ALINHAR[align] },
             justify != null && { justifyContent: JUSTIFICAR[justify] },
             wrap === false && s.clusterSemQuebra,
@@ -60,12 +69,13 @@ export function Cluster({ align, justify, wrap, style, ...rest }) {
         ], ...rest }));
 }
 const REM_DA_COLUNA = { xs: 8, sm: 12, md: 15, lg: 20 };
-export function Grid({ minColumnWidth: pedido = 240, style, children, onLayout, ...rest }) {
+export function Grid({ minColumnWidth: pedido = 240, gap, style, children, onLayout, ...rest }) {
     const t = useAureaTokens();
     const s = folha(t);
     const minColumnWidth = typeof pedido === "number" ? pedido : REM_DA_COLUNA[pedido] * t.remInDp;
     const [largura, setLargura] = React.useState(null);
-    const plano = (StyleSheet.flatten([s.grid, style]) ?? {});
+    const vaoPedido = vaoDoGap(gap, t.size);
+    const plano = (StyleSheet.flatten([s.grid, vaoPedido, style]) ?? {});
     const vao = numero(plano.columnGap) ?? numero(plano.gap) ?? t.size.space4;
     const recuo = (numero(plano.paddingLeft) ?? numero(plano.paddingHorizontal) ?? numero(plano.padding) ?? 0)
         + (numero(plano.paddingRight) ?? numero(plano.paddingHorizontal) ?? numero(plano.padding) ?? 0)
@@ -79,7 +89,7 @@ export function Grid({ minColumnWidth: pedido = 240, style, children, onLayout, 
         const coluna = (largura - vao * (colunas - 1)) / colunas;
         return { flexGrow: 1, flexShrink: 1, flexBasis: Math.floor(coluna), maxWidth: coluna, minWidth: 0 };
     }, [largura, minColumnWidth, vao]);
-    return (_jsx(View, { style: [s.grid, style], ...rest, onLayout: (e) => { setLargura(e.nativeEvent.layout.width - recuo); onLayout?.(e); }, children: React.Children.map(children, (filho) => {
+    return (_jsx(View, { style: [s.grid, vaoPedido, style], ...rest, onLayout: (e) => { setLargura(e.nativeEvent.layout.width - recuo); onLayout?.(e); }, children: React.Children.map(children, (filho) => {
             if (!React.isValidElement(filho))
                 return filho;
             const proprio = filho.props.style;

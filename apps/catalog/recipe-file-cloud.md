@@ -33,12 +33,12 @@ export function Files({folders, initialFiles, put}) {
       <Button variant="link" aria-pressed={row.original.selected} onPress={() => setSelected(row.original.id)}>{row.original.name}</Button>
     )},
     {accessorKey: "size", header: "Size"},
-    {accessorKey: "state", header: "State", cell: ({row}) => <Status variant={variant[row.original.state]}>{label[row.original.state]}</Status>},
+    {accessorKey: "state", header: "State", cell: ({row}) => <Status tone={variant[row.original.state]}>{label[row.original.state]}</Status>},
   ], []);
 
   return (
     <Card>
-      <header><Heading level={3}>{folder}</Heading> <Status variant="success">All synced</Status></header>
+      <header><Heading level={3}>{folder}</Heading> <Status tone="success">All synced</Status></header>
       <Separator />
 
       <DataGrid label="Files" fit data={inFolder.map(f => ({...f, selected: f.id === selected}))} getRowId={f => f.id}

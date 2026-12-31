@@ -113,6 +113,8 @@ export interface AureaStrings {
     sortableGrabbed: string;
     sortableDropped: string;
     sortableMoved: string;
+    sortableMoveUp: string;
+    sortableMoveDown: string;
     sortableCanceled: string;
     blockEditorLabel: string;
     blockLabel: string;
@@ -285,7 +287,7 @@ export declare const defaultStrings: AureaStrings;
 export declare const ptBR: AureaStrings;
 export declare const defaultSpriteUrl = "/aurea-icons.svg";
 export type { Breakpoint, ContainerBreakpoint } from "./escala.js";
-export { ESCALA, ESCALA_CONTAINER } from "./escala.js";
+export { BREAKPOINTS, CONTAINER_BREAKPOINTS, ESCALA, ESCALA_CONTAINER } from "./escala.js";
 import type { Breakpoint, ContainerBreakpoint } from "./escala.js";
 export declare function soOValor<T>(fn: ((v: T) => void) | undefined): ((v: T) => void) | undefined;
 export type Orientation = "horizontal" | "vertical";

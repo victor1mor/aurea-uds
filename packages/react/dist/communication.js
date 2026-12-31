@@ -35,9 +35,11 @@ function useVigia(alvo, ligado, avisar, deps) {
         return () => obs.disconnect();
     }, [ligado, ...deps]);
 }
-export function MessageList({ messages, label, className, hasMoreBefore, hasMoreAfter, loadingBefore, loadingAfter, onReachStart, onReachEnd, onOpenAttachment, onReact }) {
+export function MessageList({ messages, label, className, hasMoreBefore, hasMoreAfter, loadingBefore, loadingAfter, onStartReached, onEndReached, onReachStart, onReachEnd, onOpenAttachment, onReact }) {
     const s = useAureaStrings();
-    const janela = !!onReachStart || !!onReachEnd;
+    const avisoDoComeco = onStartReached || onReachStart ? () => { onStartReached?.(); onReachStart?.(); } : undefined;
+    const avisoDoFim = onEndReached || onReachEnd ? () => { onEndReached?.(); onReachEnd?.(); } : undefined;
+    const janela = !!avisoDoComeco || !!avisoDoFim;
     const raiz = React.useRef(null);
     const topo = React.useRef(null);
     const fim = React.useRef(null);
@@ -202,8 +204,8 @@ export function MessageList({ messages, label, className, hasMoreBefore, hasMore
         }
     }, [messages]);
     useDetalhesQueAbrem(raiz);
-    useVigia(topo, janela && !!hasMoreBefore && !loadingBefore, onReachStart, [messages.length]);
-    useVigia(fim, janela && !!hasMoreAfter && !loadingAfter, onReachEnd, [messages.length]);
+    useVigia(topo, janela && !!hasMoreBefore && !loadingBefore, avisoDoComeco, [messages.length]);
+    useVigia(fim, janela && !!hasMoreAfter && !loadingAfter, avisoDoFim, [messages.length]);
     return _jsxs(_Fragment, { children: [_jsxs("div", { ref: raiz, className: cx("stack", className), tabIndex: -1, role: "log", "aria-live": janela ? "off" : "polite", "aria-busy": (janela && (loadingBefore || loadingAfter)) || undefined, "aria-label": label ?? s.chatLabel, children: [janela && hasMoreBefore && _jsx("div", { ref: topo, className: "message-more", children: loadingBefore && _jsx(Spinner, {}) }), messages.map((m, i) => {
                         const lado = m.direction;
                         const midia = (m.attachments ?? []).filter(a => a.kind !== "file" && a.src);

@@ -21,7 +21,7 @@ export function Review({art, versions, initialComments, approve}) {
   return (
     <Card>
       <header>
-        <Heading level={3}>{art.name}</Heading> <Status variant={approved ? "success" : "warning"}>{approved ? "Approved" : "In review"}</Status>
+        <Heading level={3}>{art.name}</Heading> <Status tone={approved ? "success" : "warning"}>{approved ? "Approved" : "In review"}</Status>
         <Button variant="primary" onPress={async () => { await approve(version); setApproved(version); }}>Approve {version}</Button>
       </header>
       <Separator />

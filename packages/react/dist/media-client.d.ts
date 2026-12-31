@@ -65,7 +65,13 @@ export interface GalleryProps extends Omit<HTMLAttributes<HTMLUListElement>, "on
     /** Accessible name of the list. Name it for what it holds — two unnamed galleries on a page announce the same thing twice. */
     label?: string;
     /** The id of the chosen item. The gallery keeps no selection of its own: in the MediaLibrary archetype the library, the detail panel and the player share ONE constant, and three parallel strings that happen to agree today is the I1 finding waiting for the first rename. */
+    selectedId?: string | null;
+    /** @deprecated use `selectedId`. Still works, as an alias; with both, `selectedId` wins. */
     selected?: string;
+    /** Called when the end row is on screen and nothing is loading. If the new part does not fill the screen, it is called again. */
+    onEndReached?: () => void;
+    /** @deprecated use `onEndReached`. Still works, as an alias; with both, both run. */
+    onReachEnd?: () => void;
     /** Called on click. Without it and without zoom the tiles are not buttons at all — a button that does nothing is a focus stop that lies to anyone on a keyboard. */
     onSelect?: (id: string) => void;
     /** Clicking also enlarges the picture in the Dialog this library already has — focus trap, Escape and backdrop included. No second floating surface is born for this. */
@@ -82,13 +88,11 @@ export interface GalleryProps extends Omit<HTMLAttributes<HTMLUListElement>, "on
     hasMore?: boolean;
     /** A part is on its way: the row shows the Spinner, the list is aria-busy, and onReachEnd is not called again until it ends. */
     loading?: boolean;
-    /** Called when the end row is on screen and nothing is loading. If the new part does not fill the screen, it is called again. */
-    onReachEnd?: () => void;
     /** Minimum width of a tile: the grid fits as many columns as it can. A number is pixels; text is any CSS length ("10rem"). 8rem (128) by default — the same name and default as native, where it is in dp. It sets --gallery-min on the grid, so the variable below still works. */
     minTileWidth?: number | string;
 }
 /** A grid of pictures you can pick from, and enlarge in the dialog that already exists. */
-export declare function Gallery({ items, label, selected, onSelect, zoom, ratio, selectionMode, selectedIds, onSelectionChange, hasMore, loading, onReachEnd, minTileWidth, className, style, ...props }: GalleryProps): React.JSX.Element;
+export declare function Gallery({ items, label, selectedId, selected: selectedAntigo, onSelect, zoom, ratio, selectionMode, selectedIds, onSelectionChange, hasMore, loading, onEndReached, onReachEnd, minTileWidth, className, style, ...props }: GalleryProps): React.JSX.Element;
 export interface CarouselProps extends Omit<HTMLAttributes<HTMLDivElement>, "children">, RefAttributes<HTMLDivElement> {
     /** One node per slide. Each child is wrapped in a group with aria-roledescription="slide" and the label "Slide 3 of 8", so the count is never the consumer's job to keep in sync. */
     children?: ReactNode;

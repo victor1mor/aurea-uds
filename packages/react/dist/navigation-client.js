@@ -56,8 +56,9 @@ function useEtapasVivas(lista, estados, emPe, linhas, rtl) {
         });
     }, [chave]);
 }
-export function Stepper({ items, label, variant = "default", orientation = "horizontal", startContent, endContent, doneIcon, errorIcon, className, children }) {
+export function Stepper({ items, label, variant = "default", orientation = "horizontal", leading, trailing, startContent: inicioAntigo, endContent: fimAntigo, doneIcon, errorIcon, className, children }) {
     const s = useAureaStrings();
+    const startContent = leading ?? inicioAntigo, endContent = trailing ?? fimAntigo;
     const comPontas = variant === "path";
     const raizDaLista = useRef(null);
     const emPe = variant === "default" && orientation === "vertical";
@@ -161,7 +162,7 @@ function painelAberto(raiz) {
     const visiveis = raiz.querySelectorAll(":scope > [role=tabpanel]:not([hidden])");
     return visiveis[visiveis.length - 1] ?? null;
 }
-export function Tabs({ tabs, value, onChange, label, orientation, activateOnFocus = true, loopFocus, panel = "card", variant = "primary", justify = "start" }) {
+export function Tabs({ tabs, value, onValueChange, onChange, label, orientation, activateOnFocus = true, loopFocus, panel = "card", variant = "primary", justify = "start" }) {
     const s = useAureaStrings();
     const ancora = useRef(null);
     const resolvida = useResponsiveValue(orientation, "horizontal", ancora);
@@ -191,7 +192,7 @@ export function Tabs({ tabs, value, onChange, label, orientation, activateOnFocu
         else
             entrarDeLado(painel, rtl ? -lado : lado, 0);
     }, [value]);
-    return _jsxs(BaseTabs.Root, { ref: ancora, value: value, onValueChange: v => onChange(String(v)), orientation: resolvida, className: "tabs-root", children: [_jsx(BaseTabs.List, { ref: lista, "data-aurea-managed": "", className: cx("tabs", variant === "secondary" && "tabs-secondary", variant !== "secondary" && resolvida !== "vertical" && justify !== "start" && `tabs-justify-${justify}`), "aria-label": label ?? s.tabsLabel, activateOnFocus: activateOnFocus, loopFocus: loopFocus, children: tabs.map(t => _jsx(BaseTabs.Tab, { value: t.id, className: "tab", disabled: t.disabled, children: t.label }, t.id)) }), tabs.map(t => _jsx(BaseTabs.Panel, { value: t.id, className: panel === "plain" ? "tabs-panel" : "card card-inset", tabIndex: 0, children: t.content }, t.id))] });
+    return _jsxs(BaseTabs.Root, { ref: ancora, value: value, onValueChange: v => juntarToque(onValueChange, onChange)?.(String(v)), orientation: resolvida, className: "tabs-root", children: [_jsx(BaseTabs.List, { ref: lista, "data-aurea-managed": "", className: cx("tabs", variant === "secondary" && "tabs-secondary", variant !== "secondary" && resolvida !== "vertical" && justify !== "start" && `tabs-justify-${justify}`), "aria-label": label ?? s.tabsLabel, activateOnFocus: activateOnFocus, loopFocus: loopFocus, children: tabs.map(t => _jsx(BaseTabs.Tab, { value: t.id, className: "tab", disabled: t.disabled, children: t.label }, t.id)) }), tabs.map(t => _jsx(BaseTabs.Panel, { value: t.id, className: panel === "plain" ? "tabs-panel" : "card card-inset", tabIndex: 0, children: t.content }, t.id))] });
 }
 function paginasVisiveis(page, total, siblings) {
     if (total <= 5 + siblings * 2)
@@ -702,7 +703,7 @@ function useBarraDoMeio(aside, ligado) {
     }, [ligado]);
 }
 const ordemDosItens = (items) => (items ?? []).map(e => e === "separator" ? "|" : `${e.id}(${ordemDosItens(e.items)})`).join(",");
-export function Sidebar({ items, current, collapsed, collapsible, indicator = "brand", panel, contrast = false, variant = "floating", placement = "left", scrollbar = "hover", label, header, footer, children, className, onClick, id, ...props }) {
+export function Sidebar({ items, current, collapsed, collapsible, indicator = "brand", panel, contrast = false, variant = "floating", side, placement: placementAntigo, scrollbar = "hover", label, header, footer, children, className, onClick, id, ...props }) {
     const s = useAureaStrings();
     const baseId = React.useId();
     const doProvedor = React.useContext(SidebarStateContext);
@@ -711,6 +712,7 @@ export function Sidebar({ items, current, collapsed, collapsible, indicator = "b
     const recolhida = collapsed ?? estado?.collapsed ?? false;
     const forma = collapsible ?? estado?.collapsible ?? "icon";
     const meu = useRef(null);
+    const placement = side ?? placementAntigo ?? "left";
     useLateralQueDobra(meu, recolhida, forma !== "offcanvas", placement === "right");
     const refDele = props.ref;
     const juntarRef = (n) => { meu.current = n; if (typeof refDele === "function")

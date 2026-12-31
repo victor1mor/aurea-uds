@@ -1,6 +1,6 @@
 # Migration
 
-The old names removed in 0.76.0, the DataGrid move to TanStack Table 9 in 0.83.0 and the new AppShell default in 0.113.0, ahead of 1.0, and how to move before you upgrade.
+The old names removed in 0.76.0, the DataGrid move to TanStack Table 9 in 0.83.0, the new AppShell default in 0.113.0 and the names and colors settled ahead of 1.0.
 
 Version 0.76.0 removes a short list of old names, ahead of 1.0. Each one had been deprecated for several versions and has a replacement. They all still work in 0.75.0 and earlier, so you can move to the new names first and then upgrade without anything breaking.
 
@@ -96,6 +96,83 @@ export function Example() {
 
 If you already used `layout="sidebar"` with the floating sidebar, add `sidebarVariant="floating"`. If you already put a `ThemeToggle` in `topbarActions`, pass `themeToggle={false}`, or you get two.
 
+## New names ahead of 1.0
+
+Aurea 1.0 keeps one name for each idea. None of these renames breaks your code: every old name still works. Most are marked as deprecated in the types, so your editor shows them struck through. Move when it suits you. With both names on the same element, the new one wins; for a callback such as `onValueChange`, both run.
+
+### Props and values
+
+| Old name | Use instead | Where |
+|---|---|---|
+| `topbar`, and every `topbar…` prop | `header`, `header…` | `AppShell` |
+| `isLoading` | `loading` | `Skeleton`; `SkeletonGroup` in React Native |
+| `isDisabled` | `disabled` | `PressableFeedback` in React Native |
+| `isEnabled={false}` | `disabled` | `ScrollShadow` in React Native |
+| `errorMessage` | `error` | `TagGroup` |
+| `onChange` | `onValueChange` | `SegmentedControl`, `Tabs`, `DatePicker`, `DateField`, `TimeField`, `CodeEditor`, `FileInput`; `Select` and `PhotoInput` in React Native |
+| `onFilesChange` | `onValueChange` | `FileInput` |
+| `onReachEnd`, `onReachStart` | `onEndReached`, `onStartReached` | `MessageList`, `Gallery` |
+| `selected` | `selectedId` | `Gallery` |
+| `danger` on an item | `destructive` | `ListBox` |
+| `placement` | `side` | `Sidebar` |
+| `startContent`, `endContent` | `leading`, `trailing` | `Stepper` |
+| `ariaLabel` | `aria-label` | `CodeEditor` |
+| `onItemClick` | `onItemPress` | `NotificationCenter` |
+| `variant` | `tone` | `Alert`, `Status`, `Banner` (`variant="consent"` stays as it is) |
+| `severity` | `tone` | `EventStream` events |
+| `"primary"`, `"accent"` | `"brand"` | the tone of `Alert`, `Badge`, `Chip`, `Timeline`, `Text`, `Heading`, `Paragraph` and `Code` |
+
+The CSS classes keep their names: `.topbar` is still the class of `Header`.
+
+### React Native and helper names
+
+Some public names were in Portuguese. These are the English ones:
+
+| Old name | Use instead |
+|---|---|
+| `criarFolha` | `createStyles` |
+| `comOpacidade` | `withOpacity` |
+| `resolverTokens` | `resolveTokens` |
+| `criarRegistroDeIcones` | `createIconRegistry` |
+| `criarGlifo` | `createGlyph` (see below) |
+| `AureaGlifoCaminho`, `AureaGlifoCirculo`, `AureaGlifoRetangulo`, `AureaGlifoDesenho` | `AureaGlyphPath`, `AureaGlyphCircle`, `AureaGlyphRect`, `AureaGlyphDrawing` |
+| `ICONE_DA_VARIANTE` | `ALERT_ICONS` |
+| `formatarContagem` | `formatBadgeCount` |
+| `gravidadeDoEstado` | `stateSeverity` |
+| `useCampo`, with `invalido` | `useField`, with `invalid` |
+| `useGrupoDeCampo`, with `aoFocar` | `useInputGroup`, with `onFocusChange` |
+| `separadoresDoLocale`, `AureaSeparadores`, with `grupo` | `localeSeparators`, `AureaSeparators`, with `group` |
+| `formatarNumero`, `lerNumero` | `formatNumber`, `parseNumber` |
+| `formatarTamanho`, `aceitaTipo` | `formatSize`, `matchesAccept` |
+| `AureaFilaJustify` | `AureaRowJustify` |
+| `pilha` on `Toast` | `stack` |
+| `ESCALA`, `ESCALA_CONTAINER` (also on the web) | `BREAKPOINTS`, `CONTAINER_BREAKPOINTS` |
+| `REM_EM_DP` (in `@aurea-uds/tokens/native`) | `REM_IN_DP` |
+| `@aurea-uds/icons/carbon-para-phosphor.json` | `@aurea-uds/icons/carbon-to-phosphor.json` |
+
+`createGlyph` draws on a box of 256 by 256, the size of the Aurea icons. `criarGlifo` drew on 32 by 32, and it still does. When you move a drawing made on 32, say so:
+
+```tsx
+
+const Sparkle = createGlyph({viewBox: "0 0 32 32", paths});
+```
+
+## Colors that leave ahead of 1.0
+
+Nineteen color tokens that no Aurea component used are gone. This is the one change on this page that can break your app: a CSS variable that no longer exists paints nothing, without an error. Search your stylesheets and your React Native code (`success500`, `oracle300` and so on) before you upgrade.
+
+| Removed | Use instead |
+|---|---|
+| `--success-500`, `--success-700` | `--success` for a fill; `--success-400` for text, icons and borders |
+| `--warning-500`, `--warning-800` | `--warning` for a fill; `--warning-400` for text, icons and borders |
+| `--info-500`, `--info-800` | `--info` for a fill; `--info-400` for text, icons and borders |
+| `--danger-500`, `--danger-800` | `--destructive` for a fill; `--danger-400` for text, icons and borders |
+| `--oracle-300`, `--oracle-400`, `--oracle-500`, `--oracle-600`, `--oracle-700` | `--chart-1`, `--chart-2`, `--chart-3`, `--chart-4`, `--chart-5` |
+| `--oracle-50`, `--oracle-100`, `--oracle-200` | your own token: they were `oklch(0.96 0.025 251.813)`, `oklch(0.9 0.06 251.813)` and `oklch(0.85 0.09 251.813)` |
+| `--oracle-800`, `--oracle-900`, `--oracle-950` | your own token: they were `oklch(0.38 0.2 265.638)`, `oklch(0.31 0.16 265.638)` and `oklch(0.23 0.11 265.638)` |
+
+The replacements are not the same color: they are the color each role has today.
+
 ## Old names that stay
 
 These names are older than the current ones but are not deprecated for removal. They keep working in 1.0, and you do not need to change them:
@@ -109,7 +186,7 @@ These names are older than the current ones but are not deprecated for removal. 
 - `variant` on the web `Badge` and `Chip`, which works the same as `tone`, the React Native name; with both, `tone` wins;
 - `min` on `Grid`, the old name of `minColumnWidth`;
 - `fill="brand"` on `Card`, the same card as `variant="brand"`. The new name asks for an `action` and is not clickable as a whole, so a yellow card that is a link or only decoration keeps `fill`;
-- `onFilesChange` on `FileInput`, which works the same as `onChange`;
+- `onFilesChange` on `FileInput`, which works the same as `onValueChange`;
 - `level` on the web `Heading` and `size` on the web `Paragraph`, which work the same as `type`, the React Native name (`type="h2"`, `type="body-sm"`); with both, `type` wins;
 - `weight` as a word on the web `Text`, which works the same as the number (`bold` is `700`), the React Native form;
 - `src` on `Avatar`, on `Image` and on the `NavList` avatar, and `srcDark` on `Image`, the same as `source` and `sourceDark`, the React Native names; with both, `source` wins;

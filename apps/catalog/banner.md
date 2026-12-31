@@ -17,7 +17,7 @@ export function Example() {
 
   return (
     <>
-      {shown && <Banner variant="success" title="Saved" icon="check" onDismiss={() => setShown(false)}>
+      {shown && <Banner tone="success" title="Saved" icon="check" onDismiss={() => setShown(false)}>
         Your changes are live.
       </Banner>}
     </>
@@ -37,10 +37,10 @@ import {Banner} from "@aurea-uds/react";
 export function Example() {
   return (
     <>
-      <Banner variant="info">A info banner.</Banner>
-      <Banner variant="success">A success banner.</Banner>
-      <Banner variant="warning">A warning banner.</Banner>
-      <Banner variant="danger">A danger banner.</Banner>
+      <Banner tone="info">A info banner.</Banner>
+      <Banner tone="success">A success banner.</Banner>
+      <Banner tone="warning">A warning banner.</Banner>
+      <Banner tone="danger">A danger banner.</Banner>
     </>
   );
 }
@@ -48,7 +48,7 @@ export function Example() {
 
 ### Every state
 
-The condition, apart from the severity. Without a variant, the state picks it; without children, it supplies the message.
+The condition, apart from the severity. Without a tone, the state picks it; without children, it supplies the message.
 
 ```tsx
 import {Banner} from "@aurea-uds/react";
@@ -82,7 +82,7 @@ export function Example() {
   return (
     <>
       <Banner
-        variant="info"
+        tone="info"
         icon="megaphone"
         messages={["Free shipping on orders over $50.", "New: pay in three instalments.", "Support is open until 10 pm."]}
         interval={4000}
@@ -98,7 +98,8 @@ export function Example() {
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
-| `variant` | `info \| success \| warning \| danger \| consent` | info | Tone, and the same live-region rule as Alert: `danger` is role="alert", the rest role="status". `consent` is the cookie notice: a region named by its h2, the text, and three buttons of the SAME weight — reject the non-essential, accept all, choose — then the confirmation, which takes the focus. Put it at the top of the page, before the skip link, and do not fix it to the screen. |
+| `tone` | `info \| success \| warning \| danger` | info | The color of the banner: info, success, warning or danger. |
+| `variant` | `info \| success \| warning \| danger \| consent` | info | The kind of banner: `consent` is the cookie notice. For the color, use `tone`; a color written here still works, as an alias (with both, `tone` wins). |
 | `title` | `ReactNode` | — | Rendered as a <strong> above the body. On consent it is the h2 that names the region; without it, the strings' consentTitle. |
 | `icon` | `IconName` | — | Glyph in the leading column. Leave it out and the column still holds its place — an empty span keeps the three-column grid — so banners stacked together stay aligned. |
 | `onDismiss` | `() => void` | — | Passing it is what draws the close button. Without it the banner cannot be dismissed, which is the right default for something the reader has to see. On consent it is the "Hide this message" button of the confirmation; without it the notice hides itself. |

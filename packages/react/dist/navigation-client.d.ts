@@ -14,7 +14,7 @@ export interface StepItem {
 }
 export type StepperVariant = "default" | "path" | "bar";
 /** Progress through numbered steps, for a task that happens in a fixed order. */
-export declare function Stepper({ items, label, variant, orientation, startContent, endContent, doneIcon, errorIcon, className, children }: {
+export declare function Stepper({ items, label, variant, orientation, leading, trailing, startContent: inicioAntigo, endContent: fimAntigo, doneIcon, errorIcon, className, children }: {
     /** REQUIRED. One entry per step: label, state, optional note, and an optional handler. The number comes from the position, so it can never drift. */
     items: StepItem[];
     /** Accessible name of the whole list. */
@@ -23,9 +23,13 @@ export declare function Stepper({ items, label, variant, orientation, startConte
     variant?: StepperVariant;
     /** vertical: one step under the other, for a narrow column — the dot on the start side, the label beside it (--space-3), the optional note under the label, --space-6 between steps, and the connecting line running down between the dots (yellow when the next step is done or current). Only with variant="default"; path and bar keep their own layout. On native, when a horizontal step name is wider than its column (a phone), only the current step name is drawn, under the row; the other names stay for the screen reader. */
     orientation?: "horizontal" | "vertical";
-    /** path: the two ends that do not click (the start one in the brand yellow). bar: the name before the bar (600) and the count after it (code font, role=status, announced when it changes). */
+    /** What comes before the steps: the start end of `path`, or the name before the bar in `bar`. The same name as in `Button` and `Badge`. */
+    leading?: ReactNode;
+    /** What comes after the steps: the end of `path`, or the count after the bar in `bar`. */
+    trailing?: ReactNode;
+    /** @deprecated use `leading`. Still works, as an alias; with both, `leading` wins. */
     startContent?: ReactNode;
-    /** path: the two ends that do not click (the start one in the brand yellow). bar: the name before the bar (600) and the count after it (code font, role=status, announced when it changes). */
+    /** @deprecated use `trailing`. Still works, as an alias; with both, `trailing` wins. */
     endContent?: ReactNode;
     /** The drawing of a finished step: a sprite name or the app's own drawing. false shows the number. The path variant always shows the number. The same prop as the native package. */
     doneIcon?: AureaIcon | false;
@@ -53,7 +57,7 @@ export type TabsPanel = "card" | "plain";
 export type TabsVariant = "primary" | "secondary";
 export type TabsJustify = "start" | "center" | "end";
 /** Switch between peer views in the same context. */
-export declare function Tabs({ tabs, value, onChange, label, orientation, activateOnFocus, loopFocus, panel, variant, justify }: {
+export declare function Tabs({ tabs, value, onValueChange, onChange, label, orientation, activateOnFocus, loopFocus, panel, variant, justify }: {
     /** Tab and panel together, because they are one thing: a tab with no panel is a button. */
     tabs: Array<{
         id: string;
@@ -64,7 +68,9 @@ export declare function Tabs({ tabs, value, onChange, label, orientation, activa
     /** The id of the open tab. Controlled. */
     value: string;
     /** Fires on click and on arrow keys. */
-    onChange: (id: string) => void;
+    onValueChange?: (id: string) => void;
+    /** @deprecated use `onValueChange`. Still works, as an alias; with both, both run. */
+    onChange?: (id: string) => void;
     /** Accessible name of the tab list. */
     label?: string;
     /** Resolved at runtime and handed to the engine, which publishes data-orientation/aria-orientation and adapts the arrow keys. */
@@ -194,7 +200,7 @@ declare function SidebarToggle({ variant, className, onClick, ...props }: Omit<I
     variant?: "icon" | "item";
 }): React.JSX.Element | null;
 /** Floating side panel that holds the application's navigation. */
-export declare function Sidebar({ items, current, collapsed, collapsible, indicator, panel, contrast, variant, placement, scrollbar, label, header, footer, children, className, onClick, id, ...props }: HTMLAttributes<HTMLElement> & RefAttributes<HTMLElement> & {
+export declare function Sidebar({ items, current, collapsed, collapsible, indicator, panel, contrast, variant, side, placement: placementAntigo, scrollbar, label, header, footer, children, className, onClick, id, ...props }: HTMLAttributes<HTMLElement> & RefAttributes<HTMLElement> & {
     /** The navigation, as data. One shape covers grouping and nesting: an item with `items` and no href is a group heading; with an href it is a parent that also has a sublist. Each item is {id, label, href?, icon?, badge?, onPress?, onClick?, items?}. onClick is an alias of onPress. An item may carry render (a ReactElement, your router's link) instead of href — it receives the item's skin, the current-page state and the item's content. An item also takes avatar ({src?, fallback?}, a photo or a team logo in place of the icon — it stays on the rail), action (a small IconButton such as "⋯" or "+", rendered NEXT TO the link, never inside it; hidden on the rail) and, on a group heading, collapsible and defaultOpen (the heading becomes a disclosure button with aria-expanded). The string "separator" between items splits the list in two with a gap — no line. On the rail, sublists are hidden: a sub-item without an icon used to become an empty button there. */
     items?: SidebarEntry[];
     /** The id of the item you are on. It gets aria-current="page", which is also what the skin paints — one source for both, so they cannot drift apart. */
@@ -204,6 +210,8 @@ export declare function Sidebar({ items, current, collapsed, collapsible, indica
     /** floating is the default and it is what this design system looks like: the panel detaches from the edges, takes the card radius and a border all the way around. flush is the ONE exception this system makes to that rule, and it is opt-in: the sidebar sits against the edges, takes the full height and is separated from the content by a single rule instead of a gap. That is what most admin panels do. Aurea's own pages stay floating; flush is there for the applications that want it. plain is the sidebar with NO box — no fill, no line, no shadow — in the floating one's place and height: the items sit loose on the page, like a documentation page's "On this page" column. The 1px border stays, transparent, so switching variants moves nothing. */
     variant?: SidebarVariant;
     /** Which side the sidebar lives on. On the right, the flush variant's line moves to the inner side. It is the AppShell's aside column. */
+    side?: SidebarPlacement;
+    /** @deprecated use `side`. Still works, as an alias; with both, `side` wins. */
     placement?: SidebarPlacement;
     /** hover is a light scrollbar that is invisible at rest and comes back with the pointer over the sidebar, with keyboard focus inside it, and always on a screen without hover (touch). It stays native and keeps its width, so nothing jumps when it shows. visible keeps the bar on screen all the time, for whoever needs it. */
     scrollbar?: SidebarScrollbar;

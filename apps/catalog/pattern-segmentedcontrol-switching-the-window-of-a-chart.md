@@ -19,7 +19,7 @@ export function Example() {
     <SegmentedControl
       label="Range"
       value={range}
-      onChange={setRange}
+      onValueChange={setRange}
       items={[{value: "24h", label: "24h"}, {value: "7d", label: "7 days"}, {value: "30d", label: "30 days"}]}
     />
   );

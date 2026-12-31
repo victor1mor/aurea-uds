@@ -4,8 +4,8 @@ import { type Responsive } from "./pure.js";
 import { type AureaStrings, type AureaTheme, type AureaThemePreference, type AureaDensity } from "./internal.js";
 import type { AureaBrand } from "./pure.js";
 /** Root provider: strings, icon sprite, text direction, toasts and where popups mount. */
-export declare function AureaProvider({ children, strings, direction, spriteUrl, portalContainer, theme, defaultTheme, onThemeChange, onThemePreferenceChange, density, defaultDensity, onDensityChange, toastPlacement, brand }: {
-    /** Your application. Put the provider once, at the root — everything below it reads the context. */
+export declare function AureaProvider({ children, strings, direction: direcaoPedida, spriteUrl: spritePedido, portalContainer: portalPedido, theme, defaultTheme, onThemeChange, onThemePreferenceChange, density, defaultDensity, onDensityChange, toastPlacement, brand }: {
+    /** Your application. Put the provider once, at the root — everything below it reads the context. A second provider inside it keeps whatever it does not say from the one above: the sentences, the direction and the icons, on the web also where windows open, and on native also theme, density, brand, fonts and the reading modes. On the web, theme, density and brand live on the html element, so they are the page's. */
     children: ReactNode;
     /** Overrides for the built-in accessible names and labels. Merged over the defaults, so you translate only what you need. `ptBR` ships as a ready locale. */
     strings?: Partial<AureaStrings>;

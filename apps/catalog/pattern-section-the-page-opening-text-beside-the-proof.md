@@ -15,7 +15,7 @@ export function Example() {
   return (
     <Section
       variant="hero"
-      eyebrow={<Badge tone="primary" emphasis="flat">New in 2.0</Badge>}
+      eyebrow={<Badge tone="brand" emphasis="flat">New in 2.0</Badge>}
       title="Plan the week in one screen"
       description="Tasks, people and dates side by side, on the web and on the phone."
       actions={<>

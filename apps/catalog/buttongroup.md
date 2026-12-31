@@ -101,7 +101,7 @@ import {SegmentedControl} from "@aurea-uds/react";
 
 export function Example() {
   return (
-    <SegmentedControl label="View" value="board" onChange={setView}
+    <SegmentedControl label="View" value="board" onValueChange={setView}
       items={[{value: "list", label: "List"}, {value: "board", label: "Board"}]} />
   );
 }

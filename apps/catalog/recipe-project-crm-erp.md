@@ -39,7 +39,7 @@ export function Pipeline({initial}) {
   return (
     <Card>
       <header>
-        <Heading level={3}>Q4 pipeline</Heading> <Status variant="info">On track</Status>
+        <Heading level={3}>Q4 pipeline</Heading> <Status tone="info">On track</Status>
         <Button variant="primary" leadingIcon="plus" onPress={() => setOpen(true)}>New deal</Button>
       </header>
       <Separator />

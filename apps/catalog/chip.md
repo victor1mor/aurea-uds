@@ -15,7 +15,7 @@ export function Example() {
   return (
     <Cluster>
       <Chip tone="success">Paid</Chip>
-      <Chip tone="primary" emphasis="solid">New</Chip>
+      <Chip tone="brand" emphasis="solid">New</Chip>
       <Chip tone="blue">Design</Chip>
     </Cluster>
   );
@@ -63,6 +63,37 @@ export function Example() {
 }
 ```
 
+### Emphasis, dot, fit and ring
+
+Chip takes every prop of Badge, and the Badge page explains each one. flat is the soft tone without the line around it; outline is the contour; dot adds a status dot. In a column a chip follows the column's width, and fit="content" keeps it as wide as its text. ring is a finish: ring={false} takes it out of one chip inside a container with data-ring.
+
+```tsx
+import {Chip, Cluster, Stack} from "@aurea-uds/react";
+
+export function Example() {
+  return (
+    <>
+      <Cluster>
+        <Chip tone="success" emphasis="flat">Flat</Chip>
+        <Chip tone="success" emphasis="outline">Outline</Chip>
+        <Chip tone="success" dot>Online</Chip>
+      </Cluster>
+      <Stack>
+        <Chip tone="info">Follows the column</Chip>
+        <Chip tone="info" fit="content">As wide as its text</Chip>
+      </Stack>
+      <Cluster>
+        <Chip tone="brand" ring>With ring</Chip>
+      </Cluster>
+      <Cluster data-ring="true">
+        <Chip tone="warning">Review</Chip>
+        <Chip tone="warning" ring={false}>Without ring</Chip>
+      </Cluster>
+    </>
+  );
+}
+```
+
 ### A count on the corner: zero, and hidden
 
 With anchor, the chip is the count on the corner of something else. It disappears at zero; showZero keeps a 0. invisible hides the count without moving the button — while it loads, for example. Add orders, ship them all, and turn the two switches.
@@ -78,7 +109,7 @@ export function Example() {
 
   return (
     <>
-      <Chip anchor="top-end" count={items} showZero={zero} invisible={hidden} tone="primary" emphasis="solid">
+      <Chip anchor="top-end" count={items} showZero={zero} invisible={hidden} tone="brand" emphasis="solid">
         <IconButton icon="package" variant="secondary" label={`Orders, ${items} to ship`} />
       </Chip>
       <Button variant="secondary" size="sm" onPress={() => setItems((n) => n + 1)}>An order arrives</Button>
@@ -90,12 +121,39 @@ export function Example() {
 }
 ```
 
+### Any corner, and a round parent
+
+anchor hangs the chip on any of the four corners. On a round parent, anchorShape="circle" pulls it back onto the circle, so it does not float off the edge. The count goes in the button's name.
+
+```tsx
+import {Avatar, Chip, IconButton} from "@aurea-uds/react";
+
+export function Example() {
+  return (
+    <>
+      <Chip anchor="top-start" count={3} emphasis="solid" tone="danger">
+        <IconButton icon="bell" variant="secondary" label="Alerts, 3 unread" />
+      </Chip>
+      <Chip anchor="bottom-end" count={5} emphasis="solid" tone="danger">
+        <IconButton icon="bell" variant="secondary" label="Messages, 5 unread" />
+      </Chip>
+      <Chip anchor="bottom-start" count={2} emphasis="solid" tone="danger">
+        <IconButton icon="bell" variant="secondary" label="Tasks, 2 open" />
+      </Chip>
+      <Chip anchor="top-end" anchorShape="circle" dot emphasis="solid" tone="success">
+        <Avatar alt="Ana Prado" fallback="AP" />
+      </Chip>
+    </>
+  );
+}
+```
+
 ## API Reference
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
 | `variant` | `neutral \| primary \| info \| success \| warning \| danger \| running \| paused \| offline \| review \| red \| orange \| green \| teal \| cyan \| blue \| violet \| pink` | neutral | Tone of the label. The four operational ones exist because the state of a job is metadata as often as it is a condition; when it is a condition standing on its own, use Status. The eight color names (red, orange, green, teal, cyan, blue, violet, pink) are CATEGORIES, not states — they mark a group (a section, a type of item) and say nothing about health. They skip yellow, which belongs to the brand, and pass AA in both themes in all three emphases. Pair the color with a word or a leading icon: color alone is never the label. |
-| `tone` | `BadgeVariant` | — | The color, with the native package's name — the same names on web and native. The same axis as variant; it wins when both are given. |
+| `tone` | `BadgeVariant` | — | The color, with the native package's name — the same names on web and native. The same axis as variant; it wins when both are given. `brand` is the name of the yellow, as in `Button`; `primary` still works, as an alias. |
 | `emphasis` | `soft \| outline \| solid \| flat` | soft | How loud the tone is. `soft` is the tinted pill you already know; `outline` is contour only; `solid` fills with the accent and is what a notification counter wants. All 36 combinations of variant × emphasis × theme were measured for contrast — the lowest is 5.6:1, and the skin spec keeps it that way. flat is the soft tone without the line around it. |
 | `size` | `xs \| sm \| md \| lg` | md | `md` is the historical size and did not move, so nothing that already uses Badge changed. `xs` (16px, borderless) is the counter that rides on an icon — it is what BottomNav asks for; `sm` sits between them; `lg` is for a standalone label. Every size is its OWN class, never a contextual override: `geometry.spec` holds `.badge` to one height per page, and a rule that shrank it by context reproved — correctly. ANCHORED (with `anchor`), the badge is the 16px counter until you choose a size: then `sm` is 16, `md` 28 and `lg` 32, as in the native package, with a single digit drawn as a circle. |
 | `dot` | `boolean` | false | A status dot before the text, inheriting the current color. With `anchor` and nothing to show, the dot IS the badge — the plain 8px mark that means "something new". |

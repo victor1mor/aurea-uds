@@ -27,7 +27,7 @@ export function Booking({slotsFor, timeZone, today}) {
       </header>
       <Separator />
 
-      {booked && <Alert variant="success" title="You are booked">{format(day)} at {time}.</Alert>}
+      {booked && <Alert tone="success" title="You are booked">{format(day)} at {time}.</Alert>}
 
       <Calendar mode="single" label="Day" selected={day}
         onSelect={d => { if (!d) return; setDay(d); setTime(slotsFor(d)[0]); }}

@@ -15,7 +15,7 @@ export function Example() {
   return (
     <EventStream events={[
       {id: "1", title: "Run started", time: "10:02", group: "Today"},
-      {id: "2", title: "Tool denied", time: "10:04", severity: "danger"},
+      {id: "2", title: "Tool denied", time: "10:04", tone: "danger"},
     ]} />
   );
 }
@@ -91,3 +91,5 @@ export function Example() {
 | `onShowPending` | `() => void` | — | The new-events button was pressed: the app puts the waiting events at the top, and they slide in. |
 | `label` | `string` | "Events" | Accessible name of the feed. |
 | `className` | `string` | — | On the feed. |
+| `tone` | `EventSeverity` | — | Each event's color (`events[].tone`): info, success, warning or danger. The same name as the other pieces. |
+| `severity` | `EventSeverity` | — | Deprecated: use `tone`. Still works, as an alias; with both, `tone` wins. |

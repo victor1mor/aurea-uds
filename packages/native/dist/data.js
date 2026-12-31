@@ -88,7 +88,7 @@ export function Timeline({ items, variant, virtualized = false, style, testID })
         const entra = { opacity: vp.interpolate({ inputRange: [0, 0.3], outputRange: [0, 1], extrapolate: "clamp" }),
             transform: [{ scale: vp.interpolate({ inputRange: [0, 1], outputRange: [0.4, 1] }) }] };
         const ponto = item.icon != null
-            ? _jsx(Animated.View, { style: entra, children: _jsx(IconeEmMoldura, { icon: item.icon, tone: item.tone, moldura: t.size.space10, glifo: t.size.iconMd, sobre: t.color.surface1 }) })
+            ? _jsx(Animated.View, { style: entra, children: _jsx(IconeEmMoldura, { icon: item.icon, tone: item.tone === "brand" ? "primary" : item.tone, moldura: t.size.space10, glifo: t.size.iconMd, sobre: t.color.surface1 }) })
             : comMoldura ? _jsx(View, { style: s.colunaDoPonto, children: _jsx(Animated.View, { style: entra, children: _jsx(View, { style: [s.ponto, peleDoPontoEm(n)] }) }) })
                 : _jsx(Animated.View, { style: entra, children: _jsx(View, { style: [s.ponto, peleDoPontoEm(n)] }) });
         const entre = item.between != null && n < items.length - 1 ? (_jsx(View, { style: [s.entre, { paddingLeft: recuo + marcador + t.size.space3 }], children: typeof item.between === "string"

@@ -198,13 +198,15 @@ export function Example() {
 
   return (
     <>
-      <SegmentedControl label="Layout" value={split} onChange={(v) => setSplit(v as GridSpan)} items={layouts} />
+      <SegmentedControl label="Layout" value={split} onValueChange={(v) => setSplit(v as GridSpan)} items={layouts} />
       <Grid columns={12}>
         <Grid.Item span={split}>Main</Grid.Item>
         <Grid.Item span={String(12 - Number(split)) as GridSpan}>Side</Grid.Item>
       </Grid>
       
       <Grid columns={12}>
+        <Grid.Item span="7">7</Grid.Item>
+        <Grid.Item span="5">5</Grid.Item>
         <Grid.Item span="8">8</Grid.Item>
         <Grid.Item span="4">4</Grid.Item>
         <Grid.Item span="9">9</Grid.Item>

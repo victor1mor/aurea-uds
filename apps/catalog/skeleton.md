@@ -60,14 +60,14 @@ export function Example() {
 
 ### The real content takes its place
 
-isLoading={false} swaps the box for the children, in the same place. The same prop as the native package.
+loading={false} swaps the box for the children, in the same place. The same prop as the native package.
 
 ```tsx
 import {Skeleton} from "@aurea-uds/react";
 
 export function Example() {
   return (
-    <Skeleton isLoading={loading} width="60%" height="0.875rem">
+    <Skeleton loading={loading} width="60%" height="0.875rem">
       <p>Twelve new messages since yesterday.</p>
     </Skeleton>
   );
@@ -76,7 +76,7 @@ export function Example() {
 
 ### Loading, with the small corner
 
-radius="sm" is the usual corner of a line of text; isLoading swaps the box for the real content when it arrives. Press Reload.
+radius="sm" is the usual corner of a line of text; loading swaps the box for the real content when it arrives. Press Reload.
 
 ```tsx
 import {useState} from "react";
@@ -88,10 +88,10 @@ export function Example() {
 
   return (
     <>
-      <Skeleton isLoading={loading} radius="sm" width="60%">
+      <Skeleton loading={loading} radius="sm" width="60%">
         <Text weight="semibold">Kate Moore</Text>
       </Skeleton>
-      <Skeleton isLoading={loading} radius="sm" width="90%">
+      <Skeleton loading={loading} radius="sm" width="90%">
         <Text color="muted">Product designer in Lisbon.</Text>
       </Skeleton>
       <Button size="sm" onPress={reload} disabled={loading}>Reload</Button>
@@ -110,4 +110,5 @@ export function Example() {
 | `width` | `string` | — | The width of the box, as a CSS length — a token, rem or a percentage ("60%"). Without it, the available width. The native package takes a number of points. |
 | `height` | `string` | — | The height of the box, as a CSS length ("0.875rem", "var(--space-12)"). Without it, one line of text. The native package takes a number of points. |
 | `radius` | `"sm" \| "control" \| "card"` | "sm" | The corner of the box: sm (the usual one), control (the capsule) or card. The native package takes a number. |
-| `isLoading` | `boolean` | true | false swaps the box for the real content (children). The box and the content take turns in the same place. The same prop as the native package. |
+| `loading` | `boolean` | true | false swaps the box for the real content (children). The box and the content take turns in the same place. The same prop as the native package. |
+| `isLoading` | `boolean` | true | Deprecated: use `loading`. Still works, as an alias; with both, `loading` wins. |

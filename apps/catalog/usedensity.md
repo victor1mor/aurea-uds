@@ -17,7 +17,7 @@ export function Example() {
   return (
     <SegmentedControl
       value={density ?? "comfortable"}
-      onChange={(v) => setDensity(v as AureaDensity)}
+      onValueChange={(v) => setDensity(v as AureaDensity)}
       items={[
         {value: "compact", label: "Compact"},
         {value: "comfortable", label: "Comfortable"},

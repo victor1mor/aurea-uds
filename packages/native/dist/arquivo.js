@@ -3,9 +3,9 @@ import * as React from "react";
 import { Pressable, View } from "react-native";
 import * as DocumentPicker from "expo-document-picker";
 import { IconButton } from "./actions.js";
-import { canto, criarFolha, estadoAcessivel, preenchimento, dentroDaBorda, contornoDeErro } from "./estilos.js";
+import { juntarAvisos, canto, criarFolha, estadoAcessivel, preenchimento, dentroDaBorda, contornoDeErro } from "./estilos.js";
 import { Icon } from "./icon.js";
-import { alturaDoTamanho, respiroDoTamanho, useCampo } from "./inputs.js";
+import { alturaDoTamanho, respiroDoTamanho, recuoDoBotaoNaPonta, useCampo } from "./inputs.js";
 import { Text } from "./text.js";
 import { useAureaStrings, useAureaTokens } from "./theme.js";
 import { useAlturaQueAbre, useCaixaQueFecha } from "./vida.js";
@@ -22,7 +22,7 @@ const folha = criarFolha((t) => ({
     nomeETamanho: { flex: 1, minWidth: 0, flexDirection: "row", alignItems: "center", gap: t.size.space2 },
     nome: { flexShrink: 1 },
 }));
-export function formatarTamanho(bytes) {
+export function formatSize(bytes) {
     if (bytes < 1024)
         return `${bytes} B`;
     const unidades = ["KB", "MB", "GB"];
@@ -33,7 +33,8 @@ export function formatarTamanho(bytes) {
     }
     return `${n < 10 ? n.toFixed(1) : Math.round(n)} ${unidades[i]}`;
 }
-export function aceitaTipo(mimeType, accept) {
+export const formatarTamanho = formatSize;
+export function matchesAccept(mimeType, accept) {
     if (accept == null || !mimeType)
         return true;
     const tipo = mimeType.toLowerCase();
@@ -44,6 +45,7 @@ export function aceitaTipo(mimeType, accept) {
         return p.endsWith("/*") && tipo.startsWith(p.slice(0, -1));
     });
 }
+export const aceitaTipo = matchesAccept;
 function LinhaQueAbre({ nova, children }) {
     const t = useAureaTokens();
     const [aberta, setAberta] = React.useState(!nova);
@@ -60,7 +62,8 @@ function LinhaQueAbre({ nova, children }) {
         return null;
     return _jsx(View, { onLayout: f.aoMedir, style: [f.estilo, fecha], children: _jsx(View, { style: a.caixa, children: _jsx(View, { onLayout: a.aoMedir, style: a.conteudo, children: corpo }) }) });
 }
-export function FileInput({ value = [], onChange, accept, max = 1, maxSize, disabled, addIcon = "paperclip", fileIcon = "file-text", removeIcon = "x", style, testID, }) {
+export function FileInput({ value = [], onValueChange, onChange: onChangeAntigo, accept, max = 1, maxSize, disabled, addIcon = "paperclip", fileIcon = "file-text", removeIcon = "x", style, testID, }) {
+    const onChange = juntarAvisos(onValueChange, onChangeAntigo);
     const t = useAureaTokens();
     const s = folha(t);
     const strings = useAureaStrings();
@@ -103,7 +106,7 @@ export function FileInput({ value = [], onChange, accept, max = 1, maxSize, disa
                 const tamanho = arquivo.size != null ? formatarTamanho(arquivo.size) : null;
                 const vez = vezes.get(arquivo.uri) ?? 0;
                 vezes.set(arquivo.uri, vez + 1);
-                return (_jsx(LinhaQueAbre, { nova: montado.current, children: (sair) => (_jsxs(View, { style: [s.caixa, medida, { paddingRight: 0 }], children: [_jsxs(View, { style: s.nomeETamanho, accessible: true, accessibilityLabel: tamanho ? `${arquivo.name}, ${tamanho}` : arquivo.name, children: [fileIcon && _jsx(Icon, { name: fileIcon, size: "sm", color: t.color.subtleForeground }), _jsx(Text, { size: "sm", numberOfLines: 1, ellipsizeMode: "middle", style: s.nome, children: arquivo.name }), tamanho && _jsx(Text, { size: "xs", tone: "muted", children: tamanho })] }), _jsx(IconButton, { appearance: "ghost", size: "sm", name: removeIcon, label: `${strings.fileRemove} ${arquivo.name}`, disabled: inativo, onPress: () => sair(() => onChange?.(value.filter((_, i) => i !== n))) })] })) }, `${arquivo.uri}-${vez}`));
+                return (_jsx(LinhaQueAbre, { nova: montado.current, children: (sair) => (_jsxs(View, { style: [s.caixa, medida, { paddingRight: recuoDoBotaoNaPonta(t, t.size.borderWidth) }], children: [_jsxs(View, { style: s.nomeETamanho, accessible: true, accessibilityLabel: tamanho ? `${arquivo.name}, ${tamanho}` : arquivo.name, children: [fileIcon && _jsx(Icon, { name: fileIcon, size: "sm", color: t.color.subtleForeground }), _jsx(Text, { size: "sm", numberOfLines: 1, ellipsizeMode: "middle", style: s.nome, children: arquivo.name }), tamanho && _jsx(Text, { size: "xs", tone: "muted", children: tamanho })] }), _jsx(IconButton, { appearance: "ghost", size: "sm", name: removeIcon, label: `${strings.fileRemove} ${arquivo.name}`, disabled: inativo, onPress: () => sair(() => onChange?.(value.filter((_, i) => i !== n))) })] })) }, `${arquivo.uri}-${vez}`));
             }), !cheio && (_jsxs(Pressable, { onPress: inativo ? undefined : escolher, disabled: inativo, accessibilityRole: "button", accessibilityLabel: campo?.label ? `${campo.label}, ${strings.fileChoose}` : strings.fileChoose, accessibilityHint: campo?.hint, ...estadoAcessivel({ disabled: !!inativo }), style: [s.caixa, medida, (campo?.invalido || recusados.length > 0) && s.invalido,
-                    inativo && s.desabilitado], children: [addIcon && _jsx(Icon, { name: addIcon, size: "sm", color: t.color.mutedForeground }), _jsx(Text, { size: tam === "sm" ? "xs" : tam === "lg" ? "base" : "md", tone: "muted", numberOfLines: 1, children: strings.fileChoose })] })), recusados.length > 0 && (_jsx(View, { accessibilityLiveRegion: "polite", children: recusados.map((r, n) => (_jsx(Text, { size: "xs", tone: "danger", children: `${r.motivo === "tamanho" ? strings.fileTooLarge : strings.fileWrongType}: ${r.nome}` }, n))) }))] }));
+                    inativo && s.desabilitado], children: [addIcon && _jsx(Icon, { name: addIcon, size: "sm", color: t.color.mutedForeground }), _jsx(Text, { size: tam === "sm" ? "xs" : tam === "lg" ? "lg" : "md", tone: "muted", numberOfLines: 1, children: strings.fileChoose })] })), recusados.length > 0 && (_jsx(View, { accessibilityLiveRegion: "polite", children: recusados.map((r, n) => (_jsx(Text, { size: "xs", tone: "danger", children: `${r.motivo === "tamanho" ? strings.fileTooLarge : strings.fileWrongType}: ${r.nome}` }, n))) }))] }));
 }

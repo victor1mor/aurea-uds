@@ -197,11 +197,11 @@ The native `AureaProvider` owns the theme. It is required: without it, the compo
 - The native ThemeToggle is the round button that flips the theme. It draws the `moon` and `sun` icons from your icon registry, in their filled form. Register them, or the icon does not draw.
 
 ```tsx
-import {AureaProvider, ThemeToggle, criarRegistroDeIcones} from "@aurea-uds/native";
+import {AureaProvider, ThemeToggle, createIconRegistry} from "@aurea-uds/native";
 import MoonFill from "@aurea-uds/native/icons/moon-fill";
 import SunFill from "@aurea-uds/native/icons/sun-fill";
 
-const icons = criarRegistroDeIcones({"moon-fill": MoonFill, "sun-fill": SunFill});
+const icons = createIconRegistry({"moon-fill": MoonFill, "sun-fill": SunFill});
 
 export function App() {
   return (

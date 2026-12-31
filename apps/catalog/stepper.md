@@ -78,7 +78,7 @@ import {Stepper} from "@aurea-uds/react";
 
 export function Example() {
   return (
-    <Stepper variant="path" label="Before 1.0" startContent="0.x" endContent="1.0" items={[
+    <Stepper variant="path" label="Before 1.0" leading="0.x" trailing="1.0" items={[
       {label: "Finish the open requests", onPress: () => {}},
       {label: "Review every component", state: "active", onPress: () => {}},
       {label: "Run on iOS devices", onPress: () => {}},
@@ -90,14 +90,14 @@ export function Example() {
 
 ### Bar
 
-variant="bar" is progress in parts: each part is the link to its step and turns green when the step is done. startContent names the bar; endContent counts, and is announced when it changes.
+variant="bar" is progress in parts: each part is the link to its step and turns green when the step is done. leading names the bar; trailing counts, and is announced when it changes.
 
 ```tsx
 import {Stepper} from "@aurea-uds/react";
 
 export function Example() {
   return (
-    <Stepper variant="bar" label="Setup progress" startContent="Your setup" endContent="2 of 4 done" items={[
+    <Stepper variant="bar" label="Setup progress" leading="Your setup" trailing="2 of 4 done" items={[
       {label: "Install, done", state: "done", href: "#install"},
       {label: "Import the styles, done", state: "done", href: "#styles"},
       {label: "Add the provider", href: "#provider"},
@@ -151,3 +151,7 @@ export function Example() {
 | `doneIcon` | `AureaIcon \| false` | "check" | The drawing of a finished step: a sprite name or the app's own drawing. false shows the number. The path variant always shows the number. The same prop as the native package. |
 | `errorIcon` | `AureaIcon \| false` | "x-circle" | The drawing of a step with an error: a sprite name or the app's own drawing. false shows the number. The same prop as the native package. |
 | `children` | `ReactNode` | — | The content of the current step (a multi-step form), under the steps. When the current step changes, the new content comes in --space-2 from the side you are moving to (forward, from the end of the line; back, from the start) and the frame springs from the old height to the new one. A step note (optional) that changes rises in. Only with the default variant. Web and native. |
+| `leading` | `ReactNode` | — | What comes before the steps: the start end of `path`, or the name before the bar in `bar`. The same name as in `Button` and `Badge`. |
+| `startContent` | `ReactNode` | — | Deprecated: use `leading`. Still works, as an alias; with both, `leading` wins. |
+| `trailing` | `ReactNode` | — | What comes after the steps: the end of `path`, or the count after the bar in `bar`. |
+| `endContent` | `ReactNode` | — | Deprecated: use `trailing`. Still works, as an alias; with both, `trailing` wins. |

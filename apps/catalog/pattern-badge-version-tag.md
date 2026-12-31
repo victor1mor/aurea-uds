@@ -12,6 +12,6 @@ import {Badge} from "@aurea-uds/react";
 import {Badge} from "@aurea-uds/react";
 
 export function Example() {
-  return <Badge tone="primary">v1.7.0</Badge>;
+  return <Badge tone="brand">v1.7.0</Badge>;
 }
 ```

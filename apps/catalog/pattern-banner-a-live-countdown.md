@@ -13,7 +13,7 @@ import {Banner} from "@aurea-uds/react";
 
 export function Example() {
   return (
-    <Banner variant="success" title="Launch week" countdown={saleEnds} onCountdownEnd={hideSale}>
+    <Banner tone="success" title="Launch week" countdown={saleEnds} onCountdownEnd={hideSale}>
       The sale ends in
     </Banner>
   );

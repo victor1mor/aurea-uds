@@ -46,10 +46,11 @@ export interface LugarNaPilha {
     aoTocarAtras: () => void;
 }
 /** The card one toast is drawn on. ToastHost renders it for you: in an app, show toasts with useToast instead of mounting this. */
-export declare function Toast({ toast, onClose, pilha }: {
+export declare function Toast({ toast, onClose, stack, pilha: pilhaAntiga }: {
     /** The message the host draws. */
     toast: AureaToast;
     /** Called when the person closes it. */
     onClose: () => void;
+    stack?: LugarNaPilha;
     pilha?: LugarNaPilha;
 }): React.JSX.Element;

@@ -117,11 +117,11 @@ export function Example() {
 
 ### Remote search
 
-With onSearchChange the app searches and Aurea draws what arrives, without filtering it again; it is called after searchDelay (250 ms by default; 0 calls on every letter). loading shows the wait in place of the empty message, searchPlaceholder is the hint while the list is open, and onEndReached says the end of the list was reached — where a remote catalogue pages.
+With onSearchChange the app searches and Aurea draws what arrives, without filtering it again; it is called after searchDelay (250 ms by default; 0 calls on every letter). loading shows the wait in place of the empty message, searchPlaceholder is the hint while the list is open, and onEndReached says the end of the list was reached — where a remote catalogue pages. Turn Keep loading on and open the list to see the wait.
 
 ```tsx
 import {useState} from "react";
-import {Combobox} from "@aurea-uds/react";
+import {Combobox, Switch} from "@aurea-uds/react";
 
 export function Example() {
   const fruits = [
@@ -130,6 +130,7 @@ export function Example() {
   ];
   const [items, setItems] = useState(fruits);
   const [searching, setSearching] = useState(false);
+  const [keep, setKeep] = useState(false);  // holds the wait, to see it
   // Stands for your own request.
   const search = (text: string) => {
     setSearching(true);
@@ -140,9 +141,12 @@ export function Example() {
   };
 
   return (
-    <Combobox label="Fruit (remote)" items={items}
-      onSearchChange={search} loading={searching}
-      placeholder="Pick a fruit" searchPlaceholder="Search the catalogue" />
+    <>
+      <Combobox label="Fruit (remote)" items={items}
+        onSearchChange={search} loading={searching || keep}
+        placeholder="Pick a fruit" searchPlaceholder="Search the catalogue" />
+      <Switch label="Keep loading" checked={keep} onCheckedChange={setKeep} />
+    </>
   );
 }
 ```
