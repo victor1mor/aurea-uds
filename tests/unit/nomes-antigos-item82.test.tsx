@@ -25,7 +25,6 @@ describe("o nome antigo é a mesma peça do novo", () => {
     ["comOpacidade", comOpacidade, withOpacity],
     ["resolverTokens", resolverTokens, resolveTokens],
     ["criarRegistroDeIcones", criarRegistroDeIcones, createIconRegistry],
-    ["criarGlifo", criarGlifo, createGlyph],
     ["ICONE_DA_VARIANTE", ICONE_DA_VARIANTE, ALERT_ICONS],
     ["formatarContagem", formatarContagem, formatBadgeCount],
     ["gravidadeDoEstado", gravidadeDoEstado, stateSeverity],

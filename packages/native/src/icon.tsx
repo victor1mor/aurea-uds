@@ -97,7 +97,8 @@ export type AureaGlifoRetangulo = AureaGlyphRect;
  * arquivo. A tinta de cada forma vence a do desenho.
  */
 export interface AureaGlyphDrawing extends Pintura {
-  /** Padrão `"0 0 32 32"`, a caixa dos glifos do Carbon. */
+  /** Padrão `"0 0 256 256"`, a caixa dos ícones da Aurea (item 85). No `criarGlifo`, o nome antigo, continua
+   *  `"0 0 32 32"`, para o desenho que já existe não encolher. */
   viewBox?: string;
   rects?: readonly AureaGlyphRect[];
   circles?: readonly AureaGlyphCircle[];
@@ -153,7 +154,7 @@ function pintar(forma: Pintura, desenho: Pintura, color: string) {
  * pela mesma porta.
  */
 export function createGlyph(desenho: AureaGlyphDrawing): AureaIconComponent {
-  const {viewBox = "0 0 32 32", rects = [], circles = [], paths = []} = desenho;
+  const {viewBox = "0 0 256 256", rects = [], circles = [], paths = []} = desenho;
   const Glifo = ({size = 32, color = "#000000"}: {size?: number; color?: string}) => (
     <Svg width={size} height={size} viewBox={viewBox}>
       {rects.map((r, i) => <Rect key={`r${i}`} {...r} {...pintar(r, desenho, color)} />)}
@@ -167,8 +168,9 @@ export function createGlyph(desenho: AureaGlyphDrawing): AureaIconComponent {
   return Glifo;
 }
 
-/** @deprecated Nome antigo do `createGlyph` (item 82, 30/12/2026). Continua valendo. */
-export const criarGlifo = createGlyph;
+/** @deprecated Nome antigo do `createGlyph` (item 82, 30/12/2026). Continua valendo, com a caixa 32 de antes (item 85). */
+export const criarGlifo = (desenho: AureaGlyphDrawing): AureaIconComponent =>
+  createGlyph({...desenho, viewBox: desenho.viewBox ?? "0 0 32 32"});
 
 const Contexto = React.createContext<AureaIconRegistry | null>(null);
 
