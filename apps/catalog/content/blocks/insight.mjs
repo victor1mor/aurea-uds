@@ -6,6 +6,7 @@ import {Card, KPI, Badge, Button, IconButton, Status, Timeline, DataList, Avatar
 // Desde o V27-60 (30/12/2026) as oito telas de operação são telas de produto no MOLDE DAS RECEITAS: o mesmo cabeçalho, corpo,
 // coluna e rodapé, na caixa que cresce (ADR-0081). As medidas de corte da caixa antiga, de altura fixa, saíram com elas.
 import {Tela, Propriedades, Grupo, Numero} from "../recipes/_tela.mjs";
+import {codigoDaTela, CSS_DA_TELA} from "../recipes/_codigo.mjs";
 // Subpath próprio e peer OPCIONAL — o `Chart` não sai do barril de propósito (Lote 3), e o
 // `DataGrid` também tem o seu (Fase 9, motor `@tanstack/react-table`).
 import {Chart} from "../../../../packages/react/dist/chart.js";
@@ -999,6 +1000,163 @@ export function visualBuilder(state) {
             i < NOS.length - 1 ? h(IconButton, {icon: "arrow-down", label: `Move ${n.label} down`, variant: "ghost", size: "sm"}) : null)))))));
 }
 
+// A MÍDIA é a única das oito em que um clique muda o que se lê (a escolha), então o código dela é escrito à mão, com o
+// `useState` de quem copia. A mesma prova compara o que ele desenha com a tela, antes e depois do clique.
+const CODIGO_DA_MIDIA = `import {Avatar, Card, DataList, Heading, Icon, MediaPlayer, Separator, Status, Text, Toolbar, ToolbarButton} from "@aurea-uds/react";
+import {useState, type CSSProperties, type ReactNode} from "react";
+
+// One selection, shared by the gallery, the detail and the player: choose an episode and all three follow.
+const screenCss = \`
+${CSS_DA_TELA}
+\`;
+
+const episodes = [
+  {id: "ep14", title: "Episode 14", meta: "38:12 · audio"},
+  {id: "ep13", title: "Episode 13", meta: "41:05 · audio"},
+  {id: "clip2", title: "Launch clip", meta: "02:20 · video"},
+];
+const chapters = [
+  {term: "00:00", value: "Cold open"},
+  {term: "04:30", value: "Measuring instead of counting"},
+];
+const tracks = [
+  {term: "Audio", value: "English · Portuguese"},
+  {term: "Captions", value: "English · Portuguese · transcript"},
+];
+const row = {display: "flex", flexWrap: "wrap", alignItems: "center"} as const;
+
+// A titled group of the side column.
+function Group({title, children}: {title: string; children: ReactNode}) {
+  return (
+    <div role="group" aria-label={title}>
+      <div style={{display: "grid", gap: "var(--space-2)"}}>
+        <Text type="body-xs" tone="muted" weight="semibold">{title}</Text>
+        {children}
+      </div>
+    </div>
+  );
+}
+
+export function MediaLibrary() {
+  const [selected, setSelected] = useState("ep14");
+  const episode = episodes.find(e => e.id === selected) ?? episodes[0]!;
+
+  return (
+    <>
+      <style>{screenCss}</style>
+      <div style={{inlineSize: "100%", "--media-h": "10rem", "--media-ar": "auto"} as CSSProperties}>
+        <div className="screen" style={{inlineSize: "100%", minInlineSize: 0}}>
+          <Card>
+            <div style={{display: "grid", gap: "var(--space-5)", minInlineSize: 0}}>
+              <header style={{display: "flex", flexWrap: "wrap", alignItems: "flex-start", justifyContent: "space-between", gap: "var(--space-4)"}}>
+                <div style={{display: "flex", alignItems: "flex-start", gap: "var(--space-3)", minInlineSize: 0, flex: "1 1 calc(var(--space-24) * 3)"}}>
+                  <span style={{flex: "none", display: "inline-flex"}}>
+                    <Avatar size="lg" tone="brand" emphasis="soft" fallback={<Icon name="playlist" />} />
+                  </span>
+                  <div style={{display: "grid", gap: "var(--space-1)", minInlineSize: 0}}>
+                    <div style={{...row, gap: "var(--space-2)"}}>
+                      <Text type="body-xs" tone="muted">Library</Text>
+                    </div>
+                    <div style={{...row, gap: "var(--space-3)"}}>
+                      <Heading level={3}>Episodes</Heading>
+                      <Status variant="success">Ready</Status>
+                    </div>
+                  </div>
+                </div>
+              </header>
+              <Separator spacing="none" />
+
+              <div className="screen-body">
+                <div className="screen-main">
+                  <div role="group" aria-label="Library">
+                    <div style={{...row, gap: "var(--space-3)"}}>
+                      {episodes.map(e => (
+                        <button key={e.id} type="button" onClick={() => setSelected(e.id)}
+                          className="card card-inset card-interactive" aria-current={e.id === selected ? "true" : undefined}
+                          style={{font: "inherit", textAlign: "start", cursor: "pointer", inlineSize: "auto", padding: "var(--space-2) var(--space-3)", display: "flex", flexWrap: "wrap", gap: "var(--space-2)", alignItems: "baseline"}}>
+                          <strong>{e.title}</strong>
+                          <span className="hint">{e.id === selected ? \`\${e.meta} · selected\` : e.meta}</span>
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                  <MediaPlayer kind="audio" title={episode.title} subtitle="Measuring instead of counting" />
+                  <div role="group" aria-label="Queue">
+                    <Card variant="outline">
+                      <div style={{display: "grid", gap: "var(--space-3)", minInlineSize: 0}}>
+                        <Text type="body-xs" tone="muted" weight="semibold">Queue</Text>
+                        <DataList items={[{term: "Next", value: "Episode 13 · 41:05"}]} />
+                        <div style={{justifySelf: "start", maxInlineSize: "100%"}}>
+                          <Toolbar label="Queue actions">
+                            <ToolbarButton variant="outline">Move up</ToolbarButton>
+                            <ToolbarButton variant="ghost">Remove</ToolbarButton>
+                          </Toolbar>
+                        </div>
+                      </div>
+                    </Card>
+                  </div>
+                </div>
+                <span className="screen-divider" role="presentation" />
+                <div className="screen-side">
+                  <Group title="Item detail">
+                    <DataList items={[{term: "Duration", value: episode.meta}, {term: "Resume at", value: "12:04"}]} />
+                  </Group>
+                  <Separator spacing="none" />
+                  <Group title="Chapters"><DataList items={chapters} /></Group>
+                  <Separator spacing="none" />
+                  <Group title="Tracks"><DataList items={tracks} /></Group>
+                </div>
+              </div>
+
+              <Separator spacing="none" />
+              <footer style={{display: "flex", flexWrap: "wrap", alignItems: "center", justifyContent: "space-between", gap: "var(--space-3)"}}>
+                <Text type="body-sm" tone="muted">
+                  <span role="group" aria-label="History">
+                    Last played 3 days ago, stopped at 12:04 · autoplay is off, the next item waits
+                  </span>
+                </Text>
+                <div style={{display: "flex", flexWrap: "wrap", gap: "var(--space-2)"}}>
+                  <div role="group" aria-label="Actions">
+                    <Toolbar label="Library actions">
+                      <ToolbarButton variant="outline">Favorite</ToolbarButton>
+                      <ToolbarButton variant="outline">Add to playlist</ToolbarButton>
+                    </Toolbar>
+                  </div>
+                </div>
+              </footer>
+            </div>
+          </Card>
+        </div>
+      </div>
+    </>
+  );
+}`;
+
+// ── O CÓDIGO que se copia (leva 8, item 60) ──────────────────────────────────
+// Sete telas: o código é escrito a partir do MESMO desenho (`recipes/_codigo.mjs`), e as peças do "Built with" são as que
+// ele usa. O texto é o comentário do topo do código copiado (público, em inglês).
+const copia = (nome, desenho, comentario) => {
+  const {code, pecas} = codigoDaTela(nome, desenho, comentario);
+  return {code, uses: pecas};
+};
+const COPIA = {
+  run: copia("RunSessionPanel", runSession("running"), `One run, end to end. Which actions exist is a fact about the run, so derive the toolbar
+from your own state machine instead of listing buttons by hand.`),
+  review: copia("ReviewCompare", reviewCompare("applied"), `Nothing changes before someone has seen what would change. Additions and removals are
+text (+ and -), so the diff reads the same without color.`),
+  resource: copia("ResourceWorkbench", resourceWorkbench("transferring"), `One number feeds both the bar and the sentence: progress says its phase
+and percent in words, so the bar is never the only thing carrying the news.`),
+  analytics: copia("AnalyticsWorkbench", analyticsWorkbench("ready"), `The table is the same data as the chart, beside it and not behind a tab, and
+the export button says its scope and freshness before anyone clicks it.`),
+  transaction: copia("TransactionFlow", transactionFlow("settled"), `Money is an integer in minor units; format it only at the edge, with
+Intl.NumberFormat and currencyDisplay "code". The payment method is a reference held by the
+provider: there are no card fields on this screen.`),
+  device: copia("DeviceControl", deviceControl("alert"), `Commands say their scope and effect before any button, and an unsafe one asks for
+approval. Each reading carries its time and quality.`),
+  builder: copia("VisualBuilder", visualBuilder("idle"), `Everything works without a mouse: add from the palette, move in the outline, connect in
+the inspector. Credentials appear as references, never as values.`),
+};
+
 export default [
   {
     name: "Stats row",
@@ -1095,81 +1253,14 @@ const columns = \`repeat(auto-fit, minmax(clamp(\${third}, (\${narrow} - 100%) *
     name: "Run session panel",
     category: "Operations",
     description: "One run, end to end: what state it is in, the turns, the tool it is calling, where it resumes from, the receipt it already owns, and only the actions the run can take right now. The approval gate takes the place of the actions while a person has to decide.",
-    uses: ["Status", "MessageList", "InvocationPanel", "HumanApproval", "DataList", "Toolbar", "ToolbarButton"],
-    code: `// Which actions exist is a fact about the RUN, so it comes from the run's own state
-// machine — never from a list written next to the buttons, where it drifts unseen.
-const actions = allowedFrom(run.state);   // e.g. running -> ["interrupt", "cancel"]
-
-<div className="stack">
-  <div role="group" aria-label="Run" className="cluster" style={{justifyContent:"space-between"}}>
-    <strong>{run.id}</strong>
-    {/* the three "waiting" states are universal: pass the state and the
-        sentence comes from the vocabulary. The other six carry their own label. */}
-    {run.state.startsWith("waiting_")
-      ? <Status state={run.state} />
-      : <Status variant={tone[run.state]}>{label[run.state]}</Status>}
-  </div>
-
-  <MessageList label="Turns" messages={run.turns} />
-  <InvocationPanel title="write_file" running={run.state === "running"}
-    input={run.tool.input} steps={run.tool.steps} output={run.output} />
-
-  {run.state === "waiting_approval" &&
-    <HumanApproval title="Write to the repository" risk="medium"
-      details={run.approval.details} onApprove={approve} onDeny={reject} />}
-
-  {/* the receipt exists from the moment the run is accepted, and is never erased */}
-  <div role="group" aria-label="Checkpoint"><DataList items={run.checkpoint} /></div>
-  <div role="group" aria-label="Receipt"><DataList items={run.receipt} /></div>
-
-  {actions.length > 0 &&
-    <div role="group" aria-label="Actions">
-      <Toolbar label="Run actions">
-        {actions.map(a => <ToolbarButton key={a} onPress={() => send(a)}>{label[a]}</ToolbarButton>)}
-      </Toolbar>
-    </div>}
-</div>`,
+    ...COPIA.run,
     render: () => runSession("running"),
   },
   {
     name: "Review compare",
     category: "Operations",
     description: "Nothing changes until someone sees what would change: the difference, the checks that ran on it, the one decision the change can take right now, and the receipt that apply writes and rollback points back to. Additions and deletions are text, so the diff reads the same without color.",
-    uses: ["Status", "CodeBlock", "Alert", "Toolbar", "ToolbarButton", "DataList"],
-    code: `// Which actions exist is a fact about the CHANGE, so it comes from its own state
-// machine. ReviewCompare has no separate "actions" region — \`decision\` is where every
-// human action lives — so nothing is filtered out of the derivation.
-const actions = allowedFrom(change.state);   // applied -> ["rollback"]
-
-<div className="stack">
-  <div role="group" aria-label="Change" className="cluster" style={{justifyContent:"space-between"}}>
-    <div><strong>{change.file}</strong><div className="hint">{change.range}</div></div>
-    <Status variant={tone[change.state]}>{label[change.state]}</Status>
-  </div>
-
-  {/* additions and deletions are TEXT — the +/- of a unified diff — never color alone */}
-  <div role="group" aria-label="Comparison">
-    <CodeBlock language="diff">{change.diff}</CodeBlock>
-    <div className="hint">{added} added, {removed} removed</div>
-  </div>
-
-  {/* announced: Alert is role="status", and role="alert" on its own when it is a failure */}
-  {change.test &&
-    <div role="group" aria-label="Test result">
-      <Alert variant={change.test.variant}>{change.test.text}</Alert>
-    </div>}
-
-  {actions.length > 0 &&
-    <div role="group" aria-label="Decision">
-      <Toolbar label="Review decision">
-        {actions.map(a => <ToolbarButton key={a} onPress={() => send(a)}>{label[a]}</ToolbarButton>)}
-      </Toolbar>
-    </div>}
-
-  {/* apply writes the receipt; rollback points back at it and never erases it */}
-  {change.receipt &&
-    <div role="group" aria-label="Receipt"><DataList items={change.receipt} /></div>}
-</div>`,
+    ...COPIA.review,
     // `applied` é o ÚNICO dos nove estados em que as cinco regiões coexistem: há recibo
     // (o apply escreveu) e ainda há decisão (o rollback parte daqui). Qualquer outro
     // publicaria a composição com uma região a menos.
@@ -1179,49 +1270,7 @@ const actions = allowedFrom(change.state);   // applied -> ["rollback"]
     name: "Resource workbench",
     category: "Operations",
     description: "Where resources come from, what is in there, what the selected one is, what is in flight right now, where it all came from, and only the actions this phase allows. The transfer says its phase and its percent in words, so the bar is never the only thing carrying the news.",
-    uses: ["TreeView", "Table", "Status", "Progress", "Alert", "DataList", "Toolbar", "ToolbarButton"],
-    code: `// Which actions exist is a fact about the TRANSFER, so it comes from its own state
-// machine — never from a list written next to the buttons, where it drifts unseen.
-const actions = allowedFrom(job.state);   // transferring -> ["pause", "verify"]
-
-<div className="stack">
-  {/* tree and list side by side: that is what a workbench IS, and stacking them
-      costs the height the other four regions need */}
-  <div className="grid" style={{gridTemplateColumns:"minmax(140px,1fr) 2fr"}}>
-    <TreeView label="Workspace" items={job.tree} defaultExpandedIds={["brand"]} />
-    <Table fit caption="Resources">{/* … */}</Table>
-  </div>
-
-  {/* "conflict requires preview": the conflict is explained HERE, next to what arrived,
-      because whoever chooses has to see what is about to be overwritten */}
-  <div role="group" aria-label="Preview">
-    <strong>{job.selected.name}</strong>
-    <div className="hint">{job.selected.summary}</div>
-    {job.state === "conflict" &&
-      <Alert variant="warning" title="Name already taken">{job.conflict.existing}</Alert>}
-  </div>
-
-  {/* one number feeds BOTH the bar and the sentence — "progress announces percent
-      and phase", and a bar on its own is drawing, not announcing */}
-  <div role="group" aria-label="Transfer queue">
-    <div className="cluster" style={{justifyContent:"space-between"}}>
-      <span>{job.file.name}</span>
-      <span className="hint">{job.phase} · {job.percent}%</span>
-    </div>
-    <Progress value={job.percent} label={job.phase + " " + job.file.name} />
-  </div>
-
-  {/* "restore keeps provenance": it exists from discovery and survives everything,
-      so it is not conditional on any state */}
-  <div role="group" aria-label="Provenance"><DataList items={job.provenance} /></div>
-
-  {actions.length > 0 &&
-    <div role="group" aria-label="Actions">
-      <Toolbar label="Workbench actions">
-        {actions.map(a => <ToolbarButton key={a} onPress={() => send(a)}>{label[a]}</ToolbarButton>)}
-      </Toolbar>
-    </div>}
-</div>`,
+    ...COPIA.resource,
     // `transferring` é o estado em que as seis regiões coexistem COM a fila em voo — que é o
     // que a cláusula de anúncio de progresso existe para mostrar.
     render: () => resourceWorkbench("transferring"),
@@ -1230,7 +1279,6 @@ const actions = allowedFrom(job.state);   // transferring -> ["pause", "verify"]
     name: "Analytics workbench",
     category: "Operations",
     description: "The period, the filters, the segments and the export scope on one line; the number, the curve and the same curve as a table below it. The table is not a fallback and not a tab: a chart without its numbers excludes whoever cannot read the chart.",
-    uses: ["SegmentedControl", "Status", "Select", "Button", "KPI", "Chart", "Table", "Alert"],
     // O `Chart` monta por EFEITO (Recharts 3), e `renderToStaticMarkup` devolve a <div> vazia.
     // `prerender` passou a valer para BLOCO neste item — antes ele só alcançava starter de
     // componente, e o preview sairia caixa vazia sem nenhum gate reclamar.
@@ -1241,126 +1289,14 @@ const actions = allowedFrom(job.state);   // transferring -> ["pause", "verify"]
     // pronto ANTES de o motor montar. Medido em 10/08: `graficoDesenhou: false` com o guarda
     // verde. Prova específica é a diferença entre "tem svg" e "o gráfico desenhou".
     prerender: "recharts-area",
-    code: `// Which actions exist is a fact about the DATA, so it comes from its own state machine.
-// This contract has no "actions" region: seven of its eight actions have no transition,
-// because changing the range does not change the STATE — it refetches. The regions ARE
-// the controls, and \`refresh\` lives with the range, which is what owns freshness.
-const actions = allowedFrom(view.state);   // ready -> ["refresh"]
-
-<div className="stack">
-  <div className="cluster">
-    <div role="group" aria-label="Time range">
-      <SegmentedControl label="Time range" items={RANGES} value={view.range} onChange={setRange} />
-      {/* two of the seven states are UNIVERSAL: pass the state and the
-          sentence comes from the vocabulary, so the tela never invents a second wording */}
-      {isUniversal(view.state)
-        ? <Status state={view.state} />
-        : <Status variant={tone[view.state]}>{label[view.state]}</Status>}
-      {actions.map(a => <Button key={a} size="sm" onPress={() => send(a)}>{label[a]}</Button>)}
-    </div>
-    <div role="group" aria-label="Filters"><Select value={view.filter} /* … */ /></div>
-    <div role="group" aria-label="Segments"><Select value={view.segment} /* … */ /></div>
-    {/* "export records scope and freshness": both in the LABEL, because whoever clicks
-        needs to know what comes out before it comes out. Keep it SHORT — this row holds four
-        control groups on one line, and a label that wraps costs the box 43px of height */}
-    <div role="group" aria-label="Export">
-      <Button>Export {view.rangeLabel} · {view.asOf}</Button>
-    </div>
-  </div>
-
-  {/* announced by ROLE, never by moving focus — Alert is role="status" on its own */}
-  {view.notice && <Alert variant={view.notice.variant}>{view.notice.text}</Alert>}
-
-  <div className="grid" style={{gridTemplateColumns:"minmax(9rem,1fr) 3fr"}}>
-    <div role="group" aria-label="Indicators"><KPI label="Runs" value={view.total} trend={view.trend} /></div>
-    {/* the Chart names itself with \`label\`, so it IS the visualization region */}
-    <Chart label="Runs per day">
-      <AreaChart data={view.series}>…</AreaChart>
-    </Chart>
-  </div>
-
-  {/* "visualization always has a tabular alternative" — a sibling region, not a tab.
-      A tab panel that is not rendered is an alternative that does not exist. */}
-  <DataGrid label="Runs per day, as numbers" fit data={series} columns={columns} />
-
-  <div role="group" aria-label="Annotations"><div className="hint">{view.annotations}</div></div>
-</div>`,
+    ...COPIA.analytics,
     render: () => analyticsWorkbench("ready"),
   },
   {
     name: "Transaction flow",
     category: "Operations",
     description: "What is being bought, what it adds up to, which saved method pays for it, and — before anything is charged — the consequence in one sentence. Every terminal result leaves an immutable receipt with the idempotency key, so a double click has an answer. A refund points back at that receipt instead of erasing it.",
-    uses: ["Status", "Alert", "DataList", "Toolbar", "ToolbarButton"],
-    code: `// Which actions exist is a fact about the TRANSACTION, so it comes from its own state
-// machine. This contract has no "actions" region, so each action lives in the region it
-// affects: refund in \`reversal\`, cancel and authorize in \`review\`, next to the sentence
-// that says what they will do. Three of the six actions have no transition at all, and
-// settle/fail/dispute are transitions without an action — the acquirer settles, the
-// network declines, and the cardholder disputes through the issuer. Never this screen.
-const actions = allowedFrom(tx.state);   // settled -> ["refund"]
-
-// Money is an INTEGER in minor units: there is still no decimal type in JavaScript
-// (TC39 Decimal is stage 1). Sum in integers, divide by 100 only to format.
-const total = subtotal + fees.reduce((t, f) => t + f.cents, 0);
-const money = new Intl.NumberFormat(locale, {style: "currency", currency, currencyDisplay: "code"});
-const show = cents => money.format(cents / 100);
-
-<div className="stack">
-  {/* Status says what state it is IN; the Alert announces what just happened —
-      Alert is role="status" on its own, and role="alert" when it is a failure */}
-  <div role="group" aria-label="Status">
-    <div className="cluster" style={{justifyContent:"space-between"}}>
-      <strong>{tx.id} · {tx.reference}</strong>
-      {/* requires_action IS the universal waiting_user: pass the state and
-          the sentence comes from the vocabulary, so there is no second wording */}
-      {tx.state === "requires_action"
-        ? <Status state="waiting_user" />
-        : <Status variant={tone[tx.state]}>{label[tx.state]}</Status>}
-    </div>
-    {notice && <Alert variant={notice.variant}>{notice.text}</Alert>}
-  </div>
-
-  <div className="grid" style={{gridTemplateColumns:"1fr 1fr"}}>
-    <div>
-      <div role="group" aria-label="Items">
-        <DataList items={tx.items.map(i => ({term: i.label, value: show(i.cents)}))} />
-      </div>
-      {/* the total is SUMMED, never written beside the numbers it sums */}
-      <div role="group" aria-label="Amounts">
-        <DataList items={[{term:"Subtotal", value: show(subtotal)},
-                          ...fees.map(f => ({term: f.label, value: show(f.cents)})),
-                          {term:"Total", value: <strong>{show(total)}</strong>}]} />
-      </div>
-    </div>
-    <div>
-      {/* the method is a REFERENCE to something the provider holds. No card number, no
-          CVV, no expiry: under PCI DSS 4.0.1 those fields belong to the provider's
-          iframe or redirect, never to this page */}
-      <div role="group" aria-label="Payment"><DataList items={tx.method} /></div>
-      {/* immutable receipt on every terminal result, and it carries the idempotency key —
-          the only thing that answers "did the double click charge me twice?" */}
-      {tx.receipt &&
-        <div role="group" aria-label="Receipt"><DataList items={tx.receipt} /></div>}
-    </div>
-  </div>
-
-  {/* amount, currency, fees and CONSEQUENCE before the commit — the number inside the
-      sentence is the same show(total), so the two can never disagree */}
-  {!tx.receipt &&
-    <div role="group" aria-label="Review">
-      <div className="hint">{card} will be charged {show(total)} once. Retrying with the
-        same Idempotency-Key does not charge twice.</div>
-      {review.length > 0 && <Toolbar label="Review decision">…</Toolbar>}
-    </div>}
-
-  {/* a reversal never erases: it points back at the original receipt */}
-  {(tx.reversal || refund.length > 0) &&
-    <div role="group" aria-label="Reversal">
-      {tx.reversal && <div className="hint">{tx.reversal}</div>}
-      {refund.length > 0 && <Toolbar label="Reversal">…</Toolbar>}
-    </div>}
-</div>`,
+    ...COPIA.transaction,
     // `settled` é o estado com MAIS regiões — seis das sete —, e é o único terminal em que
     // ainda há ação de pessoa (o estorno parte dali). As sete não coexistem em estado nenhum:
     // `review` é o que se lê antes do commit, `receipt`/`reversal` só existem depois dele.
@@ -1370,74 +1306,7 @@ const show = cents => money.format(cents / 100);
     name: "Device control",
     category: "Operations",
     description: "One device inside its fleet: what it is, what it is reading right now — with the time and the quality of each reading — what a command would reach and what it would do, the calibration with its default and a way back, and who touched it last. Live readings can be paused, and a firmware update asks before it drops the equipment.",
-    uses: ["HealthMatrix", "Status", "DataList", "Alert", "Toolbar", "ToolbarButton", "Button", "Slider", "HumanApproval"],
-    code: `// Which actions exist is a fact about the DEVICE, so it comes from its own state machine.
-// Four of the seven actions have no transition — select, command, confirm, pause_live —
-// and that is not a hole in the contract: they change the SCREEN, not the equipment.
-// Each one lives in the region it affects.
-const actions = allowedFrom(device.state);   // online -> ["update", "calibrate"]
-
-<div className="stack">
-  <div className="cluster" style={{justifyContent:"space-between"}}>
-    <strong>{device.name}</strong>
-    <Status variant={tone[device.state]}>{label[device.state]}</Status>
-  </div>
-
-  {/* the fleet is a HealthMatrix: it names itself, so it IS the region */}
-  <HealthMatrix label="Fleet" entries={fleet} />
-
-  <div className="grid" style={{gridTemplateColumns:"1fr 1fr"}}>
-    <div role="group" aria-label="Device"><DataList items={device.facts} /></div>
-
-    {/* "telemetry timestamp and confidence are visible" — the quality vocabulary is the
-        domain's own (OPC UA: Good · Uncertain · Bad), not one we invented. Paused or
-        offline, the value is the LAST USABLE one and the clock stops: that is what the
-        timestamp is for. */}
-    <div role="group" aria-label="Telemetry">
-      <DataList items={readings.map(r => ({
-        term: r.name, value: \`\${r.value} · \${r.at} · \${r.quality}\`}))} />
-      {/* "live telemetry can be paused" — and the control says which way it is */}
-      <Button onPress={toggleLive}>{paused ? "Resume live" : "Pause live"}</Button>
-    </div>
-  </div>
-
-  {/* "critical alerts do not rely on sound": Alert danger IS role="alert", and the text
-      carries the threshold and the reading. Acknowledge lives here — you acknowledge the
-      alarm, not the device. */}
-  {device.alert &&
-    <div role="group" aria-label="Alerts">
-      <Alert variant="danger" title={device.alert.title}>{device.alert.detail}</Alert>
-      {actions.includes("acknowledge") && <Toolbar label="Alert actions">…</Toolbar>}
-    </div>}
-
-  <div className="grid" style={{gridTemplateColumns:"1fr 1fr"}}>
-    {/* "commands show target scope and expected effect" — both as TEXT, before any button */}
-    <div role="group" aria-label="Commands">
-      <div className="hint">Scope: {command.scope}</div>
-      <div className="hint">Effect: {command.effect}</div>
-      {actions.includes("update") && <Toolbar label="Device commands">…</Toolbar>}
-    </div>
-
-    {/* "calibration retains defaults and rollback": the default is written next to the
-        current value, and the way back is a button that exists even when the device does not
-        answer — whoever mis-calibrated should not have to wait for the equipment */}
-    <div role="group" aria-label="Calibration">
-      <Slider label="Head temperature offset (°C)" min={-2} max={2} step={0.1}
-        value={cal.value} onValueChange={setOffset}
-        thumbLabels={["Head temperature offset in degrees Celsius"]} />
-      <div className="hint">Now {cal.current} · default {cal.default}</div>
-      <Button variant="ghost">Revert to default</Button>
-    </div>
-  </div>
-
-  {/* "unsafe actions require gated confirmation" — the gate takes the place of the action,
-      and it carries the scope and the rollback, not just a yes/no */}
-  {actions.includes("update") &&
-    <HumanApproval title="Update firmware" risk="high" description={command.effect}
-      details={[{term:"Scope",value:command.scope},{term:"Rollback",value:"2.4.1 stays on the device"}]} />}
-
-  <div role="group" aria-label="Audit"><div className="hint">{device.audit}</div></div>
-</div>`,
+    ...COPIA.device,
     // `alert` é o único dos oito estados em que as SETE regiões coexistem: é o que traz a região
     // `alerts` sem perder nenhuma outra. O portão de firmware é cobrado no teste em `online`,
     // que é o estado de onde o comando inseguro parte.
@@ -1447,67 +1316,8 @@ const actions = allowedFrom(device.state);   // online -> ["update", "calibrate"
     name: "Media library",
     category: "Operations",
     description: "One selection shared by the gallery, the detail and the player — never three strings that happen to match. The resume position is a number, the optional capabilities say which ones exist, and the queue can be reordered without touching what is playing. The transport lives in the player and nowhere else.",
-    uses: ["MediaPlayer", "Status", "DataList", "Toolbar", "ToolbarButton", "EmptyState"],
-    code: `// Which actions exist is a fact about PLAYBACK, so it comes from its own state machine.
-// Six of the nine actions have no transition — seek, queue, playlist, chapter, track,
-// favorite — and that is not a hole: choosing a chapter does not change the library's state.
-const actions = allowedFrom(view.state);   // ready -> ["play"]
-
-<div className="stack" style={{"--media-h":"10rem", "--media-ar":"auto"} as CSSProperties}>
-  <div className="cluster" style={{justifyContent:"space-between"}}>
-    <strong>{item.title} · {item.meta}</strong>
-    {/* offline here IS the universal state: it is OUR connection that dropped,
-        which is the opposite of what the same word means in DeviceControl */}
-    {isUniversal(view.state)
-      ? <Status state={view.state} />
-      : <Status variant={tone[view.state]}>{label[view.state]}</Status>}
-  </div>
-
-  {/* "gallery selection works by keyboard": the tiles are BUTTONS. Measured — the core's
-      .card-interactive has cursor:pointer and :hover and no focus at all, because a div
-      never takes Tab. The skin is the one that exists; the element is what the keyboard
-      reaches. aria-current marks the selected one, and the word is in the text too. */}
-  <div role="group" aria-label="Library" className="cluster">
-    {library.map(i =>
-      <button key={i.id} type="button" className="card card-interactive"
-        aria-current={i.id === selection ? "true" : undefined}
-        onClick={() => select(i.id)}>
-        <strong>{i.title}</strong>
-        <div className="hint">{i.id === selection ? i.meta + " · selected" : i.meta}</div>
-      </button>)}
-  </div>
-
-  {/* ONE selection feeds the gallery, the detail and the player. Three hand-written strings
-      that agree today are one rename away from disagreeing. */}
-  <MediaPlayer kind="audio" title={item.title} subtitle={item.subtitle} />
-
-  <div className="grid" style={{gridTemplateColumns:"1fr 1fr"}}>
-    <div role="group" aria-label="Item detail">
-      <DataList items={[{term:"Duration",value:item.meta},{term:"Resume at",value:item.resumeAt}]} />
-    </div>
-    {/* optional capabilities: what exists is declared, so nobody goes looking for it */}
-    <div role="group" aria-label="Chapters"><DataList items={item.chapters} /></div>
-  </div>
-
-  <div className="grid" style={{gridTemplateColumns:"1fr 1fr"}}>
-    {/* "bulk organize never interrupts playback": none of these is a transport control */}
-    <div role="group" aria-label="Queue">
-      <DataList items={[{term:"Next",value:queue[0].label}]} />
-      <Toolbar label="Queue actions">…</Toolbar>
-    </div>
-    <div role="group" aria-label="Tracks"><DataList items={item.tracks} /></div>
-  </div>
-
-  <div className="grid" style={{gridTemplateColumns:"1fr auto"}}>
-    {/* "autoplay never surprises" — said in TEXT, where whoever arrives goes looking */}
-    <div role="group" aria-label="History">
-      <div className="hint">Last played {h.when}, stopped at {h.at} · autoplay is off</div>
-    </div>
-    {/* library actions, never transport: the transport is the player's, and two buttons for
-        the same thing are two truths about who controls it */}
-    <div role="group" aria-label="Actions"><Toolbar label="Library actions">…</Toolbar></div>
-  </div>
-</div>`,
+    uses: ["Card", "Avatar", "Icon", "Heading", "Text", "Status", "Separator", "MediaPlayer", "DataList", "Toolbar", "ToolbarButton"],
+    code: CODIGO_DA_MIDIA,
     // `ready` é o estado em que as OITO regiões coexistem: há item, há player e a biblioteca não
     // está vazia. Em `empty` o player vira EmptyState e a galeria não tem o que mostrar.
     render: () => mediaLibrary("ready"),
@@ -1516,68 +1326,7 @@ const actions = allowedFrom(view.state);   // ready -> ["play"]
     name: "Visual builder",
     category: "Operations",
     description: "A canvas with an ordered outline that says the same thing, so building never requires a mouse: add from the palette, move in the outline, connect in the inspector. Credentials appear as references and never as values. Undo and redo sit beside whatever the state machine actually allows right now.",
-    uses: ["DependencyGraph", "Status", "Alert", "Button", "DataList", "Field", "Select", "Toolbar", "ToolbarButton"],
-    code: `// Which actions exist is a fact about the FLOW, so it comes from its own state machine.
-// Seven of the ten actions have no transition — add, connect, configure, move, delete,
-// undo, redo — because editing the canvas changes the drawing, not the machine. And the
-// reverse happens too: edit and resume are transitions that are NOT in actions, so no
-// button offers them.
-const actions = allowedFrom(flow.state);   // idle -> ["run"]
-
-<div className="stack">
-  {/* the palette adds by BUTTON: in a drag-only palette, whoever cannot drag builds nothing */}
-  <div role="group" aria-label="Palette" className="cluster">
-    {kinds.map(k => <Button key={k} leadingIcon="plus" onPress={() => add(k)}>{k}</Button>)}
-    <Status variant={tone[flow.state]}>{label[flow.state]}</Status>
-  </div>
-
-  {/* "validation errors link to nodes": the message names the node, and the node exists */}
-  {flow.state === "invalid" && <Alert variant="danger" title="1 problem">{error.text}</Alert>}
-
-  <div className="grid" style={{gridTemplateColumns:"1fr 15rem"}}>
-    {/* height is a PROP of the graph (Part H), so no core change was needed here */}
-    <DependencyGraph label="Canvas" height="9rem" nodes={nodes} edges={edges}
-      selectedId={selected} onSelect={setSelected} />
-
-    {/* "canvas has an equivalent ordered outline" — ONE source feeds both, and the outline is
-        where moving happens without dragging: every row has up and down */}
-    <div role="group" aria-label="Outline">
-      <ol>{nodes.map((n, i) =>
-        <li key={n.id}>
-          <span>{n.label}</span>
-          {i > 0 && <Button variant="ghost" aria-label={"Move " + n.label + " up"}>↑</Button>}
-          {i < nodes.length - 1 && <Button variant="ghost" aria-label={"Move " + n.label + " down"}>↓</Button>}
-        </li>)}</ol>
-    </div>
-  </div>
-
-  <div className="grid" style={{gridTemplateColumns:"1fr 1fr"}}>
-    {/* the inspector is where CONNECTING happens without dragging: a select of valid targets
-        does by keyboard what a dragged edge does by mouse */}
-    <div role="group" aria-label="Inspector">
-      <DataList items={[{term:"Node",value:node.label},{term:"Detail",value:node.detail}]} />
-      <Field label="Connect to">
-        <Select value={target} onChange={connect} aria-label={"Connect " + node.label + " to"}>…</Select>
-      </Field>
-    </div>
-
-    {/* "credentials are referenced never exposed" — the value is not here, not even masked:
-        a mask is a value with tape on it, and it is still in the DOM */}
-    <div role="group" aria-label="Variables"><DataList items={variables} /></div>
-  </div>
-
-  <div className="grid" style={{gridTemplateColumns:"1fr auto"}}>
-    <div role="group" aria-label="Run history"><DataList items={runHistory} /></div>
-    {/* "undo redo and versioning cover structural edits" — they exist always, beside whatever
-        the transition table permits right now */}
-    <div role="group" aria-label="Actions">
-      <Toolbar label="Builder actions">
-        <ToolbarButton>Undo</ToolbarButton><ToolbarButton>Redo</ToolbarButton>
-        {actions.map(a => <ToolbarButton key={a} onPress={() => send(a)}>{label[a]}</ToolbarButton>)}
-      </Toolbar>
-    </div>
-  </div>
-</div>`,
+    ...COPIA.builder,
     // `idle` — e a escolha é medida, não estética. As SETE regiões existem em todos os oito
     // estados (o alerta de validação **não é região**: `regions` não tem `alerts`), então `invalid`
     // não publica mais nada — publica as mesmas sete mais 56px de alerta, e com ele a composição

@@ -955,8 +955,11 @@ function previaDoCartao(f) {
   // parado e escondido: sai sem os `id`, e o que é marco de página (`<main>`) vira caixa, para a página não ter dois.
   return bruto.embed ? semMarcos(html) : html;
 }
+// O retrato é parado, então o link dele não leva a lugar nenhum: os caminhos de página embutida (`../`) saem, senão a
+// lista de componentes publica links quebrados (achado pela prova dos links, leva 8).
 const semMarcos = html => html.replace(/<(\/?)main\b/g, "<$1div")
-  .replace(/\s(id|for|aria-labelledby|aria-describedby|aria-controls|aria-activedescendant|name|list|form)="[^"]*"/g, "");
+  .replace(/\s(id|for|aria-labelledby|aria-describedby|aria-controls|aria-activedescendant|name|list|form)="[^"]*"/g, "")
+  .replace(/\shref="\.\.\/[^"]*"/g, "");
 // O retrato da peça do celular: o MESMO desenho da página dela, nos dois temas, parado. Sem nada desenhado (a folha que só
 // abre por cima), o cartão fica com o ícone.
 function previaNativaDoCartao(nome) {
