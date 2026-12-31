@@ -5,7 +5,7 @@
 import React, {type ReactNode} from "react";
 import {Toast as BaseToast} from "@base-ui/react/toast";
 import {Tooltip as BaseTooltip} from "@base-ui/react/tooltip";
-import {DirectionProvider} from "@base-ui/react/direction-provider";
+import {DirectionProvider,useDirection} from "@base-ui/react/direction-provider";
 import {peleDoEixo, proprio, type Responsive} from "./pure.js";
 import {cx, StringsContext, SpriteContext, PortalContext, ThemeContext, DensityContext, DentroDoProviderContext, avisosAncorados, usePortalContainer, defaultStrings, defaultSpriteUrl, useSpriteUrl, useAureaStrings, type AureaStrings, type AureaTheme, type AureaThemePreference, type AureaDensity} from "./internal.js";
 import type {AureaBrand} from "./pure.js";
@@ -23,7 +23,7 @@ import type {AureaBrand} from "./pure.js";
 // Sem ela nada muda: o Base UI monta no `document.body`, que é o que permite empilhar e
 // posicionar sem herdar `overflow` nem `transform`. Com ela, o consumidor aponta para um nó
 // dentro do landmark dele e o conteúdo do popup deixa de ficar fora de qualquer marco.
-export function AureaProvider({children,strings,direction="ltr",spriteUrl=defaultSpriteUrl,portalContainer,
+export function AureaProvider({children,strings,direction:direcaoPedida,spriteUrl:spritePedido,portalContainer:portalPedido,
   theme,defaultTheme,onThemeChange,onThemePreferenceChange,density,defaultDensity,onDensityChange,toastPlacement="bottom",brand}:{children:ReactNode;strings?:Partial<AureaStrings>;direction?:"ltr"|"rtl";spriteUrl?:string;portalContainer?:HTMLElement|null;theme?:AureaThemePreference;defaultTheme?:AureaThemePreference;onThemeChange?:(theme:AureaTheme)=>void;onThemePreferenceChange?:(preference:AureaThemePreference)=>void;density?:AureaDensity;defaultDensity?:AureaDensity;onDensityChange?:(density:AureaDensity)=>void;toastPlacement?:ToastPlacement;
   /**
    * A marca (o AUD-1, grupo 2 — 27/11/2026, o Victor: *"Aprovo as quatro"*): `"ember"` ou uma das 11 da paleta da 1.0. O
@@ -33,7 +33,13 @@ export function AureaProvider({children,strings,direction="ltr",spriteUrl=defaul
    *     <AureaProvider brand="cobalt">
    */
   brand?:AureaBrand}){
-  const value=React.useMemo(()=>strings?{...defaultStrings,...strings}:defaultStrings,[strings]);
+  // UM PROVEDOR DENTRO DE OUTRO guarda o que não diz (31/12/2026, o par do nativo): as frases, a direção, o endereço dos ícones
+  // e o lugar das janelas são os do de fora. Na raiz, os contextos já trazem os padrões de sempre (`ltr`, as frases em inglês).
+  const frasesDeFora=React.useContext(StringsContext),spriteDeFora=React.useContext(SpriteContext);
+  const portalDeFora=React.useContext(PortalContext),direcaoDeFora=useDirection();
+  const direction=direcaoPedida??direcaoDeFora,spriteUrl=spritePedido??spriteDeFora;
+  const portalContainer=portalPedido===undefined?portalDeFora:portalPedido;
+  const value=React.useMemo(()=>strings?{...frasesDeFora,...strings}:frasesDeFora,[strings,frasesDeFora]);
   useMarcaDoDocumento(brand);
   // "SYSTEM" (15/10/2026, a chave de três posições da referência): a PREFERÊNCIA pode ser `"system"`, e aí o tema na
   // tela é o do sistema (`prefers-color-scheme`), e muda junto com ele. O documento recebe sempre o tema RESOLVIDO —
