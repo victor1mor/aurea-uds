@@ -13,7 +13,7 @@ export default function styling(site, doc) {
     g.numero("4", "ways", "from most to least preferred"),
     g.mono("@layer aurea"),
     g.cartao([h("span", {key: "a", className: "docb-mono styling-classe-mini"}, "btn"), h("span", {key: "b", className: "docb-mono styling-classe-mini"}, "btn-primary"),
-      h(A.Badge, {key: "c", variant: "primary", emphasis: "solid", size: "lg", className: "intro-razao docb-amarela"}, "yours")], true),
+      h(A.Badge, {key: "c", tone: "brand", emphasis: "solid", size: "lg", className: "intro-razao docb-amarela"}, "yours")], true),
     g.mono("[data-pressed]"),
   ];
 
@@ -38,9 +38,9 @@ export default function styling(site, doc) {
   const codigoCheckout = bs.blocos.find(b => b.tipo === "codigo");
   const classe = h("div", {key: "classe", className: "styling-classe", role: "img", "aria-label": "The rendered class attribute: btn btn-primary checkout-save"},
     h("span", {className: "styling-classe-linha", "aria-hidden": "true"}, "class=\"",
-      h(A.Badge, {variant: "neutral", size: "lg", className: "styling-classe-nome"}, "btn"),
-      h(A.Badge, {variant: "neutral", size: "lg", className: "styling-classe-nome"}, "btn-primary"),
-      h(A.Badge, {variant: "primary", emphasis: "solid", size: "lg", className: "styling-classe-nome"}, "checkout-save"), "\""),
+      h(A.Badge, {tone: "neutral", size: "lg", className: "styling-classe-nome"}, "btn"),
+      h(A.Badge, {tone: "neutral", size: "lg", className: "styling-classe-nome"}, "btn-primary"),
+      h(A.Badge, {tone: "brand", emphasis: "solid", size: "lg", className: "styling-classe-nome"}, "checkout-save"), "\""),
     h("span", {className: "styling-classe-legenda", "aria-hidden": "true"}, h("span", null, h("i", {"data-cor": "aurea"}), "Aurea"),
       h("span", null, h("i", {"data-cor": "sua"}), "yours")));
 
@@ -51,10 +51,10 @@ export default function styling(site, doc) {
     h("div", {className: "styling-pilha", "aria-live": "polite"},
       // A camada que ganha é o amarelo cheio do desenho (`Card fill="brand"`); o "wins" vai no selo neutro, que se lê no amarelo.
       h(A.Card, {fill: "brand", className: "styling-camada"}, h("span", {className: "styling-voce"}, "your CSS, outside any layer"),
-        h(A.Badge, {variant: "neutral", size: "sm"}, "wins")),
-      h(A.Card, {className: "styling-camada"}, h("span", null, "@layer aurea"), h(A.Badge, {variant: "neutral", size: "sm"}, "loses"))),
+        h(A.Badge, {tone: "neutral", size: "sm"}, "wins")),
+      h(A.Card, {className: "styling-camada"}, h("span", null, "@layer aurea"), h(A.Badge, {tone: "neutral", size: "sm"}, "loses"))),
     h("div", {className: "styling-pergunta"}, h("span", {id: "styling-pergunta"}, "Does your app use layers too?"),
-      h(A.SegmentedControl, {label: "Does your app use layers too?", size: "lg", selectedStyle: "emphasis", value: "no", onChange: () => {},
+      h(A.SegmentedControl, {label: "Does your app use layers too?", size: "lg", selectedStyle: "emphasis", value: "no", onValueChange: () => {},
         items: [{value: "no", label: "No"}, {value: "yes", label: "Yes"}]})));
 
   // USE THE TOKENS: as duas regras em cartões, com o X no ladrilho vermelho.
@@ -82,7 +82,7 @@ export default function styling(site, doc) {
       h("code", {className: "styling-literal"}, "size={{base: \"sm\", viewport: {md: \"lg\"}}}")),
     h(A.Slider, {label: "Window width", labelHidden: true, min: 320, max: 1600, step: 8, defaultValue: 1024, locale: "en-US"}),
     h("div", {className: "styling-degraus", "aria-hidden": "true"}, ...degrausVw.map(([nome, px]) =>
-      h(A.Badge, {key: nome, variant: px <= 1024 ? "primary" : "neutral", ...(px <= 1024 ? {emphasis: "solid"} : {}), size: "lg",
+      h(A.Badge, {key: nome, tone: px <= 1024 ? "brand" : "neutral", ...(px <= 1024 ? {emphasis: "solid"} : {}), size: "lg",
         className: "styling-degrau-vw", "data-px": px}, `${nome} ${px}`))),
     h("div", {className: "styling-saida", "aria-live": "polite"},
       // O botão é a amostra do tamanho, não um controle: fica fora do Tab e do leitor de tela (a frase ao lado diz o tamanho).

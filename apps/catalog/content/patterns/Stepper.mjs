@@ -55,13 +55,13 @@ export default [
   {label: "Test", state: "error"},
   {label: "Release"},
 ]} />
-<Alert variant="danger" title="Tests failed">Two suites did not pass.</Alert>`,
+<Alert tone="danger" title="Tests failed">Two suites did not pass.</Alert>`,
     render: () => h("div", {style: {...cheio, display: "grid", gap: "var(--space-4)"}},
       h(A.Stepper, {label: "Deploy", items: [
         {label: "Build", state: "done"},
         {label: "Test", state: "error"},
         {label: "Release"}]}),
-      h(A.Alert, {variant: "danger", title: "Tests failed"},
+      h(A.Alert, {tone: "danger", title: "Tests failed"},
         h("p", null, "Two suites did not pass. Fix them and the deploy resumes from here."))),
   },
   {

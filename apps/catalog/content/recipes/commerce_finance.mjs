@@ -21,7 +21,7 @@ function Checkout() {
   const devolver = () => { setConfirmar(false); setEstado("refunded"); soma("Refunded $261.60", "back to Visa ending 4242 · in 5 to 10 days", "09:11"); };
   const [tom, rotulo] = ESTADO[estado];
   return h(Tela, {icone: "receipt", trilha: ["Orders"], id: "ord_4812", titulo: "$261.60",
-    estado: h(A.Status, {variant: tom}, rotulo),
+    estado: h(A.Status, {tone: tom}, rotulo),
     propriedades: [["user", "Curator"], ["credit-card", "Visa ending 4242"], ["clock", "Placed 09:02"]],
     acoes: estado === "pending"
       ? h(A.Button, {variant: "primary", leadingIcon: "credit-card", onPress: pagar}, "Pay $261.60")
@@ -63,7 +63,7 @@ export function Checkout({order}) {
       <header>
         <Code>{order.id}</Code>
         <Heading level={3}>{order.total}</Heading>
-        <Status variant={state === "paid" ? "success" : "warning"}>{state === "paid" ? "Paid" : "Payment pending"}</Status>
+        <Status tone={state === "paid" ? "success" : "warning"}>{state === "paid" ? "Paid" : "Payment pending"}</Status>
         {state === "pending" && (
           <Button variant="primary" leadingIcon="credit-card"
             onPress={() => { setState("paid"); add(\`Charged \${order.total}\`, order.card); }}>Pay {order.total}</Button>

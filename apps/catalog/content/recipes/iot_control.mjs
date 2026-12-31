@@ -26,7 +26,7 @@ function Device() {
   const fora = d.temp != null && d.temp > LIMITE;
   const calibrar = () => { setConfirmar(false); setHistorico(hs => [{title: "Calibrated", description: `by you · setpoint ${ajuste} °C`, time: "09:22"}, ...hs]); };
   return h(Tela, {icone: "cpu", trilha: ["Fleet", d.lugar], id: d.nome, titulo: d.lugar,
-    estado: h(A.Status, {variant: d.estado === "online" ? (fora ? "warning" : "success") : "offline"}, d.estado === "online" ? (fora ? "Over the limit" : "Online") : "Offline"),
+    estado: h(A.Status, {tone: d.estado === "online" ? (fora ? "warning" : "success") : "offline"}, d.estado === "online" ? (fora ? "Over the limit" : "Online") : "Offline"),
     propriedades: [["wifi-high", d.estado === "online" ? "Signal good" : "No signal since 08:40"], ["clock", "Read 09:21"], ["cpu", "Firmware 2.4.1"]],
     acoes: h(A.Button, {variant: "danger-ghost", leadingIcon: "gauge", disabled: d.estado !== "online", onPress: () => setConfirmar(true)}, "Calibrate"),
     lado: [
@@ -34,8 +34,8 @@ function Device() {
         ...Object.entries(FROTA).map(([id, x]) => h(A.Radio, {key: id, value: id, label: x.nome, description: `${x.lugar} · ${x.estado}`})))),
       h(Propriedades, {key: "p", titulo: "Device", itens: [{term: "Model", value: "GW-200"}, {term: "Serial", value: h(A.Code, null, "GW2-04-1187")}, {term: "Installed", value: "Mar 2025"}]})],
     rodape: "Reading a device never changes it. Anything that writes to it — like calibration — asks first and lands in the history."},
-    d.estado !== "online" ? h(A.Banner, {variant: "warning", title: "This device is offline"}, "The last readings are from 08:40. Commands wait until it is back.") : null,
-    d.alerta && !reconhecido ? h(A.Alert, {variant: "warning", title: `Temperature above ${LIMITE} °C`,
+    d.estado !== "online" ? h(A.Banner, {tone: "warning", title: "This device is offline"}, "The last readings are from 08:40. Commands wait until it is back.") : null,
+    d.alerta && !reconhecido ? h(A.Alert, {tone: "warning", title: `Temperature above ${LIMITE} °C`,
       action: h(A.Button, {variant: "secondary", size: "sm", onPress: () => setReconhecido(true)}, "Acknowledge")}, "Since 09:02. The pump keeps running.") : null,
     h("div", {style: numeros},
       h(Numero, {label: "Temperature", value: d.temp == null ? "—" : `${d.temp} °C`, trend: d.temp == null ? "no reading" : `limit ${LIMITE} °C`,
@@ -72,13 +72,13 @@ export function Device({fleet, limit, calibrate}) {
   return (
     <Card>
       <header>
-        <Heading level={3}>{d.place}</Heading> <Status variant={d.temp > limit ? "warning" : "success"}>{d.state}</Status>
+        <Heading level={3}>{d.place}</Heading> <Status tone={d.temp > limit ? "warning" : "success"}>{d.state}</Status>
         <Button variant="danger-ghost" leadingIcon="gauge" onPress={() => setConfirm(true)}>Calibrate</Button>
       </header>
       <Separator />
 
       {d.alert && !acknowledged && (
-        <Alert variant="warning" title={\`Temperature above \${limit} °C\`}
+        <Alert tone="warning" title={\`Temperature above \${limit} °C\`}
           action={<Button variant="secondary" size="sm" onPress={() => setAcknowledged(true)}>Acknowledge</Button>} />
       )}
       <Card variant="inset"><KPI variant="plain" label="Temperature" value={\`\${d.temp} °C\`} tone={d.temp > limit ? "danger" : "neutral"} /></Card>

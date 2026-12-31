@@ -13,8 +13,8 @@ const numeros = {display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(
 const LATENCIA = [["09:00", 212], ["09:03", 219], ["09:06", 231], ["09:09", 248], ["09:12", 284], ["09:15", 279]].map(([t, ms]) => ({t, ms}));
 const NORMAL = [["09:18", 236], ["09:21", 214]].map(([t, ms]) => ({t, ms}));
 const EVENTOS = [
-  {id: "1", title: "Error rate above 2% on checkout-api", time: "09:12", severity: "danger", detail: "runbook: checkout / upstream timeouts", group: "Today"},
-  {id: "2", title: "Deploy 4.18.2 to checkout-api", time: "09:05", severity: "info", detail: "by Analyst", group: "Today"},
+  {id: "1", title: "Error rate above 2% on checkout-api", time: "09:12", tone: "danger", detail: "runbook: checkout / upstream timeouts", group: "Today"},
+  {id: "2", title: "Deploy 4.18.2 to checkout-api", time: "09:05", tone: "info", detail: "by Analyst", group: "Today"},
 ];
 const REGISTRO = [{time: "09:12:41", level: "error", text: "upstream timeout after 30s (payments)"},
   {time: "09:12:44", level: "warn", text: "retry 1 of 3"}, {time: "09:12:47", level: "error", text: "upstream timeout after 30s (payments)"}];
@@ -24,7 +24,7 @@ function OnCall() {
   const [eventos, setEventos] = useState(EVENTOS);
   const [pausado, setPausado] = useState(false);
   const [registro, setRegistro] = useState(REGISTRO);
-  const evento = (title, severity) => setEventos(es => [{id: String(es.length + 1), title, time: "09:16", severity, group: "Today"}, ...es]);
+  const evento = (title, tone) => setEventos(es => [{id: String(es.length + 1), title, time: "09:16", tone, group: "Today"}, ...es]);
   const assumir = () => { setFase("ack"); evento("Incident acknowledged by you", "warning"); };
   const mitigar = () => {
     setFase("ok"); evento("Rolled back to 4.18.1 — error rate 0.3%", "success");
@@ -32,7 +32,7 @@ function OnCall() {
   };
   const serie = fase === "ok" ? [...LATENCIA, ...NORMAL] : LATENCIA;
   return h(Tela, {icone: "pulse", trilha: ["Services", "checkout-api"], id: "inc_7731", titulo: "Checkout",
-    estado: h(A.Status, {variant: fase === "ok" ? "success" : "danger"}, fase === "ok" ? "Operational" : "Incident"),
+    estado: h(A.Status, {tone: fase === "ok" ? "success" : "danger"}, fase === "ok" ? "Operational" : "Incident"),
     propriedades: [["bell-ringing", fase === "open" ? "Paging on-call" : "Acknowledged"], ["git-branch", "4.18.2"], ["clock", "Started 09:12"]],
     acoes: fase === "open" ? h(A.Button, {variant: "primary", leadingIcon: "check", onPress: assumir}, "Acknowledge")
       : fase === "ack" ? h(A.Button, {variant: "primary", leadingIcon: "arrow-counter-clockwise", onPress: mitigar}, "Mitigate: roll back") : null,
@@ -41,7 +41,7 @@ function OnCall() {
         {term: "Runbook", value: h(A.Link, {href: "#runbook"}, "checkout / timeouts")}]}),
       h(Grupo, {key: "e", titulo: "Events"}, h(A.EventStream, {label: "Events", events: eventos}))],
     rodape: "Pausing the live tail keeps the stream; it does not throw lines away. The runbook is linked from the incident, not from memory."},
-    fase !== "ok" ? h(A.Alert, {variant: "danger", title: "Error rate above 2% since 09:12"}, "Payments time out after the 09:05 deploy.") : null,
+    fase !== "ok" ? h(A.Alert, {tone: "danger", title: "Error rate above 2% since 09:12"}, "Payments time out after the 09:05 deploy.") : null,
     h("div", {style: numeros},
       h(Numero, {label: "p95 latency", value: fase === "ok" ? "214 ms" : "284 ms", trend: fase === "ok" ? "−70 ms" : "+38 ms", direction: fase === "ok" ? "down" : "up", tone: fase === "ok" ? "success" : "danger"}),
       h(Numero, {label: "Error rate", value: fase === "ok" ? "0.3%" : "2.4%", trend: "last 5 min", direction: "flat", tone: "neutral"}),
@@ -75,13 +75,13 @@ export function OnCall({incident, services, latency, events, tail}) {
   return (
     <Card>
       <header>
-        <Heading level={3}>{incident.service}</Heading> <Status variant="danger">Incident</Status>
+        <Heading level={3}>{incident.service}</Heading> <Status tone="danger">Incident</Status>
         {phase === "open" && <Button variant="primary" onPress={() => setPhase("ack")}>Acknowledge</Button>}
         {phase === "ack" && <Button variant="primary" onPress={() => setPhase("ok")}>Mitigate: roll back</Button>}
       </header>
       <Separator />
 
-      {phase !== "ok" && <Alert variant="danger" title={incident.title}>{incident.cause}</Alert>}
+      {phase !== "ok" && <Alert tone="danger" title={incident.title}>{incident.cause}</Alert>}
       <Card variant="inset"><KPI variant="plain" label="p95 latency" value={incident.p95} direction="up" tone="danger" /></Card>
       <Card variant="inset">
         <Chart label="p95 latency over the last 20 minutes">

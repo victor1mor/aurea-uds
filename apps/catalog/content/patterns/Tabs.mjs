@@ -17,7 +17,7 @@ export default [
 <Tabs
   label="Component view"
   value={tab}
-  onChange={setTab}
+  onValueChange={setTab}
   tabs={[
     {id: "preview", label: "Preview", content: <Preview />},
     {id: "code", label: "Code", content: <Code />},
@@ -39,7 +39,7 @@ export default [
   orientation="vertical"
   label="Settings"
   value={section}
-  onChange={setSection}
+  onValueChange={setSection}
   tabs={[
     {id: "profile", label: "Profile", content: <Profile />},
     {id: "notifications", label: "Notifications", content: <Notifications />},
@@ -63,7 +63,7 @@ export default [
   label="Report"
   activateOnFocus={false}
   value={tab}
-  onChange={setTab}
+  onValueChange={setTab}
   tabs={[
     {id: "summary", label: "Summary", content: <Summary />},
     {id: "runs", label: "Runs", content: <Runs />},

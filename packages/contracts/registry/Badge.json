@@ -12,6 +12,7 @@
   "variants": [
     "neutral",
     "primary",
+    "brand",
     "info",
     "success",
     "warning",
@@ -29,6 +30,7 @@
     "violet",
     "pink"
   ],
+  "variantProp": "tone",
   "sizes": [
     "xs",
     "sm",
@@ -228,25 +230,26 @@
       "auto",
       "content"
     ],
-    "tone": [
-      "blue",
-      "cyan",
-      "danger",
-      "green",
-      "info",
+    "variant": [
       "neutral",
-      "offline",
-      "orange",
-      "paused",
-      "pink",
       "primary",
-      "red",
-      "review",
-      "running",
+      "brand",
+      "info",
       "success",
+      "warning",
+      "danger",
+      "running",
+      "paused",
+      "offline",
+      "review",
+      "red",
+      "orange",
+      "green",
       "teal",
+      "cyan",
+      "blue",
       "violet",
-      "warning"
+      "pink"
     ]
   }
 }

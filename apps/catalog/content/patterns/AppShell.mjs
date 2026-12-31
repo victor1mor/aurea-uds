@@ -108,8 +108,8 @@ export default [
   navItems={items}
   currentNavId="tasks"
   sidebarFooter={<Sidebar.User avatar={<Avatar fallback="KM" alt="" />} name="Kate Moore" description="Admin" />}
-  topbar={<Breadcrumb items={[{label: "Acme", href: "/"}, {label: "Tasks"}]} />}
-  topbarActions={
+  header={<Breadcrumb items={[{label: "Acme", href: "/"}, {label: "Tasks"}]} />}
+  headerActions={
     <Badge anchor="top-end" anchorShape="circle" count={4} tone="danger" emphasis="solid">
       <IconButton icon="bell" label="Notifications, 4 new" />
     </Badge>
@@ -121,8 +121,8 @@ export default [
       brand: h(A.Sidebar.Brand, {logo: "A", name: "Acme", description: "Workspace"}),
       navItems: ITENS, currentNavId: "tasks",
       sidebarFooter: h(A.Sidebar.User, {avatar: h(A.Avatar, {fallback: "KM", alt: ""}), name: "Kate Moore", description: "Admin"}),
-      topbar: h(A.Breadcrumb, {items: [{label: "Acme", href: "#"}, {label: "Tasks"}]}),
-      topbarActions: h(A.Badge, {anchor: "top-end", anchorShape: "circle", count: 4, tone: "danger", emphasis: "solid"},
+      header: h(A.Breadcrumb, {items: [{label: "Acme", href: "#"}, {label: "Tasks"}]}),
+      headerActions: h(A.Badge, {anchor: "top-end", anchorShape: "circle", count: 4, tone: "danger", emphasis: "solid"},
         h(A.IconButton, {icon: "bell", label: "Notifications, 4 new"})),
     }, h("h1", null, "Tasks"), h("p", {className: "muted"}, "Three tasks are due this week.")),
   },
@@ -142,7 +142,7 @@ export default [
   layout="app"
   brand={<strong>Acme</strong>}
   navigation={<nav aria-label="Sections"><a href="/inbox" aria-current="page">Inbox</a><a href="/archive">Archive</a></nav>}
-  topbar={<><IconButton icon="bell" label="Notifications" /><Button variant="primary" size="sm">New</Button></>}
+  header={<><IconButton icon="bell" label="Notifications" /><Button variant="primary" size="sm">New</Button></>}
 >
   <h1>Inbox</h1>
   <p>Nothing needs your attention.</p>
@@ -151,7 +151,7 @@ export default [
       layout: "app",
       brand: h("strong", null, "Acme"),
       navigation: nav(["Inbox", true], ["Archive"], ["Settings"]),
-      topbar: h("div", {style: {display: "flex", gap: "var(--space-2)", alignItems: "center"}},
+      header: h("div", {style: {display: "flex", gap: "var(--space-2)", alignItems: "center"}},
         h(A.IconButton, {icon: "bell", label: "Notifications"}),
         h(A.Button, {variant: "primary", size: "sm"}, "New")),
     }, h("h1", null, "Inbox"), h("p", {className: "muted"}, "Nothing needs your attention.")),
@@ -159,7 +159,7 @@ export default [
   {
     variant: "Flush",
     name: "A topbar joined to the page",
-    description: "`topbarVariant=\"flush\"` drops the floating surface and welds the bar to the top edge. Pick one of the two per application and hold it: floating on one screen and flush on the next reads as two products, not as two screens.",
+    description: "`headerVariant=\"flush\"` drops the floating surface and welds the bar to the top edge. Pick one of the two per application and hold it: floating on one screen and flush on the next reads as two products, not as two screens.",
     uses: ["AppShell", "SearchField"],
     embed: true,
     // O AppShell é dono do <main>, do <header> e do <h1> DO DOCUMENTO, e o cabeçalho deste
@@ -170,19 +170,19 @@ export default [
     tituloProprio: true,
     code: `<AppShell
   layout="app"
-  topbarVariant="flush"
+  headerVariant="flush"
   brand={<strong>Acme</strong>}
   navigation={<nav aria-label="Sections">…</nav>}
-  topbar={<SearchField aria-label="Search" placeholder="Search…" />}
+  header={<SearchField aria-label="Search" placeholder="Search…" />}
 >
   <h1>Reports</h1>
 </AppShell>`,
     render: () => h(AppShellVivo, {
       layout: "app",
-      topbarVariant: "flush",
+      headerVariant: "flush",
       brand: h("strong", null, "Acme"),
       navigation: nav(["Overview"], ["Reports", true], ["Exports"]),
-      topbar: h("div", {style: {minWidth: "180px"}},
+      header: h("div", {style: {minWidth: "180px"}},
         h(A.SearchField, {"aria-label": "Search", placeholder: "Search…"})),
     }, h("h1", null, "Reports"), h("p", {className: "muted"}, "Six months of runs, by outcome.")),
   },
@@ -210,7 +210,7 @@ export default [
   ]}
   currentNavId="editor"
   sidebarCollapsed={collapsed}
-  topbar={<Button size="sm" variant="ghost" onPress={() => setCollapsed(c => !c)}>Toggle</Button>}
+  header={<Button size="sm" variant="ghost" onPress={() => setCollapsed(c => !c)}>Toggle</Button>}
 >
   <h1>Editor</h1>
 </AppShell>`,
@@ -221,7 +221,7 @@ export default [
       navItems: [{id: "editor", label: "Editor", icon: "pencil-simple", href: "#"}, {id: "preview", label: "Preview", icon: "eye", href: "#"},
         {id: "publish", label: "Publish", icon: "upload-simple", href: "#"}],
       currentNavId: "editor",
-      topbar: h(A.Button, {size: "sm", variant: "ghost"}, "Toggle"),
+      header: h(A.Button, {size: "sm", variant: "ghost"}, "Toggle"),
     }, h("h1", null, "Editor"), h("p", {className: "muted"},
       "The full width goes to the work; the sections are one click away.")),
   },
@@ -303,7 +303,7 @@ ${linhaDeBotoes(TAMANHOS, (v) => `appearance="soft" size="${v}"`)}
   {
     variant: "Sidebar to the top, with a bar",
     name: "A bar over the content alone",
-    description: "Pass `topbar` and the bar comes back over the content column only, with the collapse button first in it. What goes in `topbarActions` sits at its far end, away from the title — search, the theme switch, the account. The sidebar keeps running from top to bottom.",
+    description: "Pass `topbar` and the bar comes back over the content column only, with the collapse button first in it. What goes in `headerActions` sits at its far end, away from the title — search, the theme switch, the account. The sidebar keeps running from top to bottom.",
     uses: ["AppShell", "Sidebar", "SearchField"],
     embed: true,
     layoutProprio: true,
@@ -313,8 +313,8 @@ ${linhaDeBotoes(TAMANHOS, (v) => `appearance="soft" size="${v}"`)}
   sidebarVariant="flush"
   sidebarCollapsible
   brand={<Sidebar.Brand logo="A" name="Acme" description="Workspace" />}
-  topbar={<strong>Reports</strong>}
-  topbarActions={<SearchField aria-label="Search" placeholder="Search…" />}
+  header={<strong>Reports</strong>}
+  headerActions={<SearchField aria-label="Search" placeholder="Search…" />}
   navItems={items}
   currentNavId="reports"
 >
@@ -323,10 +323,10 @@ ${linhaDeBotoes(TAMANHOS, (v) => `appearance="soft" size="${v}"`)}
     render: () => h(AppShellVivo, {
       layout: "sidebar", sidebarVariant: "flush", sidebarCollapsible: true,
       brand: h(A.Sidebar.Brand, {logo: "A", name: "Acme", description: "Workspace"}),
-      // MNT-37: a busca vai na ponta (`topbarActions`). Antes, o exemplo empurrava a busca com `margin-inline-start: auto` no
+      // MNT-37: a busca vai na ponta (`headerActions`). Antes, o exemplo empurrava a busca com `margin-inline-start: auto` no
       // `render`, e o código mostrado (sem o empurrão) a deixava colada no título.
-      topbar: h("strong", null, "Reports"),
-      topbarActions: h("div", {style: {minWidth: "180px"}}, h(A.SearchField, {"aria-label": "Search", placeholder: "Search…"})),
+      header: h("strong", null, "Reports"),
+      headerActions: h("div", {style: {minWidth: "180px"}}, h(A.SearchField, {"aria-label": "Search", placeholder: "Search…"})),
       navItems: [{id: "overview", label: "Overview", icon: "house", href: "#"}, {id: "reports", label: "Reports", icon: "file-text", href: "#"},
         {id: "exports", label: "Exports", icon: "export", href: "#"}],
       currentNavId: "reports",

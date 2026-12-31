@@ -18,9 +18,9 @@ function FaixaDeDatas() {
     // Cada data com a sua largura: lado a lado quando cabem, uma embaixo da outra no telefone, sempre inteiras.
     h(Cluster, {gap: "tight"},
       h("div", {style: {width: "10rem"}},
-        h(DatePicker, {"aria-label": "From", icon: false, disabled: anyDate, value: from, onChange: setFrom})),
+        h(DatePicker, {"aria-label": "From", icon: false, disabled: anyDate, value: from, onValueChange: setFrom})),
       h("div", {style: {width: "10rem"}},
-        h(DatePicker, {"aria-label": "To", icon: false, disabled: anyDate, value: to, onChange: setTo,
+        h(DatePicker, {"aria-label": "To", icon: false, disabled: anyDate, value: to, onValueChange: setTo,
           "aria-invalid": wrong, "aria-describedby": wrong ? "dates-error" : undefined}))),
     wrong ? h(Text, {id: "dates-error", tone: "danger"}, "The end comes before the start.") : null,
     h(Switch, {label: "Any date", checked: anyDate, onCheckedChange: setAnyDate}));
@@ -113,10 +113,10 @@ const wrong = !anyDate && !!from && !!to && to < from;
 
 <Cluster gap="tight">
   <div style={{width: "10rem"}}>
-    <DatePicker aria-label="From" icon={false} disabled={anyDate} value={from} onChange={setFrom} />
+    <DatePicker aria-label="From" icon={false} disabled={anyDate} value={from} onValueChange={setFrom} />
   </div>
   <div style={{width: "10rem"}}>
-    <DatePicker aria-label="To" icon={false} disabled={anyDate} value={to} onChange={setTo}
+    <DatePicker aria-label="To" icon={false} disabled={anyDate} value={to} onValueChange={setTo}
       aria-invalid={wrong} aria-describedby={wrong ? "dates-error" : undefined} />
   </div>
 </Cluster>

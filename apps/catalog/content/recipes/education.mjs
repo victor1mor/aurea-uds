@@ -21,7 +21,7 @@ function Lesson() {
   const certa = resposta === "one";
   const concluir = () => { setFeitas(f => Math.min(AULAS.length, f + 1)); setResposta(""); setConferida(false); };
   return h(Tela, {icone: "graduation-cap", trilha: ["Courses", "Foundations"], id: `lesson-${atual + 1}`, titulo: `Lesson ${atual + 1} · ${AULAS[atual]}`,
-    estado: h(A.Status, {variant: feitas >= AULAS.length ? "success" : "info"}, feitas >= AULAS.length ? "Module complete" : "In progress"),
+    estado: h(A.Status, {tone: feitas >= AULAS.length ? "success" : "info"}, feitas >= AULAS.length ? "Module complete" : "In progress"),
     propriedades: [["clock", "12 min"], ["file-text", "3 parts"], ["check", `${feitas} of ${AULAS.length} lessons`]],
     acoes: h(A.Button, {variant: "primary", leadingIcon: "check", disabled: !conferida || !certa || feitas >= AULAS.length, onPress: concluir}, "Mark as complete"),
     lado: [
@@ -38,7 +38,7 @@ function Lesson() {
         h(A.Radio, {value: "all", label: "One per component that uses it"}),
         h(A.Radio, {value: "none", label: "None — it is set in each screen"})),
       h("div", null, h(A.Button, {appearance: "soft", tone: "brand", disabled: !resposta, onPress: () => setConferida(true)}, "Check the answer")),
-      conferida ? h(A.Alert, {variant: certa ? "success" : "warning", title: certa ? "Right" : "Not quite"},
+      conferida ? h(A.Alert, {tone: certa ? "success" : "warning", title: certa ? "Right" : "Not quite"},
         certa ? "Every component reads the token, so changing it once changes them all." : "Components read the token instead of keeping their own copy — so only the token changes.") : null));
 }
 
@@ -56,7 +56,7 @@ export function Lesson({lessons, parts, question}) {
   return (
     <Card>
       <header>
-        <Heading level={3}>Lesson {done + 1} · {lessons[done]}</Heading> <Status variant="info">In progress</Status>
+        <Heading level={3}>Lesson {done + 1} · {lessons[done]}</Heading> <Status tone="info">In progress</Status>
         <Button variant="primary" disabled={!checked || !right}
           onPress={() => { setDone(d => d + 1); setAnswer(""); setChecked(false); }}>Mark as complete</Button>
       </header>
@@ -68,7 +68,7 @@ export function Lesson({lessons, parts, question}) {
         {question.options.map(o => <Radio key={o.value} value={o.value} label={o.label} />)}
       </RadioGroup>
       <Button appearance="soft" tone="brand" disabled={!answer} onPress={() => setChecked(true)}>Check the answer</Button>
-      {checked && <Alert variant={right ? "success" : "warning"} title={right ? "Right" : "Not quite"}>{question.why}</Alert>}
+      {checked && <Alert tone={right ? "success" : "warning"} title={right ? "Right" : "Not quite"}>{question.why}</Alert>}
 
       <div>
         <Progress value={done / lessons.length * 100} label="Module progress" showLabel />

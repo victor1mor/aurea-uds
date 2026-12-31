@@ -165,6 +165,8 @@ export default function componente(site, f, i) {
 // `<template>` pronto, com o código dela; o script da página (`componente.js`) troca a peça e o código quando a escolha
 // muda. Sem script, fica a primeira forma. A peça que não tem o que escolher (ou que o exemplo não desenha sozinho)
 // aparece parada, como ela é.
+// As peças cujos exemplos só mostram algumas cores: o Playground oferece a escala inteira da ficha.
+const PELA_FICHA = new Set(["Badge", "Chip"]);
 function palcoDeTestes(site, f, linhaDoImport, previa) {
   const {h, A, Fragment, slug, nativos, paginaNativa} = site;
   const Peca = A[f.name];
@@ -184,12 +186,19 @@ function palcoDeTestes(site, f, linhaDoImport, previa) {
     // (AUR-013, a auditoria da Codex, 10/12/2026).
     const pV = f.variantProp || "variant", pT = f.sizeProp || "size";
     const doExemplo = [...new Map(daPeca.filter(e => typeof e.props[pV] === "string").map(e => [e.props[pV], e])).entries()];
-    const variacoes = nomeDaProp(pV) ? (doExemplo.length > 1 ? doExemplo : (f.variants || []).map(v => [v, daPeca[0]])).slice(0, MAX_VARIACOES) : [];
+    // A escala da ficha sem o nome antigo de uma cor que já está com o novo (item 85: `primary` e `accent` são `brand`).
+    const escala = (f.variants || []).filter(v => !((v === "primary" || v === "accent") && f.variants.includes("brand")));
+    const pelaFicha = doExemplo.length <= 1 || PELA_FICHA.has(f.name);
+    // O `variant` que não é uma cor (o `consent` do `Banner`) continua no Playground, com o código dele.
+    const soNoVariant = pelaFicha && f.variantProp === "tone" ? (f.axes?.variant || []).filter(v => !(f.variants || []).includes(v))
+      .map(v => [v, {...daPeca[0], props: {...daPeca[0].props, [f.variantProp]: undefined, variant: v}}]) : [];
+    const variacoes = nomeDaProp(pV) ? [...(pelaFicha ? escala.map(v => [v, daPeca[0]]) : doExemplo).slice(0, MAX_VARIACOES - soNoVariant.length),
+      ...soNoVariant] : [];
     // A variante que vem da FICHA numa peça cujo exemplo fixa outra prop do MESMO eixo (o AUR-036, a reauditoria da Codex de
     // 21/12/2026): o exemplo principal do `Chip` é `<Chip tone="success">`, o `tone` vence o `variant` (a precedência pública
     // do `Badge`), e as oito escolhas do Playground saíam verdes, com o código `tone="success" variant="danger"`. Essa prop
     // (a que guarda um dos valores da própria escala de variantes) sai da forma; a escolhida é a única fonte do tom.
-    const doMesmoEixo = doExemplo.length > 1 || variacoes.length < 2 ? [] : Object.keys(daPeca[0].props).filter(n => n !== pV && n !== pT
+    const doMesmoEixo = !pelaFicha || variacoes.length < 2 ? [] : Object.keys(daPeca[0].props).filter(n => n !== pV && n !== pT
       && typeof daPeca[0].props[n] === "string" && (f.variants || []).includes(daPeca[0].props[n]));
     const semOMesmoEixo = el => doMesmoEixo.length
       ? {...el, props: Object.fromEntries(Object.entries(el.props).filter(([n]) => !doMesmoEixo.includes(n)))} : el;
@@ -218,7 +227,7 @@ function palcoDeTestes(site, f, linhaDoImport, previa) {
       for (const [v, daLista] of listaV) for (const t of listaT) for (let bits = 0; bits < 2 ** estados.length; bits++) {
         const el = v != null ? semOMesmoEixo(daLista) : daLista;
         const props = {};
-        if (v != null) props[pV] = v;
+        if (v != null && !soNoVariant.some(([x]) => x === v)) props[pV] = v;
         if (t != null) props[pT] = t;
         // O ramo do tipo que pede uma prop (o cartão `interactive` só existe com `render`, o `brand` com `action`).
         Object.assign(props, RAMOS[f.name]?.[v]?.(site) || {}, NO_ALTO[f.name]);

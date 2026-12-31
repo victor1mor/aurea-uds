@@ -25,7 +25,7 @@ export default [
     description: "Card with credentials, an inline error slot and one primary action. No password is ever pre-filled.",
     uses: ["Card", "Field", "Input", "Button", "Banner", "Checkbox"],
     code: `<Card>
-  <Banner variant="danger" title="Wrong credentials">Check both fields.</Banner>
+  <Banner tone="danger" title="Wrong credentials">Check both fields.</Banner>
   <Field label="Email"><Input type="email" autoComplete="email" /></Field>
   <Field label="Password"><Input type="password" autoComplete="current-password" /></Field>
   <Checkbox label="Keep me signed in" />
@@ -42,7 +42,7 @@ export default [
         // O título do `Banner` já diz o que houve; a segunda frase repetia em outras palavras os
         // dois campos que estão logo abaixo. Cortar o repetido é o mesmo critério dos itens I1 a
         // I8 — e é o que a ADR-0002 manda ceder, em vez da altura da caixa.
-        h(Banner, {variant: "danger", title: "Wrong credentials"}, "Check both fields."),
+        h(Banner, {tone: "danger", title: "Wrong credentials"}, "Check both fields."),
         h(Field, {label: "Email"}, h(Input, {type: "email", placeholder: "you@example.com"})),
         h(Field, {label: "Password"}, h(Input, {type: "password", placeholder: "••••••••"})),
         h(Checkbox, {label: "Keep me signed in"}),
@@ -103,7 +103,7 @@ export default [
       <tr key={r.name}>
         <td><Checkbox label={\`Select \${r.name}\`} labelHidden /></td>
         <td>{r.name}</td>
-        <td><Status variant={r.state}>{r.state}</Status></td>
+        <td><Status tone={r.state}>{r.state}</Status></td>
         <td><Button variant="ghost" size="sm">Remove</Button></td>
       </tr>))}
     </tbody>
@@ -125,7 +125,7 @@ export default [
             h("tbody", null, ...rows.map((r, i) => h("tr", {key: r.name},
               h("td", null, h(Checkbox, {label: `Select ${r.name}`, labelHidden: true, defaultChecked: i === 0})),
               h("td", null, r.name),
-              h("td", null, h(Status, {variant: r.state}, r.state)),
+              h("td", null, h(Status, {tone: r.state}, r.state)),
               h("td", null, h(Button, {variant: "ghost", size: "sm"}, "Remove")))))),
           h(Pagination, {page: 1, total: 4, onPageChange: () => {}}))));
     },

@@ -43,7 +43,7 @@ export default {
   description: "A touch target that answers the finger. By default the whole piece shrinks a little while pressed (0.985 on a piece 300 wide, less on a wider one, in 300 ms); inside it, PressableFeedback.Highlight lights a layer, PressableFeedback.Ripple grows a wave from the finger, and PressableFeedback.Scale shrinks one child. It is a button for the screen reader, and one element: what goes inside is content, not another button.",
   api: {
     children: "The content, and the parts: PressableFeedback.Highlight and PressableFeedback.Ripple go after the content, so they draw over it.",
-    isDisabled: "Turns the touch off: announced as disabled and dimmed.",
+    disabled: "Turns the touch off: announced as disabled and dimmed.",
     animation: "true (the default) shrinks the root. false keeps the root still — to put PressableFeedback.Scale on a child. \"disable-all\" also turns off the highlight, the ripple and the inner scale.",
     scale: "The scale while pressed, on a piece 300 wide. 0.985 by default.",
     style: "The root's style. Give it the corner of what is inside, so the highlight and the ripple stay within it.",
@@ -116,12 +116,12 @@ const [scale, setScale] = useState(true);
     },
     {
       title: "Disabled",
-      description: "isDisabled turns the touch off, dims the piece and tells the screen reader.",
-      code: `<PressableFeedback isDisabled style={{borderRadius: t.size.radiusCard}}>
+      description: "disabled turns the touch off, dims the piece and tells the screen reader.",
+      code: `<PressableFeedback disabled style={{borderRadius: t.size.radiusCard}}>
   <Card>…</Card>
   <PressableFeedback.Highlight />
 </PressableFeedback>`,
-      render: () => h("div", {style: sozinho}, h(Tocavel, {nome: "Disabled", props: {isDisabled: true}, partes: () => h(PressableFeedback.Highlight)})),
+      render: () => h("div", {style: sozinho}, h(Tocavel, {nome: "Disabled", props: {disabled: true}, partes: () => h(PressableFeedback.Highlight)})),
     },
   ],
 };

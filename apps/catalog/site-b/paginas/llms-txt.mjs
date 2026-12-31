@@ -46,7 +46,7 @@ export default function llmsTxt(site, doc) {
       label: h("span", {className: "llms-cartao-topo"}, h("code", null, a.nome),
         // O selo neutro e o amarelo, um de cada vez: o do cartão escolhido é o amarelo (o desenho).
         h(A.Badge, {size: "sm", className: "llms-selo llms-selo-neutro", "data-llms-tamanho": a.valor}, a.selo),
-        h(A.Badge, {size: "sm", tone: "primary", emphasis: "solid", className: "llms-selo llms-selo-escolhido", "data-llms-tamanho": a.valor}, a.selo)),
+        h(A.Badge, {size: "sm", tone: "brand", emphasis: "solid", className: "llms-selo llms-selo-escolhido", "data-llms-tamanho": a.valor}, a.selo)),
       description: h(Fragment, null, ...site.pedacos(descricao(a.item), `d${a.valor}`))})));
   const espiadas = ARQUIVOS.map(a => h(A.CodeBlock, {key: a.valor, language: "text", className: "llms-espiada",
     filename: h("span", {className: "llms-espiada-cabeca"},

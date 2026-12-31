@@ -43,16 +43,19 @@ describe("AUR-024 · a cópia parada não repete o id da peça viva", () => {
 });
 
 describe("AUR-036 · cada variante do Playground do Chip tem o tom dela", () => {
-  it("as formas do chip.html: o código não leva tone, e a classe é a da variante", () => {
+  // Desde a leva 8 (item 84), a cor se escreve `tone`: o código leva o `tone` escolhido, e nenhum `variant`.
+  it("as formas do chip.html: o código leva o tone escolhido e nenhum variant, e a classe é a dele", () => {
     const d = doc("chip.html");
     const formas = [...d.querySelectorAll("template[data-comp-forma]")] as HTMLTemplateElement[];
     expect(formas.length).toBe(32);
     for (const f of formas) {
       const [variante] = f.dataset.compForma!.split("|");
-      expect(f.dataset.codigo, f.dataset.compForma).not.toMatch(/\btone=/);
-      expect(f.dataset.codigo).toContain(`variant="${variante}"`);
+      expect(f.dataset.codigo, f.dataset.compForma).not.toMatch(/\bvariant=/);
+      expect(f.dataset.codigo).toContain(`tone="${variante}"`);
       const selo = f.content.querySelector(".badge")!;
-      if (variante !== "neutral") expect(selo.classList.contains(`badge-${variante}`), f.dataset.compForma).toBe(true);
+      // A classe do amarelo continua `badge-primary` (as classes não mudam de nome).
+      const classe = variante === "brand" ? "primary" : variante;
+      if (variante !== "neutral") expect(selo.classList.contains(`badge-${classe}`), f.dataset.compForma).toBe(true);
       else expect([...selo.classList].filter((c) => /^badge-(success|danger|warning|info|primary|running|paused)$/.test(c))).toEqual([]);
     }
   });

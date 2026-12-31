@@ -66,7 +66,7 @@ export default function showcase(site, doc) {
     g.secao(este.id, "01 · This site", "Built only with Aurea.",
       g.p(p1.texto, "e1"),
       h("div", {className: "sc-inspetor"}, miniatura, inspetor),
-      h(A.Alert, {appearance: "soft", variant: "success", className: "gs-aviso", title: comTitulo ? "Enforced, not just intended." : undefined}, ...site.pedacos(corpoDoAviso, "e2")),
+      h(A.Alert, {appearance: "soft", tone: "success", className: "gs-aviso", title: comTitulo ? "Enforced, not just intended." : undefined}, ...site.pedacos(corpoDoAviso, "e2")),
       h("p", {className: "intro-p gs-p sc-tema"}, ...site.pedacos(p3.texto, "e3"), " ",
         h(A.Button, {size: "md", variant: "tertiary", type: "button", "data-sc-tema": ""}, "See it in light")),
       dados),

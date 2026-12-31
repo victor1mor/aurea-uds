@@ -34,8 +34,8 @@ export function ConversaLonga() {
     setLoadingAfter(false); }); };
   return h(Stack, {gap: "normal", style: largo},
     caixa("Long conversation", "20rem", h(MessageList, {label: "Long conversation", messages: faixa(first, last),
-      hasMoreBefore: first > 1, loadingBefore, onReachStart: antigas,
-      hasMoreAfter: last < TOTAL, loadingAfter, onReachEnd: recentes})),
+      hasMoreBefore: first > 1, loadingBefore, onStartReached: antigas,
+      hasMoreAfter: last < TOTAL, loadingAfter, onEndReached: recentes})),
     h(Text, {color: "muted", "aria-live": "polite"}, `On screen: messages ${first} to ${last} of ${TOTAL}.`));
 }
 
@@ -51,7 +51,7 @@ export function GaleriaQueCarrega() {
   const mais = () => { setLoading(true); espera(700, () => { setShown((n) => Math.min(FOTOS.length, n + 8)); setLoading(false); }); };
   return h(Stack, {gap: "normal", style: {width: "min(100%, calc(var(--gallery-min, 8rem) * 4 + var(--space-3) * 3))"}},
     caixa("Album, scrolls inside", "18rem", h(Gallery, {label: "Album", items: FOTOS.slice(0, shown),
-      hasMore: shown < FOTOS.length, loading, onReachEnd: mais})),
+      hasMore: shown < FOTOS.length, loading, onEndReached: mais})),
     h(Text, {color: "muted", "aria-live": "polite"}, `${shown} of ${FOTOS.length} photos loaded.`));
 }
 
@@ -94,12 +94,12 @@ const EVENTOS = [["Deploy started", "info"], ["Tests passed", "success"], ["Cach
   ["Disk at 80%", "warning"], ["Health check failed", "danger"], ["Health check recovered", "success"]];
 export function EventosAoVivo() {
   const [events, setEvents] = useState(() => Array.from({length: 6}, (_, i) =>
-    ({id: String(i + 1), title: EVENTOS[i % 6][0], severity: EVENTOS[i % 6][1], time: `10:0${i}`})));
+    ({id: String(i + 1), title: EVENTOS[i % 6][0], tone: EVENTOS[i % 6][1], time: `10:0${i}`})));
   // Começa desligado: ligado na abertura, a peça rolaria a página até o exemplo antes de a pessoa chegar nele.
   const [following, setFollowing] = useState(false);
   const chega = () => setEvents((atual) => {
     const n = atual.length;
-    return [...atual, {id: String(n + 1), title: EVENTOS[n % 6][0], severity: EVENTOS[n % 6][1], time: `10:${String(n).padStart(2, "0")}`}];
+    return [...atual, {id: String(n + 1), title: EVENTOS[n % 6][0], tone: EVENTOS[n % 6][1], time: `10:${String(n).padStart(2, "0")}`}];
   });
   return h(Stack, {gap: "normal", style: largo},
     caixa("Event history", "14rem", h(EventStream, {label: "Deploy events", events, follow: following})),

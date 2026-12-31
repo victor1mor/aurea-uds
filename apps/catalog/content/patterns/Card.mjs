@@ -31,11 +31,11 @@ export default [
     name: "Selectable tile",
     description: "A card that is a target. The interactive variant carries the hover and the focus ring — and it requires `render`, because only the caller knows whether the tile is an action (<button>) or a link (<a href>).",
     uses: ["Card", "Status"],
-    code: '<Card variant="interactive" render={<button type="button" />}>\n  <strong>Production</strong>\n  <Status variant="online">healthy</Status>\n</Card>',
+    code: '<Card variant="interactive" render={<button type="button" />}>\n  <strong>Production</strong>\n  <Status tone="online">healthy</Status>\n</Card>',
     render: () => h("div", {style: {width: "min(300px,100%)"}},
       h(Card, {variant: "interactive", render: h("button", {type: "button"})},
         h("strong", null, "Production"),
-        h("div", {style: {marginTop: "var(--space-2)"}}, h(Status, {variant: "online"}, "healthy")))),
+        h("div", {style: {marginTop: "var(--space-2)"}}, h(Status, {tone: "online"}, "healthy")))),
   },
   {
     variant: "Metrics",

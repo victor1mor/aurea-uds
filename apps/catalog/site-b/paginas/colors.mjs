@@ -95,7 +95,7 @@ export default function colors(site, doc) {
 
   const node = g.pagina(doc, abertura,
     ...g.corpo(sec.antes.slice(0, 2), {chave: "a"}),
-    h(A.Alert, {appearance: "soft", variant: "info", className: "gs-aviso"}, ...site.pedacos(sec.antes[2].texto, "av")),
+    h(A.Alert, {appearance: "soft", tone: "info", className: "gs-aviso"}, ...site.pedacos(sec.antes[2].texto, "av")),
     ...g.corpo(sec.antes.slice(3), {chave: "a2", arquivos: ["styles.css"]}),
     g.secao(s("Default theme").id, "Side by side", "Default theme",
       g.p([{t: "The main roles, side by side. Choose a role to see it large in both themes."}], "d0"),
@@ -113,7 +113,7 @@ export default function colors(site, doc) {
     g.secao(s("Status colors").id, "Never swapped", "Status colors",
       g.p(ps("Status colors")[0].texto, "s0"), estados,
       h("ul", {className: "gs-lista gs-ul"}, ...listaEstados.itens.slice(0, -1).map((it, n) => h("li", {key: n}, h("span", null, ...site.pedacos(it, `se${n}`))))),
-      h(A.Alert, {appearance: "soft", variant: "warning", className: "gs-aviso"}, ...site.pedacos(ultimoEstado, "sea")),
+      h(A.Alert, {appearance: "soft", tone: "warning", className: "gs-aviso"}, ...site.pedacos(ultimoEstado, "sea")),
       tabela("Status colors")),
     g.secao("text-and-surfaces", "Text, page and surfaces", "Text and surfaces",
       h3("Foreground"), tabela("Foreground"),

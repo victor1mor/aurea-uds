@@ -34,15 +34,15 @@ function Chat() {
   const ultima = conversas[canal].filter(m => m.direction !== "outgoing").at(-1);
   const atual = canais.find(c => c.id === canal);
   return h(Tela, {icone: "chats-circle", trilha: ["Acme", "Channels"], id: atual.nome, titulo: atual.nome.slice(1),
-    estado: h(A.Status, {variant: "online"}, "4 online"),
+    estado: h(A.Status, {tone: "online"}, "4 online"),
     propriedades: [["users", "12 members"], ["bell-ringing", (n => `${n} unread mention${n === 1 ? "" : "s"}`)(mencoes.filter(m => !m.read).length)], ["clock", "Quiet hours 22:00–07:00"]],
     acoes: h(A.NotificationCenter, {label: "Mentions", items: mencoes, onMarkAllRead: () => setMencoes(ms => ms.map(m => ({...m, read: true}))),
-      onItemClick: item => { if (item.id === "m1") abrir("release"); setMencoes(ms => ms.map(m => m.id === item.id ? {...m, read: true} : m)); }}),
+      onItemPress: item => { if (item.id === "m1") abrir("release"); setMencoes(ms => ms.map(m => m.id === item.id ? {...m, read: true} : m)); }}),
     lado: [
       h(Grupo, {key: "c", titulo: "Channels"}, h(A.ListBox, {label: "Channels", selectionMode: "single", value: [canal], onValueChange: v => v[0] && abrir(v[0]),
         items: canais.map(c => ({id: c.id, label: c.nome, description: c.nao ? `${c.nao} unread` : "all read"}))})),
-      h(Propriedades, {key: "p", titulo: "Here now", itens: [{term: "Analyst", value: h(A.Status, {variant: "online"}, "online")},
-        {term: "Curator", value: h(A.Status, {variant: "busy"}, "in a call")}, {term: "Writer", value: h(A.Status, {variant: "away"}, "away")}]})],
+      h(Propriedades, {key: "p", titulo: "Here now", itens: [{term: "Analyst", value: h(A.Status, {tone: "online"}, "online")},
+        {term: "Curator", value: h(A.Status, {tone: "busy"}, "in a call")}, {term: "Writer", value: h(A.Status, {tone: "away"}, "away")}]})],
     rodape: "A new message is announced once, off-screen; the conversation stays readable when the connection drops."},
     h(Grupo, {titulo: `Conversation in ${atual.nome}`, contorno: true},
       h(A.MessageList, {label: `Conversation in ${atual.nome}`, messages: conversas[canal]}),
@@ -68,7 +68,7 @@ export function Chat({channels, threads: initialThreads, mentions}) {
   return (
     <Card>
       <header>
-        <Heading level={3}>{channel}</Heading> <Status variant="online">4 online</Status>
+        <Heading level={3}>{channel}</Heading> <Status tone="online">4 online</Status>
         <NotificationCenter label="Mentions" items={mentions} />
       </header>
       <Separator />
@@ -80,7 +80,7 @@ export function Chat({channels, threads: initialThreads, mentions}) {
       <div>
         <ListBox label="Channels" selectionMode="single" value={[channel]} onValueChange={v => v[0] && setChannel(v[0])}
           items={channels.map(c => ({id: c.id, label: c.name, description: c.unread ? \`\${c.unread} unread\` : "all read"}))} />
-        <DataList items={[{term: "Analyst", value: <Status variant="online">online</Status>}]} />
+        <DataList items={[{term: "Analyst", value: <Status tone="online">online</Status>}]} />
       </div>
     </Card>
   );

@@ -36,12 +36,12 @@ Wrap the app in `AureaProvider`. It resolves the theme (there is no cascade in R
 the strings and the icons to every component.
 
 ```tsx
-import {AureaProvider, Button, Card, Cluster, Screen, Stack, Text, criarRegistroDeIcones} from "@aurea-uds/native";
+import {AureaProvider, Button, Card, Cluster, Screen, Stack, Text, createIconRegistry} from "@aurea-uds/native";
 import {AUREA_FONTS, FONT_FAMILIES} from "@aurea-uds/fonts/native";
 import Plus from "@aurea-uds/native/icons/plus";
 import {useFonts} from "expo-font";
 
-const icons = criarRegistroDeIcones({plus: Plus});
+const icons = createIconRegistry({plus: Plus});
 
 export default function App() {
   const [loaded] = useFonts(AUREA_FONTS);
@@ -82,14 +82,14 @@ screen keeps the brand, the fonts, the sentences and the density of the app.
 `useAureaTheme()` reads and changes the theme and density; `useAureaTokens()` returns the resolved values. Both
 throw without a provider, so that the app is never drawn in the wrong theme without a word.
 
-Your own styles go through `criarFolha`, which keeps one stylesheet per theme and density instead of one per
+Your own styles go through `createStyles`, which keeps one stylesheet per theme and density instead of one per
 instance:
 
 ```tsx
-import {criarFolha, useAureaTokens} from "@aurea-uds/native";
+import {createStyles, useAureaTokens} from "@aurea-uds/native";
 import {View} from "react-native";
 
-const sheet = criarFolha((t) => ({
+const sheet = createStyles((t) => ({
   box: {backgroundColor: t.color.surface2, padding: t.size.space4},
 }));
 
@@ -105,25 +105,26 @@ One module per glyph, with the Phosphor names, the same as the web sprite. Impor
 (`@aurea-uds/native/icons/caret-down`) and register the ones your screens use:
 
 ```tsx
-import {criarRegistroDeIcones} from "@aurea-uds/native";
+import {createIconRegistry} from "@aurea-uds/native";
 import MagnifyingGlass from "@aurea-uds/native/icons/magnifying-glass";
 import X from "@aurea-uds/native/icons/x";
 import House from "@aurea-uds/native/icons/house";
 import HouseFill from "@aurea-uds/native/icons/house-fill";
 
-const icons = criarRegistroDeIcones({"magnifying-glass": MagnifyingGlass, x: X, house: House, "house-fill": HouseFill});
+const icons = createIconRegistry({"magnifying-glass": MagnifyingGlass, x: X, house: House, "house-fill": HouseFill});
 ```
 
 - Components ask for icons by name. A name that is not registered draws nothing and, in development, prints a
   warning with the import to add.
 - The filled shape goes in with the `-fill` suffix. It is used for the selected item and for notices.
 - The barrel `@aurea-uds/native/icons` exists, but it brings every icon into the bundle.
-- Your own drawing (the app logo) comes from `criarGlifo`, and its name is declared once:
+- Your own drawing (the app logo) comes from `createGlyph`, and its name is declared once. Give it the
+  `viewBox` of your drawing; without it the box is 256 by 256, the size of the Aurea icons:
 
 ```tsx
-import {criarGlifo} from "@aurea-uds/native";
+import {createGlyph} from "@aurea-uds/native";
 
-const Logo = criarGlifo({fill: "none", stroke: "currentColor", strokeWidth: 2, paths: ["M4 4h16v16H4z"]});
+const Logo = createGlyph({viewBox: "0 0 32 32", fill: "none", stroke: "currentColor", strokeWidth: 2, paths: ["M4 4h16v16H4z"]});
 
 declare module "@aurea-uds/native" {
   interface AureaIconNames { logo: true }

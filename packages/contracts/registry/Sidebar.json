@@ -240,6 +240,10 @@
       "left",
       "right"
     ],
+    "side": [
+      "left",
+      "right"
+    ],
     "scrollbar": [
       "hover",
       "visible"

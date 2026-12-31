@@ -31,7 +31,7 @@ export default {
     selectionMode: "none: a list of text. single and multiple: each tag is a button with the selected state, and the chosen one takes the light yellow wash.",
     size: "sm, md or lg: 20, 28 and 36 high.",
     description: "Help under the tags, in muted text.",
-    errorMessage: "The error under the tags, in the danger tone.",
+    error: "The error under the tags, in the danger tone.",
     selectedKeys: "Controlled: the ids of the chosen tags.",
     defaultSelectedKeys: "Uncontrolled: the ids chosen at first; the group keeps the choice from there.",
     onRemove: "With it each tag gets the X, beside the tag and not inside it (a button inside a button vanishes for VoiceOver). Called with the tag's id.",
@@ -83,18 +83,18 @@ export default {
     },
     {
       title: "Glyphs, help and errors",
-      description: "A tag can carry a glyph or be disabled; description and errorMessage go under the tags; labelHidden keeps the name for the screen reader only.",
+      description: "A tag can carry a glyph or be disabled; description and error go under the tags; labelHidden keeps the name for the screen reader only.",
       code: `<TagGroup label="Filters" selectionMode="multiple" items={[
   {id: "starred", label: "Starred", icon: "star"},
   {id: "mine", label: "Mine", icon: "user"},
   {id: "archived", label: "Archived", disabled: true},
-]} description="Pick any." errorMessage="Pick at least one filter." />
+]} description="Pick any." error="Pick at least one filter." />
 <TagGroup label="Status" labelHidden items={statuses} />`,
       render: () => h("div", {style: coluna},
         h(TagGroup, {label: "Filters", selectionMode: "multiple", items: [
           {id: "starred", label: "Starred", icon: "star"}, {id: "mine", label: "Mine", icon: "user"},
           {id: "archived", label: "Archived", disabled: true}],
-          description: "Pick any.", errorMessage: "Pick at least one filter."}),
+          description: "Pick any.", error: "Pick at least one filter."}),
         h(TagGroup, {label: "Status", labelHidden: true, items: [
           {id: "open", label: "Open"}, {id: "closed", label: "Closed"}]})),
     },

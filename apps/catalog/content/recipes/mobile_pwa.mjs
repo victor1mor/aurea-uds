@@ -27,10 +27,10 @@ function MeterApp() {
     list: h("div", {style: pilha}, h(A.Heading, {level: 4}, "Readings"),
       ...[...leituras].reverse().map(l => h("div", {key: l.id, style: {display: "flex", justifyContent: "space-between", alignItems: "center", gap: "var(--space-2)"}},
         h(A.Text, {numeric: true, weight: "semibold"}, `${l.valor.toFixed(1)} m³`), h(A.Text, {type: "body-sm", tone: "muted"}, l.hora),
-        h(A.Status, {variant: l.enviada ? "success" : "warning"}, l.enviada ? "sent" : "queued")))),
+        h(A.Status, {tone: l.enviada ? "success" : "warning"}, l.enviada ? "sent" : "queued")))),
     new: h("div", {style: pilha}, h(A.Heading, {level: 4}, "New reading"),
-      !online ? h(A.Banner, {variant: "warning", title: "Offline"}, "Saved on this phone, queued to send.") : null,
-      guardada ? h(A.Alert, {variant: "success", title: online ? "Sent" : "Saved"}, online ? "The reading reached the server." : "It will go out when the network returns.") : null,
+      !online ? h(A.Banner, {tone: "warning", title: "Offline"}, "Saved on this phone, queued to send.") : null,
+      guardada ? h(A.Alert, {tone: "success", title: online ? "Sent" : "Saved"}, online ? "The reading reached the server." : "It will go out when the network returns.") : null,
       h(A.NumberField, {label: "Meter reading (m³)", value: valor, onValueChange: v => { setValor(v ?? 0); setGuardada(false); }, step: 0.1, min: 0}),
       h(A.Button, {variant: "primary", fullWidth: true, leadingIcon: "check", onPress: guardar}, "Save reading")),
     sync: h("div", {style: pilha}, h(A.Heading, {level: 4}, "Sync"),
@@ -38,7 +38,7 @@ function MeterApp() {
         : h(A.EmptyState, {icon: "cloud-check", title: "Nothing waiting", description: "Every reading reached the server."})),
   };
   return h(Tela, {icone: "device-mobile", trilha: ["Apps", "Meter reader"], id: "v3.2", titulo: "Meter reader",
-    estado: h(A.Status, {variant: online ? "success" : "warning"}, online ? "Online" : "Offline"),
+    estado: h(A.Status, {tone: online ? "success" : "warning"}, online ? "Online" : "Offline"),
     propriedades: [["device-mobile", "Installed as an app"], ["cloud-slash", `${fila.length} queued`], ["clock", "Last sync 08:40"]],
     acoes: h(A.Switch, {label: "Network", description: online ? "Connected" : "No connection", checked: online, onChange: e => trocarRede(e.target.checked)}),
     lado: h(Propriedades, {titulo: "Device", itens: [{term: "Screen", value: "320 to 430 wide"}, {term: "Storage", value: "On the phone"}, {term: "Queue", value: `${fila.length} reading${fila.length === 1 ? "" : "s"}`}]}),
@@ -66,7 +66,7 @@ export function MeterApp({online, save}) {
       {tab === "new" && (
         <>
           <Heading level={1}>New reading</Heading>
-          {!online && <Banner variant="warning" title="Offline">Saved on this phone, queued to send.</Banner>}
+          {!online && <Banner tone="warning" title="Offline">Saved on this phone, queued to send.</Banner>}
           <NumberField label="Meter reading (m³)" value={value} onValueChange={setValue} step={0.1} min={0} />
           <Button variant="primary" fullWidth disabled={value === null} onPress={() => value !== null && (online ? save(value) : setQueue(q => [...q, value]))}>Save reading</Button>
         </>

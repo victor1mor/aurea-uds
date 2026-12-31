@@ -41,7 +41,7 @@ export function AvisoQueSai(props) {
 export function TabelaOuCartoes({pessoas}) {
   const [view, setView] = useState("table");
   return h(Fragment, null,
-    h(SegmentedControl, {label: "View", value: view, onChange: setView, items: [{value: "table", label: "Table"}, {value: "cards", label: "Cards"}]}),
+    h(SegmentedControl, {label: "View", value: view, onValueChange: setView, items: [{value: "table", label: "Table"}, {value: "cards", label: "Cards"}]}),
     view === "table" ? h(Table, {fit: true, caption: "Members"},
       h("thead", null, h("tr", null, h("th", null, "Name"), h("th", null, "Plan"))),
       h("tbody", null, ...pessoas.map((r) => h("tr", {key: r.name}, h("td", null, r.name), h("td", null, r.plan)))))

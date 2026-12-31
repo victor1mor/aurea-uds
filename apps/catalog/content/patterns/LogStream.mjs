@@ -49,7 +49,7 @@ export default [
     code: `<Card>
   <div className="cluster">
     <strong>Nightly sweep</strong>
-    <Status variant="danger">Failed</Status>
+    <Status tone="danger">Failed</Status>
   </div>
   <LogStream lines={lines} />
   <Button size="sm" variant="secondary" leadingIcon="arrow-counter-clockwise">Run again</Button>
@@ -60,7 +60,7 @@ export default [
       // fluxo; as três linhas ficam, porque são elas que mostram os três níveis.
       h("div", {style: {display: "flex", gap: "var(--space-3)", alignItems: "center",
         marginBottom: "var(--space-2)"}},
-        h("strong", null, "Nightly sweep"), h(A.Status, {variant: "danger"}, "Failed")),
+        h("strong", null, "Nightly sweep"), h(A.Status, {tone: "danger"}, "Failed")),
       h(A.LogStream, {lines: [
         {time: "03:00:00", level: "info", text: "sweep started"},
         {time: "03:01:12", level: "warn", text: "retrying source 3 of 9"},

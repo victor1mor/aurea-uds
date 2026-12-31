@@ -107,7 +107,7 @@ const VISTAS = {day: "3 meetings today.", week: "11 meetings this week.", month:
 export function VistaDoCalendario() {
   const [view, setView] = useState("week");
   return h(Card, {style: {width: "100%", maxWidth: "26rem"}}, h(Stack, {gap: "normal"},
-    h(SegmentedControl, {label: "Calendar view", fullWidth: true, value: view, onChange: setView,
+    h(SegmentedControl, {label: "Calendar view", fullWidth: true, value: view, onValueChange: setView,
       items: [{value: "day", label: "Day"}, {value: "week", label: "Week"}, {value: "month", label: "Month"}]}),
     h(Text, {"aria-live": "polite"}, VISTAS[view])));
 }
@@ -127,8 +127,8 @@ export function PerfilCarregando() {
   const [loading, setLoading] = useState(false);
   const reload = () => { setLoading(true); setTimeout(() => setLoading(false), 1500); };
   return h(Card, {style: {width: "100%", maxWidth: "24rem"}}, h(Stack, {gap: "normal"},
-    h(Skeleton, {isLoading: loading, radius: "sm", width: "60%"}, h(Text, {weight: "semibold"}, "Kate Moore")),
-    h(Skeleton, {isLoading: loading, radius: "sm", width: "90%"}, h(Text, {color: "muted"}, "Product designer in Lisbon.")),
+    h(Skeleton, {loading: loading, radius: "sm", width: "60%"}, h(Text, {weight: "semibold"}, "Kate Moore")),
+    h(Skeleton, {loading: loading, radius: "sm", width: "90%"}, h(Text, {color: "muted"}, "Product designer in Lisbon.")),
     h(Button, {size: "sm", onPress: reload, disabled: loading}, "Reload")));
 }
 

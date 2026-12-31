@@ -25,10 +25,10 @@ function Catalog() {
     setEscolhidos([]); setConfirmar(false);
   };
   return h(Tela, {icone: "image", trilha: ["Library", "Brand"], id: "lib_brand", titulo: "Brand assets",
-    estado: h(A.Status, {variant: "success"}, `${itens.length} items`),
+    estado: h(A.Status, {tone: "success"}, `${itens.length} items`),
     propriedades: [["check-square", `${escolhidos.length} selected`], ["cloud-arrow-up", "Synced 09:04"], ["users", "Shared with 4"]],
     acoes: [
-      h(A.SegmentedControl, {key: "v", label: "View", value: vista, onChange: setVista, items: [{value: "grid", label: "Grid", icon: "squares-four"}, {value: "list", label: "List", icon: "list"}]}),
+      h(A.SegmentedControl, {key: "v", label: "View", value: vista, onValueChange: setVista, items: [{value: "grid", label: "Grid", icon: "squares-four"}, {value: "list", label: "List", icon: "list"}]}),
       h(A.Button, {key: "r", variant: "danger-ghost", leadingIcon: "trash", disabled: !escolhidos.length, onPress: () => setConfirmar(true)}, `Remove ${escolhidos.length || ""}`.trim())],
     lado: item ? [
       h(A.Image, {key: "i", src: item.src, alt: item.alt, ratio: "3/2"}),
@@ -36,7 +36,7 @@ function Catalog() {
     rodape: "The grid and the list are the same selection: what you pick in one is picked in the other."},
     vista === "grid"
       ? h(A.Gallery, {label: "Brand assets", items: itens, selectionMode: "multiple", selectedIds: escolhidos, onSelectionChange: setEscolhidos,
-        selected: atual, onSelect: setAtual})
+        selectedId: atual, onSelect: setAtual})
       : h(DataGrid, {label: "Brand assets", data: itens, getRowId: i => i.id, selectable: true,
         rowSelection: Object.fromEntries(escolhidos.map(id => [id, true])), onRowSelectionChange: s => setEscolhidos(Object.keys(s).filter(k => s[k])),
         columns: [{accessorKey: "caption", header: "Name", cell: ({row}) => h(A.Button, {variant: "link", onPress: () => setAtual(row.original.id)}, row.original.caption)},
@@ -65,8 +65,8 @@ export function Catalog({initial, remove}) {
   return (
     <Card>
       <header>
-        <Heading level={3}>Brand assets</Heading> <Status variant="success">{items.length} items</Status>
-        <SegmentedControl label="View" value={view} onChange={setView}
+        <Heading level={3}>Brand assets</Heading> <Status tone="success">{items.length} items</Status>
+        <SegmentedControl label="View" value={view} onValueChange={setView}
           items={[{value: "grid", label: "Grid", icon: "squares-four"}, {value: "list", label: "List", icon: "list"}]} />
         <Button variant="danger-ghost" leadingIcon="trash" disabled={!selected.length} onPress={() => setConfirm(true)}>Remove</Button>
       </header>
@@ -74,7 +74,7 @@ export function Catalog({initial, remove}) {
 
       {view === "grid"
         ? <Gallery label="Brand assets" items={items} selectionMode="multiple" selectedIds={selected}
-            onSelectionChange={setSelected} selected={current} onSelect={setCurrent} />
+            onSelectionChange={setSelected} selectedId={current} onSelect={setCurrent} />
         : <DataGrid label="Brand assets" data={items} getRowId={i => i.id} selectable
             rowSelection={Object.fromEntries(selected.map(id => [id, true]))}
             onRowSelectionChange={s => setSelected(Object.keys(s).filter(k => s[k]))}

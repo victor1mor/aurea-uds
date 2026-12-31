@@ -30,11 +30,11 @@ third party's trademark does not belong in an Apache-2.0 library.
 
 ## Coming from Carbon
 
-Every name changed. The `carbon-para-phosphor.json` table maps the Carbon names that Aurea and the
+Every name changed. The `carbon-to-phosphor.json` table maps the Carbon names that Aurea and the
 known apps used to the Phosphor name that replaces each one:
 
 ```js
-import tabela from "@aurea-uds/icons/carbon-para-phosphor.json" with {type: "json"};
+import tabela from "@aurea-uds/icons/carbon-to-phosphor.json" with {type: "json"};
 tabela["chevron--down"]; // "caret-down"
 ```
 

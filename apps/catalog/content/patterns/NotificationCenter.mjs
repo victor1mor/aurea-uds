@@ -14,7 +14,7 @@ export default [
     code: `<NotificationCenter
   label="Notifications"
   onMarkAllRead={markAll}
-  onItemClick={item => go(item.id)}
+  onItemPress={item => go(item.id)}
   items={[
     {id: "1", title: "Build passed", time: "2m", group: "Today"},
     {id: "2", title: "Analyst finished the sweep", time: "1h", group: "Today"},

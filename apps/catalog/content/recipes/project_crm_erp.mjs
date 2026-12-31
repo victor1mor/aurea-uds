@@ -50,7 +50,7 @@ function Pipeline() {
     limpar();
   };
   return h(Tela, {icone: "kanban", trilha: ["Sales", "Pipelines"], id: "pl_q4", titulo: "Q4 pipeline",
-    estado: h(A.Status, {variant: "info"}, "On track"),
+    estado: h(A.Status, {tone: "info"}, "On track"),
     propriedades: [["briefcase", `${negociosDe(abertos.length)} open`], ["users", "4 owners"], ["calendar", "Closes Dec 31"]],
     acoes: h(A.Button, {variant: "primary", leadingIcon: "plus", onPress: () => setAberta(true)}, "New deal"),
     rodape: "A deal moves forward one stage at a time; won and lost deals leave the open total."},
@@ -101,7 +101,7 @@ export function Pipeline({initial}) {
   return (
     <Card>
       <header>
-        <Heading level={3}>Q4 pipeline</Heading> <Status variant="info">On track</Status>
+        <Heading level={3}>Q4 pipeline</Heading> <Status tone="info">On track</Status>
         <Button variant="primary" leadingIcon="plus" onPress={() => setOpen(true)}>New deal</Button>
       </header>
       <Separator />

@@ -46,14 +46,14 @@ export default {
     {id: "profile", label: "Profile", description: "Name, photo, handle", icon: "user", href: "/profile"},
     {id: "alerts", label: "Notifications", description: "Push, email", icon: "bell", value: "On", href: "/alerts"},
     {id: "plan", label: "Plan", icon: "wallet", value: <Badge size="xs">Free</Badge>, href: "/plan"},
-    {id: "sync", label: "Sync", icon: "cloud", value: <Status variant="success">Live</Status>, href: "/sync"},
+    {id: "sync", label: "Sync", icon: "cloud", value: <Status tone="success">Live</Status>, href: "/sync"},
   ]} />
 </Card>`,
       render: () => demo({items: [
         {id: "profile", label: "Profile", description: "Name, photo, handle", icon: "user", href: "#"},
         {id: "alerts", label: "Notifications", description: "Push, email", icon: "bell", value: "On", href: "#"},
         {id: "plan", label: "Plan", icon: "wallet", value: h(Badge, {size: "xs"}, "Free"), href: "#"},
-        {id: "sync", label: "Sync", icon: "cloud", value: h(Status, {variant: "success"}, "Live"), href: "#"},
+        {id: "sync", label: "Sync", icon: "cloud", value: h(Status, {tone: "success"}, "Live"), href: "#"},
       ]}),
     },
     {

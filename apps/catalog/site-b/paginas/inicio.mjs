@@ -37,7 +37,7 @@ export default function inicio(site) {
     h("div", {className: "inicio-palco-texto"},
       // O selo do que mudou: a versão na cápsula amarela e o "What's new", como no desenho.
       h("a", {className: "inicio-novo", href: "./releases.html"},
-        h(A.Badge, {tone: "primary", emphasis: "solid", className: "inicio-versao"}, `v${pacote.version}`),
+        h(A.Badge, {tone: "brand", emphasis: "solid", className: "inicio-versao"}, `v${pacote.version}`),
         h("span", null, "What's new"), h(A.Icon, {name: "arrow-right", size: "sm"})),
       h("h1", {className: "inicio-h1", id: "inicio-h1"}, "One design system.", h("span", null, "Web and native, one look.")),
       h("p", {className: "inicio-lede"}, "Aurea is a design system with two outputs: the web, in React and CSS, and mobile, in React Native. The look is one, and it does not change from one side to the other — with contrast measured in every theme."),

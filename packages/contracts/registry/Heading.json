@@ -38,6 +38,7 @@
       "justify"
     ],
     "tone": [
+      "brand",
       "danger",
       "default",
       "info",

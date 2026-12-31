@@ -38,7 +38,7 @@ export default function releases(site) {
         h("div", {className: "rel-ultima-texto"},
           h("div", {className: "rel-ultima-topo"},
             h("h2", {className: "rel-versao"}, `v${ultima.versao}`),
-            h(A.Badge, {variant: "primary", emphasis: "solid", size: "lg"}, "New"),
+            h(A.Badge, {tone: "brand", emphasis: "solid", size: "lg"}, "New"),
             h("time", {className: "rel-data", dateTime: ultima.date}, dataLonga(ultima.date))),
           h("p", {className: "rel-ultima-resumo"}, ultima.description),
           seloDaNota(site, ultima),

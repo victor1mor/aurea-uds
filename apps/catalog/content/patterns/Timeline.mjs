@@ -32,15 +32,15 @@ export default [
     description: "`title` takes a node, so an entry can say what it was and how it went in one line. This is the difference between a log the reader has to interpret and an audit trail they can scan.",
     uses: ["Timeline", "Status"],
     code: `<Timeline items={[
-  {title: <>Deploy <Status variant="success">succeeded</Status></>, time: "03:14"},
-  {title: <>Rollback <Status variant="warning">manual</Status></>, time: "04:02"},
+  {title: <>Deploy <Status tone="success">succeeded</Status></>, time: "03:14"},
+  {title: <>Rollback <Status tone="warning">manual</Status></>, time: "04:02"},
 ]} />`,
     render: () => h("div", {style: cheio}, h(A.Timeline, {items: [
       {title: h("span", {style: {display: "inline-flex", gap: "var(--space-2)",
-        alignItems: "center"}}, "Deploy ", h(A.Status, {variant: "success"}, "succeeded")),
+        alignItems: "center"}}, "Deploy ", h(A.Status, {tone: "success"}, "succeeded")),
         time: "03:14", description: "Version 1.4.0 · 42 seconds"},
       {title: h("span", {style: {display: "inline-flex", gap: "var(--space-2)",
-        alignItems: "center"}}, "Rollback ", h(A.Status, {variant: "warning"}, "manual")),
+        alignItems: "center"}}, "Rollback ", h(A.Status, {tone: "warning"}, "manual")),
         time: "04:02", description: "Triggered by Curator after a latency alert."}]})),
   },
   {

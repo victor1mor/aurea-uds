@@ -45,7 +45,7 @@ export default function roadmap(site, doc) {
   // «BEFORE 1.0»: o caminho, e o quadro da etapa escolhida (as seis estão nele; só a escolhida aparece).
   const caminho = g.secao(s("Before 1.0").id, "The road", "Before 1.0",
     h("div", {className: "rm-caminho"},
-      h(A.Stepper, {variant: "path", label: `The ${porExtenso(etapas.length).toLowerCase()} steps before 1.0`, startContent: "0.x", endContent: "1.0",
+      h(A.Stepper, {variant: "path", label: `The ${porExtenso(etapas.length).toLowerCase()} steps before 1.0`, leading: "0.x", trailing: "1.0",
         items: etapas.map((e, n) => ({label: `Step ${n + 1}: ${e.titulo}`, state: n === 0 ? "active" : "default", onClick: () => {}}))})),
     h(A.Card, {className: "rm-etapa", "data-rm-etapa": ""},
       h("span", {className: "rm-etapa-n", "aria-hidden": "true", "data-rm-numero": ""}, "01"),
