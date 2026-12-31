@@ -85,7 +85,7 @@
       "name": "fit",
       "type": "boolean",
       "default": "false",
-      "description": "The table fits its box, without the 720px minimum that makes a wide table scroll sideways. This is what lets a comparison of TWO items fit a 360px phone with no sideways scroll; which two is the page's choice (a Select above the table)."
+      "description": "Kept for compatibility: the table already fits its box by default, and scrolls sideways only when its content does not fit. For a comparison on a narrow phone, choose which two items to show (a Select above the table)."
     },
     {
       "name": "differencesOnly",

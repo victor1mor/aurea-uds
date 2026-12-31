@@ -42,7 +42,7 @@ export default {
 <Gallery
   label="Product photos"
   items={photos}
-  selected={chosen}
+  selectedId={chosen}
   onSelect={setChosen}
   zoom
 />`,

@@ -1,13 +1,13 @@
 // O PasswordField do nativo no site (bloco 1, o 5-A — 23/10/2026). Todo valor das props do tipo em exemplo. O campo leva o
 // nome do `Field` em volta (no React Native não há `<label for>`: o nome chega por contexto).
 import {createElement as h, useState} from "react";
-import {Field, Icon, PasswordField, Switch, criarRegistroDeIcones} from "../../../../packages/native/dist/index.js";
+import {Field, Icon, PasswordField, Switch, createIconRegistry} from "../../../../packages/native/dist/index.js";
 import Olho from "../../../../packages/native/icons/eye.js";
 import {cada} from "../_eixos.mjs";
 
 const coluna = {display: "grid", gap: "var(--space-4)", width: "min(24rem, 100%)"};
 // O glifo do botão de mostrar, num registro só deste campo — o caminho do exemplo "Visible at first".
-const OLHOS = criarRegistroDeIcones({eye: Olho});
+const OLHOS = createIconRegistry({eye: Olho});
 
 // O controlado de fora (o lote 119, 27/11/2026): uma chave mostra as duas senhas juntas, e o olho de cada uma ainda avisa.
 function SenhasJuntas() {
@@ -77,7 +77,7 @@ export default {
       description: "defaultVisible starts with the password showing; from there the field keeps the state. The eye needs the eye glyph: here it comes through icons, for the provider's registry that lacks it.",
       code: `import Eye from "@aurea-uds/native/icons/eye";
 
-const EYES = criarRegistroDeIcones({eye: Eye});
+const EYES = createIconRegistry({eye: Eye});
 
 <Field label="Wi-Fi password">
   <PasswordField defaultVisible icons={EYES} defaultValue="orange-river-42" />

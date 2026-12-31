@@ -9,8 +9,8 @@ export default [
     name: "Version tag",
     description: "Short metadata next to a title — the release the page documents.",
     uses: ["Badge"],
-    code: '<Badge tone="primary">v1.7.0</Badge>',
-    render: () => h(Badge, {tone: "primary"}, "v1.7.0"),
+    code: '<Badge tone="brand">v1.7.0</Badge>',
+    render: () => h(Badge, {tone: "brand"}, "v1.7.0"),
   },
   {
     variant: "Success",
@@ -35,8 +35,8 @@ export default [
     name: "Badge next to Status",
     description: "Badge classifies, Status reports a condition. Together they answer what and how.",
     uses: ["Badge", "Status"],
-    code: '<Badge>api</Badge>\n<Status variant="online">operational</Status>',
-    render: () => h("div", {style: row}, h(Badge, null, "api"), h(Status, {variant: "online"}, "operational")),
+    code: '<Badge>api</Badge>\n<Status tone="online">operational</Status>',
+    render: () => h("div", {style: row}, h(Badge, null, "api"), h(Status, {tone: "online"}, "operational")),
   },
   // GAR-07 (ADR-0060, 09/10/2026): as oito cores de CATEGORIA. Marcam grupo, não estado; e a cor
   // nunca vai sozinha — o nome e o ícone dizem o grupo, a cor só ajuda a achar.

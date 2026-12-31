@@ -40,7 +40,7 @@ export default [
     code: [
       'const [view, setView] = useState("board");',
       '',
-      '<SegmentedControl label="View" value={view} onChange={setView}',
+      '<SegmentedControl label="View" value={view} onValueChange={setView}',
       '  items={[{value: "list", label: "List"}, {value: "board", label: "Board"}]} />',
     ].join("\n"),
     render: () => h(ComValor, {componente: SegmentedControl, label: "View", value: "board",

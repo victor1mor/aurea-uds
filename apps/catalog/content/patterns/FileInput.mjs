@@ -17,7 +17,7 @@ export default [
   accept=".pdf,.png"
   maxSize={5 * 1024 * 1024}
   multiple
-  onChange={setFiles}
+  onValueChange={setFiles}
 />`,
     render: () => h("div", {style: {width: "min(460px,100%)"}}, h(FileInput, {
       label: "Attachments", hint: "PDF or PNG, up to 5 MB each",

@@ -32,7 +32,7 @@ function Workbench() {
       {time: "09:15", text: "✓ button.test.tsx (131)"}, {time: "09:15", text: "Tests 143 passed · 1.8 s"}]);
   };
   return h(Tela, {icone: "terminal-window", trilha: ["Projects", "shop"], id: "main", titulo: aberto,
-    estado: h(A.Status, {variant: editando ? "warning" : "success"}, editando ? "Editing" : "Saved"),
+    estado: h(A.Status, {tone: editando ? "warning" : "success"}, editando ? "Editing" : "Saved"),
     propriedades: [["git-branch", "main · 2 ahead"], ["file-text", `${Object.keys(ARQUIVOS).length} files`], ["check", `Tests: ${testes}`]],
     acoes: [
       h(A.Button, {key: "e", variant: "secondary", leadingIcon: editando ? "check" : "pencil-simple", onPress: () => setEditando(v => !v)}, editando ? "Done" : "Edit"),
@@ -43,7 +43,7 @@ function Workbench() {
         {term: "Lines", value: String(textos[aberto].split("\n").length)}, {term: "Changed", value: textos[aberto] === ARQUIVOS[aberto].texto ? "no" : "yes"}]})],
     rodape: "The file opens read-only; editing is a choice you make, and the terminal shows exactly what ran."},
     h(Grupo, {titulo: "Editor"}, editando
-      ? h(CodeEditor, {key: aberto, defaultValue: textos[aberto], ariaLabel: `Edit ${aberto}`, onChange: t => setTextos(x => ({...x, [aberto]: t}))})
+      ? h(CodeEditor, {key: aberto, defaultValue: textos[aberto], "aria-label": `Edit ${aberto}`, onValueChange: t => setTextos(x => ({...x, [aberto]: t}))})
       : h(A.CodeBlock, {key: aberto, language: ARQUIVOS[aberto].lang, filename: aberto, copyable: true, lineNumbers: true}, textos[aberto])),
     h(Grupo, {titulo: "Terminal", contorno: true}, h(A.LogStream, {lines: linhas})));
 }
@@ -64,7 +64,7 @@ export function Workbench({files, tree, runTests}) {
   return (
     <Card>
       <header>
-        <Heading level={3}>{open}</Heading> <Status variant={editing ? "warning" : "success"}>{editing ? "Editing" : "Saved"}</Status>
+        <Heading level={3}>{open}</Heading> <Status tone={editing ? "warning" : "success"}>{editing ? "Editing" : "Saved"}</Status>
         <Button variant="secondary" onPress={() => setEditing(e => !e)}>{editing ? "Done" : "Edit"}</Button>
         <Button variant="primary" leadingIcon="play" onPress={async () => { const next = await runTests(); setLines(l => [...l, ...next]); }}>Run tests</Button>
       </header>
@@ -72,7 +72,7 @@ export function Workbench({files, tree, runTests}) {
 
       <Card variant="inset">
         {editing
-          ? <CodeEditor key={open} defaultValue={files[open]} ariaLabel={\`Edit \${open}\`} />
+          ? <CodeEditor key={open} defaultValue={files[open]} aria-label={\`Edit \${open}\`} />
           : <CodeBlock key={open} filename={open} copyable lineNumbers>{files[open]}</CodeBlock>}
       </Card>
       <Card variant="outline"><LogStream lines={lines} /></Card>

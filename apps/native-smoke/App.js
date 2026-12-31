@@ -37,14 +37,14 @@ import {
   ConfirmDialog, DataList, DataState, Dialog, Drawer, EmptyState, Field, Form, Grid, IconButton, Input,
   RadioGroup, Separator,
   KPI, KeyboardAvoiding, LinkButton, NavList, Progress, Radio, Screen, Select, SegmentedControl, Skeleton,
-  Icon, Spinner, Stack, Status, Stepper, Switch, Table, Tabs, ThemeToggle, Timeline, ToastHost, Topbar, criarGlifo, criarRegistroDeIcones,
+  Icon, Spinner, Stack, Status, Stepper, Switch, Table, Tabs, ThemeToggle, Timeline, ToastHost, Topbar, createGlyph, createIconRegistry,
   useAureaTheme, useAureaTokens, useReduceMotion, useToast, ptBR,
   // Os cinco do Lote 7, mais os dois auxiliares públicos do `NumberField`. Eles são públicos
   // porque o app tem o mesmo problema em toda tela de lançamento — e aqui servem de SONDA:
-  // `separadoresDoLocale` devolve o que o motor do APARELHO acha que é vírgula e milhar, que é
+  // `localeSeparators` devolve o que o motor do APARELHO acha que é vírgula e milhar, que é
   // exatamente o que um teste rodando em Node não pode responder.
   Combobox, SearchField, NumberField, Image as AureaImage, Gallery,
-  separadoresDoLocale, formatarNumero,
+  localeSeparators, formatNumber,
   // 0.32 (passo 9b): as nove peças que faltavam no nativo.
   Accordion, ScrollShadow, SkeletonGroup, PressableFeedback, Slider, OTPField, TagGroup, Popover, DropdownMenu,
 } from "@aurea-uds/native";
@@ -122,7 +122,7 @@ import IconTruckFill from "@aurea-uds/native/icons/truck-fill";
 import IconStorefront from "@aurea-uds/native/icons/storefront";
 import IconStorefrontFill from "@aurea-uds/native/icons/storefront-fill";
 
-const ICONES = criarRegistroDeIcones({
+const ICONES = createIconRegistry({
   "plus": IconPlus, "calendar-plus": IconCalendarPlus,
   "info": IconInfo, "info-fill": IconInfoFill,
   "check-circle": IconCheckCircle, "check-circle-fill": IconCheckCircleFill,
@@ -144,7 +144,8 @@ const ICONES = criarRegistroDeIcones({
 // R-05, a metade que faltava: um glifo PRÓPRIO desenhado só a TRAÇO, como o logotipo do app.
 // Um círculo e um visto, sem preenchimento. Se o traço não chegar ao aparelho, a caixa fica VAZIA;
 // se o `fill: "none"` não chegar, o círculo vira uma bola cheia e o visto some dentro dela.
-const GLIFO_TRACO = criarGlifo({
+const GLIFO_TRACO = createGlyph({
+  viewBox: "0 0 32 32",
   fill: "none", stroke: "currentColor", strokeWidth: 2.5, strokeLinecap: "round", strokeLinejoin: "round",
   circles: [{cx: 16, cy: 16, r: 12}],
   paths: ["M10.5 16.5l3.5 3.5 7.5-8"],
@@ -329,7 +330,7 @@ function Tela({irParaScreen, irParaLote2}) {
           <Glifo t={t} nome="plus" Comp={IconPlus} prova="um path simples" />
           <Glifo t={t} nome="check-circle" Comp={IconCheckCircle} prova="a forma regular" />
           <Glifo t={t} nome="check-circle-fill" Comp={IconCheckCircleFill} prova="a forma cheia" />
-          <Glifo t={t} nome="criarGlifo a traço" Comp={GLIFO_TRACO} prova="círculo VAZADO e visto de traço redondo" />
+          <Glifo t={t} nome="createGlyph a traço" Comp={GLIFO_TRACO} prova="círculo VAZADO e visto de traço redondo" />
         </View>
         <View style={s.icones}>
           <IconPlus size={t.size.iconSm} color={t.color.primary} />
@@ -649,7 +650,7 @@ function SmokeDoLote2({ir}) {
             <Badge tone="success">ok</Badge>
             <Badge tone="warning" emphasis="outline">atenção</Badge>
             <Badge tone="danger" emphasis="solid">3</Badge>
-            <Badge tone="primary" dot>com ponto</Badge>
+            <Badge tone="brand" dot>com ponto</Badge>
           </View>
         </Bloco>
 
@@ -673,10 +674,10 @@ function SmokeDoLote2({ir}) {
           criterio={"O último tem de ser um anel OCO, não um círculo cheio de outra cor. É o que "
             + "separa `está fora` de `está bem` para quem não distingue as duas cores — e é a "
             + "única linha do `.status` que não é só cor."}>
-          <Status variant="online">Sincronizado</Status>
-          <Status variant="away">Ocioso</Status>
-          <Status variant="busy">Ocupado</Status>
-          <Status variant="offline">Sem conexão</Status>
+          <Status tone="online">Sincronizado</Status>
+          <Status tone="away">Ocioso</Status>
+          <Status tone="busy">Ocupado</Status>
+          <Status tone="offline">Sem conexão</Status>
           <Status state="waiting_approval" />
         </Bloco>
 
@@ -685,10 +686,10 @@ function SmokeDoLote2({ir}) {
           criterio={"Os quatro têm de ter GLIFO à esquerda, cada um na cor da variante. Ícone "
             + "faltando aqui não é defeito do `Alert` — é o registro do app, e este app registra "
             + "os quatro de propósito, para provar que a cláusula 4 da ADR-0038 é usável."}>
-          <Alert variant="info" title="Informação">Uma linha de contexto.</Alert>
-          <Alert variant="success">Lançamento salvo.</Alert>
-          <Alert variant="warning" state="stale" />
-          <Alert variant="danger" onDismiss={() => {}}>Não foi possível sincronizar.</Alert>
+          <Alert tone="info" title="Informação">Uma linha de contexto.</Alert>
+          <Alert tone="success">Lançamento salvo.</Alert>
+          <Alert tone="warning" state="stale" />
+          <Alert tone="danger" onDismiss={() => {}}>Não foi possível sincronizar.</Alert>
         </Bloco>
 
         {/* ── 14 ────────────────────────────────────────────────────────── */}
@@ -764,7 +765,7 @@ function SmokeDoLote7({ir}) {
 
   const [filtro, setFiltro] = React.useState("");
   // ⚠ `value` do `NumberField` é NÚMERO, não string — o campo devolve `null` quando o que foi
-  //   digitado não vira número (`lerNumero`), e é por isso que o estado nasce em `null`.
+  //   digitado não vira número (`parseNumber`), e é por isso que o estado nasce em `null`.
   const [litros, setLitros] = React.useState(null);
   const [saldo, setSaldo] = React.useState(0);
   const [valor, setValor] = React.useState(null);
@@ -812,12 +813,12 @@ function SmokeDoLote7({ir}) {
   // app — e derruba em silêncio, formatando errado em vez de lançar.
   const sonda = React.useMemo(() => {
     let sep = null, erroSep = null;
-    try { sep = separadoresDoLocale("pt-BR"); } catch (e) { erroSep = String(e); }
+    try { sep = localeSeparators("pt-BR"); } catch (e) { erroSep = String(e); }
     let normal = false;
     try { normal = "é".normalize("NFD").length === 2; } catch { normal = false; }
     let moeda = null;
     try {
-      moeda = formatarNumero(1234.5, "pt-BR",
+      moeda = formatNumber(1234.5, "pt-BR",
                              {minimumFractionDigits: 2, maximumFractionDigits: 2});
     } catch (e) { moeda = String(e); }
     return {
@@ -873,7 +874,7 @@ function SmokeDoLote7({ir}) {
           <Text style={s.mono}>sistema     {sonda.sistema} {sonda.versao}</Text>
           <Text style={s.mono}>{OK(sonda.temIntl)} Intl.NumberFormat</Text>
           <Text style={s.mono}>{OK(sonda.sep && sonda.sep.decimal === ",")} decimal   {sonda.sep ? JSON.stringify(sonda.sep.decimal) : sonda.erroSep}</Text>
-          <Text style={s.mono}>{OK(sonda.sep && sonda.sep.grupo === ".")} milhar    {sonda.sep ? JSON.stringify(sonda.sep.grupo) : ""}</Text>
+          <Text style={s.mono}>{OK(sonda.sep && sonda.sep.group === ".")} milhar    {sonda.sep ? JSON.stringify(sonda.sep.group) : ""}</Text>
           <Text style={s.mono}>{OK(sonda.normal)} normalize NFD (busca sem acento)</Text>
           <Text style={s.mono}>{OK(sonda.moeda === "1.234,50")} 1234.5 -&gt; {String(sonda.moeda)}</Text>
         </Bloco>
@@ -1007,7 +1008,7 @@ function SmokeDoLote7({ir}) {
             + "não `cover`, porque cortar a imagem que a pessoa pediu para VER é o oposto do que "
             + "ela pediu. Aperte VOLTAR (Android) ou toque no escuro: fecha."}>
           <AureaImage source={{uri: FOTO_A}} alt="Foto principal do item" ratio={4 / 3} />
-          <Gallery testID="gal" items={FOTOS} zoom selected={foto} onSelect={setFoto} />
+          <Gallery testID="gal" items={FOTOS} zoom selectedId={foto} onSelect={setFoto} />
         </Bloco>
 
         <Text style={s.rodape}>
@@ -1133,7 +1134,7 @@ function SmokeDoResto({ir}) {
             <Checkbox label="Aceito os termos" checked={aceito} onChange={setAceito} />
             <SegmentedControl
               value={turno}
-              onChange={setTurno}
+              onValueChange={setTurno}
               items={[{value: "dia", label: "Dia"}, {value: "noite", label: "Noite"}]} />
           </Bloco>
 
@@ -1163,7 +1164,7 @@ function SmokeDoResto({ir}) {
             <Field label="Combustível">
               <Select
                 value={comb}
-                onChange={setComb}
+                onValueChange={setComb}
                 items={[
                   {value: "g", label: "Gasolina"},
                   {value: "e", label: "Etanol"},
@@ -1395,9 +1396,9 @@ function BlocosLoteE({t}) {
       <Bloco t={t} n="E3" titulo="O controle fica no MEIO quando pedido?"
         criterio={"O de cima fica à esquerda (o padrão, como sempre). O de baixo tem justify=\"center\" "
           + "e tem de ficar CENTRALIZADO na largura."}>
-        <SegmentedControl label="Período" value={periodo} onChange={setPeriodo}
+        <SegmentedControl label="Período" value={periodo} onValueChange={setPeriodo}
           items={[{value: "s", label: "Semana"}, {value: "m", label: "Mês"}, {value: "a", label: "Ano"}, {value: "t", label: "Tudo"}]} />
-        <SegmentedControl label="Período, no meio" value={periodo} onChange={setPeriodo} justify="center"
+        <SegmentedControl label="Período, no meio" value={periodo} onValueChange={setPeriodo} justify="center"
           items={[{value: "s", label: "Semana"}, {value: "m", label: "Mês"}, {value: "a", label: "Ano"}, {value: "t", label: "Tudo"}]} />
       </Bloco>
       <Bloco t={t} n="E4" titulo="A lista de 50 rola até o último, e fica acima dos botões do sistema?"
@@ -1405,7 +1406,7 @@ function BlocosLoteE({t}) {
           + "até o 1977 (o último) e escolha. A folha não pode ficar atrás dos botões do sistema."}>
         {/* O nome vem do `Field`: o `Select` não tem `label` (o `conferir-props.mjs` reprovava). */}
         <Field label="Ano (Select)">
-          <Select placeholder="Escolha o ano" items={CINQUENTA} value={ano} onChange={setAno} />
+          <Select placeholder="Escolha o ano" items={CINQUENTA} value={ano} onValueChange={setAno} />
         </Field>
         <Combobox placeholder="Ano (Combobox)" items={CINQUENTA} value={anoBusca} onValueChange={setAnoBusca}
           searchKeyboardType="number-pad" />
@@ -1490,7 +1491,7 @@ function BlocoRadioGroup({t}) {
 // Lote F (01/10/2026): R-12, R-14, R-16 e R-19, aprovados pelas pranchas. O R-10 não tem bloco:
 // ele não muda nada na tela (o `textMd` continua 14, agora como apelido do `textSm`).
 // R-11, R-15 e R-18 (02/10/2026): o desenho do app entra direto, sem registro nem nome declarado,
-// como na referência. O desenho é o GLIFO_TRACO, feito com `criarGlifo` (o mesmo caminho do logotipo
+// como na referência. O desenho é o GLIFO_TRACO, feito com `createGlyph` (o mesmo caminho do logotipo
 // do app). A R-15 e a R-18 põem o glifo numa moldura redonda (a "C" da prancha).
 function BlocoR11R15({t}) {
   const [aba, setAba] = React.useState("inicio");
@@ -1523,7 +1524,7 @@ function BlocoR11R15({t}) {
           {title: "Entrega", description: "28/09", icon: "truck", tone: "success",
            trailing: "R$ 216,00", between: "6 dias depois"},
           {title: "Retirada na loja", description: "22/09", icon: "storefront",
-           tone: "primary", trailing: "R$ 460,00", between: "9 dias depois"},
+           tone: "brand", trailing: "R$ 460,00", between: "9 dias depois"},
           {title: "Sem ícone", description: "13/09", trailing: "R$ 198,00",
            between: "não pode aparecer"},
         ]} />
@@ -1544,7 +1545,7 @@ function BlocoR21({t}) {
         + "4) X: o arquivo sai e o botão volta. 5) Um PDF MAIOR que 1 MB: recusado, com \"Arquivo "
         + "maior que o limite\" em vermelho embaixo, e a borda do botão vermelha."}>
       <Field label="Documento">
-        <FileInput value={arquivos} onChange={setArquivos} accept="application/pdf"
+        <FileInput value={arquivos} onValueChange={setArquivos} accept="application/pdf"
           maxSize={1024 * 1024} />
       </Field>
     </Bloco>
@@ -1565,7 +1566,7 @@ function BlocoR22({t}) {
         + "direita. 3) Tocar numa foto abre a foto grande, inteira; voltar fecha. 4) O X tira a "
         + "foto. 5) Com o leitor de tela: \"Foto 1 de 2\", \"Abre a foto\"; o X, \"Remover foto 1\"."}>
       <Field label="Fotos">
-        <PhotoInput value={fotos} onChange={setFotos} max={5} source="library" />
+        <PhotoInput value={fotos} onValueChange={setFotos} max={5} source="library" />
       </Field>
     </Bloco>
   );
@@ -1652,7 +1653,7 @@ function Bloco0320({t}) {
         <Avatar size="lg" fallback="WR" />
         <Spinner />
       </View>
-      <Alert variant="success" title="Relatório enviado">Os três destinatários já podem abrir.</Alert>
+      <Alert tone="success" title="Relatório enviado">Os três destinatários já podem abrir.</Alert>
       <View style={fila}>
         <Button onPress={() => setJanela("dialog")}>Diálogo</Button>
         <Button onPress={() => setJanela("drawer")}>Gaveta</Button>
@@ -1736,13 +1737,13 @@ function Bloco0430({t}) {
         + "7) Escreva na busca e toque no X: o texto apaga. "
         + "8) O seletor de hora vazio diz \"Escolher horário\"; escolha uma hora: aparece a hora e os minutos, não a data. "
         + "9) Toque em \"→ Screen\" (no alto): a folga do entalhe e da barra de baixo é a de antes."}>
-      <SegmentedControl label="Período" value={periodo} onChange={setPeriodo}
+      <SegmentedControl label="Período" value={periodo} onValueChange={setPeriodo}
         items={[{value: "dia", label: "Dia"}, {value: "semana", label: "Semana"}, {value: "mes", label: "Mês"}]} />
-      <Tabs label="Abas" value={aba} onChange={setAba} panel="plain" tabs={[
+      <Tabs label="Abas" value={aba} onValueChange={setAba} panel="plain" tabs={[
         {id: "resumo", label: "Resumo", content: <AText tone="muted">Aba em cápsula (o padrão).</AText>},
         {id: "itens", label: "Itens", content: <AText tone="muted">Segunda aba.</AText>},
       ]} />
-      <Tabs label="Abas sublinhadas" variant="secondary" value={abaFio} onChange={setAbaFio} panel="plain" tabs={[
+      <Tabs label="Abas sublinhadas" variant="secondary" value={abaFio} onValueChange={setAbaFio} panel="plain" tabs={[
         {id: "resumo", label: "Resumo", content: <AText tone="muted">Aba sublinhada: só o traço amarelo.</AText>},
         {id: "itens", label: "Itens", content: <AText tone="muted">Segunda aba.</AText>},
       ]} />
@@ -1753,7 +1754,7 @@ function Bloco0430({t}) {
       ]} />
       <AText tone="primary">Texto primary — Relatórios do mês</AText>
       <Field label="Combustível">
-        <Select value={comb} onChange={setComb} items={[
+        <Select value={comb} onValueChange={setComb} items={[
           {value: "g", label: "Gasolina"}, {value: "e", label: "Etanol"}, {value: "d", label: "Diesel"},
         ]} />
       </Field>
@@ -1773,7 +1774,7 @@ function Bloco0430({t}) {
         label="Avisar quando um contrato estiver perto de vencer e quando um pagamento entrar na conta" />
       <SearchField placeholder="Buscar (sem value)" />
       <Field label="Horário">
-        <DatePicker mode="time" value={hora} onChange={setHora} />
+        <DatePicker mode="time" value={hora} onValueChange={setHora} />
       </Field>
     </Bloco>
   );
@@ -1854,7 +1855,7 @@ function Bloco0320b({t}) {
           {Array.from({length: 12}, (_, i) => <AText key={i}>{`Linha ${i + 1} da lista que rola`}</AText>)}
         </ScrollView>
       </ScrollShadow>
-      <SkeletonGroup isLoading={carregando}>
+      <SkeletonGroup loading={carregando}>
         <View style={{gap: 8}}>
           <Skeleton height={16} width="70%"><AText>O título chegou.</AText></Skeleton>
           <Skeleton height={16}><AText>A primeira linha do texto.</AText></Skeleton>
@@ -1924,7 +1925,7 @@ function BlocoLoteN({t}) {
         <View style={{gap: 8}}>
           <AText tone="muted">Select dentro do cartão escuro</AText>
           <Select items={[{value: "revisao", label: "Revisão"}, {value: "abastecimento", label: "Abastecimento"}]}
-            value={escolha} onChange={setEscolha} />
+            value={escolha} onValueChange={setEscolha} />
         </View>
       </Card>
     </Bloco>
@@ -2010,14 +2011,14 @@ function BlocoLoteI({t}) {
         + "termina na mesma linha do cartão \"Fora do Tabs\". 4) Toque no + da foto, escolha DUAS "
         + "fotos de uma vez na galeria, uma tirada pelo celular e uma recebida por um aplicativo de mensagens: a do "
         + "celular mostra a data e a hora em que foi tirada; a do aplicativo, \"sem data\"."}>
-      <SegmentedControl items={per} value={p} onChange={setP} label="Período" />
-      <SegmentedControl items={km} value={k} onChange={setK} label="Troca a cada" />
-      <SegmentedControl items={per} value={p} onChange={setP} label="Período" fullWidth />
-      <SegmentedControl items={km} value={k} onChange={setK} label="Troca a cada" fullWidth />
+      <SegmentedControl items={per} value={p} onValueChange={setP} label="Período" />
+      <SegmentedControl items={km} value={k} onValueChange={setK} label="Troca a cada" />
+      <SegmentedControl items={per} value={p} onValueChange={setP} label="Período" fullWidth />
+      <SegmentedControl items={km} value={k} onValueChange={setK} label="Troca a cada" fullWidth />
       {cartao("Fora do Tabs")}
-      <Tabs value={aba} onChange={setAba} variant="secondary" panel="plain" label="Painel"
+      <Tabs value={aba} onValueChange={setAba} variant="secondary" panel="plain" label="Painel"
         tabs={[{id: "r", label: "Resumo", content: conteudo}, {id: "h", label: "Histórico", content: conteudo}]} />
-      <PhotoInput source="library" max={3} exif value={fotos} onChange={setFotos} />
+      <PhotoInput source="library" max={3} exif value={fotos} onValueChange={setFotos} />
       {fotos.map((f, n) => (
         <Text key={f.uri} style={{color: t.color.foreground}}>
           {`Foto ${n + 1}: ${f.takenAt ? f.takenAt.toLocaleString("pt-BR") : "sem data"}`}
@@ -2112,7 +2113,7 @@ function BlocosLoteF({t}) {
         criterio={"Sem cápsula atrás das abas. Uma linha fina, cinza, embaixo da fila inteira. Embaixo da "
           + "aba aberta, o fio AMARELO curto, o mesmo do SegmentedControl. Toque em outra aba: o fio "
           + "vai junto. A altura da fila é a mesma da cápsula do bloco de cima."}>
-        <Tabs variant="secondary" value={aba} onChange={setAba} tabs={[
+        <Tabs variant="secondary" value={aba} onValueChange={setAba} tabs={[
           {id: "geral", label: "Geral", content: <Paragraph>Conteúdo da aba Geral.</Paragraph>},
           {id: "aparencia", label: "Aparência", content: <Paragraph>Conteúdo da aba Aparência.</Paragraph>},
           {id: "avisos", label: "Avisos", content: <Paragraph>Conteúdo da aba Avisos.</Paragraph>},
@@ -2171,7 +2172,7 @@ function Blocos0121({t}) {
           + "fica inteiro acima da barra do sistema e dá para tocar. O fundo da folha pode ir até a borda."}>
         {/* O nome vem do `Field`: o `Select` não tem `label` (o `conferir-props.mjs` reprovava). */}
         <Field label="Ano (Select)">
-          <Select placeholder="Escolha o ano" items={CINQUENTA} value={ano} onChange={setAno} />
+          <Select placeholder="Escolha o ano" items={CINQUENTA} value={ano} onValueChange={setAno} />
         </Field>
         <Combobox placeholder="Ano (Combobox)" items={CINQUENTA} value={anoBusca} onValueChange={setAnoBusca} />
         <Button onPress={() => setFolha(true)}>Abrir a folha de baixo (BottomSheet)</Button>
@@ -2203,14 +2204,14 @@ function BlocoAuditoria0115({t}) {
       <Bloco t={t} n="A1" titulo="A barra de etapas fica numa linha só dela?"
         criterio={"Em cima, \"Cadastro\" à esquerda e \"2 de 3\" à direita; embaixo, a barra em TRÊS partes, "
           + "da largura toda, com a primeira verde. Nada cortado, nada saindo da tela."}>
-        <Stepper variant="bar" label="Etapas do cadastro" startContent="Cadastro" endContent="2 de 3"
+        <Stepper variant="bar" label="Etapas do cadastro" leading="Cadastro" trailing="2 de 3"
           items={[{label: "Dados", state: "done"}, {label: "Foto", state: "active"}, {label: "Revisar"}]} />
       </Bloco>
       <Bloco t={t} n="A2" titulo="A data abre o calendário do Android?"
         criterio={"Toque no campo: abre o calendário do PRÓPRIO Android. Escolha um dia e confirme: o campo "
           + "mostra a data. Cancele uma vez: o campo NÃO muda. (A borda de foco nova é só do navegador.)"}>
         <Field label="Lembrar em">
-          <DatePicker value={data} onChange={setData} icon={null} />
+          <DatePicker value={data} onValueChange={setData} icon={null} />
         </Field>
       </Bloco>
     </>

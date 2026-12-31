@@ -13,7 +13,7 @@ import * as editor from "../../packages/react/src/code-editor.js";
 import * as destaque from "../../packages/react/src/code-highlight.js";
 import * as nativo from "../../packages/native/src/index.js";
 import * as arquivo from "../../packages/native/src/arquivo.js";
-import {REM_EM_DP} from "../../packages/tokens/dist/aurea.tokens.native.js";
+import {REM_IN_DP} from "../../packages/tokens/dist/aurea.tokens.native.js";
 
 const pagina = readFileSync("apps/catalog/content/docs/composition.md", "utf8");
 /** As linhas das tabelas: nome, caminho, o que faz, exemplo. */
@@ -29,14 +29,15 @@ const PORTAS: Record<string, Record<string, unknown> | string> = {
   "@aurea-uds/react/code-highlight": destaque as any,
   "@aurea-uds/native": nativo as any,
   "@aurea-uds/native/system/file": arquivo as any,
-  "@aurea-uds/tokens/native": {REM_EM_DP},
+  "@aurea-uds/tokens/native": {REM_IN_DP},
   // O pacote de fontes carrega os `.ttf` ao ser importado: aqui se lê a declaração publicada.
   "@aurea-uds/fonts/native": "packages/fonts/dist/fonts.native.d.ts",
 };
 
-const NOMES = ["ESCALA", "ESCALA_CONTAINER", "buttonSkin", "spokenTime", "aureaEditorTheme", "aureaHighlightStyle",
-  "highlightLanguages", "AUREA_UNIVERSAL_STATES", "gravidadeDoEstado", "ICONE_DA_VARIANTE", "formatarContagem", "useCampo",
-  "useGrupoDeCampo", "formatarTamanho", "aceitaTipo", "REM_EM_DP", "AUREA_FONT_FILES"];
+// Os nomes de hoje (leva 8, 31/12/2026); os antigos continuam, e quem os cobra é o `nomes-antigos-item82`.
+const NOMES = ["BREAKPOINTS", "CONTAINER_BREAKPOINTS", "buttonSkin", "spokenTime", "aureaEditorTheme", "aureaHighlightStyle",
+  "highlightLanguages", "AUREA_UNIVERSAL_STATES", "stateSeverity", "ALERT_ICONS", "formatBadgeCount", "useField",
+  "useInputGroup", "formatSize", "matchesAccept", "REM_IN_DP", "AUREA_FONT_FILES"];
 
 describe("a página Composition diz o que é cada um dos 17 nomes", () => {
   it.each(NOMES)("%s: tem linha, e o caminho exporta o nome", (nome) => {
@@ -53,9 +54,9 @@ describe("o que a tabela promete é o que sai", () => {
   const promete = (nome: string, texto: string) => expect(linhas.get(nome)?.exemplo ?? "", nome).toContain(texto);
 
   it("web", () => {
-    promete("ESCALA", "is `768`"); expect(web.ESCALA.md).toBe(768);
-    promete("ESCALA_CONTAINER", "is `1024`"); expect(web.ESCALA_CONTAINER.lg).toBe(1024);
-    for (const [ponto, px] of Object.entries(web.ESCALA)) expect(pagina).toContain(`\`${ponto}\` ${px}`);
+    promete("BREAKPOINTS", "is `768`"); expect(web.BREAKPOINTS.md).toBe(768);
+    promete("CONTAINER_BREAKPOINTS", "is `1024`"); expect(web.CONTAINER_BREAKPOINTS.lg).toBe(1024);
+    for (const [ponto, px] of Object.entries(web.BREAKPOINTS)) expect(pagina).toContain(`\`${ponto}\` ${px}`);
     promete("buttonSkin", "`\"btn-danger\"`"); expect(acoes.buttonSkin("danger")).toBe("btn-danger");
     promete("spokenTime", "4 minutes and 3 seconds"); expect(midia.spokenTime(243)).toBe("4 minutes and 3 seconds");
     promete("highlightLanguages", "is `true`"); expect(destaque.highlightLanguages.includes("tsx")).toBe(true);
@@ -64,20 +65,20 @@ describe("o que a tabela promete é o que sai", () => {
 
   it("nativo", () => {
     promete("AUREA_UNIVERSAL_STATES", "is `7`"); expect(nativo.AUREA_UNIVERSAL_STATES).toHaveLength(7);
-    promete("gravidadeDoEstado", "`\"warning\"`"); expect(nativo.gravidadeDoEstado("offline")).toBe("warning");
-    for (const e of nativo.AUREA_UNIVERSAL_STATES) expect(nativo.gravidadeDoEstado(e)).toBe(e.startsWith("waiting_") ? "info" : "warning");
-    promete("ICONE_DA_VARIANTE", "`\"check-circle\"`"); expect(nativo.ICONE_DA_VARIANTE.success).toBe("check-circle");
-    promete("formatarContagem", "`\"99+\"`"); expect(nativo.formatarContagem(120)).toBe("99+");
-    promete("formatarTamanho", "`\"1.5 KB\"`"); expect(arquivo.formatarTamanho(1536)).toBe("1.5 KB");
-    promete("aceitaTipo", "is `true`"); expect(arquivo.aceitaTipo("image/png", "image/*")).toBe(true);
-    expect(arquivo.aceitaTipo(undefined, "image/*")).toBe(true);
-    promete("REM_EM_DP", "is `16`"); expect(REM_EM_DP).toBe(16);
+    promete("stateSeverity", "`\"warning\"`"); expect(nativo.stateSeverity("offline")).toBe("warning");
+    for (const e of nativo.AUREA_UNIVERSAL_STATES) expect(nativo.stateSeverity(e)).toBe(e.startsWith("waiting_") ? "info" : "warning");
+    promete("ALERT_ICONS", "`\"check-circle\"`"); expect(nativo.ALERT_ICONS.success).toBe("check-circle");
+    promete("formatBadgeCount", "`\"99+\"`"); expect(nativo.formatBadgeCount(120)).toBe("99+");
+    promete("formatSize", "`\"1.5 KB\"`"); expect(arquivo.formatSize(1536)).toBe("1.5 KB");
+    promete("matchesAccept", "is `true`"); expect(arquivo.matchesAccept("image/png", "image/*")).toBe(true);
+    expect(arquivo.matchesAccept(undefined, "image/*")).toBe(true);
+    promete("REM_IN_DP", "is `16`"); expect(REM_IN_DP).toBe(16);
   });
 
   it("os dois ganchos: null fora, e o que a tabela diz dentro", () => {
     const visto: Record<string, any> = {};
     function Espiao({em}: {em: string}) {
-      visto[em] = {campo: nativo.useCampo(), grupo: nativo.useGrupoDeCampo()};
+      visto[em] = {campo: nativo.useField(), grupo: nativo.useInputGroup()};
       return null;
     }
     render(<nativo.AureaProvider>
@@ -86,9 +87,9 @@ describe("o que a tabela promete é o que sai", () => {
       <nativo.InputGroup><Espiao em="grupo" /></nativo.InputGroup>
     </nativo.AureaProvider>);
     expect(visto.fora).toEqual({campo: null, grupo: null});
-    expect(Object.keys(visto.campo.campo).sort()).toEqual(expect.arrayContaining(["invalido", "label", "size"]));
-    expect(visto.campo.campo.invalido).toBe(true);
+    expect(Object.keys(visto.campo.campo).sort()).toEqual(expect.arrayContaining(["invalid", "label", "size"]));
+    expect(visto.campo.campo.invalid).toBe(true);
     expect(visto.grupo.grupo.size).toBe("md");
-    expect(typeof visto.grupo.grupo.aoFocar).toBe("function");
+    expect(typeof visto.grupo.grupo.onFocusChange).toBe("function");
   });
 });

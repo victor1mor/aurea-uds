@@ -348,6 +348,11 @@
       "flush",
       "pill"
     ],
+    "headerVariant": [
+      "floating",
+      "flush",
+      "pill"
+    ],
     "contentVariant": [
       "plain",
       "surface"
@@ -391,6 +396,10 @@
       "md"
     ],
     "topbarScrollEffect": [
+      "compact",
+      "solid"
+    ],
+    "headerScrollEffect": [
       "compact",
       "solid"
     ]

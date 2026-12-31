@@ -39,8 +39,8 @@ export default {
     errorIcon: "The glyph of a step with an error, x-circle by default. Register it, or pass false to show the number.",
     orientation: "horizontal (default) or vertical. vertical puts one step under the other, for a narrow column: the dot on the start side, the label beside it, and the line running down between the dots.",
     variant: "default, path or bar — the same three as the web. path: a path you choose on, large dots on the card with the small shadow, the chosen one inverted, four per row on a narrow screen. bar: progress in parts, each step a part of the bar, green when done. In both the labels stay for the screen reader.",
-    startContent: "path: the start end that does not tap, in the brand yellow. bar: the name before the bar.",
-    endContent: "path: the end that does not tap. bar: the count after the bar, announced when it changes.",
+    leading: "path: the start end that does not tap, in the brand yellow. bar: the name before the bar.",
+    trailing: "path: the end that does not tap. bar: the count after the bar, announced when it changes.",
     children: "The content of the current step (a form in several steps), the same as the web: under the steps, it comes in from the side you move to and the frame springs to the new height. Only with the default variant.",
   },
   examples: [
@@ -154,13 +154,13 @@ export default {
   {label: "Practice", state: "active"},
   {label: "Review"},
 ]} />
-<Stepper label="Plan" variant="path" startContent="Start" endContent="Goal" items={[
+<Stepper label="Plan" variant="path" leading="Start" trailing="Goal" items={[
   {label: "Basics", state: "done", onPress: () => go(0)},
   {label: "Practice", state: "active", onPress: () => go(1)},
   {label: "Review", onPress: () => go(2)},
   {label: "Exam", onPress: () => go(3)},
 ]} />
-<Stepper label="Course" variant="bar" startContent="Course" endContent="2 of 5" items={[
+<Stepper label="Course" variant="bar" leading="Course" trailing="2 of 5" items={[
   {label: "Lesson 1", state: "done"},
   {label: "Lesson 2", state: "done"},
   {label: "Lesson 3", state: "active"},
@@ -170,10 +170,10 @@ export default {
       render: () => h("div", {style: {...largo, display: "grid", gap: "var(--space-6)"}},
         h(Stepper, {label: "Plan", variant: "default", items: [
           {label: "Basics", state: "done"}, {label: "Practice", state: "active"}, {label: "Review"}]}),
-        h(Stepper, {label: "Plan", variant: "path", startContent: "Start", endContent: "Goal", items: [
+        h(Stepper, {label: "Plan", variant: "path", leading: "Start", trailing: "Goal", items: [
           {label: "Basics", state: "done", onPress: () => {}}, {label: "Practice", state: "active", onPress: () => {}},
           {label: "Review", onPress: () => {}}, {label: "Exam", onPress: () => {}}]}),
-        h(Stepper, {label: "Course", variant: "bar", startContent: "Course", endContent: "2 of 5", items: [
+        h(Stepper, {label: "Course", variant: "bar", leading: "Course", trailing: "2 of 5", items: [
           {label: "Lesson 1", state: "done"}, {label: "Lesson 2", state: "done"}, {label: "Lesson 3", state: "active"},
           {label: "Lesson 4"}, {label: "Lesson 5"}]})),
     },

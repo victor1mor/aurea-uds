@@ -18,7 +18,7 @@ const coluna = {display: "grid", gap: "var(--space-4)", justifyItems: "start"};
 // O anexo com as fotos guardadas aqui: `props` vão para o PhotoInput, `rotulo` para o Field.
 function Campo({rotulo, inicio = [], props}) {
   const [fotos, setFotos] = useState(inicio);
-  return h(Field, {label: rotulo}, h(PhotoInput, {value: fotos, onChange: setFotos, ...props}));
+  return h(Field, {label: rotulo}, h(PhotoInput, {value: fotos, onValueChange: setFotos, ...props}));
 }
 
 // Com `exif`, a data em que a foto foi tirada chega em `takenAt`.
@@ -26,7 +26,7 @@ function ComData() {
   const [fotos, setFotos] = useState([]);
   const datas = fotos.map((f) => f.takenAt ? f.takenAt.toLocaleString("en-GB") : "no date in the file");
   return h("div", {style: coluna},
-    h(Field, {label: "Site photos"}, h(PhotoInput, {value: fotos, onChange: setFotos, source: "library", max: 3, exif: true})),
+    h(Field, {label: "Site photos"}, h(PhotoInput, {value: fotos, onValueChange: setFotos, source: "library", max: 3, exif: true})),
     fotos.length > 0 && h(Text, {size: "xs", tone: "muted"}, `Taken: ${datas.join(" · ")}`));
 }
 
@@ -41,7 +41,7 @@ function Recusada() {
     h(Button, {size: "sm", appearance: "outline", disabled: armada,
       onPress: () => { recusarAProximaDeVez(); setArmada(true); }},
       armada ? "The next tap is refused" : "Simulate: the camera was refused for good"),
-    h(Field, {label: "Receipt"}, h(PhotoInput, {value: fotos, onChange: setFotos, offerSettings: false,
+    h(Field, {label: "Receipt"}, h(PhotoInput, {value: fotos, onValueChange: setFotos, offerSettings: false,
       onPermissionDenied: () => { setNegada(true); setArmada(false); }})),
     negada && h(Text, {size: "sm", tone: "muted"}, "To attach a photo, turn the camera on in Settings → Privacy → Camera."));
 }
@@ -49,7 +49,7 @@ function Recusada() {
 // Sem o glifo: o ladrilho vazio, com o nome do Field.
 function SemGlifo() {
   const [fotos, setFotos] = useState([]);
-  return h(Field, {label: "Cover photo"}, h(PhotoInput, {value: fotos, onChange: setFotos, source: "library", addIcon: false}));
+  return h(Field, {label: "Cover photo"}, h(PhotoInput, {value: fotos, onValueChange: setFotos, source: "library", addIcon: false}));
 }
 
 export default {
@@ -57,7 +57,7 @@ export default {
   description: "The photo attachment: a button that asks the phone for the camera or the gallery, and square thumbnails that open the photo large and have an X to remove it. It lives in @aurea-uds/native/system, with expo-image-picker as an optional peer.",
   api: {
     value: "The photos, controlled: an array of {uri, width?, height?, takenAt?}.",
-    onChange: "Called with the whole new array, after adding or removing.",
+    onValueChange: "Called with the whole new array, after adding or removing.",
     max: "How many photos fit. 1 by default. The add button goes away at the limit, instead of staying lit and doing nothing.",
     source: "camera (the default) or library, the gallery. From the gallery several photos come at once when more than one fits. For both, draw two PhotoInputs.",
     disabled: "Nothing is added or removed; a photo still opens, because looking changes nothing.",
@@ -74,19 +74,19 @@ export default {
       title: "Usage",
       code: `const [photos, setPhotos] = useState<AureaPhoto[]>([]);
 <Field label="Receipt">
-  <PhotoInput value={photos} onChange={setPhotos} />
+  <PhotoInput value={photos} onValueChange={setPhotos} />
 </Field>`,
       render: () => h(Campo, {rotulo: "Receipt"}),
     },
     cada({titulo: "Sources", descricao: "camera asks for the camera; library opens the gallery. In the browser both open the file picker — on a phone, camera opens the camera.",
       valores: ["camera", "library"], estilo: coluna,
-      codigo: v => `<Field label="source ${v}">\n  <PhotoInput source="${v}" value={photos} onChange={setPhotos} max={3} />\n</Field>`,
+      codigo: v => `<Field label="source ${v}">\n  <PhotoInput source="${v}" value={photos} onValueChange={setPhotos} max={3} />\n</Field>`,
       peca: v => h(Campo, {rotulo: `source ${v}`, props: {source: v, max: 3}})}),
     {
       title: "Several photos",
       description: "With max above one, the thumbnails line up. A tap on a thumbnail opens the photo large; the X removes it.",
       code: `<Field label="Damage">
-  <PhotoInput value={photos} onChange={setPhotos} max={3} />
+  <PhotoInput value={photos} onValueChange={setPhotos} max={3} />
 </Field>`,
       render: () => h(Campo, {rotulo: "Damage", inicio: FOTOS, props: {max: 3}}),
     },
@@ -94,7 +94,7 @@ export default {
       title: "When it was taken",
       description: "exif hands the date the photo was taken in takenAt. On a phone it comes from the file; the browser picker reads no EXIF, so here the date stays empty.",
       code: `<Field label="Site photos">
-  <PhotoInput value={photos} onChange={setPhotos} source="library" max={3} exif />
+  <PhotoInput value={photos} onValueChange={setPhotos} source="library" max={3} exif />
 </Field>
 {photos.map((p) => p.takenAt?.toLocaleString())}`,
       render: () => h(ComData),
@@ -104,7 +104,7 @@ export default {
       description: "When the phone no longer asks, the warning offers the app's settings. offerSettings={false} takes that button out, and onPermissionDenied lets the app tell its own path. The browser always grants: the first button makes the next tap answer like a phone that was refused.",
       code: `const [denied, setDenied] = useState(false);
 <Field label="Receipt">
-  <PhotoInput value={photos} onChange={setPhotos} offerSettings={false}
+  <PhotoInput value={photos} onValueChange={setPhotos} offerSettings={false}
     onPermissionDenied={() => setDenied(true)} />
 </Field>
 {denied && <Text size="sm" tone="muted">To attach a photo, turn the camera on in Settings → Privacy → Camera.</Text>}`,
@@ -114,7 +114,7 @@ export default {
       title: "Without the glyph",
       description: "addIcon={false} leaves the add tile empty; its name still comes from the Field.",
       code: `<Field label="Cover photo">
-  <PhotoInput value={photos} onChange={setPhotos} source="library" addIcon={false} />
+  <PhotoInput value={photos} onValueChange={setPhotos} source="library" addIcon={false} />
 </Field>`,
       render: () => h(SemGlifo),
     },

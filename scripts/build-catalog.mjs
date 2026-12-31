@@ -870,7 +870,7 @@ function componentPage(f, i) {
   // mantém a fila alinhada com as outras linhas da Reference.
   const platforms = Object.entries(f.platforms).map(([p, s]) =>
     h("span", {key: p, className: "chip chip-status"},
-      h(A.Status, {variant: s === "planned" ? "offline" : s === "n-a" ? "neutral" : "online"}, `${p}: ${s}`)));
+      h(A.Status, {tone: s === "planned" ? "offline" : s === "n-a" ? "neutral" : "online"}, `${p}: ${s}`)));
   const usa = f.related.components || [];
   const resumoDe = nome => fichas.find(x => x.name === nome)?.summary || null;
   const exemplos = c ? c.examples.slice(1) : (starters[f.name]?.examples || []);
@@ -1011,7 +1011,7 @@ function componentsIndex(lado = "web") {
       h("span", {className: "cat-ini", "data-cor": fam.cor, "aria-hidden": "true"}, f.name.slice(0, 1)),
       h("a", {className: "cat-nome", href: f.href}, ...partido(h, f.name)),
       h("span", {className: "cat-da-familia"}, fam.cat),
-      selo ? h(A.Badge, {size: "xs", tone: selo === "New" ? "primary" : "neutral"}, selo) : null,
+      selo ? h(A.Badge, {size: "xs", tone: selo === "New" ? "brand" : "neutral"}, selo) : null,
       h(A.Icon, {name: "arrow-right", size: "sm", className: "cat-seta"}));
   };
   const node = h("div", {className: "cat-b", "data-catalogo": "", "data-vista": "grid"},
@@ -1313,7 +1313,7 @@ function introducaoB(doc) {
           h("div", {className: "intro-instalar"}, h("code", null, `pnpm add ${nome}`),
             h(A.Button, {variant: "tertiary", size: "sm", type: "button", "data-copiar": `pnpm add ${nome}`,
               "aria-label": `Copy the install command for ${nome}`}, "Copy"))))),
-        h(A.Alert, {variant: "info", className: "intro-nota"}, ...linhaMd("All seven packages are released together, with the same version number. What changed in each release is in the [changelog](./releases.html).", "nota"))),
+        h(A.Alert, {tone: "info", className: "intro-nota"}, ...linhaMd("All seven packages are released together, with the same version number. What changed in each release is in the [changelog](./releases.html).", "nota"))),
       secaoB("faq", "04", "FAQ", "Questions people ask first.",
         h("div", {className: "intro-perguntas"}, ...perguntas.map(([q, a], n) => h(A.Accordion, {key: q, variant: "surface", indicator: "plus", size: "lg", className: "intro-pergunta",
           items: [{id: `q${n}`, title: q, content: h("p", null, ...linhaMd(a, `f${n}`))}], ...(n === 0 ? {defaultValue: ["q0"]} : {})})))),
@@ -1875,7 +1875,7 @@ const ICONE_DA_AREA = {start: "book-open", components: "diamonds-four", releases
 // O MENU de cada área, como itens da `Sidebar` (grupos com título; o id do item é o arquivo dele).
 // Componentes: "Overview" e a lista em ordem ALFABÉTICA, como a da referência, com os selos
 // "New"/"Updated" tirados dos dados. Os hooks ficam num grupo próprio no fim.
-const seloBadge = nome => { const s = seloDe(nome); return s ? h(A.Badge, {size: "xs", tone: s === "New" ? "primary" : "neutral"}, s) : undefined; };
+const seloBadge = nome => { const s = seloDe(nome); return s ? h(A.Badge, {size: "xs", tone: s === "New" ? "brand" : "neutral"}, s) : undefined; };
 const item = (label, href, badge) => ({id: href, label, href: `./${href}`, ...(badge ? {badge} : {})});
 const alfabetico = list => [...list].sort((a, b) => a.name.localeCompare(b.name));
 // CADA ÁREA COM A SUA LATERAL, como na documentação da referência, onde cada área do topo tem a sua árvore (lote T,
@@ -2086,7 +2086,7 @@ function topoDoSite(section) {
       // (`Drawer side="bottom"`), viva no `search.js` (`site.tsx`). Aqui sai só o lugar, vazio, com os dados; o vivo põe
       // nele o botão "Menu" e, só então, o botão da gaveta do `AppShell` sai (sem JavaScript a gaveta de sempre fica).
       lugarDoMenu(section)),
-    // AS ÁREAS são a segunda linha do `Header` (`topbarTabs`, lote T): elas saíram daqui. O `Header` as põe por último na
+    // AS ÁREAS são a segunda linha do `Header` (`headerTabs`, lote T): elas saíram daqui. O `Header` as põe por último na
     // ordem do Tab, depois das ações — a regra da `ordem-de-foco.spec.ts` (WCAG 2.4.3, 14/10/2026) continua valendo.
   );
   return {brand, topbar};
@@ -2143,16 +2143,16 @@ function shell(activeHref, inner, section = "components") {
     // O ARRANJO DE DOCUMENTAÇÃO da referência (lote T, 17/10/2026 — o Victor: "quero sidebar como da referência, que
     // não seja mais flutuante", e o conteúdo centralizado): `layout="docs"` (o bloco de 1400 no centro) e a lateral
     // SEM CAIXA (`sidebarVariant: "plain"`). Troca a decisão de 13/10/2026 ("sidebar precisa ser o nosso flutuante").
-    // As áreas do site são a segunda linha da barra (`topbarTabs`), com o ícone, e a linha de ponta a ponta embaixo
-    // (`topbarDivider`). Variantes do componente, e não regra do site (o Victor, 13/10/2026: "não edite componente
+    // As áreas do site são a segunda linha da barra (`headerTabs`), com o ícone, e a linha de ponta a ponta embaixo
+    // (`headerDivider`). Variantes do componente, e não regra do site (o Victor, 13/10/2026: "não edite componente
     // nosso, deve sempre criar novas variações").
     // O TOPO DO SITE B (aprovado em 26/10/2026): a pílula que flutua, com as áreas NA linha da marca, numa cápsula com a
     // atual levantada (a `SegmentedControl` com links), e o fundo que embaça. Abaixo de 1024 as áreas saem da pílula e
     // entram na gaveta; a chave Web | Native sobe para o alto da lateral, como no desenho.
-    h(A.AppShell, {brand, topbar: barraDeCima,
+    h(A.AppShell, {brand, header: barraDeCima,
       // A LATERAL DO SITE B: o bloco de canto 22 (a `Sidebar` flutuante, a de sempre da Aurea), com o item atual na
       // cápsula levantada e o ponto amarelo (`segment-dot`, ADR-0082).
-      topbarVariant: "pill", topbarBlurred: true, contentVariant: "plain", layout: "docs", sidebarIndicator: "segment-dot",
+      headerVariant: "pill", headerBlurred: true, contentVariant: "plain", layout: "docs", sidebarIndicator: "segment-dot",
       // O PADRÃO NOVO DO SHELL (o lote 156, 0.113.0) traz o botão de recolher e a chave de tema; o site tem a dele (no alto
       // da gaveta e na pílula) e não recolhe a lateral: os dois desligados, e o site fica como era.
       sidebarCollapsible: false, themeToggle: false,

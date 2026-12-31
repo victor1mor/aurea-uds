@@ -122,7 +122,7 @@ export function ferramentas(site) {
   const avisoComTitulo = (variante, texto, chave, extra = {}) => {
     const [p0, ...resto] = texto;
     const m = typeof p0?.t === "string" ? /^(.+?\.)\s+(\S[\s\S]*)$/.exec(p0.t) : null;
-    return h(A.Alert, {appearance: "soft", key: chave, variant: variante, className: "gs-aviso", title: m ? m[1] : undefined, ...extra},
+    return h(A.Alert, {appearance: "soft", key: chave, tone: variante, className: "gs-aviso", title: m ? m[1] : undefined, ...extra},
       ...site.pedacos(m ? [{t: m[2]}, ...resto] : texto, chave));
   };
 

@@ -44,13 +44,13 @@ export default [
     uses: ["Cluster", "Status", "Avatar"],
     code: `<Cluster>
   <strong>Nightly sweep</strong>
-  <Status variant="success">Succeeded</Status>
+  <Status tone="success">Succeeded</Status>
   <span className="muted">1m 48s</span>
 </Cluster>`,
     render: () => h("div", {style: largo}, h(A.Cluster, null,
       h(A.Avatar, {fallback: "CU", size: "sm"}),
       h("strong", null, "Nightly sweep"),
-      h(A.Status, {variant: "success"}, "Succeeded"),
+      h(A.Status, {tone: "success"}, "Succeeded"),
       h("span", {className: "muted"}, "1m 48s"))),
   },
 ];

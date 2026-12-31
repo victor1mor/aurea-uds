@@ -23,31 +23,31 @@ export default {
       title: "Operational states",
       description: "Colored dot, readable label. The word carries the meaning.",
       code:
-        '<Status variant="online">Online</Status>\n' +
-        '<Status variant="busy">Busy</Status>\n' +
-        '<Status variant="away">Away</Status>\n' +
-        '<Status variant="offline">Offline</Status>',
+        '<Status tone="online">Online</Status>\n' +
+        '<Status tone="busy">Busy</Status>\n' +
+        '<Status tone="away">Away</Status>\n' +
+        '<Status tone="offline">Offline</Status>',
       render: () => h("div", {style: row},
-        h(Status, {variant: "online"}, "Online"), h(Status, {variant: "busy"}, "Busy"),
-        h(Status, {variant: "away"}, "Away"), h(Status, {variant: "offline"}, "Offline")),
+        h(Status, {tone: "online"}, "Online"), h(Status, {tone: "busy"}, "Busy"),
+        h(Status, {tone: "away"}, "Away"), h(Status, {tone: "offline"}, "Offline")),
     },
     {
       title: "Status vs Badge",
       description: "A Badge is a pill of metadata; a Status is a state on the line.",
-      code: '<Status variant="online">Deployed</Status>\n<Badge tone="success">v1.7.0</Badge>',
+      code: '<Status tone="online">Deployed</Status>\n<Badge tone="success">v1.7.0</Badge>',
       render: () => h("div", {style: row},
-        h(Status, {variant: "online"}, "Deployed"), h(Badge, {tone: "success"}, "v1.7.0")),
+        h(Status, {tone: "online"}, "Deployed"), h(Badge, {tone: "success"}, "v1.7.0")),
     },
     eixo({
       titulo: "Semantic names",
       descricao: "The same dots in the vocabulary of a job or a service: running, success, warning, danger and info. "
         + "Neutral is the default. The label still says what the color means.",
-      Comp: Status, nome: "Status", prop: "variant", valores: Object.keys(SENTIDO), filho: (v) => SENTIDO[v],
+      Comp: Status, nome: "Status", prop: "tone", valores: Object.keys(SENTIDO), filho: (v) => SENTIDO[v],
     }),
     eixo({
       titulo: "Universal states",
       descricao: "state is the condition, an axis apart from the color. With no children the label comes from the "
-        + "shared string table, so the same condition reads the same on every screen; with no variant the dot follows "
+        + "shared string table, so the same condition reads the same on every screen; with no tone the dot follows "
         + "the severity — waiting is info, the rest is warning, and offline keeps its hollow dot.",
       Comp: Status, nome: "Status", prop: "state",
       valores: ["waiting_user", "waiting_approval", "waiting_dependency", "offline", "stale", "partial", "degraded"],

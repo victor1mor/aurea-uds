@@ -55,7 +55,7 @@ export default {
       valores: ["ui", "code", "heading"], estilo: coluna,
       codigo: v => `<Text font="${v}">font ${v}</Text>`, peca: v => h(Text, {font: v}, `font ${v}`)}),
     cada({titulo: "Tones", descricao: "What the color means. primary is the brand yellow as text: on light it is mixed with the text color so it reads.",
-      valores: ["default", "muted", "subtle", "primary", "link", "danger", "success", "warning", "info"], estilo: coluna,
+      valores: ["default", "muted", "subtle", "brand", "link", "danger", "success", "warning", "info"], estilo: coluna,
       codigo: v => `<Text tone="${v}">tone ${v}</Text>`, peca: v => h(Text, {tone: v}, `tone ${v}`)}),
     cada({titulo: "Leading", descricao: "The space between lines, as a ratio of the size.",
       valores: ["none", "tight", "normal", "relaxed"], estilo: largura,

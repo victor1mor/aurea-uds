@@ -15,7 +15,7 @@ export default function density(site, doc) {
 
   // A abertura: os três tamanhos (o selo amarelo, só desenho), o atributo de agora, o 44 do toque e "Only sizes change".
   const pecas = [
-    g.cartao(["sm", "md", "lg"].map((t, n) => h(A.Badge, {key: t, variant: "primary", emphasis: "solid", size: t}, "SML"[n]))),
+    g.cartao(["sm", "md", "lg"].map((t, n) => h(A.Badge, {key: t, tone: "brand", emphasis: "solid", size: t}, "SML"[n]))),
     g.amarela(h("span", {className: "density-atributo"}, "data-density=\"comfortable\"")),
     g.numero("44", "px on touch", "in every density"),
     g.cartao(h("span", {className: "intro-mini intro-forte"}, "Only sizes change"), true),
@@ -27,7 +27,7 @@ export default function density(site, doc) {
   const medidas = ["--control-h-md", "--control-h-sm", "--row-h", "--card-pad", "--section-gap"];
   const tres = [
     h("div", {key: "chave", className: "density-chave"},
-      h(A.SegmentedControl, {label: "Density", size: "lg", selectedStyle: "emphasis", wrap: true, value: "comfortable", onChange: () => {},
+      h(A.SegmentedControl, {label: "Density", size: "lg", selectedStyle: "emphasis", wrap: true, value: "comfortable", onValueChange: () => {},
         items: DENSIDADES.map(d => ({value: d, label: d}))})),
     h("div", {key: "lab", className: "density-lab"},
       h("div", {className: "density-previa", "data-density": "comfortable"},

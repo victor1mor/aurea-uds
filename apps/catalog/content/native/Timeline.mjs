@@ -4,7 +4,7 @@ import {Badge, Timeline} from "../../../../packages/native/dist/index.js";
 import {cada} from "../_eixos.mjs";
 
 const largura = {width: "fit-content", maxWidth: "min(28rem, 100%)"};
-const TONS = ["neutral", "primary", "info", "success", "warning", "danger"];
+const TONS = ["neutral", "brand", "info", "success", "warning", "danger"];
 
 export default {
   install: 'import {Timeline} from "@aurea-uds/native";',

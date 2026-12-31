@@ -98,7 +98,7 @@ export default {
       title: "Single selection",
       description: "The same job with the right component: SegmentedControl carries one value and one tab stop.",
       code: [
-        '<SegmentedControl label="View" value="board" onChange={setView}',
+        '<SegmentedControl label="View" value="board" onValueChange={setView}',
         '  items={[{value: "list", label: "List"}, {value: "board", label: "Board"}]} />',
       ].join("\n"),
       render: () => h(ComValor, {componente: SegmentedControl, label: "View", value: "board", 

@@ -39,7 +39,7 @@ export default {
     children: "Required. The scroller — a ScrollView, a FlatList — as one element. It keeps the scroll, layout and size handlers the app already gave it.",
     orientation: "Which axis it watches. Without it, it follows the scroller's horizontal.",
     visibility: "At which end the line may appear: auto and both are the two ends; top or left only the start; bottom or right only the end; none neither.",
-    isEnabled: "false removes the lines.",
+    disabled: "true removes the lines.",
     variant: "surface (the default) puts the list on a card surface; plain has no box, for a list already inside a card — the line then stops 22 short of each side.",
     style: "Added to the outer box.",
     testID: "The id for tests; the two lines get the same id with -start and -end.",
@@ -70,11 +70,11 @@ ${LISTA}
       peca: v => h(ScrollShadow, {variant: v}, vertical(v))}),
     {
       title: "Without the lines",
-      description: "isEnabled={false} keeps the box and takes the lines away.",
-      code: `<ScrollShadow isEnabled={false}>
+      description: "disabled keeps the box and takes the lines away.",
+      code: `<ScrollShadow disabled>
 ${LISTA}
 </ScrollShadow>`,
-      render: () => h("div", {style: {width: "min(20rem, 100%)"}}, h(ScrollShadow, {isEnabled: false}, vertical("Off"))),
+      render: () => h("div", {style: {width: "min(20rem, 100%)"}}, h(ScrollShadow, {disabled: true}, vertical("Off"))),
     },
   ],
 };

@@ -290,8 +290,10 @@
         "success",
         "warning",
         "danger",
-        "accent"
+        "accent",
+        "brand"
       ],
+      "variantProp": "tone",
       "states": [
         "waiting_user",
         "waiting_approval",
@@ -381,6 +383,7 @@
       "variants": [
         "neutral",
         "primary",
+        "brand",
         "info",
         "success",
         "warning",
@@ -398,6 +401,7 @@
         "violet",
         "pink"
       ],
+      "variantProp": "tone",
       "sizes": [
         "xs",
         "sm",
@@ -424,9 +428,9 @@
         "info",
         "success",
         "warning",
-        "danger",
-        "consent"
+        "danger"
       ],
+      "variantProp": "tone",
       "states": [
         "waiting_user",
         "waiting_approval",
@@ -693,6 +697,7 @@
       "variants": [
         "neutral",
         "primary",
+        "brand",
         "info",
         "success",
         "warning",
@@ -710,6 +715,7 @@
         "violet",
         "pink"
       ],
+      "variantProp": "tone",
       "sizes": [
         "xs",
         "sm",
@@ -2084,6 +2090,7 @@
         "danger",
         "info"
       ],
+      "variantProp": "tone",
       "states": [
         "default",
         "waiting_user",

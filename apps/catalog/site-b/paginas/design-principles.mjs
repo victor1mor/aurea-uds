@@ -123,7 +123,7 @@ export default function designPrinciples(site, doc) {
     g.secao(mantidos.id, "Enforced", "How the principles are kept",
       ...g.corpo([pMantidos], {chave: "m"}),
       ...restoMantidos.filter(b => b.tipo === "tabela").map((b, k) => g.tabelaB(b, `mt${k}`, "How the principles are kept")),
-      ...restoMantidos.filter(b => b.tipo === "p").map((b, k) => h(A.Alert, {appearance: "soft", key: `ma${k}`, variant: "success", className: "gs-aviso"}, ...site.pedacos(b.texto, `ma${k}`)))));
+      ...restoMantidos.filter(b => b.tipo === "p").map((b, k) => h(A.Alert, {appearance: "soft", key: `ma${k}`, tone: "success", className: "gs-aviso"}, ...site.pedacos(b.texto, `ma${k}`)))));
   const toc = [{id: nucleo.id, label: `The ${porExtenso(regras.length).toLowerCase()} rules`}, ...regras.map((s, n) => ({id: s.id, label: NO_INDICE[n]})), {id: mantidos.id, label: "How they are kept"}];
   return {node, toc};
 }

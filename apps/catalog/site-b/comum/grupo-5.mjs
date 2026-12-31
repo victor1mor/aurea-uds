@@ -96,7 +96,7 @@ export function ferramentas(site, doc) {
       h("span", {className: "intro-mini"}, fraco)),
   };
   // O aviso: o `Alert` com o ícone e, quando há, o título.
-  const aviso = (variant, icon, titulo, ...filhos) => h(A.Alert, {appearance: "soft", variant, icon, title: titulo || undefined, className: "intro-nota g5-aviso"}, ...filhos);
+  const aviso = (variant, icon, titulo, ...filhos) => h(A.Alert, {appearance: "soft", tone: variant, icon, title: titulo || undefined, className: "intro-nota g5-aviso"}, ...filhos);
   // Os cartões-link (o "Next steps"): o `Card` clicável que sobe (`lift`, o item 7), com o ladrilho de cor.
   const links = itens => h("div", {className: "g5-links"}, ...itens.map(([titulo, texto, icone, cor, href]) =>
     h(A.Card, {key: titulo, variant: "interactive", lift: true, className: "g5-link", render: h("a", {href})},

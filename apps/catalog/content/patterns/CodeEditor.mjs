@@ -13,7 +13,7 @@ export default [
     uses: ["CodeEditor"],
     code: `const query = "select count(*)\\nfrom runs\\nwhere status = 'failed'";
 
-<CodeEditor ariaLabel="Query" defaultValue={query} />`,
-    render: () => h("div", {style: {width: "min(520px,100%)"}}, h(CodeEditor, {ariaLabel: "Query", defaultValue: "select count(*)\nfrom runs\nwhere status = 'failed'"})),
+<CodeEditor aria-label="Query" defaultValue={query} />`,
+    render: () => h("div", {style: {width: "min(520px,100%)"}}, h(CodeEditor, {"aria-label": "Query", defaultValue: "select count(*)\nfrom runs\nwhere status = 'failed'"})),
   },
 ];

@@ -55,7 +55,7 @@ export default {
     defaultTheme: "The starting theme, uncontrolled. Without it (and without theme), the provider follows the device until someone calls setTheme.",
     defaultDensity: "The starting density, uncontrolled. comfortable by default.",
     fontFamilies: "The role → weight → family map that puts the text in Inter, the headings in Sora and the code in IBM Plex Mono: FONT_FAMILIES from @aurea-uds/fonts/native. Without it, every weight but Regular and Bold falls to the system font on the device.",
-    icons: "The icon registry that Icon and every piece with a glyph read — built with criarRegistroDeIcones from the icons the app uses, never all of them. A provider without icons keeps the one above.",
+    icons: "The icon registry that Icon and every piece with a glyph read — built with createIconRegistry from the icons the app uses, never all of them. A provider without icons keeps the one above.",
     direction: "Which way the text reads: ltr or rtl, the same prop as the web. Without it, the device setting (I18nManager.isRTL). The system already mirrors the layout; the provider mirrors the arrows that point one way — the NavList chevron and the submenu arrow — so they point the way the text reads. A provider inside another without direction keeps the outer one.",
     highContrast: "The high-contrast reading mode for the whole app, the web AppShell's highContrast: everything the system's increase-contrast setting does, plus darker supporting text, an outline on cards and buttons, and links always underlined. A provider inside another without it keeps the outer one.",
     textSize: "md (the default) or lg. lg is the large-text reading mode, the web AppShell's textSize: every type step from xs to 2xl goes up 2. Control heights stay: on native the medium control already has the touch target. A provider inside another without it keeps the outer one.",
@@ -67,11 +67,11 @@ export default {
     {
       title: "Usage",
       description: "Once, at the root. Below it, useAureaTheme() reads and changes the theme, and useAureaTokens() reads the resolved tokens.",
-      code: `import {AureaProvider, criarRegistroDeIcones} from "@aurea-uds/native";
+      code: `import {AureaProvider, createIconRegistry} from "@aurea-uds/native";
 import {FONT_FAMILIES} from "@aurea-uds/fonts/native";
 import Plus from "@aurea-uds/native/icons/plus";
 
-const ICONS = criarRegistroDeIcones({plus: Plus});
+const ICONS = createIconRegistry({plus: Plus});
 
 export default function App() {
   return (

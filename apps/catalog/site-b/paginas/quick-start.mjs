@@ -56,7 +56,7 @@ export default function quickStart(site, doc) {
 
   // "YOUR SETUP": a barra em partes, uma para cada alvo (a do outro fica escondida).
   const barra = (lista, plataforma) => h("div", {className: "qs-setup", "data-qs-setup": plataforma, hidden: plataforma === "native" ? true : undefined},
-    h(A.Stepper, {variant: "bar", label: "Setup progress", startContent: "Your setup", endContent: `0 of ${lista.length} done`,
+    h(A.Stepper, {variant: "bar", label: "Setup progress", leading: "Your setup", trailing: `0 of ${lista.length} done`,
       items: lista.map(([id, nome], n) => ({label: `Step ${n + 1}: ${nome}`, href: `#${ids[id]}`}))}));
 
   // O PASSO: o número, o título e o "Mark as done". `data-qs-passo`: o passo em cada alvo ("install" é dos dois).
@@ -116,7 +116,7 @@ export default function quickStart(site, doc) {
       g.p(pRn2.texto, "rn2"), g.codigo(codigoRn.codigo, "App.tsx", "tsx")),
     secaoPasso("pickers", "The pickers", 3, "native", g.p(pRn3.texto, "rn3")),
     g.secao(s("After you upgrade").id, "Later", "After you upgrade",
-      h(A.Alert, {appearance: "soft", variant: "warning", className: "gs-aviso", icon: "arrow-clockwise"},
+      h(A.Alert, {appearance: "soft", tone: "warning", className: "gs-aviso", icon: "arrow-clockwise"},
         ...site.pedacos(s("After you upgrade").blocos[0].texto, "up"))),
     g.secao(s("What's next").id, "Keep going", "What's next",
       g.linksDaLista(s("What's next").blocos.find(b => b.tipo === "ul"),

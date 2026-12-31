@@ -24,14 +24,14 @@ function Record() {
     setTrilha(t => [{title: "Record deleted by you", description: "the content is gone; this entry stays for 7 years", time: "09:16"}, ...t]);
   };
   return h(Tela, {icone: "identification-card", trilha: ["Records", "Customers"], id: "rec_2207", titulo: "Messenger Ltd.",
-    estado: apagado ? h(A.Status, {variant: "danger"}, "Deleted") : h(A.Status, {variant: "success"}, "Retention active"),
+    estado: apagado ? h(A.Status, {tone: "danger"}, "Deleted") : h(A.Status, {tone: "success"}, "Retention active"),
     propriedades: [["shield-check", "Consent given Mar 12"], ["hourglass", "Kept 7 years"], ["lock-key", "Restricted"]],
     acoes: h(A.Button, {variant: "danger-ghost", leadingIcon: "trash", disabled: apagado, onPress: () => { setEntendi(false); setAberta(true); }}, "Delete record"),
     lado: h(Propriedades, {titulo: "Retention", itens: [{term: "Policy", value: "Contracts, 7 years"}, {term: "Ends", value: "Jan 2033"},
       {term: "Last access", value: "Curator · 09:14"}]}),
     rodape: "Every read and every change is logged with a name and a reason. The log outlives the record."},
-    apagado ? h(A.Banner, {variant: "danger", title: "This record was deleted"}, "Its content is gone. The audit log below keeps the fact, the time and who did it.") : null,
-    h(A.Tabs, {label: "Record", value: aba, onChange: setAba, panel: "plain", tabs: [
+    apagado ? h(A.Banner, {tone: "danger", title: "This record was deleted"}, "Its content is gone. The audit log below keeps the fact, the time and who did it.") : null,
+    h(A.Tabs, {label: "Record", value: aba, onValueChange: setAba, panel: "plain", tabs: [
       {id: "details", label: "Details", content: apagado ? h(A.EmptyState, {icon: "trash", title: "Nothing to show", description: "The record's content was deleted."})
         : h(A.Card, {variant: "inset"}, h(A.DataList, {items: [{term: "Legal name", value: "Messenger Ltd."}, {term: "Tax id", value: h(A.Code, null, "PT 509 112 004")},
           {term: "Contact", value: "messenger@example.com"}, {term: "Consent", value: "Given Mar 12, 2026 · marketing off"}]}))},
@@ -67,12 +67,12 @@ export function Record({record}) {
     <Card>
       <header>
         <Heading level={3}>{record.name}</Heading>
-        <Status variant={deleted ? "danger" : "success"}>{deleted ? "Deleted" : "Retention active"}</Status>
+        <Status tone={deleted ? "danger" : "success"}>{deleted ? "Deleted" : "Retention active"}</Status>
         <Button variant="danger-ghost" leadingIcon="trash" disabled={deleted} onPress={() => setOpen(true)}>Delete record</Button>
       </header>
       <Separator />
-      {deleted && <Banner variant="danger" title="This record was deleted">The audit log keeps the fact.</Banner>}
-      <Tabs label="Record" value={tab} onChange={setTab} panel="plain" tabs={[
+      {deleted && <Banner tone="danger" title="This record was deleted">The audit log keeps the fact.</Banner>}
+      <Tabs label="Record" value={tab} onValueChange={setTab} panel="plain" tabs={[
         {id: "details", label: "Details", content: <DataList items={record.fields} />},
         {id: "audit", label: "Audit log", content: <Timeline items={log} />},
       ]} />

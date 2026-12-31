@@ -10,10 +10,10 @@ export default [
     name: "Something that affects the whole page",
     description: "A banner spans the region it is about; an alert sits inside it. Dismissible only when the message is genuinely optional — a banner about degraded service that can be closed is a banner nobody sees twice.",
     uses: ["Banner"],
-    code: `<Banner variant="warning" title="Reduced capacity">
+    code: `<Banner tone="warning" title="Reduced capacity">
   Runs are queueing. Scheduled jobs may start late until 18:00 UTC.
 </Banner>`,
-    render: () => h("div", {style: {width: "100%"}}, h(A.Banner, {variant: "warning", title: "Reduced capacity"},
+    render: () => h("div", {style: {width: "100%"}}, h(A.Banner, {tone: "warning", title: "Reduced capacity"},
       "Runs are queueing. Scheduled jobs may start late until 18:00 UTC.")),
   },
   // GAR-19 (19/10/2026): o aviso de cookies. Na página (HTML parado) os botões não respondem; a janela de preferências e a
@@ -60,10 +60,10 @@ export default [
     name: "Days left in a trial",
     description: "progress puts a ring that counts in place of the icon: here, 9 of 14 trial days. It springs to each new value and takes the color of the variant — switch to warning in the last days.",
     uses: ["Banner", "ProgressCircle"],
-    code: `<Banner variant="info" progress={{value: 9, max: 14, label: "Trial days left"}} title="9 days left in your Pro trial">
+    code: `<Banner tone="info" progress={{value: 9, max: 14, label: "Trial days left"}} title="9 days left in your Pro trial">
   Add a payment method to keep your seats.
 </Banner>`,
-    render: () => h("div", {style: {width: "100%"}}, h(A.Banner, {variant: "info", progress: {value: 9, max: 14, label: "Trial days left"},
+    render: () => h("div", {style: {width: "100%"}}, h(A.Banner, {tone: "info", progress: {value: 9, max: 14, label: "Trial days left"},
       title: "9 days left in your Pro trial"}, "Add a payment method to keep your seats.")),
   },
   {
@@ -71,11 +71,11 @@ export default [
     name: "An announcement bar that rotates",
     description: "messages shows one message at a time, each for interval milliseconds; the ring around the pause button counts the time. Hover, focus or pause hold the message, and with reduced motion nothing rotates on its own.",
     uses: ["Banner", "IconButton"],
-    code: `<Banner variant="info" interval={6000} messages={[
+    code: `<Banner tone="info" interval={6000} messages={[
   "Version 2 is out — see what changed.",
   "Join the live demo on Thursday.",
 ]} />`,
-    render: () => h("div", {style: {width: "100%"}}, h(A.Banner, {variant: "info", interval: 6000,
+    render: () => h("div", {style: {width: "100%"}}, h(A.Banner, {tone: "info", interval: 6000,
       messages: ["Version 2 is out — see what changed.", "Join the live demo on Thursday."]})),
   },
   {
@@ -83,10 +83,10 @@ export default [
     name: "A live countdown",
     description: "countdown counts down to a moment, after the text; the digits that change roll down. It is a timer: screen readers do not hear every second. onCountdownEnd is called once at zero.",
     uses: ["Banner"],
-    code: `<Banner variant="success" title="Launch week" countdown={saleEnds} onCountdownEnd={hideSale}>
+    code: `<Banner tone="success" title="Launch week" countdown={saleEnds} onCountdownEnd={hideSale}>
   The sale ends in
 </Banner>`,
-    render: () => h("div", {style: {width: "100%"}}, h(A.Banner, {variant: "success", title: "Launch week",
+    render: () => h("div", {style: {width: "100%"}}, h(A.Banner, {tone: "success", title: "Launch week",
       countdown: Date.UTC(2027, 0, 1)}, "The sale ends in")),
   },
 ];

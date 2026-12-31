@@ -55,7 +55,7 @@ export function docsB(site, doc, {arquivos = [], grupo = "Handbook"} = {}) {
     gradeDoSite({label: `${legenda} table`, cabecalho: b.cabecalho.map(c => typeof c === "string" ? c.replace(/`/g, "") : textoDe(c)),
       linhas: b.linhas.map(l => l.map(c => pedacos(c, k())))}));
   // O aviso: o `Alert` da Aurea, com o arranjo da Introduction (`intro-nota`).
-  const aviso = (b, variant = "info", title) => h(A.Alert, {appearance: "soft", key: k(), variant, className: "intro-nota docb-aviso", ...(title ? {title} : {})},
+  const aviso = (b, variant = "info", title) => h(A.Alert, {appearance: "soft", key: k(), tone: variant, className: "intro-nota docb-aviso", ...(title ? {title} : {})},
     ...pedacos(b.texto, k()));
   // Um bloco qualquer, do jeito de sempre. A caixa de exemplo (`::: demo`) sai: o desenho mostra o código dela, e a seção
   // mostra as peças vivas no lugar.
@@ -134,7 +134,7 @@ export function docsB(site, doc, {arquivos = [], grupo = "Handbook"} = {}) {
   // O texto em fonte de código numa cápsula.
   const mono = texto => cartao(h("span", {className: "docb-mono"}, texto), true);
   // A etiqueta amarela numa cápsula (o "chipy" do desenho): o selo primário cheio da Aurea, no arranjo da Introduction.
-  const amarela = (...filhos) => cartao(h(A.Badge, {variant: "primary", emphasis: "solid", size: "lg", className: "intro-razao docb-amarela"}, ...filhos), true);
+  const amarela = (...filhos) => cartao(h(A.Badge, {tone: "brand", emphasis: "solid", size: "lg", className: "intro-razao docb-amarela"}, ...filhos), true);
   // A frase curta: o forte e o fraco lado a lado.
   const frase = (forte, fraco) => cartao([h("span", {key: "f", className: "intro-mini intro-forte"}, forte),
     fraco ? h("span", {key: "m", className: "intro-mini"}, fraco) : null]);

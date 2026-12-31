@@ -24,7 +24,7 @@ export default {
     "selectionMode none, single or multiple; the selected tag is in the light yellow wash.",
     "onRemove adds the X; Delete or Backspace remove the active tag, and the focus moves to the next.",
     "One Tab stop for the group; arrows, Home and End move between the tags.",
-    "description and errorMessage under the tags, read with the group.",
+    "description and error under the tags, read with the group.",
     "Three sizes — 20, 24 and 32 high — and a variant for gray surfaces.",
   ],
 

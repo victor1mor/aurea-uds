@@ -29,13 +29,13 @@ export default [
     name: "Operational state",
     description: "A Status per row instead of a colored cell: the condition is spelled out, not encoded in a fill.",
     uses: ["Table", "Status"],
-    code: '<td><Status variant="online">online</Status></td>',
+    code: '<td><Status tone="online">online</Status></td>',
     render: () => h("div", {style: wide},
       h(Table, {caption: "Agents"},
         h("thead", null, h("tr", null, h("th", null, "Agent"), h("th", null, "State"))),
         h("tbody", null, ...rows.map(r => h("tr", {key: r.name},
           h("td", null, r.name),
-          h("td", null, h(Status, {variant: r.status}, r.status))))))),
+          h("td", null, h(Status, {tone: r.status}, r.status))))))),
   },
   {
     variant: "Selectable",
@@ -60,7 +60,7 @@ export default [
     uses: ["SegmentedControl", "Table", "Card"],
     code: `const [view, setView] = useState("table");
 
-<SegmentedControl label="View" value={view} onChange={setView}
+<SegmentedControl label="View" value={view} onValueChange={setView}
   items={[{value: "table", label: "Table"}, {value: "cards", label: "Cards"}]} />
 {view === "table" ? (
   <Table caption="Members">…</Table>
@@ -108,7 +108,7 @@ export default [
   {
     variant: "Comparison",
     name: "Two at a time on a phone",
-    description: "On a narrow screen the page shows two items, picked with two selects above the table, and `fit` drops the 720px minimum so the two fit with no sideways scroll. Which two is the page's choice; the table only has to fit.",
+    description: "On a narrow screen the page shows two items, picked with two selects above the table, and the two fit with no sideways scroll. Which two is the page's choice; the table only has to fit.",
     uses: ["Table", "Field", "Select", "Badge"],
     code: `<Field label="Compare"><Select value={a} onValueChange={setA}>…</Select></Field>
 <Field label="With"><Select value={b} onValueChange={setB}>…</Select></Field>

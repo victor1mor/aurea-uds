@@ -20,7 +20,7 @@ function Editor() {
   const palavras = texto.trim() ? texto.trim().split(/\s+/).length : 0;
   const versao = (rotulo, quem) => setVersoes(vs => [{title: `v${vs.length + 2} · ${rotulo}`, description: quem, time: "09:31"}, ...vs]);
   return h(Tela, {icone: "file-text", trilha: ["Docs", "Engineering"], id: "measuring-instead-of-counting", titulo: titulo || "Untitled",
-    estado: h(A.Status, {variant: estado === "published" ? "success" : "warning"}, estado === "published" ? "Published" : "Draft"),
+    estado: h(A.Status, {tone: estado === "published" ? "success" : "warning"}, estado === "published" ? "Published" : "Draft"),
     propriedades: [["user", "By you"], ["clock", "Edited 09:20"], ["eye", `${Math.max(1, Math.round(palavras / 200))} min read`]],
     acoes: [
       h(A.Button, {key: "s", variant: "secondary", onPress: () => { setEstado("draft"); versao("draft", "by you"); }}, "Save draft"),
@@ -30,7 +30,7 @@ function Editor() {
         {term: "Section", value: "Engineering"}]}),
       h(Grupo, {key: "v", titulo: "Versions"}, h(A.Timeline, {items: versoes}))],
     rodape: "Publishing keeps every version. The preview is the same component the site uses, not a second renderer."},
-    h(A.Tabs, {label: "Article", value: aba, onChange: setAba, panel: "plain", tabs: [
+    h(A.Tabs, {label: "Article", value: aba, onValueChange: setAba, panel: "plain", tabs: [
       {id: "write", label: "Write", content: h(Grupo, {titulo: "Content"}, h("div", {style: pilha},
         h(A.Field, {label: "Title"}, h(A.Input, {value: titulo, onChange: e => { setTitulo(e.target.value); setEstado("draft"); }})),
         h(A.Field, {label: "Body", hint: "Plain text; a blank line starts a paragraph."},
@@ -55,13 +55,13 @@ export function ArticleEditor({article, save, publish}) {
   return (
     <Card>
       <header>
-        <Heading level={3}>{title}</Heading> <Status variant="warning">Draft</Status>
+        <Heading level={3}>{title}</Heading> <Status tone="warning">Draft</Status>
         <Button variant="secondary" onPress={() => save({title, body, tags})}>Save draft</Button>
         <Button variant="primary" onPress={() => publish({title, body, tags})}>Publish</Button>
       </header>
       <Separator />
 
-      <Tabs label="Article" value={tab} onChange={setTab} panel="plain" tabs={[
+      <Tabs label="Article" value={tab} onValueChange={setTab} panel="plain" tabs={[
         {id: "write", label: "Write", content: (
           <>
             <Field label="Title"><Input value={title} onChange={e => setTitle(e.target.value)} /></Field>

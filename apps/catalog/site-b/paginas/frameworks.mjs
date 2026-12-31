@@ -84,7 +84,7 @@ export default function frameworks(site, doc) {
       h("div", {className: "gs-grade-2"},
         ladoOnde("server", "info", "Works in a Server Component", [listaOnde[0], listaOnde[2], listaOnde[3]], "sv"),
         h(A.Card, {key: "cl", className: "fw-lado"},
-          h("div", {className: "fw-lado-topo"}, h(A.Badge, {tone: "primary", className: "fw-tag"}, "\"use client\""), h("b", null, "Already client")),
+          h("div", {className: "fw-lado-topo"}, h(A.Badge, {tone: "brand", className: "fw-tag"}, "\"use client\""), h("b", null, "Already client")),
           h("ul", {className: "gs-lista gs-ul"}, h("li", null, h("span", null, ...site.pedacos(listaOnde[1], "cl1"))),
             h("li", null, h("span", null, ...site.pedacos(pOnde.texto, "cl2")))))),
       g.codigo(tipos(nOnde.blocos, "codigo")[0].codigo, "app/save-toggle.tsx", "tsx")));
@@ -96,7 +96,7 @@ export default function frameworks(site, doc) {
     passo("vite-1", "1", sem(v1.rotulo), ...blocos(v1.blocos, [], "v1")),
     passo("vite-2", "2", sem(v2.rotulo), ...blocos(v2.blocos.filter(b => !notas.includes(b)), ["src/main.tsx", "index.html"], "v2")),
     g.secao("vite-notes", "Good to know", "Two notes",
-      ...notas.map((b, n) => h(A.Alert, {appearance: "soft", key: n, variant: "info", className: "gs-aviso"}, ...site.pedacos(b.texto, `vn${n}`)))));
+      ...notas.map((b, n) => h(A.Alert, {appearance: "soft", key: n, tone: "info", className: "gs-aviso"}, ...site.pedacos(b.texto, `vn${n}`)))));
 
   // PLAIN HTML: p, código · p, código, p · p, código.
   const hb = html.blocos;

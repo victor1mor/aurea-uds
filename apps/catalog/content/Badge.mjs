@@ -44,7 +44,7 @@ export default {
   examples: [
     {
       title: "Tones and emphasis",
-      description: "The variant says which tone; the emphasis says how loud. `soft` is the default "
+      description: "The tone says which color; the emphasis says how loud. `soft` is the default "
         + "and is what every existing use already gets.",
       code: `<Badge tone="success">Ready</Badge>
 <Badge tone="success" emphasis="outline">Ready</Badge>
@@ -52,16 +52,16 @@ export default {
       render: () => h("div", {style: row},
         ...["soft", "outline", "solid"].map(e =>
           h(Badge, {key: e, tone: "success", emphasis: e === "soft" ? undefined : e}, "Ready")),
-        ...["danger", "warning", "info", "primary"].map(v =>
+        ...["danger", "warning", "info", "brand"].map(v =>
           h(Badge, {key: v, tone: v, emphasis: "solid"}, v))),
     },
     {
       title: "Flat",
       description: "The soft tone without the line around it — the release badge at the top of this site.",
-      code: `<Badge tone="primary" emphasis="flat" leading={<Icon name="rocket" />}>What's new</Badge>
+      code: `<Badge tone="brand" emphasis="flat" leading={<Icon name="rocket" />}>What's new</Badge>
 <Badge tone="success" emphasis="flat">Ready</Badge>`,
       render: () => h("div", {style: row},
-        h(Badge, {tone: "primary", emphasis: "flat", leading: h(Icon, {name: "rocket"})}, "What's new"),
+        h(Badge, {tone: "brand", emphasis: "flat", leading: h(Icon, {name: "rocket"})}, "What's new"),
         h(Badge, {tone: "success", emphasis: "flat"}, "Ready")),
     },
     {
@@ -136,7 +136,7 @@ export default {
       descricao: "`xs` is 16 high and borderless: the counter that rides on an icon, the one BottomNav asks for. "
         + "`md` is the default.",
       Comp: Badge, nome: "Badge", prop: "size", valores: ["xs", "sm", "md", "lg"],
-      base: {tone: "primary", emphasis: "solid"},
+      base: {tone: "brand", emphasis: "solid"},
       filho: (v) => ({xs: "3", sm: "Small", md: "Medium", lg: "Large"})[v],
     }),
     {
@@ -166,7 +166,7 @@ export default {
       title: "ring — a finish",
       description: "A finish the app chooses: the tone at 30% around a badge that is not solid, inside the edge, so the "
         + "size never changes. data-ring=\"true\" on a container turns it on for every badge inside, and ring={false} takes one out.",
-      code: `<Badge tone="primary" ring>Brand</Badge>
+      code: `<Badge tone="brand" ring>Brand</Badge>
 <Badge tone="success" ring>Paid</Badge>
 <Badge tone="danger" ring>Overdue</Badge>
 <Badge tone="info" emphasis="outline" ring>New</Badge>
@@ -178,7 +178,7 @@ export default {
       // As duas filas no meio da caixa, como os outros exemplos (a reauditoria de 14/12/2026: encostadas à esquerda).
       render: () => h(Stack, {align: "center"},
         h("div", {style: {display: "flex", flexWrap: "wrap", gap: "var(--space-2)"}},
-          h(Badge, {tone: "primary", ring: true}, "Brand"), h(Badge, {tone: "success", ring: true}, "Paid"),
+          h(Badge, {tone: "brand", ring: true}, "Brand"), h(Badge, {tone: "success", ring: true}, "Paid"),
           h(Badge, {tone: "danger", ring: true}, "Overdue"), h(Badge, {tone: "info", emphasis: "outline", ring: true}, "New")),
         h("div", {style: {display: "flex", flexWrap: "wrap", gap: "var(--space-2)"}, "data-ring": "true"},
           h(Badge, {tone: "warning"}, "Review"), h(Badge, {tone: "warning", ring: false}, "Without ring"))),

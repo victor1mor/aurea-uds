@@ -21,6 +21,7 @@
     "danger",
     "info"
   ],
+  "variantProp": "tone",
   "sizes": [],
   "states": [
     "default",
@@ -96,6 +97,18 @@
       "waiting_approval",
       "waiting_dependency",
       "waiting_user"
+    ],
+    "variant": [
+      "neutral",
+      "online",
+      "offline",
+      "busy",
+      "away",
+      "running",
+      "success",
+      "warning",
+      "danger",
+      "info"
     ]
   }
 }

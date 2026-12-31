@@ -10,18 +10,18 @@ export default [
     name: "Inline notice",
     description: "Context that belongs to the section it sits in — an Alert stays put; a Toast would vanish.",
     uses: ["Alert"],
-    code: '<Alert variant="info" title="Heads up">\n  Changes apply to every member of the workspace.\n</Alert>',
+    code: '<Alert tone="info" title="Heads up">\n  Changes apply to every member of the workspace.\n</Alert>',
     render: () => h("div", {style: stack},
-      h(Alert, {variant: "info", title: "Heads up"}, "Changes apply to every member of the workspace.")),
+      h(Alert, {tone: "info", title: "Heads up"}, "Changes apply to every member of the workspace.")),
   },
   {
     variant: "Danger",
     name: "Failure with retry",
     description: "What broke, plus the way out in the same block. An error without an action is a dead end.",
     uses: ["Alert", "Button"],
-    code: '<Alert variant="danger" title="Upload failed">\n  The connection dropped at 40%.\n  <Button variant="outline">Retry</Button>\n</Alert>',
+    code: '<Alert tone="danger" title="Upload failed">\n  The connection dropped at 40%.\n  <Button variant="outline">Retry</Button>\n</Alert>',
     render: () => h("div", {style: stack},
-      h(Alert, {variant: "danger", title: "Upload failed"}, "The connection dropped at 40%. ",
+      h(Alert, {tone: "danger", title: "Upload failed"}, "The connection dropped at 40%. ",
         h(Button, {variant: "outline"}, "Retry"))),
   },
   {
@@ -31,7 +31,7 @@ export default [
     uses: ["Banner"],
     code: `const [shown, setShown] = useState(true);
 
-{shown && <Banner variant="warning" title="Degraded performance" onDismiss={() => setShown(false)}>
+{shown && <Banner tone="warning" title="Degraded performance" onDismiss={() => setShown(false)}>
   Search is slower than usual while we reindex.
 </Banner>}`,
     render: () => h("div", {style: stack},

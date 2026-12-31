@@ -72,7 +72,7 @@ const busca = [
 
 const ITENS = [
   {id: "button", label: "Button", icon: "plus", href: "../button.html",
-    badge: h(Badge, {tone: "primary"}, "12")},
+    badge: h(Badge, {tone: "brand"}, "12")},
   {id: "navlist", label: "NavList", icon: "list-bullets", href: "../navlist.html"},
   {id: "sidebar", label: "Sidebar", icon: "layout", href: "../sidebar.html"},
 ];
@@ -265,7 +265,7 @@ export default {
   label="Components"
   current="button"
   items={[
-    {id: "button", label: "Button", icon: "plus", href: "../button.html", badge: <Badge tone="primary">12</Badge>},
+    {id: "button", label: "Button", icon: "plus", href: "../button.html", badge: <Badge tone="brand">12</Badge>},
     {id: "navlist", label: "NavList", icon: "list-bullets", href: "../navlist.html"},
     {id: "sidebar", label: "Sidebar", icon: "layout", href: "../sidebar.html"},
   ]}
@@ -440,7 +440,7 @@ export default {
       title: "On the right",
       description: "placement=\"right\" puts the sidebar on the other side of the screen, with the content before it. "
         + "It is the AppShell's aside column.",
-      code: codigoDoApp(`<Sidebar placement="right" label="Components" current="button" items={items} />`, {direita: true}),
+      code: codigoDoApp(`<Sidebar side="right" label="Components" current="button" items={items} />`, {direita: true}),
       embed: true,
       layoutProprio: true,
       render: () => app({label: "Components", placement: "right", current: "button", items: ITENS}),

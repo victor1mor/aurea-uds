@@ -25,14 +25,14 @@ function Route() {
   const tom = i => i < feitas ? "success" : i === feitas ? "info" : "neutral";
   const proxima = PARADAS[feitas];
   return h(Tela, {icone: "truck", trilha: ["Routes", "Today"], id: "rt_0611", titulo: "Harbour loop",
-    estado: h(A.Status, {variant: feitas >= PARADAS.length ? "success" : "running"}, feitas >= PARADAS.length ? "Completed" : "On the road"),
+    estado: h(A.Status, {tone: feitas >= PARADAS.length ? "success" : "running"}, feitas >= PARADAS.length ? "Completed" : "On the road"),
     propriedades: [["user", "Driver: Planner"], ["package", `${PARADAS.reduce((t, x) => t + x.parcels, 0)} parcels`], ["map-pin", "Position 3 min old"]],
     acoes: proxima ? h(A.Button, {variant: "primary", leadingIcon: "check", onPress: () => { setFeitas(f => f + 1); setEscolhida(PARADAS[Math.min(feitas + 1, PARADAS.length - 1)].id); }},
       `Mark ${proxima.stop} as delivered`) : null,
     lado: [
       h(Propriedades, {key: "p", titulo: "Selected stop", itens: [{term: "Stop", value: p.stop}, {term: "Address", value: p.address},
         {term: "Planned", value: p.eta}, {term: "Parcels", value: String(p.parcels)}, {term: "Note", value: p.note}]}),
-      h(A.Alert, {key: "b", variant: "warning", title: "Position 3 min old"}, "The ETA uses the last known position; it is never shown as live.")],
+      h(A.Alert, {key: "b", tone: "warning", title: "Position 3 min old"}, "The ETA uses the last known position; it is never shown as live.")],
     rodape: "The list is the map's mirror: choosing a stop here is choosing it on the map, and the list works on its own."},
     h("div", {style: numeros},
       h(Numero, {label: "Next stop ETA", value: proxima ? proxima.eta : "—", trend: proxima ? "on time" : "route done", direction: "flat", tone: "success"}),
@@ -45,7 +45,7 @@ function Route() {
           "aria-pressed": escolhida === row.original.id ? "true" : "false"}, row.original.stop)},
         {accessorKey: "address", header: "Address"},
         {accessorKey: "eta", header: "ETA"},
-        {accessorKey: "i", header: "State", cell: ({getValue}) => h(A.Status, {variant: tom(getValue())}, rotulo(getValue()))}]}));
+        {accessorKey: "i", header: "State", cell: ({getValue}) => h(A.Status, {tone: tom(getValue())}, rotulo(getValue()))}]}));
 }
 
 export default {
@@ -65,7 +65,7 @@ export function Route({stops}: {stops: Stop[]}) {
   return (
     <Card>
       <header>
-        <Heading level={3}>Harbour loop</Heading> <Status variant="running">On the road</Status>
+        <Heading level={3}>Harbour loop</Heading> <Status tone="running">On the road</Status>
         {done < stops.length && (
           <Button variant="primary" onPress={() => setDone(d => d + 1)}>Mark {stops[done].stop} as delivered</Button>
         )}
@@ -81,7 +81,7 @@ export function Route({stops}: {stops: Stop[]}) {
 
       <div>
         <DataList items={[{term: "Address", value: stop?.address}, {term: "Note", value: stop?.note}]} />
-        <Alert variant="warning" title="Position 3 min old">The ETA uses the last known position.</Alert>
+        <Alert tone="warning" title="Position 3 min old">The ETA uses the last known position.</Alert>
       </div>
     </Card>
   );

@@ -11,19 +11,19 @@ const coluna = {display: "grid", gap: "var(--space-3)", justifyItems: "start"};
 export default {
   install: 'import {Status} from "@aurea-uds/native";',
   api: {
-    state: "Universal state — the condition, beside variant, the color of the dot. With no variant it picks one: offline keeps its own dimmed dot, the waiting states are info and the rest are warning. With no children the label comes from the strings table.",
+    state: "Universal state — the condition, beside tone, the color of the dot. With no tone it picks one: offline keeps its own dimmed dot, the waiting states are info and the rest are warning. With no children the label comes from the strings table.",
   },
   examples: [
     {
       title: "Usage",
-      code: `<Status variant="online">Online</Status>
-<Status variant="busy">In a meeting</Status>`,
+      code: `<Status tone="online">Online</Status>
+<Status tone="busy">In a meeting</Status>`,
       render: () => h("div", {style: coluna},
-        h(Status, {variant: "online"}, "Online"), h(Status, {variant: "busy"}, "In a meeting")),
+        h(Status, {tone: "online"}, "Online"), h(Status, {tone: "busy"}, "In a meeting")),
     },
     cada({titulo: "Variants", descricao: "The operational names and the semantic ones share the same colors; offline is a dimmed dot, not a color, so it reads apart from online.",
       valores: VARIANTES, coluna: true,
-      codigo: v => `<Status variant="${v}">${v}</Status>`, peca: v => h(Status, {variant: v}, v)}),
+      codigo: v => `<Status tone="${v}">${v}</Status>`, peca: v => h(Status, {tone: v}, v)}),
     cada({titulo: "Universal states", descricao: "With no label, each state writes its sentence from the strings table, the same on every screen.",
       valores: ESTADOS, coluna: true,
       codigo: v => `<Status state="${v}" />`, peca: v => h(Status, {state: v})}),

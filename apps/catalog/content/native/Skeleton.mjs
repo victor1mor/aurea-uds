@@ -13,13 +13,13 @@ const esqueletoDeCartao = (props = {}) => h(Card, null, h(Stack, null,
   h(Skeleton, {width: "80%", ...props}),
   h(Skeleton, {width: "50%", ...props})));
 
-// O conteúdo que chega: o botão troca o `isLoading`.
+// O conteúdo que chega: o botão troca o `loading`.
 function Carregando() {
   const [carregando, setCarregando] = useState(true);
   return h("div", {style: {...largura, display: "grid", gap: "var(--space-3)"}},
     h(Card, null, h(Stack, null,
-      h(Skeleton, {isLoading: carregando, width: "70%", height: 24}, h(Text, {weight: 600, size: "lg"}, "Ada Lovelace")),
-      h(Skeleton, {isLoading: carregando, width: "90%"}, h(Text, {tone: "muted"}, "Analyst, joined in 2024")))),
+      h(Skeleton, {loading: carregando, width: "70%", height: 24}, h(Text, {weight: 600, size: "lg"}, "Ada Lovelace")),
+      h(Skeleton, {loading: carregando, width: "90%"}, h(Text, {tone: "muted"}, "Analyst, joined in 2024")))),
     h("div", null, h(Button, {appearance: "outline", onPress: () => setCarregando((v) => !v)}, carregando ? "Load" : "Reset")));
 }
 
@@ -30,8 +30,8 @@ export default {
     height: "Height in dp. Defaults to 16, one line of text.",
     radius: "The corner, in dp. Without it, the corner of the skin.",
     style: "Style for the box, after width, height and radius.",
-    isLoading: "With false, the box goes and the children come in, fading. Defaults to true, or to the SkeletonGroup's.",
-    children: "The content that replaces the box when isLoading is false.",
+    loading: "With false, the box goes and the children come in, fading. Defaults to true, or to the SkeletonGroup's.",
+    children: "The content that replaces the box when loading is false.",
     testID: "Test id of the box.",
   },
   examples: [
@@ -53,11 +53,11 @@ export default {
       peca: v => h(Skeleton, {animation: v, width: "80%"})}),
     {
       title: "The content arrives",
-      description: "isLoading={false} takes the box away and brings the children in.",
-      code: `<Skeleton isLoading={loading} width="70%" height={24}>
+      description: "loading={false} takes the box away and brings the children in.",
+      code: `<Skeleton loading={loading} width="70%" height={24}>
   <Text weight={600} size="lg">Ada Lovelace</Text>
 </Skeleton>
-<Skeleton isLoading={loading} width="90%">
+<Skeleton loading={loading} width="90%">
   <Text tone="muted">Analyst, joined in 2024</Text>
 </Skeleton>`,
       render: () => h(Carregando),

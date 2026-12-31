@@ -18,7 +18,7 @@ const codigo = [chip.code, ...(chip.examples ?? []).map((e: {code: string}) => e
 
 describe("a página do Chip mostra os valores com o nome Chip", () => {
   it("todo tom da ficha aparece num exemplo do Chip", () => {
-    const faltam = (ficha.axes.tone as string[]).filter((t) => !aparece(codigo, "tone", t) || !/<Chip\b/.test(codigo));
+    const faltam = (ficha.variants as string[]).filter((t) => !aparece(codigo, "tone", t === "primary" ? "brand" : t) || !/<Chip\b/.test(codigo));
     expect(faltam).toEqual([]);
   });
   it("a contagem no canto usa showZero e invisible", () => {

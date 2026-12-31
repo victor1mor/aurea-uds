@@ -4,7 +4,7 @@ import {createElement as h, useState} from "react";
 import {Button, Chip, Icon, IconButton, Stack, Switch} from "../../../../packages/native/dist/index.js";
 import {cada} from "../_eixos.mjs";
 
-const TONS = ["neutral", "primary", "info", "success", "warning", "danger", "red", "orange", "green", "teal", "cyan", "blue", "violet", "pink"];
+const TONS = ["neutral", "brand", "info", "success", "warning", "danger", "red", "orange", "green", "teal", "cyan", "blue", "violet", "pink"];
 
 const fila = {display: "flex", gap: "var(--space-3)", flexWrap: "wrap", alignItems: "center"};
 const empilha = {display: "grid", gap: "var(--space-3)", justifyItems: "start"};
@@ -15,7 +15,7 @@ function ComFio() {
   return h("div", {style: empilha},
     h(Switch, {label: "Ring", checked: fio, onCheckedChange: setFio}),
     h("div", {style: fila},
-      h(Chip, {tone: "primary", ring: fio}, "Brand"), h(Chip, {tone: "success", ring: fio}, "Paid"),
+      h(Chip, {tone: "brand", ring: fio}, "Brand"), h(Chip, {tone: "success", ring: fio}, "Paid"),
       h(Chip, {tone: "danger", emphasis: "outline", ring: fio}, "Overdue")));
 }
 
@@ -118,7 +118,7 @@ export default {
       description: "A finish the app chooses, the same as the Badge: the tone at 30% around a chip that is not solid, inside the edge, so the size never changes.",
       code: `const [ring, setRing] = useState(true);
 <Switch label="Ring" checked={ring} onCheckedChange={setRing} />
-<Chip tone="primary" ring={ring}>Brand</Chip>
+<Chip tone="brand" ring={ring}>Brand</Chip>
 <Chip tone="success" ring={ring}>Paid</Chip>
 <Chip tone="danger" emphasis="outline" ring={ring}>Overdue</Chip>`,
       render: () => h(ComFio),

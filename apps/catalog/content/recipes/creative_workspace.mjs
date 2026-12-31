@@ -27,7 +27,7 @@ function Review() {
   const v = VERSOES.find(x => x.id === versao);
   const comentar = t => setComentarios(c => ({...c, [versao]: [...c[versao], {id: String(c[versao].length + 1), author: "You", time: "09:30", direction: "outgoing", body: t}]}));
   return h(Tela, {icone: "palette", trilha: ["Projects", "Launch campaign"], id: "art_cover", titulo: "Cover · hero",
-    estado: h(A.Status, {variant: aprovada ? "success" : "warning"}, aprovada ? `Approved · ${aprovada}` : "In review"),
+    estado: h(A.Status, {tone: aprovada ? "success" : "warning"}, aprovada ? `Approved · ${aprovada}` : "In review"),
     propriedades: [["user", "By Writer"], ["clock", `Viewing ${v.id}`], ["chat-circle", `${comentarios[versao].length} comment${comentarios[versao].length === 1 ? "" : "s"}`]],
     acoes: h(A.Button, {variant: "primary", leadingIcon: "check", disabled: aprovada === versao, onPress: () => setAprovada(versao)}, `Approve ${versao}`),
     lado: [
@@ -57,7 +57,7 @@ export function Review({art, versions, initialComments, approve}) {
   return (
     <Card>
       <header>
-        <Heading level={3}>{art.name}</Heading> <Status variant={approved ? "success" : "warning"}>{approved ? "Approved" : "In review"}</Status>
+        <Heading level={3}>{art.name}</Heading> <Status tone={approved ? "success" : "warning"}>{approved ? "Approved" : "In review"}</Status>
         <Button variant="primary" onPress={async () => { await approve(version); setApproved(version); }}>Approve {version}</Button>
       </header>
       <Separator />

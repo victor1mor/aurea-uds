@@ -135,7 +135,7 @@ function Busca() {
       h("div", {className: "site-busca-sugestoes", role: "group", "aria-label": "Suggestions"},
         ...SUGESTOES.map((s) => h(Button, {key: s, variant: "secondary", className: "site-busca-sug", onClick: () => sugerir(s)}, s))),
       h("span", {className: "site-busca-dir"}, h("span", {id: "site-busca-plataforma"}, "Components for"),
-        h(SegmentedControl, {label: "Components for", value: plataforma, onChange: setPlataforma, selectedStyle: "neutral",
+        h(SegmentedControl, {label: "Components for", value: plataforma, onValueChange: setPlataforma, selectedStyle: "neutral",
           items: [{value: "web", label: "Web"}, {value: "native", label: "Native"}]}))),
   });
 }
@@ -229,7 +229,7 @@ function MenuDoCelular() {
           items: areasDoMenu.map((a) => ({id: a.id, label: a.label, href: a.href, icon: a.icon as never, tone: a.tone as never, current: a.current}))}),
         h("p", {className: "site-menu-rotulo"}, "Color theme"),
         h(SegmentedControl, {label: "Color theme", size: "2xl", fullWidth: true, selectedStyle: "neutral", value: preference ?? "dark",
-          onChange: (v: string) => setTheme(v as never), items: TEMAS_DA_CHAVE as never}),
+          onValueChange: (v: string) => setTheme(v as never), items: TEMAS_DA_CHAVE as never}),
         marcasDoMenu.length > 0 && h(Fragment, null,
           h("p", {className: "site-menu-rotulo"}, "Design theme"),
           h(ToggleGroup, {label: "Design theme", detached: true, size: "xl", pressedStyle: "neutral", className: "site-menu-marcas",

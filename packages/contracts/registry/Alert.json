@@ -15,8 +15,10 @@
     "success",
     "warning",
     "danger",
-    "accent"
+    "accent",
+    "brand"
   ],
+  "variantProp": "tone",
   "sizes": [],
   "states": [
     "waiting_user",
@@ -135,6 +137,15 @@
       "waiting_approval",
       "waiting_dependency",
       "waiting_user"
+    ],
+    "variant": [
+      "neutral",
+      "info",
+      "success",
+      "warning",
+      "danger",
+      "accent",
+      "brand"
     ]
   }
 }

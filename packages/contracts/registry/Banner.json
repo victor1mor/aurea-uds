@@ -13,9 +13,9 @@
     "info",
     "success",
     "warning",
-    "danger",
-    "consent"
+    "danger"
   ],
+  "variantProp": "tone",
   "sizes": [],
   "states": [
     "waiting_user",
@@ -183,6 +183,13 @@
     "preferences": [
       "dialog",
       "inline"
+    ],
+    "variant": [
+      "info",
+      "success",
+      "warning",
+      "danger",
+      "consent"
     ]
   }
 }
