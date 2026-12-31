@@ -29,10 +29,8 @@ export default {
     + "mark that qualifies what is next to it.",
   install: 'import {Badge} from "@aurea-uds/react";',
   features: [
-    "Three emphases — `soft` (the tinted pill), `outline`, and `solid`. All 36 combinations of "
-    + "variant × emphasis × theme were measured for contrast; the lowest is 5.6:1.",
-    "Three sizes. `md` is the historical one and did not move, so nothing that already used Badge "
-    + "changed by a pixel.",
+    "Four emphases: `soft` (the tinted pill, the default), `outline`, `solid` and `flat`.",
+    "Four sizes: `xs`, `sm`, `md` (the default) and `lg`.",
     "Accessories: a status `dot`, a round `image`, and `leading`/`trailing` nodes.",
     "Numbers: `count` with `max` (over it, `99+`) and `showZero` — zero hides itself, because an "
     + "empty inbox does not deserve a mark. `formatBadgeCount` is exported so your accessible name "
@@ -121,9 +119,9 @@ export default {
 </Badge>`,
       render: () => h("div", {style: row},
         h(Badge, {anchor: "bottom-end", anchorShape: "circle", dot: true, emphasis: "solid",
-          tone: "success"}, h(Avatar, {name: "Ana Prado"})),
+          tone: "success"}, h(Avatar, {alt: "Ana Prado", fallback: "AP"})),
         h(Badge, {anchor: "top-end", anchorShape: "circle", count: 3, emphasis: "solid",
-          tone: "danger"}, h(Avatar, {name: "Beto Lima"})),
+          tone: "danger"}, h(Avatar, {alt: "Beto Lima", fallback: "BL"})),
         h(Badge, {anchor: "top-end", count: 3, emphasis: "solid", tone: "danger"},
           sino("Messages, 3 unread"))),
     },

@@ -1857,6 +1857,8 @@ const errors = {email: "An account with this e-mail already exists"};
 </Grid>
 
 <Grid columns={12}>
+  <Grid.Item span="7">7</Grid.Item>
+  <Grid.Item span="5">5</Grid.Item>
   <Grid.Item span="8">8</Grid.Item>
   <Grid.Item span="4">4</Grid.Item>
   <Grid.Item span="9">9</Grid.Item>

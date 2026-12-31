@@ -7,7 +7,7 @@
 // cada exemplo mora na página dele.
 import {createElement as h, useState} from "react";
 import {createPortal} from "react-dom";
-import {AureaProvider, useReorder, usePortalContainer, Button, Card, Cluster, Code, EmptyState, Grid, Heading, IconButton, Paragraph, SegmentedControl, Skeleton, Stack,
+import {AureaProvider, useReorder, usePortalContainer, Button, Card, Cluster, Code, EmptyState, Grid, Heading, IconButton, Paragraph, Radio, RadioGroup, SegmentedControl, Skeleton, Stack,
   Switch, Text, Toggle, ToggleGroup} from "../../../packages/react/dist/index.js";
 import {FOTO} from "./_starters.mjs";
 
@@ -25,13 +25,15 @@ export function VitrineDeProdutos() {
 // ── Grid.Item: o painel lateral que se escolhe, e a régua das 12 colunas ───────────────────────────────────────────────
 const celula = (span, texto, k = texto) => h(Grid.Item, {key: k, span},
   h(Card, {variant: "inset", style: {textAlign: "center", padding: "var(--space-2)"}}, texto));
-const PARES = [["8", "4"], ["9", "3"], ["10", "2"], ["11", "1"], ["6", "6"]];
+// Todas as divisões das 12 em duas colunas, a maior na frente: o texto do exemplo promete "every split", e o 7 + 5 faltava
+// (AUR-030). Os tamanhos de 1 a 11 aparecem na régua por causa desta lista.
+const PARES = [["7", "5"], ["8", "4"], ["9", "3"], ["10", "2"], ["11", "1"], ["6", "6"]];
 export function DozeColunas() {
   const [split, setSplit] = useState("8");
   const side = String(12 - Number(split));
   return h(Stack, {gap: "normal", style: {width: "100%"}},
-    h(SegmentedControl, {label: "Layout", value: split, onChange: setSplit,
-      items: PARES.map(([m, s]) => ({value: m, label: `${m} + ${s}`}))}),
+    h(RadioGroup, {label: "Layout", orientation: "horizontal", value: split, onValueChange: setSplit},
+      ...PARES.map(([m, s]) => h(Radio, {key: m, value: m, label: `${m} + ${s}`}))),
     h(Grid, {columns: 12, gap: "tight"}, celula(split, `Main · ${split}`, "m"), celula(side, `Side · ${side}`, "s")),
     h(Text, {color: "muted"}, "Every split of the 12 columns:"),
     h(Grid, {columns: 12, gap: "tight"},
