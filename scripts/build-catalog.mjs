@@ -941,12 +941,28 @@ function componentPage(f, i) {
 // `inert` (nada recebe foco nem clique) e escondido do leitor de tela — quem lê ouve o nome do link.
 // O link cobre o cartão inteiro por um pseudo-elemento: botão de verdade dentro de um <a> seria HTML
 // inválido, e é por isso que a prévia não mora DENTRO do link.
+// Sem retrato parado (ficam com o ícone): o editor e o gráfico do celular só desenham depois de medir a tela.
+const SEM_RETRATO = {web: new Set(["CodeEditor"]), nativo: new Set(["Chart"])};
+const LARGURA_DO_RETRATO = {AppShell: "tela", Sidebar: "tela", Gallery: "largo"};
 function previaDoCartao(f) {
+  if (SEM_RETRATO.web.has(f.name)) return null;
   const c = content[f.name];
   const bruto = c ? c.examples[0] : starters[f.name];
   if (bruto?.prerender && preRenderizado[f.name]) return preRenderizado[f.name];
-  if (!bruto?.render || bruto.embed) return null;
-  return renderToStaticMarkup(h(A.AureaProvider, {spriteUrl: ""}, bruto.render()), {identifierPrefix: `card-${slug(f.name)}-`});
+  if (!bruto?.render) return null;
+  const html = renderToStaticMarkup(h(A.AureaProvider, {spriteUrl: ""}, bruto.render()), {identifierPrefix: `card-${slug(f.name)}-`});
+  // A PEÇA QUE PEDE DOCUMENTO PRÓPRIO também aparece no cartão (V27-59; eram dez só com o ícone). Aqui ela é um retrato
+  // parado e escondido: sai sem os `id`, e o que é marco de página (`<main>`) vira caixa, para a página não ter dois.
+  return bruto.embed ? semMarcos(html) : html;
+}
+const semMarcos = html => html.replace(/<(\/?)main\b/g, "<$1div")
+  .replace(/\s(id|for|aria-labelledby|aria-describedby|aria-controls|aria-activedescendant|name|list|form)="[^"]*"/g, "");
+// O retrato da peça do celular: o MESMO desenho da página dela, nos dois temas, parado. Sem nada desenhado (a folha que só
+// abre por cima), o cartão fica com o ícone.
+function previaNativaDoCartao(nome) {
+  if (!nativo.conteudo[nome] || SEM_RETRATO.nativo.has(nome)) return null;
+  const temas = ["light", "dark"].map(tema => [tema, semMarcos(nativo.desenhar(nome, 0, tema).html)]);
+  return temas.map(([tema, html]) => `<div class="nativo-tema" data-nativo-tema="${tema}">${html}</div>`).join("");
 }
 // O SITE B (aprovado pela bancada em 01/11/2026): a página no desenho B — o palco com a busca, a chave Grade | Lista e as
 // três peças que flutuam; a contagem; as famílias numeradas, cada uma com o ladrilho na cor da categoria e no máximo
@@ -963,7 +979,7 @@ const PRIMEIROS = 4;
 const corDaFamilia = cat => COR_DA_FAMILIA[Math.max(0, cats.indexOf(cat)) % COR_DA_FAMILIA.length];
 const familiaB = (cat, n, itens) => ({cat, n, num: String(n + 1).padStart(2, "0"), slug: slug(cat), cor: corDaFamilia(cat),
   icone: ICONE_DA_FAMILIA[cat] || "cube", itens});
-// O item de cada lado: o nome, o endereço, a prévia (a peça de verdade, parada — só a web tem) e o ícone da ficha.
+// O item de cada lado: o nome, o endereço, a prévia (a peça de verdade, parada) e o ícone da ficha.
 const itemWeb = f => ({name: f.name, kind: f.kind, href: `./${slug(f.name)}.html`, icon: f.icon, previa: () => previaDoCartao(f)});
 const familiasB = () => familiasDeComponentes.map((cat, n) => familiaB(cat, n, byCat[cat].filter(f => f.kind !== "hook").map(itemWeb)));
 // O NATIVO (o Victor, 01/11/2026: "e o nativo?"): as peças do pacote nativo nas famílias da ficha de cada uma, na ordem
@@ -972,7 +988,7 @@ const familiasNativasB = () => {
   const por = {};
   for (const n of nativos) {
     const ficha = todasAsFichas.find(f => f.name === n);
-    (por[ficha?.category || "Utilities"] ??= []).push({name: n, href: `./${paginaNativa(n)}`, icon: ficha?.icon, previa: () => null});
+    (por[ficha?.category || "Utilities"] ??= []).push({name: n, href: `./${paginaNativa(n)}`, icon: ficha?.icon, previa: () => previaNativaDoCartao(n)});
   }
   return CAT_ORDER.filter(c => por[c]).map((cat, n) => familiaB(cat, n, por[cat]));
 };
@@ -1009,7 +1025,9 @@ function componentsIndex(lado = "web") {
     return h(A.Card, {key: f.name, variant: "interactive", lift: true, render: h("div"), className: "cat-cartao",
       "data-cat-item": "", "data-nome": f.name.toLowerCase(), "data-mais": k >= PRIMEIROS ? "" : undefined},
       h("div", {className: "cat-previa", "aria-hidden": "true"},
-        previa ? h("div", {className: "cat-previa-torta", inert: true, dangerouslySetInnerHTML: {__html: previa}})
+        // O miolo tem largura fixa, e o `site-b/js/cartoes.js` o centra e encolhe até a peça caber inteira (V27-59).
+        previa ? h("div", {className: "cat-previa-torta", inert: true}, h("div", {className: "cat-previa-miolo",
+          "data-largo": LARGURA_DO_RETRATO[f.name], dangerouslySetInnerHTML: {__html: previa}}))
           : h("div", {className: "cat-previa-torta cat-previa-icone"}, h(A.Icon, {name: f.icon || "cube", size: "xl"}))),
       h("span", {className: "cat-ini", "data-cor": fam.cor, "aria-hidden": "true"}, f.name.slice(0, 1)),
       h("a", {className: "cat-nome", href: f.href}, ...partido(h, f.name)),
@@ -2422,6 +2440,14 @@ const chrome = `
 @media (hover:hover) { .cat-cartao:hover .cat-previa-torta { transform:translateY(calc(-1 * var(--space-05))) scale(1.06); } }
 @media (prefers-reduced-motion:reduce) { .cat-previa-torta { transition:none; } }
 .cat-previa-icone { color:var(--muted-foreground); }
+/* A linha e a coluna do tamanho da caixa: a peça maior que ela sobra igual dos dois lados, e a conta de centrar vale. */
+.cat-previa { grid-template:minmax(0,1fr) / minmax(0,1fr); place-items:unsafe center; }
+.cat-previa-miolo { flex:none; display:flex; flex-direction:column; align-items:center; inline-size:calc(var(--space-16) * 4); }
+.cat-previa-miolo > .nativo-tema { align-self:stretch; }
+/* O que é maior que um cartão por natureza: a galeria precisa de largura para se arrumar em colunas; a tela inteira de um
+   app (o AppShell, a Sidebar) aparece como a parte de cima de uma tela, com a altura cortada. */
+.cat-previa-miolo[data-largo] { inline-size:calc(var(--space-16) * 10); }
+.cat-previa-miolo[data-largo="tela"] { block-size:calc(var(--space-16) * 6); overflow:hidden; align-items:stretch; }
 .cat-ini, .cat-da-familia { display:none; }
 /* O código no meio da frase (item 41): a letra de código da Aurea, quebrando antes de passar da borda. */
 .crase { font-family:var(--font-code); overflow-wrap:anywhere; }
@@ -3285,6 +3311,8 @@ function pageHtml(title, activeHref, inner, section = "components") {
   const comNativo = corpo.includes("data-vivo-nativo");
   const script = section === "home" ? "home" : comNativo ? "live-nativo"
     : !vivas.length ? "search" : vivas.some(n => COM_MOTOR.has(n)) || corpo.includes("data-vivo-motor") ? "live-motores" : "live";
+  // A folha do nativo vai também onde o desenho dele sai parado (os cartões da lista, V27-59).
+  const comFolhaNativa = comNativo || corpo.includes("data-nativo-tema");
   return `<!doctype html>
 <html lang="en" data-theme="dark">
 <head>
@@ -3292,7 +3320,7 @@ function pageHtml(title, activeHref, inner, section = "components") {
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${title} — Aurea UDS</title>
 <link rel="icon" type="image/svg+xml" href="./assets/logo/estrela-2e-pequena-ate-24.svg">
-<link rel="stylesheet" href="./assets/catalog.css">${comNativo ? '\n<link rel="stylesheet" href="./assets/native.css">' : ""}
+<link rel="stylesheet" href="./assets/catalog.css">${comFolhaNativa ? '\n<link rel="stylesheet" href="./assets/native.css">' : ""}
 ${TEMA_SALVO}</head>
 <body>${SPRITE_SLOT}${corpo}<script src="./assets/catalog.js"></script>
 <script src="./assets/search-index.js" defer></script><script src="./assets/${script}.js" defer></script></body>
