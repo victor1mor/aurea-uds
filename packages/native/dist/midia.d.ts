@@ -3,7 +3,7 @@ import { type ImageSourcePropType, type StyleProp, type ViewStyle } from "react-
 import { type AureaIcon } from "./icon.js";
 export type AureaImageSource = ImageSourcePropType | string;
 export interface ImageProps {
-    /** src and srcDark with the React Native names. They win when both are given. */
+    /** The picture with the React Native name: the same as src, and it wins when both are given. */
     source: AureaImageSource;
     /** Accessible name. It survives the broken state: the fallback box keeps role="img" with this text, which is what the browser's broken-image glyph throws away. With alt="" the picture is decoration: the stand-in is not announced as an image, and what you put in fallback is still read. */
     alt: string;
@@ -20,7 +20,7 @@ export interface ImageProps {
     onError?: () => void;
     /** The capture inside a phone frame — GENERIC on purpose, with no island, notch or buttons: a manufacturer's marketing rules forbid simulating its device, and the Aurea carries no third-party marks. The frame follows the theme (card surface, border, medium shadow) and has the sheet's corner (--radius-sheet); the inner corner follows it. With a frame, className and style go to the FRAME (size and placement); ratio (default 9/19.5) goes to the capture. */
     frame?: "phone";
-    /** src and srcDark with the React Native names. They win when both are given. */
+    /** The picture for the dark theme with the React Native name: the same as srcDark, and it wins when both are given. */
     sourceDark?: AureaImageSource;
     style?: StyleProp<ViewStyle>;
     testID?: string;

@@ -39,9 +39,9 @@ export interface ImageProps extends Omit<React.ImgHTMLAttributes<HTMLImageElemen
     frame?: "phone";
     /** The capture for the dark theme. Under data-theme="dark" this one shows, and under data-theme="light" src does; with no data-theme on the page, the system theme decides. The hidden one is display:none, out of the accessibility tree, and lazy, so the browser does not fetch it. Each capture fails on its own: the stand-in shows only in the theme whose capture did not load, and when both fail there is a single stand-in. The dark capture does not take the srcSet of src. */
     srcDark?: string;
-    /** src and srcDark with the React Native names. They win when both are given. */
+    /** The picture with the React Native name: the same as src, and it wins when both are given. */
     source?: string;
-    /** src and srcDark with the React Native names. They win when both are given. */
+    /** The picture for the dark theme with the React Native name: the same as srcDark, and it wins when both are given. */
     sourceDark?: string;
     /** What shows in place of an image that did not load. Without it, the image drawing over the reserved box. The box keeps the alt as its name for the screen reader. The same prop as the native package. */
     fallback?: ReactNode;

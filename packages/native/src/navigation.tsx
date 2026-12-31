@@ -344,7 +344,8 @@ const folha = criarFolha((t: AureaTokens) => ({
   // Item 64: a régua dos nomes mede a largura natural de cada um, fora do fluxo e sem ser vista; a linha de baixo mostra o
   // nome da etapa atual quando os nomes não cabem.
   trilhaComNomeEmbaixo: {flexWrap: "wrap"},
-  reguaDosNomes: {position: "absolute", top: 0, start: 0, end: 0, opacity: 0, alignItems: "flex-start"},
+  // Sem altura e cortada: solta, a pilha de nomes passava da trilha, e no navegador a caixa de quem a usa ganhava rolagem.
+  reguaDosNomes: {position: "absolute", top: 0, start: 0, end: 0, height: 0, overflow: "hidden", opacity: 0, alignItems: "flex-start"},
   linhaDoNomeAtual: {width: "100%", alignItems: "flex-start"},
   nomeAtual: {alignItems: "center"},
   passo: {flex: 1, alignItems: "center"},

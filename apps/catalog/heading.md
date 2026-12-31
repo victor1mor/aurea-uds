@@ -26,6 +26,27 @@ export function Example() {
 
 ## Examples
 
+### The React Native names
+
+type takes the names of the native package: h2 is the same as level 2. Use the one your team already writes; type wins when both are given.
+
+```tsx
+import {Heading} from "@aurea-uds/react";
+
+export function Example() {
+  return (
+    <>
+      <Heading type="h1">Heading, h1</Heading>
+      <Heading type="h2">Heading, h2</Heading>
+      <Heading type="h3">Heading, h3</Heading>
+      <Heading type="h4">Heading, h4</Heading>
+      <Heading type="h5">Heading, h5</Heading>
+      <Heading type="h6">Heading, h6</Heading>
+    </>
+  );
+}
+```
+
 ### Weights
 
 The role keeps its size; weight only changes how heavy it reads. extrabold (800) is for a cover title.

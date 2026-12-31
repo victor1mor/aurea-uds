@@ -25,6 +25,8 @@ function medir(marcas: string[]) {
   // não desmarca o outro.
   const copia = document.createElement("div");
   copia.innerHTML = boia.innerHTML;
+  // O Playground é um cartão, e o aviso muda de fundo em cima dele (30/12/2026): a cópia do aviso vai num igual.
+  if (boia.querySelector(".alert")) copia.className = "card";
   for (const e of copia.querySelectorAll("[name]")) e.removeAttribute("name");
   (previa ?? usage).append(copia);
   const a = [...boia.querySelectorAll("*")], b = [...copia.querySelectorAll("*")];

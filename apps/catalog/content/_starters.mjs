@@ -1060,6 +1060,10 @@ const [loading, setLoading] = useState(false);
         .map(([n, t]) => h(A.Heading, {key: n, level: Number(n)}, t))),
 
     examples: [
+      // Numa página própria (`embed`): o `h1` do exemplo é o título dela, e não um segundo título desta.
+      {...eixo({titulo: "The React Native names", descricao: "type takes the names of the native package: h2 is the same as level 2. Use the one your team already writes; type wins when both are given.",
+        Comp: A.Heading, nome: "Heading", prop: "type", valores: ["h1", "h2", "h3", "h4", "h5", "h6"], filho: (v) => `Heading, ${v}`, coluna: true}),
+        embed: true, tituloProprio: true},
       eixo({titulo: "Weights", descricao: "The role keeps its size; weight only changes how heavy it reads. extrabold (800) is for a cover title.",
         Comp: A.Heading, nome: "Heading", base: {level: 3}, prop: "weight", valores: ["normal", "medium", "semibold", "bold", "extrabold"], filho: (v) => `Heading, ${v}`, coluna: true}),
       eixo({titulo: "Tones", descricao: "The text color, with the same names as the native package. Every tone passes 4.5:1 on the page in both themes.",
@@ -1092,6 +1096,8 @@ const [loading, setLoading] = useState(false);
       h(A.Paragraph, {size: "xs", color: "muted"}, "Figures are rounded to the nearest unit.")),
 
     examples: [
+      eixo({titulo: "The React Native names", descricao: "type takes the names of the native package: body, body-sm and body-xs are the sizes base, sm and xs. It wins when both are given.",
+        Comp: A.Paragraph, nome: "Paragraph", prop: "type", valores: ["body", "body-sm", "body-xs"], filho: (v) => `A paragraph in ${v}.`, coluna: true}),
       eixo({titulo: "Weights", descricao: "The role keeps its size; weight only changes how heavy it reads. extrabold (800) is for a cover title.",
         Comp: A.Paragraph, nome: "Paragraph", prop: "weight", valores: ["normal", "medium", "semibold", "bold", "extrabold"], filho: (v) => `A paragraph in ${v}.`, coluna: true}),
       eixo({titulo: "Tones", descricao: "The text color, with the same names as the native package. Every tone passes 4.5:1 on the page in both themes.",

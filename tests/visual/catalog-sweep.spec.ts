@@ -129,6 +129,8 @@ test.describe(`catálogo · varredura de todas as páginas · bloco ${k + 1}/${B
         const achados: {painel: number; classe: string; w: number; h: number}[] = [];
         document.querySelectorAll(".demo-panel").forEach((painel, i) => {
           painel.querySelectorAll("*").forEach(el => {
+            // A linha comprida de código não cobre nada: rola dentro do `<pre>`, que é medido como os outros.
+            if (el.parentElement?.closest("pre")) return;
             const r = el.getBoundingClientRect();
             if (r.width >= vp.w * 0.9 && r.height >= vp.h * 0.9)
               achados.push({painel: i, classe: (el.className || el.tagName).toString(),
@@ -294,7 +296,12 @@ test.describe(`catálogo · varredura de todas as páginas · bloco ${k + 1}/${B
         await abrir(page, url(f), avisar);
         await abrirExemplos(page);
         if (theme === "light") {
-          await page.evaluate(() => { document.documentElement.dataset.theme = "light"; });
+          // As páginas do nativo trocam as cores por código, depois de verem o atributo mudar: dois quadros, e só então as
+          // transições (30/12/2026 — na CI, o botão do exemplo do provedor foi lido no meio da troca).
+          await page.evaluate(() => new Promise<void>((pronto) => {
+            document.documentElement.dataset.theme = "light";
+            requestAnimationFrame(() => requestAnimationFrame(() => pronto()));
+          }));
           // a transição de cor do core interpola; medir antes de ela TERMINAR lê cor
           // intermediária e inventa violação de contraste que não existe. Tempo fixo não serve:
           // na CI do pedido #23 o WebKit passou dos 250ms (ver `esperar-transicoes.ts`).
@@ -321,7 +328,11 @@ test.describe(`catálogo · varredura de todas as páginas · bloco ${k + 1}/${B
           const daEmber = (x: any, n: any) => x.id === "color-contrast" && n.any.some((a: any) =>
             a.data?.fgColor === "#ffffff" && a.data?.bgColor === "#f76500" && a.data?.contrastRatio === 3.08);
           return r.violations.flatMap((x: any) => x.nodes.filter((n: any) => !daEmber(x, n))
-            .map((n: any) => `${x.id} · ${n.html.slice(0, 60)}`));
+            .map((n: any) => {
+              // As cores que o axe leu: sem elas, uma acusação que só aparece na CI não diz a causa.
+              const cor = n.any.find((c: any) => c.data?.contrastRatio)?.data;
+              return `${x.id} · ${n.html.slice(0, 60)}${cor ? ` [${cor.fgColor} em ${cor.bgColor}, ${cor.contrastRatio}]` : ""}`;
+            }));
         });
         for (const one of v) falhas.push(`${f}${largura === 1280 ? "" : ` @${largura}`}: ${one}`);
       }

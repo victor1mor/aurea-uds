@@ -9,10 +9,10 @@
     "css:--destructive": "d0da48808451126f"
   },
   "agent-skills": {
-    "file:skills/aurea-uds/SKILL.md": "ab44f3e46637a8c6"
+    "file:skills/aurea-uds/SKILL.md": "08be97a4ed1a57f5"
   },
   "agents-md": {
-    "file:skills/aurea-uds/SKILL.md": "ab44f3e46637a8c6"
+    "file:skills/aurea-uds/SKILL.md": "08be97a4ed1a57f5"
   },
   "animation": {
     "css:--duration-*": "54c8734643cb3730",
@@ -58,30 +58,30 @@
   },
   "frameworks": {
     "pkg:core": "a98c4c09f6938c48",
-    "pkg:react": "f4ad0773dc1d0965",
-    "pkg:native": "9832498b86a4b056"
+    "pkg:react": "1ab3315717954a52",
+    "pkg:native": "de246c49d6a1e8b0"
   },
   "icons": {
     "ts:Icon": "e3b4cfdb6725d432",
     "pkg:icons": "d494420044625115"
   },
   "introduction": {
-    "pkg:react": "f4ad0773dc1d0965",
+    "pkg:react": "1ab3315717954a52",
     "pkg:core": "a98c4c09f6938c48",
     "pkg:fonts": "fc077430a51b432a",
     "pkg:icons": "d494420044625115",
     "pkg:tokens": "68e6f15e59bde3d7",
     "pkg:contracts": "d83ee40f35641490",
-    "pkg:native": "9832498b86a4b056"
+    "pkg:native": "de246c49d6a1e8b0"
   },
   "llms-txt": {},
   "migration": {},
   "quick-start": {
     "ts:AureaProvider": "2571b2f47dddd4a2",
-    "pkg:react": "f4ad0773dc1d0965",
+    "pkg:react": "1ab3315717954a52",
     "pkg:core": "a98c4c09f6938c48",
     "pkg:fonts": "fc077430a51b432a",
-    "pkg:native": "9832498b86a4b056"
+    "pkg:native": "de246c49d6a1e8b0"
   },
   "roadmap": {},
   "rtl": {

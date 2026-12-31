@@ -6083,8 +6083,8 @@ button.tag-main { cursor:pointer; }
 /* O número não se parte nem sai do cartão: não cabendo, a letra encolhe até a do texto. O `<strong>` é a caixa medida
    (a largura dela, quando o cartão se ajusta ao conteúdo, é a do número inteiro na letra grande) e o de dentro leva a
    letra — cada algarismo da Plex Mono ocupa 0,6 da letra. Só CSS: o KPI roda no servidor. */
-.kpi .kpi-value { display:block; container-type:inline-size; contain-intrinsic-inline-size:calc(var(--kpi-len) * .62em); }
-.kpi .kpi-value > * { display:block; font-size:clamp(var(--text-base), calc(100cqi / (var(--kpi-word) * .61)), 1em); }
+.kpi .kpi-value { display:block; container-type:inline-size; contain-intrinsic-inline-size:calc(var(--kpi-len, 1) * .62em); }
+.kpi .kpi-value > * { display:block; font-size:clamp(var(--text-base), calc(100cqi / (var(--kpi-word, 1) * .61)), 1em); }
 .kpi > small { font-size:var(--text-sm); }
 /* A TENDÊNCIA COM DIREÇÃO (GAR-09, ADR-0060, 09/10/2026): seta, palavra para o leitor de tela e cor,
    nunca a cor sozinha. A seta é o `trend-up`/`trend-down`/`minus` do Phosphor (o mesmo desenho do
@@ -6582,10 +6582,11 @@ button.tag-main { cursor:pointer; }
    elementos: `.chart .chart-cursor` (0,2,0) vence `.chart svg line` (0,1,2). Em gráfico de linha
    o cursor é <line> e em barra é <rect>, então a regra dá stroke E fill — cada um usa o seu. */
 .chart .chart-cursor { stroke:var(--border-strong); fill:var(--secondary); }
-/* A coluna sob o mouse é só o fundo (sem linha, ADR-0072); o traço fica no cursor de linha. */
-.chart .recharts-rectangle.chart-cursor { stroke:none; }
+/* A coluna sob o mouse é só o fundo (sem linha, ADR-0072); o traço fica no cursor de linha. A coluna é o desenho que se
+   fecha (o `d` termina em Z). */
+.chart .chart-cursor[d$="Z"] { stroke:none; }
 /* O nome da ponta do eixo não é cortado: o motor mede a letra sem esta folha, e ele passa um fio da borda do desenho. */
-.chart .recharts-surface { overflow:visible; }
+.chart svg { overflow:visible; }
 /* ── O LOTE 151: OS GRÁFICOS E AS TABELAS COM VIDA (a leva 147 a 152; ADR-0096) ──────────────────────────────────────
    O DESTAQUE QUE VIAJA (`viajarDestaque`, no `vida-graficos-client.tsx`): um fundo só, por cima, na cor do destaque
    translúcida, sai da caixa de antes e chega à nova com a mola firme (o JavaScript escreve o caminho); quem chega esconde o
@@ -9594,9 +9595,9 @@ button.graph-node-body { cursor:pointer; }
 .cat-ini, .cat-da-familia { display:none; }
 /* O código no meio da frase (item 41): a letra de código da Aurea, quebrando antes de passar da borda. */
 .crase { font-family:var(--font-code); overflow-wrap:anywhere; }
-/* O code do texto das páginas (as tabelas do celular, a página de hooks) usa a letra de código da Aurea, e não a
-   monospace do navegador. Só as caixas do site: o do CodeBlock é da peça. */
-.grade-celula code, .hk-botoes code, .hk-leitura code, .hk-teste-corpo code, .hk-sprite code, .hk-apagado { font-family:var(--font-code); }
+/* O code do texto das páginas (as receitas, as tabelas do celular, a página de hooks) e o que um exemplo escreve solto usam
+   a letra de código da Aurea, e não a monospace do navegador. O do CodeBlock fica de fora: é da peça, e a prova o mede. */
+:where(code:not(.code-block code)), .hk-apagado { font-family:var(--font-code); }
 .cat-nome { grid-column:1 / 3; min-inline-size:0; overflow-wrap:anywhere; padding-inline:var(--space-2); color:var(--foreground); font-weight:var(--weight-semibold); text-decoration:none; }
 .cat-nome::after { content:""; position:absolute; inset:0; border-radius:var(--radius-card); }
 .cat-nome:focus-visible { outline:none; }

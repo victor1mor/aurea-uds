@@ -2422,9 +2422,9 @@ const chrome = `
 .cat-ini, .cat-da-familia { display:none; }
 /* O código no meio da frase (item 41): a letra de código da Aurea, quebrando antes de passar da borda. */
 .crase { font-family:var(--font-code); overflow-wrap:anywhere; }
-/* O code do texto das páginas (as tabelas do celular, a página de hooks) usa a letra de código da Aurea, e não a
-   monospace do navegador. Só as caixas do site: o do CodeBlock é da peça. */
-.grade-celula code, .hk-botoes code, .hk-leitura code, .hk-teste-corpo code, .hk-sprite code, .hk-apagado { font-family:var(--font-code); }
+/* O code do texto das páginas (as receitas, as tabelas do celular, a página de hooks) e o que um exemplo escreve solto usam
+   a letra de código da Aurea, e não a monospace do navegador. O do CodeBlock fica de fora: é da peça, e a prova o mede. */
+:where(code:not(.code-block code)), .hk-apagado { font-family:var(--font-code); }
 .cat-nome { grid-column:1 / 3; min-inline-size:0; overflow-wrap:anywhere; padding-inline:var(--space-2); color:var(--foreground); font-weight:var(--weight-semibold); text-decoration:none; }
 .cat-nome::after { content:""; position:absolute; inset:0; border-radius:var(--radius-card); }
 .cat-nome:focus-visible { outline:none; }

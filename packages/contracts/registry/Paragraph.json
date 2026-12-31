@@ -43,6 +43,11 @@
       "subtle",
       "success",
       "warning"
+    ],
+    "type": [
+      "body",
+      "body-sm",
+      "body-xs"
     ]
   },
   "states": [],

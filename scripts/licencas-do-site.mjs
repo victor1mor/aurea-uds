@@ -41,7 +41,7 @@ export function doPacote(pasta) {
   const repositorio = typeof pj.repository === "string" ? pj.repository : pj.repository?.url;
   const pedeFonte = /GPL|EPL|MPL|CDDL/.test(licenca);
   const repo = pedeFonte ? repositorio ?? pj.homepage : pj.homepage;
-  return {nome: pj.name, versao: pj.version, licenca, autor, pedeFonte, fonte: repo?.replace(/^git\+/, "").replace(/^git:\/\//, "https://").replace(/\.git$/, ""), texto: textos.join("\n\n")};
+  return {nome: pj.name, versao: pj.version, licenca, autor: textos.length ? undefined : autor, pedeFonte, fonte: repo?.replace(/^git\+/, "").replace(/^git:\/\//, "https://").replace(/\.git$/, ""), texto: textos.join("\n\n")};
 }
 
 const CABECA = `Third-party licenses — aureauds.dev

@@ -138,7 +138,7 @@ const folha = criarFolha((t) => ({
     painel: { marginTop: t.size.space2 },
     trilha: { flexDirection: "row" },
     trilhaComNomeEmbaixo: { flexWrap: "wrap" },
-    reguaDosNomes: { position: "absolute", top: 0, start: 0, end: 0, opacity: 0, alignItems: "flex-start" },
+    reguaDosNomes: { position: "absolute", top: 0, start: 0, end: 0, height: 0, overflow: "hidden", opacity: 0, alignItems: "flex-start" },
     linhaDoNomeAtual: { width: "100%", alignItems: "flex-start" },
     nomeAtual: { alignItems: "center" },
     passo: { flex: 1, alignItems: "center" },

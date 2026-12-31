@@ -24,6 +24,24 @@ export function Example() {
 
 ## Examples
 
+### The React Native names
+
+type takes the names of the native package: body, body-sm and body-xs are the sizes base, sm and xs. It wins when both are given.
+
+```tsx
+import {Paragraph} from "@aurea-uds/react";
+
+export function Example() {
+  return (
+    <>
+      <Paragraph type="body">A paragraph in body.</Paragraph>
+      <Paragraph type="body-sm">A paragraph in body-sm.</Paragraph>
+      <Paragraph type="body-xs">A paragraph in body-xs.</Paragraph>
+    </>
+  );
+}
+```
+
 ### Weights
 
 The role keeps its size; weight only changes how heavy it reads. extrabold (800) is for a cover title.

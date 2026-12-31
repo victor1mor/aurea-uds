@@ -57,7 +57,7 @@ test("MNT-27: com a LAN em contêiner, as faixas de fora valem e o contêiner ve
 
 test("MNT-27: com `layer` em só alguns nós, o mapa sai como sem faixas e avisa uma vez no console", async ({page: p}) => {
   const avisos = await abrir(p, "?parcial");
-  expect(avisos.filter((a) => a.includes("`layer` só vale")), "o aviso, uma vez").toHaveLength(1);
+  expect(avisos.filter((a) => a.includes("`layer` only works")), "o aviso, uma vez").toHaveLength(1);
   const com = await alturas(p, ["fw1", "fw2", "nucleo"]);
   await abrir(p, "?sem");
   const sem = await alturas(p, ["fw1", "fw2", "nucleo"]);
