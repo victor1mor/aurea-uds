@@ -384,13 +384,13 @@
       "Ready": 51,
       "Stable": 110
     },
-    "testes_unit": 3628,
+    "testes_unit": 3629,
     "componentes_citados_no_teste": {
       "web": 140,
       "so_nativo": 12,
       "hook": 11
     },
-    "specs_visuais": 202,
+    "specs_visuais": 203,
     "baselines": 48,
     "baselines_linux": 24,
     "classes_core": 1292,
@@ -401,6 +401,6 @@
   },
   "gates": {
     "validate": 48,
-    "playwrightSpecs": 202
+    "playwrightSpecs": 203
   }
 }
