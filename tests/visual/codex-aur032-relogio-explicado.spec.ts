@@ -23,7 +23,7 @@ for (const locale of ["en-US", "pt-BR"]) {
         await expect(secao).toContainText(frase);
       const ex = secao.locator(".nativo-previa");
       const gatilho = ex.getByRole("button", {name: /Meeting time/});
-      await expect(ex).toContainText("onChange calls: 0. Value: 09:31.");
+      await expect(ex).toContainText("onValueChange calls: 0. Value: 09:31.");
 
       await gatilho.click();
       const janela = p.getByRole("dialog");
@@ -35,28 +35,28 @@ for (const locale of ["en-US", "pt-BR"]) {
       // A seta só leva o foco; o Enter escolhe, o `onChange` roda e a janela fica.
       await expect(colunas.nth(0).locator("[tabindex='0']")).toBeFocused();
       await p.keyboard.press("ArrowDown");
-      await expect(ex).toContainText("onChange calls: 0.");
+      await expect(ex).toContainText("onValueChange calls: 0.");
       await p.keyboard.press("Enter");
-      await expect(ex).toContainText("onChange calls: 1. Value: 10:31.");
+      await expect(ex).toContainText("onValueChange calls: 1. Value: 10:31.");
       await expect(janela).toBeVisible();
 
       // O Esc fecha e guarda o que já foi escolhido.
       await p.keyboard.press("Escape");
       await expect(janela).toBeHidden();
-      await expect(ex).toContainText("onChange calls: 1. Value: 10:31.");
+      await expect(ex).toContainText("onValueChange calls: 1. Value: 10:31.");
 
       // O minuto muda o valor e fecha.
       await gatilho.click();
       await janela.getByRole("listbox").nth(1).getByRole("option", {name: "00", exact: true}).click();
       await expect(janela).toBeHidden();
-      await expect(ex).toContainText("onChange calls: 2. Value: 10:00.");
+      await expect(ex).toContainText("onValueChange calls: 2. Value: 10:00.");
 
       // Fechar sem escolher não chama nada: o toque fora.
       await gatilho.click();
       await expect(janela).toBeVisible();
       await p.mouse.click(5, 5);
       await expect(janela).toBeHidden();
-      await expect(ex).toContainText("onChange calls: 2. Value: 10:00.");
+      await expect(ex).toContainText("onValueChange calls: 2. Value: 10:00.");
     });
   });
 }
