@@ -138,7 +138,7 @@ export default function tokens(site) {
       secao("type", "06", "Type", `${LETRAS.length} sizes · ${FONTES.length} families`, "",
         h(A.Card, {className: "tk-linhas"}, ...LETRAS.map(t => linha(`text-${t}`, h("span", {className: "tk-letra", style: {fontSize: `var(--text-${t})`}}, "One", h("span", {className: "tk-letra-resto"}, " look")), "tk-linha-letra"))),
         h("div", {className: "tk-grade-4"}, ...FONTES.map(f => tk(`font-${f}`, h("span", {className: "tk-aa", style: {fontFamily: `var(--font-${f})`}}, "Aa"), "tk-fonte")))),
-      secao("density", "07", "Controls and density", "3 densities", "Heights come from the density; the touch heights are for React Native. On a web touch screen, buttons and navigation rows grow to at least 44px.",
+      secao("density", "07", "Controls and density", "3 densities", "Heights come from the density; the touch heights are for React Native. On a web touch screen, buttons, fields and navigation rows grow to at least 44px.",
         h("span", {className: "segmented segmented-lg tk-densidade-seg", "data-segment-style": "emphasis", role: "group", "aria-label": "Density"},
           ...["compact", "comfortable", "spacious"].map(d => h("button", {key: d, type: "button", "data-tk-densidade": d,
             className: d === "comfortable" ? "active" : undefined, "aria-pressed": d === "comfortable" ? "true" : "false"}, d[0].toUpperCase() + d.slice(1)))),
