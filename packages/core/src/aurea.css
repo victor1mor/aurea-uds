@@ -1937,7 +1937,7 @@ img,svg { display:block; }
 .number-field-scrub-cursor { z-index:var(--z-modal); display:inline-flex; padding:var(--space-1); border-radius:var(--radius-control); background:var(--popover); color:var(--popover-foreground); box-shadow:var(--shadow-md); }
 /* OTPField (Lote 1): um quadrado por dígito. O lado é a altura de controle, então a fila mede o
    mesmo que qualquer campo ao lado dela; o padding zera porque o dígito é centralizado. */
-.otp-field { display:inline-flex; align-items:center; gap:var(--space-2); }
+.otp-field { display:inline-flex; align-items:center; gap:var(--space-2); max-inline-size:100%; }
 /* 0.32.0: o número 18 em seminegrito (era letra 14). A casa é um CÍRCULO de 40 (o item 32: 38 × 40 lia como bola torta);
    `min-width:0` deixa a fila encolher um fio numa tela muito estreita em vez de passar da borda. */
 .otp-slot { width:var(--space-10); min-width:0; block-size:var(--space-10); padding:0; text-align:center; font-family:var(--font-ui); font-size:var(--text-lg); font-weight:var(--weight-semibold); }

@@ -19,6 +19,15 @@ test.describe("item 32 · as seis", () => {
     expect([c.width, c.height]).toEqual([40, 40]);
   });
 
+  test("a fila do código não passa da tela estreita, mesmo com a letra a 200%", async ({page}) => {
+    await page.setViewportSize({width: 320, height: 700});
+    await abrir(page, "s32a");
+    await page.locator(".otp-slot").first().waitFor();
+    await page.addStyleTag({content: "html{font-size:32px}"});
+    const sobra = () => page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
+    await expect.poll(sobra).toBeLessThanOrEqual(0);
+  });
+
   for (const q of ["", "&tema=dark", "&marca=ember"]) {
     test(`o número do sino é vermelho ${q}`, async ({page}) => {
       await abrir(page, "s32b", q);
