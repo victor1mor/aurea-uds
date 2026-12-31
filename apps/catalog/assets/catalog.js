@@ -1882,6 +1882,11 @@ document.addEventListener("site-filtro", (e) => {
     largura = window.innerWidth; clearTimeout(espera); espera = setTimeout(observar, 200);
   });
   (document.fonts ? document.fonts.ready : Promise.resolve()).then(observar);
+  /* A letra que chega depois (as do celular só carregam quando o cartão aparece) muda a largura do texto: mede de novo. */
+  if (document.fonts && document.fonts.addEventListener) document.fonts.addEventListener("loadingdone", function () {
+    caixas.forEach(function (c) { c.removeAttribute("data-ajustada"); });
+    observar();
+  });
 })();
 
 /* site-b/js/colors.js */

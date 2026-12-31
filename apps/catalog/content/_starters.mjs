@@ -3624,9 +3624,10 @@ const [coupon, setCoupon] = useState(false);
   },
   // 0.33.0: o segundo com `groupSize`, o tracinho do 3 + 3 da referência.
   OTPField: {
-    code: `<OTPField length={6} label="Verification code" />
+    // Quatro dígitos no primeiro: ele é também o exemplo do alto, numa caixa de 291, onde seis círculos de 40 não cabem.
+    code: `<OTPField length={4} label="Verification code" />
 <OTPField length={6} groupSize={3} label="Verification code, in two groups" />`,
-    render: () => h("div", {style: stack}, h(A.OTPField, {length: 6, label: "Verification code"}),
+    render: () => h("div", {style: stack}, h(A.OTPField, {length: 4, label: "Verification code"}),
       h(A.OTPField, {length: 6, groupSize: 3, label: "Verification code, in two groups"})),
     examples: [
       {

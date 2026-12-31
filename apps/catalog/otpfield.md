@@ -14,7 +14,7 @@ import {OTPField} from "@aurea-uds/react";
 export function Example() {
   return (
     <>
-      <OTPField length={6} label="Verification code" />
+      <OTPField length={4} label="Verification code" />
       <OTPField length={6} groupSize={3} label="Verification code, in two groups" />
     </>
   );
