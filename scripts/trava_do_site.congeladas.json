@@ -397,7 +397,6 @@
     "apps/catalog/site-b/css/hooks.css · .hk-atalho.btn {--btn-fg, background, box-shadow, color, font-family, font-size, font-weight, padding-inline}",
     "apps/catalog/site-b/css/hooks.css · .hk-aviso {align-items}",
     "apps/catalog/site-b/css/hooks.css · .hk-fonte.badge {block-size, font-family, max-inline-size, min-block-size, overflow-wrap, white-space}",
-    "apps/catalog/site-b/css/hooks.css · .hk-codigo.card {align-content, display, gap, min-inline-size, padding}",
     "apps/catalog/site-b/css/hooks.css · .hk-teste.card {align-content, display, gap, min-inline-size, padding}",
     "apps/catalog/site-b/css/hooks.css · .hk-lateral .sidebar {block-size, margin, max-block-size, position}",
     "apps/catalog/site-b/css/hooks.css · .hk-menu.menu {max-inline-size}",
@@ -674,7 +673,6 @@
   "site-b/paginas/theming.mjs": {
    "motivo": "O desenho do site B, aprovado pelo Victor olhando (01 a 07/11/2026): o que esta parte do site escreve por cima das peças da Aurea. A trava não lia este arquivo até o lote 154 (o ponto cego achado em 09/12/2026); o Victor: \"Sim, vigiar tudo\" — a mesma lista congelada. Sai daqui quando virar opção da peça ou token na Aurea.",
    "controles": [
-    "apps/catalog/site-b/paginas/theming.mjs · ...marcas.map(m => h(\"button\", {key: m.id, type: \"button\", className: \"btn btn-tertiary toggle th-cor\", \"data-pressed-style\": \"contrast\","
    ]
   },
   "site-b/paginas/tokens.mjs": {

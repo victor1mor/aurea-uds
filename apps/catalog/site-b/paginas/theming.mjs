@@ -50,10 +50,10 @@ export default function theming(site, doc) {
       // A MARCA ESCOLHIDA É UMA SÓ NO SITE (V27-58): cinza, com o visto dentro da bolinha, como no Início. A pele é a do
       // `ToggleGroup detached` (a página não hidrata a peça).
       h("div", {className: "toggle-group toggle-group-detached th-marcas-botoes", role: "group", "aria-label": "data-brand", "data-pressed-style": "neutral"},
-        ...marcas.map(m => h("button", {key: m.id, type: "button", className: "btn btn-tertiary toggle th-cor", "data-pressed-style": "neutral",
-          "data-th-marca": m.id, "aria-pressed": m.id === "gold" ? "true" : "false", "data-pressed": m.id === "gold" ? "" : undefined, style: cores(m)},
-          h("span", {className: "inicio-cor", "aria-hidden": "true", style: {"--inicio-tinta": "var(--th-tinta)"}},
-            h(A.ColorSwatch, {color: "var(--th-cor)", size: "sm"}), h(A.Icon, {name: "check", size: "sm", className: "inicio-visto"})),
+        ...marcas.map(m => h(A.Button, {key: m.id, variant: "tertiary", type: "button", className: "toggle th-cor", "data-pressed-style": "neutral",
+          "data-th-marca": m.id, "aria-pressed": m.id === "gold" ? "true" : "false", "data-pressed": m.id === "gold" ? "" : undefined, style: cores(m),
+          leading: h("span", {className: "inicio-cor", "aria-hidden": "true", style: {"--inicio-tinta": "var(--th-tinta)"}},
+            h(A.ColorSwatch, {color: "var(--th-cor)", size: "sm"}), h(A.Icon, {name: "check", size: "sm", className: "inicio-visto"}))},
           m.curto)))),
     h("div", {className: "intro-instalar th-linha"}, h("code", {"data-th-linha": ""}, linhaHtml),
       h(A.Button, {variant: "tertiary", size: "md", type: "button", "data-copiar": linhaHtml, "data-th-copiar": "", "aria-label": "Copy the html line"}, "Copy")));
