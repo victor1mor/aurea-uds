@@ -6,9 +6,9 @@
 import {docsB} from "./docs-b/comum.mjs";
 
 // As áreas do `AppShell` — o nome, a classe da posição no desenho e a frase do painel ao lado.
-const AREAS = [["brand", "brand", "Logotype and product name. Lives in the topbar, beside the navigation toggle."],
-  ["topbar", "top", "What sits in the topbar next to the brand: the page title, sections, search."],
-  ["topbarActions", "acts", "The far end of the topbar: the theme switch, the account, notifications."],
+const AREAS = [["brand", "brand", "Logotype and product name. Lives in the header, beside the navigation toggle."],
+  ["header", "top", "What sits in the header next to the brand: the page title, sections, search."],
+  ["headerActions", "acts", "The far end of the header: the theme switch, the account, notifications."],
   ["navigation", "nav", "The sidebar content, usually a <nav>. The shell never invents one, so the landmark and its label are yours."],
   ["children", "kids", "Page content. Rendered inside the <main> the shell owns."],
   ["aside", "aside", "The right-hand column, such as a documentation page’s \"On this page\"."],
