@@ -1657,6 +1657,9 @@ img,svg { display:block; }
 @media (hover:hover) { .btn-soft.btn-tone-warning:hover:not(:disabled,[aria-disabled="true"]) { --btn-bg:color-mix(in oklab, var(--warning) 8%, var(--warning-bg)); } }
 .btn-soft.btn-tone-info { --btn-bg:var(--info-bg); }
 @media (hover:hover) { .btn-soft.btn-tone-info:hover:not(:disabled,[aria-disabled="true"]) { --btn-bg:color-mix(in oklab, var(--info) 8%, var(--info-bg)); } }
+/* No claro, o fundo suave do info ficou um tom mais forte (o item 29): com os 8% de sempre por cima, a letra cairia a 4,27:1.
+   Com 4%, fica em 4,55:1; no escuro, nada muda. */
+@media (hover:hover) { [data-theme="light"] .btn-soft.btn-tone-info:hover:not(:disabled,[aria-disabled="true"]):where(:not([data-theme="dark"],[data-theme="dark"] *),[data-theme="dark"] [data-theme="light"] :not([data-theme="dark"],[data-theme="dark"] [data-theme="light"] [data-theme="dark"] *),[data-theme="dark"] [data-theme="light"] [data-theme="dark"] [data-theme="light"] :not([data-theme="dark"])) { --btn-bg:color-mix(in oklab, var(--info) 4%, var(--info-bg)); } }
 @media (hover:hover) { .btn-nav:hover:not(:disabled):not([aria-disabled="true"]) { --btn-fg:var(--foreground); } }
 /* O botão só de ícone é REDONDO, em todos os tamanhos — decisão do Victor, 25/09/2026
    (ADR-0052). Era um quadrado de canto 10px (6px nos dois menores). A referência faz o
