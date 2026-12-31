@@ -2027,9 +2027,10 @@ const mark = h("span", {className: "site-logo", "aria-hidden": "true", style: {d
 // primário do tema escuro (nas 11 é o mesmo nos dois temas); as 11 estão em hex no arquivo de tokens.
 const hexDoToken = t => t.$value.hex ?? linearSrgbParaHex(oklchParaLinearSrgb(t.$value.components));
 const NOME_DA_MARCA = id => id.charAt(0).toUpperCase() + id.slice(1);
-const MARCAS = [{id: "", label: "Gold", color: hexDoToken(tokensDoc.base["brand-yellow"])},
+// A `ink` é a tinta sobre essa cor: o visto do escolhido no menu do celular.
+const MARCAS = [{id: "", label: "Gold", color: hexDoToken(tokensDoc.base["brand-yellow"]), ink: hexDoToken(tokensDoc.base["brand-yellow-ink"])},
   ...Object.keys(tokensDoc.brand).filter(id => !id.startsWith("$"))
-    .map(id => ({id, label: NOME_DA_MARCA(id), color: hexDoToken(tokensDoc.brand[id].dark.primary)}))];
+    .map(id => ({id, label: NOME_DA_MARCA(id), color: hexDoToken(tokensDoc.brand[id].dark.primary), ink: hexDoToken(tokensDoc.brand[id].dark["primary-foreground"])}))];
 // A MESMA CAIXA DOS VIZINHOS (o Victor, 15/10/2026: "por que os ícones da direita estão tamanhos diferentes?"): o `sm`
 // (32), como os outros botões do topo — na referência são todos de 32 a 34, com fundo. A letra fica a do `sm` (14): a
 // referência põe 12 e a letra apagada nesse botão com um ajuste só dela; na Aurea é o `quiet` do `Button` (15/10/2026).

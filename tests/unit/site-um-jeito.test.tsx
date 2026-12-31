@@ -35,6 +35,10 @@ describe("uma ideia, um desenho", () => {
     // A marca padrão tem o mesmo nome no Início e no Theming.
     expect(pagina("index.html").querySelector(".inicio-marca")!.textContent).toBe("Gold");
     expect(marcas[0].textContent).toBe("Gold");
+    // O menu do celular recebe a tinta de cada marca, para o visto se ver sobre a cor dela.
+    const menu = JSON.parse(pagina("index.html").getElementById("site-theme-root")!.getAttribute("data-brands")!);
+    expect(menu.length).toBe(13);
+    for (const m of menu) expect(m.ink, m.label).toMatch(/^#[0-9a-f]{6}$/i);
   });
 
   test("a seta para cima e para a direita fica só no link que sai do site", () => {
