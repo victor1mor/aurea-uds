@@ -75,6 +75,16 @@ describe("Leva 9 N · `Header` de site no celular", () => {
     expect(textos()).toContain("ponta");
   });
 
+  // Visto na foto da auditoria (01/01/2027): a linha do `divider` cobria metade do traço de 2 da área aberta.
+  it("com `tabs` e `divider`, o traço da área aberta é desenhado por cima da linha", () => {
+    const AREAS = [{id: "web", label: "Web"}, {id: "nativo", label: "Native"}];
+    render(<P><Header variant="flush" divider tabs={AREAS} currentTab="web" /></P>);
+    const faixas = __instancias("View").map((v) => plano(v.style)).filter((x) => x.position === "absolute" && x.bottom === 0);
+    const linha = faixas.findLastIndex((x) => x.height === t.size.borderWidth && x.backgroundColor === t.color.border);
+    const traco = faixas.findLastIndex((x) => x.height === t.size.focusWidth && x.backgroundColor === t.color.primary);
+    expect(linha).toBeGreaterThanOrEqual(0);
+    expect(traco).toBeGreaterThan(linha);
+  });
   it("`divider` só na `flush`: uma linha de 1 embaixo", () => {
     render(<P><Header variant="flush" divider /></P>);
     const linha = __instancias("View").map((p) => plano(p.style)).filter((e) => e.backgroundColor === t.color.border);

@@ -975,6 +975,9 @@ export function Header({
         style,
       ]}
       {...rest}>
+      {/* B-07: a linha do `divider`, só na `flush`, como na web. É um fundo de 1, e não uma borda. Vem ANTES do conteúdo: o
+          traço da área aberta fica por cima dela (o `z-index` da web). */}
+      {divider && variant === "flush" ? <View pointerEvents="none" style={s.divisoriaDoTopo} /> : null}
       {comAbas || contida ? (
         <>
           <View style={[s.linhaDoTopo, {minHeight: comAbas ? altura : undefined}, contido,
@@ -983,7 +986,7 @@ export function Header({
           </View>
           {comAbas ? (
             <View style={[s.faixaDasAreas, contido]}>
-              <ScrollView horizontal showsHorizontalScrollIndicator={false} style={s.areasRolam}
+              <ScrollView horizontal showsHorizontalScrollIndicator={false} keyboardShouldPersistTaps="handled" style={s.areasRolam}
                 accessibilityLabel={tabsLabel ?? strings.headerTabsLabel}
                 contentContainerStyle={[s.areas, !estreito && {gap: t.size.space3}]}>
                 {tabs!.map((aba) => <AreaDoTopo key={aba.id} aba={aba} atual={aba.id === currentTab} />)}
@@ -993,8 +996,6 @@ export function Header({
           ) : null}
         </>
       ) : miolo}
-      {/* B-07: a linha do `divider`, só na `flush`, como na web. É um fundo de 1, e não uma borda. */}
-      {divider && variant === "flush" ? <View pointerEvents="none" style={s.divisoriaDoTopo} /> : null}
       {menu && site ? (
         <MenuDoTopo caixa={menu} fechar={() => setMenu(null)} nome={navLabel ?? strings.headerNavLabel}
           menuActions={menuActions}>

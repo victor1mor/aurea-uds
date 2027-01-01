@@ -44,6 +44,8 @@ describe("HER-03 · a folha de baixo com 32", () => {
       "busca.tsx: t.size.radiusSheet",
       "inputs.tsx: t.size.radiusSheet",
       "overlays.tsx: t.size.radiusSheet",
+      // a gaveta de baixo (`Drawer side="bottom"`, a leva 9), com o canto da folha, como a da web
+      "overlays.tsx: t.size.radiusSheet",
     ]);
   });
 });

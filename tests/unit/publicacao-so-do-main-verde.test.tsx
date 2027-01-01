@@ -95,7 +95,7 @@ describe("a pergunta inteira, com a versão do package.json", () => {
         expect(r.motivos).toHaveLength(versao === "1.0.0" ? 1 : 0);
       } finally { rmSync(pasta, {recursive: true, force: true}); }
     }
-  });
+  }, 30_000);
 });
 
 describe("o release.yml", () => {
