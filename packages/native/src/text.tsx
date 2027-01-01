@@ -250,7 +250,9 @@ export function Text({
   // ⚠ **A consequência está declarada e não é neutra:** dentro de um cartão da marca não existe
   // texto esmaecido. A hierarquia sai de PESO e TAMANHO.
   // ⚠ E `style` continua por último de propósito: quem passa cor à mão assume a conta.
-  if (tone === "link" && !sobreAMarca) {
+  // A Ember fica de fora, como na web (a regra do marca-texto e do sublinhado a exclui, ADR-0083): o link dela é só a cor.
+  // No alto contraste também: a web sublinha ali o `a` e o `.link`, e não o texto no tom link.
+  if (tone === "link" && !sobreAMarca && t.brand !== "ember") {
     // O LINK separa-se do texto por mais que a cor (ADR-0083, 26/10/2026; WCAG 1.4.1). No CLARO, o marca-texto: a letra é
     // o grafite e a faixa amarela a 45% vai num `Text` de DENTRO — fundo num trecho de texto acompanha só as letras, e
     // não a largura da caixa (no React Native a faixa cobre a altura da linha inteira, e não só a metade de baixo como na
