@@ -4,7 +4,7 @@
 import {render, act} from "@testing-library/react";
 import {afterEach, beforeEach, describe, expect, it, vi} from "vitest";
 import * as React from "react";
-import {__definirPlataforma, __instancias, __limparInstancias} from "./native-stubs/react-native";
+import {__definirPlataforma, __instancias, __limpar} from "./native-stubs/react-native";
 import {__aberturas, __limparSeletor} from "./native-stubs/datetimepicker";
 import {AureaProvider, Field, criarRegistroDeIcones} from "../../packages/native/src/index.js";
 import {DatePicker, type DateRange} from "../../packages/native/src/sistema.js";
@@ -23,7 +23,7 @@ const curta = (d: Date) => d.toLocaleDateString("en-GB", {day: "numeric", month:
 const dm = (d?: Date) => d && `${d.getMonth() + 1}-${d.getDate()}`;
 const pontas = (r?: DateRange) => [dm(r?.from), dm(r?.to)];
 
-beforeEach(() => { __limparSeletor(); __limparInstancias?.(); __definirPlataforma("android"); });
+beforeEach(() => { __limparSeletor(); __limpar(); __definirPlataforma("android"); });
 afterEach(() => { __definirPlataforma("android"); });
 
 describe("leva 9 · DatePicker range no aparelho", () => {
