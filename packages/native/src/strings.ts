@@ -148,6 +148,12 @@ export interface AureaStrings {
   /** O aviso do arquivo de um tipo que o `accept` não aceita. Mesmo nome e frase da web. */
   fileWrongType: string;
   /** A frase de cada estado universal. */
+  /** O nome dos links e do menu do `Header` de site. */
+  headerNavLabel: string;
+  /** O botão que abre o menu do `Header` no telefone. */
+  headerMenuLabel: string;
+  /** O nome da segunda linha (as áreas) do `Header`. */
+  headerTabsLabel: string;
   universalState: Record<AureaUniversalState, string>;
 }
 
@@ -196,6 +202,9 @@ export const defaultStrings: AureaStrings = {
   fileRemove: "Remove",
   fileTooLarge: "File exceeds the size limit",
   fileWrongType: "File type not allowed",
+  headerNavLabel: "Main",
+  headerMenuLabel: "Menu",
+  headerTabsLabel: "Sections",
   universalState: {
     waiting_user: "Waiting for someone to act.",
     waiting_approval: "Waiting for approval.",
@@ -252,6 +261,9 @@ export const ptBR: AureaStrings = {
   fileRemove: "Remover",
   fileTooLarge: "Arquivo maior que o limite",
   fileWrongType: "Tipo de arquivo não aceito",
+  headerNavLabel: "Principal",
+  headerMenuLabel: "Menu",
+  headerTabsLabel: "Seções",
   universalState: {
     waiting_user: "Esperando alguém agir.",
     waiting_approval: "Esperando aprovação.",

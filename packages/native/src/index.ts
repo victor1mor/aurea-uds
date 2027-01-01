@@ -24,7 +24,7 @@
 // e o caminho profundo é a forma documentada (ADR-0038, cláusula 1) — importar daqui traria os
 // 2571 ao grafo do bundler.
 export {AureaProvider, useAureaTheme, useAureaTokens} from "./theme.js";
-export type {AureaProviderProps, AureaThemeControl} from "./theme.js";
+export type {AureaProviderProps, AureaThemeControl, AureaThemePreference, ToastPlacement} from "./theme.js";
 
 // A barra de abas que flutua precisa contar a própria altura para a tela reservar o fim da
 // rolagem. Ver `barranav.tsx` — e o `BottomNav`, que é quem mede.
@@ -110,6 +110,7 @@ export type {
   AureaNavItem, AureaNavListItem, AureaNavListIndicator, AureaStepItem, AureaStepState,
   AureaBottomNavVariant, AureaBottomNavIndicator, AureaBottomNavWidth, AureaBottomNavCurrentStyle, AureaHeaderVariant, AureaHeaderInset, AureaTopbarVariant, AureaTopbarInset,
   TabsProps, AureaTabItem, AureaTabsVariant, AureaTabsPanel,
+  AureaHeaderItem, AureaHeaderTab, AureaHeaderSize, AureaHeaderMaxWidth,
 } from "./navigation.js";
 
 // ── Lote 4 — os formulários ────────────────────────────────────────────────────────────────
@@ -146,6 +147,7 @@ export type {InputGroupProps, InputGroupAddonProps, PasswordFieldProps} from "./
 export {Dialog, ConfirmDialog, Drawer, BottomSheet} from "./overlays.js";
 export type {
   DialogProps, ConfirmDialogProps, DrawerProps, BottomSheetProps, AureaDrawerSide,
+  AureaDialogSize, AureaDialogPlacement, AureaDialogIconTone,
 } from "./overlays.js";
 
 // ⚠ A pilha de avisos precisa de um `<ToastHost>` EXPLÍCITO, e isso é decisão, não esquecimento:

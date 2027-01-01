@@ -38,10 +38,17 @@ import {
   type AureaBrand, type AureaDensity, type AureaFontFamilies, type AureaThemeName, type AureaTokens,
 } from "./tokens.js";
 
+/** A preferência de tema: `"system"` segue o claro ou o escuro do aparelho, e muda junto com ele. O mesmo nome da web. */
+export type AureaThemePreference = AureaThemeName | "system";
+/** Onde a pilha de avisos fica. Os mesmos seis lugares e o mesmo nome da web. */
+export type ToastPlacement = "top" | "top-start" | "top-end" | "bottom" | "bottom-start" | "bottom-end";
+
 export type AureaThemeControl = {
   theme: AureaThemeName;
+  /** O que foi escolhido: com `"system"`, o `theme` é o do aparelho e esta continua `"system"`. */
+  preference: AureaThemePreference;
   density: AureaDensity;
-  setTheme: (t: AureaThemeName) => void;
+  setTheme: (t: AureaThemePreference) => void;
   setDensity: (d: AureaDensity) => void;
   toggleTheme: () => void;
 };
@@ -84,6 +91,8 @@ type Valor = {
   modos?: Modos;
   /** A marca do app, para o tema num pedaço (`TemaDentro`) refazer os tokens com ela. */
   marca?: AureaBrand | null;
+  /** O de dentro que não diz repete o de fora, como nas outras opções: a pilha é do `ToastHost`, e cada um lê o seu. */
+  lugarDosAvisos?: ToastPlacement;
 };
 
 // `comfortable` não é gosto: MEDIDO em 02/09/2026, os 8 tokens de densidade do `comfortable` são
@@ -99,7 +108,7 @@ const Contexto = React.createContext<Valor | null>(null);
 export type AureaProviderProps = {
   children: React.ReactNode;
   /** Controlado: quando presente, manda, e `setTheme` só avisa. */
-  theme?: AureaThemeName;
+  theme?: AureaThemePreference;
   /** Controlado: quando presente, manda, e `setDensity` só avisa. */
   density?: AureaDensity;
   /**
@@ -114,7 +123,7 @@ export type AureaProviderProps = {
    * Tema inicial do modo não controlado. Ausente, segue o **aparelho** (`useColorScheme`) até
    * alguém chamar `setTheme` — a partir daí a escolha da pessoa manda e o sistema não a desfaz.
    */
-  defaultTheme?: AureaThemeName;
+  defaultTheme?: AureaThemePreference;
   /**
    * Densidade inicial do modo não controlado. Um app de consumidor final não expõe densidade ao
    * usuário (NATIVE.md §5.4): ali isto é uma escolha do app, feita uma vez.
@@ -176,12 +185,17 @@ export type AureaProviderProps = {
   textSize?: AureaTextSize;
   /** Avisado quando o modo CONTROLADO recebe um pedido de troca — é o app que decide. */
   onThemeChange?: (t: AureaThemeName) => void;
+  /** A escolha como foi feita, com `"system"` inteiro — o `onThemeChange` recebe o tema já resolvido. */
+  onThemePreferenceChange?: (preference: AureaThemePreference) => void;
+  /** Onde o `ToastHost` de baixo deste provedor empilha os avisos. Sem isto, como sempre: embaixo. */
+  toastPlacement?: ToastPlacement;
   onDensityChange?: (d: AureaDensity) => void;
 };
 
 export function AureaProvider({
   children, theme, density, brand, defaultTheme, defaultDensity,
   fontFamilies, icons, strings, direction, highContrast, textSize, onThemeChange, onDensityChange,
+  onThemePreferenceChange, toastPlacement,
 }: AureaProviderProps) {
   // UM PROVEDOR DENTRO DE OUTRO guarda o que não diz (item 72, 30/12/2026): a marca, as fontes, as frases, a densidade,
   // o tema pintado em volta e os modos de leitura são os do provedor de fora — como na web, onde a marca, a fonte e o
@@ -191,13 +205,18 @@ export function AureaProvider({
   const alto = highContrast ?? deFora?.modos?.alto ?? false, texto = textSize ?? deFora?.modos?.texto ?? "md";
   const modos = React.useMemo<Modos>(() => ({alto, texto}), [alto, texto]);
   const doAparelho = useColorScheme();
-  const [temaInterno, setTemaInterno] = React.useState<AureaThemeName | null>(defaultTheme ?? null);
+  const [temaInterno, setTemaInterno] = React.useState<AureaThemePreference | null>(defaultTheme ?? null);
   const [densidadeInterna, setDensidadeInterna] = React.useState<AureaDensity | null>(defaultDensity ?? null);
 
   // Enquanto ninguém escolheu (`temaInterno` nulo) vale o tema em volta e, na raiz, o aparelho; depois, a escolha manda.
   // `useColorScheme` devolve `null` quando o sistema não diz — daí o padrão da casa.
   const temaProprio = theme ?? temaInterno;
-  const temaEfetivo = temaProprio ?? deFora?.tokens.theme ?? doAparelho ?? TEMA_PADRAO;
+  const temaDoSistema: AureaThemeName = doAparelho === "dark" ? "dark" : doAparelho === "light" ? "light" : TEMA_PADRAO;
+  const temaEfetivo: AureaThemeName = temaProprio === "system"
+    ? temaDoSistema
+    : temaProprio ?? deFora?.tokens.theme ?? temaDoSistema;
+  const preferencia = temaProprio ?? temaEfetivo;
+  const lugarDosAvisos = toastPlacement ?? deFora?.lugarDosAvisos;
   const densidadeEfetiva = density ?? densidadeInterna ?? deFora?.controle.density ?? DENSIDADE_PADRAO;
   const fontes = fontFamilies ?? deFora?.fontes;
   const marca = brand ?? deFora?.marca ?? null;
@@ -205,10 +224,11 @@ export function AureaProvider({
   const controlado = theme !== undefined;
   const densidadeControlada = density !== undefined;
 
-  const setTheme = React.useCallback((t: AureaThemeName) => {
-    if (!controlado) setTemaInterno(t);
-    onThemeChange?.(t);
-  }, [controlado, onThemeChange]);
+  const setTheme = React.useCallback((p: AureaThemePreference) => {
+    if (!controlado) setTemaInterno(p);
+    onThemePreferenceChange?.(p);
+    onThemeChange?.(p === "system" ? temaDoSistema : p);
+  }, [controlado, onThemeChange, onThemePreferenceChange, temaDoSistema]);
 
   const setDensity = React.useCallback((d: AureaDensity) => {
     if (!densidadeControlada) setDensidadeInterna(d);
@@ -220,6 +240,7 @@ export function AureaProvider({
     const proprio: Valor = {
       controle: {
         theme: temaEfetivo,
+        preference: preferencia,
         density: densidadeEfetiva,
         setTheme,
         setDensity,
@@ -234,13 +255,14 @@ export function AureaProvider({
       strings: strings ? {...(deFora?.strings ?? defaultStrings), ...strings} : deFora?.strings ?? defaultStrings,
       fontes,
       marca,
+      lugarDosAvisos,
       raiz: null,
     };
     // Dentro de um pedaço com tema próprio (o `Card variant="contrast"`) e sem tema seu, o que sai do fluxo (folha,
     // diálogo) continua voltando ao tema do app, como no `TemaDentro`.
     const app = temaProprio == null ? deFora?.raiz : null;
     return app ? {...proprio, raiz: {...proprio, tokens: comTema(app.tokens.theme)}} : proprio;
-  }, [temaEfetivo, temaProprio, densidadeEfetiva, setTheme, setDensity, fontes, strings, marca, modos, deFora]);
+  }, [temaEfetivo, temaProprio, densidadeEfetiva, setTheme, setDensity, fontes, strings, marca, modos, deFora, preferencia, lugarDosAvisos]);
 
   // O registro de ícones fica num contexto PRÓPRIO: ele não muda quando o tema muda, e juntá-lo
   // ao valor do tema faria toda árvore que só desenha ícone re-renderizar na troca de tema.
@@ -264,6 +286,11 @@ const DirecaoContext = React.createContext<"ltr" | "rtl" | null>(null);
  * `direction` ou, sem nenhum, a do aparelho (`I18nManager.isRTL`), como o `useIsRTL` da referência do celular.
  */
 /** Interno: `true` com o alto contraste do app ligado (`highContrast` no `AureaProvider`). Fora de provedor, `false`. */
+/** De uso interno: o lugar que o provedor de fora escolheu para a pilha de avisos (`toastPlacement`). */
+export function useLugarDosAvisos(): ToastPlacement | undefined {
+  return React.useContext(Contexto)?.lugarDosAvisos;
+}
+
 export function useAltoContraste(): boolean {
   return React.useContext(Contexto)?.modos?.alto ?? false;
 }

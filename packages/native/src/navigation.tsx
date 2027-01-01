@@ -30,7 +30,8 @@
 // deste módulo — a de acessibilidade, logo abaixo.
 import * as React from "react";
 import {
-  Animated, Easing, Pressable, View, useWindowDimensions, type ImageSourcePropType, type StyleProp, type ViewProps, type ViewStyle, type LayoutChangeEvent,
+  Animated, Easing, Linking, Modal, Pressable, ScrollView, View, useWindowDimensions, type ImageSourcePropType, type StyleProp,
+  type ViewProps, type ViewStyle, type LayoutChangeEvent,
 } from "react-native";
 import {SafeAreaInsetsContext, initialWindowMetrics} from "react-native-safe-area-context";
 
@@ -46,7 +47,8 @@ import {IndicadorQueDesliza, useFilaQueDesliza} from "./deslize.js";
 import {driverNativo, useReduceMotion, textoDeNo, useAnuncioNoIPhone} from "./movimento.js";
 import {useAlturaQueSegue, useEntradaDeLado, useSobeQuandoMuda} from "./vida.js";
 import {Text} from "./text.js";
-import {useAureaStrings, useAureaTokens, useDirecaoRtl} from "./theme.js";
+import {ForaDaMarca, useAureaStrings, useAureaTokens, useDirecaoRtl, useTokensDoApp} from "./theme.js";
+import {IconButton} from "./actions.js";
 import type {AureaTokens} from "./tokens.js";
 import {breakpoints} from "@aurea-uds/tokens/native";
 
@@ -89,6 +91,42 @@ const folha = criarFolha((t: AureaTokens) => ({
     borderWidth: t.size.borderWidth, borderColor: "transparent",
     ...canto(t.size.radiusControl), backgroundColor: t.color.card,
   },
+  // O CABEÇALHO DE SITE (a 1.0: `items`, `actions`, `tabs`, `maxWidth` — o desenho da web no telefone).
+  // Com a segunda linha ou com `maxWidth`, a barra vira coluna: a linha de sempre vai dentro.
+  topoEmColuna: {flexDirection: "column", alignItems: "stretch", justifyContent: "flex-start", gap: t.size.space1},
+  linhaDoTopo: {flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: t.size.space4},
+  paraOFim: {marginStart: "auto"},
+  linksDoTopo: {flexDirection: "row", alignItems: "center", gap: t.size.space4},
+  linkDoTopo: {minHeight: t.size.targetMin, justifyContent: "center"},
+  linkDoMenu: {alignSelf: "stretch", alignItems: "flex-start"},
+  acoesDoTopo: {flexDirection: "row", alignItems: "center", gap: t.size.space2},
+  acoesDoTopoSm: {gap: t.size.space1 + t.size.space05},
+  // A pílula larga (`pill` com `maxWidth`): a faixa transparente, e a cápsula é o miolo, como na web.
+  pilulaLarga: {
+    alignSelf: "stretch", marginTop: 0, backgroundColor: "transparent", borderWidth: 0,
+    paddingTop: t.size.space3 + t.size.space05, paddingHorizontal: t.size.space4, paddingBottom: 0,
+  },
+  capsulaLarga: {
+    minHeight: t.size.topbarHeight, gap: t.size.space3, paddingLeft: t.size.space5, paddingRight: t.size.space2,
+    ...canto(t.size.radiusControl), backgroundColor: t.color.card,
+    ...(t.shadowLayers.shadowMd ? {boxShadow: [...t.shadowLayers.shadowMd]} : null),
+  },
+  divisoriaDoTopo: {position: "absolute", left: 0, right: 0, bottom: 0, height: t.size.borderWidth, backgroundColor: t.color.border},
+  // A segunda linha: as áreas rolam, a ponta não encolhe. A área atual tem o traço de 2 (o `focus-width`) embaixo.
+  faixaDasAreas: {flexDirection: "row", alignItems: "center", gap: t.size.space4},
+  areasRolam: {flexGrow: 1, flexShrink: 1, minWidth: 0},
+  areas: {flexDirection: "row", alignItems: "flex-end", gap: t.size.space1},
+  area: {
+    minHeight: t.size.targetMin, flexDirection: "row", alignItems: "flex-end", gap: t.size.space2,
+    paddingHorizontal: t.size.space1, paddingBottom: t.size.space2 + t.size.focusWidth,
+  },
+  fioDaArea: {position: "absolute", left: 0, right: 0, bottom: 0, height: t.size.focusWidth, backgroundColor: t.color.primary},
+  // O menu do telefone: a cor da página, 16 de recheio, os links a 8.
+  foraDoMenu: {position: "absolute", top: 0, right: 0, bottom: 0, left: 0},
+  menuDoTopo: {position: "absolute", backgroundColor: t.color.background},
+  mioloDoMenu: {padding: t.size.space4, gap: t.size.space2},
+  divisaoDoMenu: {marginTop: t.size.space2, height: t.size.borderWidth, backgroundColor: preenchimento(t, 2)},
+  acoesDoMenu: {flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: t.size.space2, paddingTop: t.size.space2},
 
   // ── BottomNav ──────────────────────────────────────────────────────────────────────────────
   // 🔴 `floating` FLUTUA POR CIMA DA TELA, e isto é conserto de 19/09/2026 — a variante prometia
@@ -338,6 +376,17 @@ const folha = criarFolha((t: AureaTokens) => ({
   fioDaAba: fioDoEscolhido(t),
   // O vão entre a fila e o painel é o da referência, 8 (o lote 109, aprovado pelo Victor em 26/11/2026), igual à web.
   painel: {marginTop: t.size.space2},
+  // EM PÉ (`orientation="vertical"`, o par de `.tabs-root[data-orientation="vertical"]`): a fila e o painel lado a lado, a
+  // `space2`; a fila é do tamanho do maior nome e o painel fica com o resto. Na cápsula, o trilho é um painel (canto 16) e
+  // o recheio de cima e de baixo é o do `toqueDaAba`, como deitada; na secundária, o fio do escolhido fica sob o nome.
+  raizEmPe: {flexDirection: "row", alignItems: "flex-start", gap: t.size.space2},
+  // Sem vão próprio: o recheio do toque (4 em cima e 4 embaixo) já separa as cápsulas em 8, com o toque de 44.
+  abasEmPe: {flexDirection: "column", alignItems: "stretch", gap: 0, ...canto(t.size.radiusLg)},
+  abasEmPeSecundarias: {flexDirection: "column", alignItems: "stretch", borderBottomWidth: 0},
+  abaEmPe: {alignItems: "flex-start"},
+  fioDaAbaEmPe: {left: t.size.space3, right: t.size.space3},
+  ladoDoPainel: {flex: 1, minWidth: 0},
+  painelEmPe: {marginTop: 0},
 
   // ── Stepper ────────────────────────────────────────────────────────────────────────────────
   trilha: {flexDirection: "row"},
@@ -769,6 +818,28 @@ export type AureaTopbarVariant = AureaHeaderVariant;
 /** @deprecated Nome antigo do `AureaHeaderInset` (07/10/2026). Continua valendo. */
 export type AureaTopbarInset = AureaHeaderInset;
 
+/** Um link do cabeçalho de site (`items`), o mesmo nome da web. Com `href`, abre o endereço; `onPress` troca a tela. */
+export interface AureaHeaderItem {
+  id: string;
+  label: React.ReactNode;
+  href?: string;
+  onPress?: () => void;
+  /** O nome antigo, que continua valendo; com os dois, rodam os dois. */
+  onClick?: () => void;
+}
+/** Uma área da segunda linha (`tabs`), como na web. O toque é `onPress` (ou o `href`). */
+export interface AureaHeaderTab {
+  id: string;
+  label: React.ReactNode;
+  href?: string;
+  icon?: React.ReactNode;
+  onPress?: () => void;
+}
+/** A altura do cabeçalho: `md` (64) ou `sm` (56), como na web. */
+export type AureaHeaderSize = "md" | "sm";
+/** Até onde o conteúdo do cabeçalho cresce, numa tela larga: os nomes do `Container` da web. */
+export type AureaHeaderMaxWidth = "sm" | "md" | "lg" | "xl" | "2xl" | "full";
+
 export interface HeaderProps extends ViewProps {
   variant?: AureaHeaderVariant;
   /**
@@ -780,6 +851,35 @@ export interface HeaderProps extends ViewProps {
   inset?: AureaHeaderInset;
   brand?: React.ReactNode;
   children?: React.ReactNode;
+  /**
+   * Os links do site, os da web: a partir de 768 de largura ficam na barra; abaixo disso, no menu que desce — o botão pede
+   * os ícones `list` e `x` no registro.
+   */
+  items?: AureaHeaderItem[];
+  /** O `id` do item da tela atual. */
+  current?: string;
+  /** O que fica do lado direito: busca, botão de ação, conta. Fica na barra também no telefone. */
+  actions?: React.ReactNode;
+  /** Numa tela larga, o conteúdo para nesta largura, no meio, como na web. */
+  maxWidth?: AureaHeaderMaxWidth;
+  /** Onde os links ficam na tela larga: ao fim (padrão) ou logo depois da marca. */
+  itemsJustify?: "start" | "end";
+  size?: AureaHeaderSize;
+  /** Só na `flush`: a linha que separa a barra do conteúdo que passa por baixo. */
+  divider?: boolean;
+  /** O que só o menu do telefone leva, embaixo dos links. */
+  menuActions?: React.ReactNode;
+  /** O nome do menu e dos links para o leitor de tela. */
+  navLabel?: string;
+  /** O nome do botão do menu. */
+  menuLabel?: string;
+  /** A segunda linha: as áreas do site. Rola de lado quando não cabe. */
+  tabs?: AureaHeaderTab[];
+  /** O `id` da área atual. */
+  currentTab?: string;
+  tabsLabel?: string;
+  /** A ponta da linha das áreas, do outro lado. Como na web, só a partir de 768 de largura. */
+  tabsEnd?: React.ReactNode;
 }
 /** @deprecated Nome antigo do `HeaderProps` (07/10/2026). Continua valendo. */
 export type TopbarProps = HeaderProps;
@@ -801,20 +901,186 @@ export type TopbarProps = HeaderProps;
  * e **não há landmarks no RN**. Um papel inventado diria uma coisa errada; a barra fica sem papel,
  * e quem nomeia a tela é o conteúdo dela.
  */
-export function Header({variant = "floating", inset = "bar", brand, children, style, ...rest}: HeaderProps) {
-  const s = folha(useAureaTokens());
+export function Header({
+  variant = "floating", inset = "bar", brand, children, style, items, current, actions, maxWidth, itemsJustify = "end",
+  size = "md", divider, menuActions, navLabel, menuLabel, tabs, currentTab, tabsLabel, tabsEnd, ...rest
+}: HeaderProps) {
+  const t = useAureaTokens();
+  const s = folha(t);
+  const strings = useAureaStrings();
+  const {width: W} = useWindowDimensions();
+  // A mesma quebra da web (48em): abaixo dela os links descem num painel.
+  const estreito = W < breakpoints.breakpointMd;
+  const site = !!items && items.length > 0;
+  const comAbas = !!tabs && tabs.length > 0;
+  const [menu, setMenu] = React.useState<CaixaDaBarra | null>(null);
+  const barra = React.useRef<React.ComponentRef<typeof View>>(null);
+  React.useEffect(() => { if (!estreito) setMenu(null); }, [estreito]);
+  const alternarMenu = () => {
+    if (menu) { setMenu(null); return; }
+    const no = barra.current as unknown as {measureInWindow?: (cb: (x: number, y: number, w: number, h: number) => void) => void} | null;
+    if (no?.measureInWindow) no.measureInWindow((x, y, width, height) => setMenu({x, y, width, height}));
+    else setMenu({x: 0, y: 0, width: W, height: t.size.topbarHeight});
+  };
+
+  const altura = size === "sm" ? t.size.space12 + t.size.space2 : t.size.topbarHeight;
+  // `maxWidth`: o contêiner da web — o teto no meio, e o respiro dos lados que cresce na tela larga.
+  const contida = maxWidth != null;
+  const contido = contida ? {
+    width: "100%" as const, alignSelf: "center" as const, paddingHorizontal: estreito ? t.size.space4 : t.size.space8,
+    maxWidth: maxWidth === "full" ? undefined : LARGURAS_DA_BARRA[maxWidth],
+  } : null;
+  const pilulaLarga = contida && variant === "pill";
+
+  // ADR-0078 (0.40.1): a barra flutuante e a de pílula pintam a cor do cartão — o campo de dentro fica cinza.
+  const naSuperficie = (no: React.ReactNode) =>
+    variant === "flush" ? no : <NaSuperficie.Provider value>{no}</NaSuperficie.Provider>;
+  const miolo = (
+    <>
+      {brand != null && <View style={[s.marcaDoTopo, comAbas && {justifyContent: "center" as const, minHeight: altura}]}>{brand}</View>}
+      {site && !estreito
+        ? <View accessibilityLabel={navLabel ?? strings.headerNavLabel}
+            style={[s.linksDoTopo, itemsJustify === "end" ? s.paraOFim : {marginStart: t.size.space4}]}>
+            {items!.map((it) => <LinkDoTopo key={it.id} item={it} atual={it.id === current} />)}
+          </View>
+        : null}
+      {naSuperficie(children)}
+      {actions != null
+        ? <View style={[s.acoesDoTopo, size === "sm" && s.acoesDoTopoSm, (!site || estreito || itemsJustify === "start") && s.paraOFim]}>
+            {naSuperficie(actions)}
+          </View>
+        : null}
+      {site && estreito
+        ? <View style={actions == null ? s.paraOFim : null}>
+            <IconButton name={menu ? "x" : "list"} label={menuLabel ?? strings.headerMenuLabel} onPress={alternarMenu}
+              {...estadoAcessivel({expanded: !!menu})} />
+          </View>
+        : null}
+    </>
+  );
+
   return (
     <View
+      ref={barra}
+      collapsable={false}
       style={[
         s.topo, s[`topo_${variant}`],
         variant === "flush" && inset !== "bar" && s[`topo_recuo_${inset}`],
+        size === "sm" && {minHeight: altura},
+        (comAbas || contida) && s.topoEmColuna,
+        comAbas && {paddingTop: 0, paddingBottom: 0, borderBottomWidth: 0},
+        contida && {paddingHorizontal: 0},
+        pilulaLarga && s.pilulaLarga,
         style,
       ]}
       {...rest}>
-      {brand != null && <View style={s.marcaDoTopo}>{brand}</View>}
-      {/* ADR-0078 (0.40.1): a barra flutuante e a de pílula pintam a cor do cartão — a busca dentro delas fica cinza. */}
-      {variant === "flush" ? children : <NaSuperficie.Provider value>{children}</NaSuperficie.Provider>}
+      {comAbas || contida ? (
+        <>
+          <View style={[s.linhaDoTopo, {minHeight: comAbas ? altura : undefined}, contido,
+            pilulaLarga && s.capsulaLarga]}>
+            {miolo}
+          </View>
+          {comAbas ? (
+            <View style={[s.faixaDasAreas, contido]}>
+              <ScrollView horizontal showsHorizontalScrollIndicator={false} style={s.areasRolam}
+                accessibilityLabel={tabsLabel ?? strings.headerTabsLabel}
+                contentContainerStyle={[s.areas, !estreito && {gap: t.size.space3}]}>
+                {tabs!.map((aba) => <AreaDoTopo key={aba.id} aba={aba} atual={aba.id === currentTab} />)}
+              </ScrollView>
+              {tabsEnd != null && !estreito ? <View>{tabsEnd}</View> : null}
+            </View>
+          ) : null}
+        </>
+      ) : miolo}
+      {/* B-07: a linha do `divider`, só na `flush`, como na web. É um fundo de 1, e não uma borda. */}
+      {divider && variant === "flush" ? <View pointerEvents="none" style={s.divisoriaDoTopo} /> : null}
+      {menu && site ? (
+        <MenuDoTopo caixa={menu} fechar={() => setMenu(null)} nome={navLabel ?? strings.headerNavLabel}
+          menuActions={menuActions}>
+          {items!.map((it) => <LinkDoTopo key={it.id} item={it} atual={it.id === current} noMenu fechar={() => setMenu(null)} />)}
+        </MenuDoTopo>
+      ) : null}
     </View>
+  );
+}
+
+type CaixaDaBarra = {x: number; y: number; width: number; height: number};
+// Os tetos do `Container` da web (`.container-*`): os pontos de quebra.
+const LARGURAS_DA_BARRA = {
+  sm: breakpoints.breakpointSm, md: breakpoints.breakpointMd, lg: breakpoints.breakpointLg, xl: breakpoints.breakpointXl,
+  "2xl": breakpoints.breakpoint2xl,
+} as const;
+
+/** O endereço que o app abre: só `https:`, `mailto:` e `tel:`, como no menu (a D5 da auditoria externa). */
+function abrirEndereco(href: string | undefined) {
+  if (href && /^(https|mailto|tel):/i.test(href.trim())) void Linking.openURL(href).catch(() => {});
+}
+
+function LinkDoTopo({item, atual, noMenu = false, fechar}: {item: AureaHeaderItem; atual: boolean; noMenu?: boolean; fechar?: () => void}) {
+  const t = useAureaTokens();
+  const s = folha(t);
+  return (
+    <Pressable
+      onPress={() => { juntarAvisos(item.onPress, item.onClick)?.(); abrirEndereco(item.href); fechar?.(); }}
+      accessibilityRole={item.href ? "link" : "button"}
+      {...estadoAcessivel({selected: atual}, item.href ? "link" : undefined)}
+      style={[s.linkDoTopo, noMenu && s.linkDoMenu]}>
+      {typeof item.label === "string"
+        ? <Text size="sm" weight={atual ? 500 : 400} style={{color: atual ? t.color.primaryEmphasis : t.color.mutedForeground}}>
+            {item.label}
+          </Text>
+        : item.label}
+    </Pressable>
+  );
+}
+
+function AreaDoTopo({aba, atual}: {aba: AureaHeaderTab; atual: boolean}) {
+  const t = useAureaTokens();
+  const s = folha(t);
+  return (
+    <Pressable
+      onPress={() => { aba.onPress?.(); abrirEndereco(aba.href); }}
+      accessibilityRole={aba.href ? "link" : "button"}
+      {...estadoAcessivel({selected: atual}, aba.href ? "link" : undefined)}
+      style={s.area}>
+      {aba.icon != null ? <View accessible={false} importantForAccessibility="no-hide-descendants">{aba.icon}</View> : null}
+      {typeof aba.label === "string"
+        ? <Text size="sm" weight={500} style={{color: atual ? t.color.foreground : t.color.mutedForeground}}>{aba.label}</Text>
+        : aba.label}
+      {atual ? <View style={s.fioDaArea} /> : null}
+    </Pressable>
+  );
+}
+
+/**
+ * O menu que desce (o popover da web): a largura da barra, logo abaixo dela, sobre o que estiver lá. Toque fora, o VOLTAR
+ * do Android, o gesto do VoiceOver e o toque num link fecham. É uma janela do sistema, como o `DropdownMenu`.
+ */
+function MenuDoTopo({caixa, fechar, nome, menuActions, children}: {
+  caixa: CaixaDaBarra; fechar: () => void; nome: string; menuActions?: React.ReactNode; children: React.ReactNode;
+}) {
+  const t = useTokensDoApp();
+  const s = folha(t);
+  const {height: H} = useWindowDimensions();
+  const topo = caixa.y + caixa.height;
+  return (
+    <ForaDaMarca>
+      <Modal visible transparent animationType="fade" statusBarTranslucent navigationBarTranslucent onRequestClose={fechar}>
+        <Pressable style={s.foraDoMenu} onPress={fechar} accessible={false} />
+        <View accessibilityLabel={nome} onAccessibilityEscape={fechar}
+          style={[s.menuDoTopo, {top: topo, left: caixa.x, width: caixa.width, maxHeight: H - topo - t.size.space8}]}>
+          <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={s.mioloDoMenu}>
+            {children}
+            {menuActions != null ? (
+              <>
+                <View style={s.divisaoDoMenu} />
+                <View style={s.acoesDoMenu}>{menuActions}</View>
+              </>
+            ) : null}
+          </ScrollView>
+        </View>
+      </Modal>
+    </ForaDaMarca>
   );
 }
 /** @deprecated `Topbar` é o nome antigo do `Header` (07/10/2026). Continua funcionando, igual; use `Header`. */
@@ -1485,6 +1751,12 @@ export interface TabsProps extends ViewProps {
    *   painel-cartão, vira caixa dentro de caixa.
    */
   panel?: AureaTabsPanel;
+  /**
+   * A fila em pé, o mesmo nome e os mesmos valores da web (`horizontal` é o padrão): as abas numa coluna à esquerda, o
+   * painel ao lado. Num telefone estreito, deixe deitada — a coluna de abas come a largura do painel; para o tablet,
+   * escolha com o `useWindowDimensions`.
+   */
+  orientation?: "horizontal" | "vertical";
 }
 
 /** Os dois jeitos da fila de abas, com os nomes do `Tabs` da referência. */
@@ -1521,12 +1793,13 @@ export type AureaTabsPanel = "card" | "plain";
  * diferentes para duas coisas diferentes: escolher um valor é uma coisa, trocar de painel é
  * outra. **Não "harmonize" isto com o `SegmentedControl`** — a diferença foi escrita à mão lá.
  *
- * ⚠ **Sem orientação VERTICAL.** A web tem (`aurea.css:1122-1126`), e ela resolve um problema de
- * largura de tela grande. Não há tablet medido neste projeto, e no nativo vale demanda antes de
- * cobertura — a mesma decisão da `Table` do Lote 6.
+ * **`orientation="vertical"`** (01/01/2027, o Victor: *"Tudo antes da 1.0"*): o arranjo da web em pé — a fila é uma coluna
+ * (na cápsula, o trilho com o canto de 16), o painel fica ao lado a `space2`, e o painel novo entra de baixo ou de cima.
+ * ~~Sem orientação vertical: não havia tablet medido.~~
  */
 export function Tabs({
-  tabs, value, onValueChange, onChange: onChangeAntigo, label, justify, variant = "primary", panel = "card", style, ...rest
+  tabs, value, onValueChange, onChange: onChangeAntigo, label, justify, variant = "primary", panel = "card",
+  orientation = "horizontal", style, ...rest
 }: TabsProps) {
   const onChange = juntarAvisos(onValueChange, onChangeAntigo);
   const t = useAureaTokens();
@@ -1541,14 +1814,20 @@ export function Tabs({
   const indice = tabs.findIndex((it) => it.id === value);
   const indiceAntes = React.useRef(indice);
   const lado = React.useRef(0);
+  const emPe = orientation === "vertical";
   if (indiceAntes.current !== indice) {
-    lado.current = indiceAntes.current < 0 || indice < 0 ? 0 : (indice > indiceAntes.current ? 1 : -1) * (rtl ? -1 : 1);
+    // Em pé o painel entra de baixo (a aba de baixo) ou de cima; a escrita não vira o eixo de cima para baixo.
+    lado.current = indiceAntes.current < 0 || indice < 0 ? 0 : (indice > indiceAntes.current ? 1 : -1) * (rtl && !emPe ? -1 : 1);
     indiceAntes.current = indice;
   }
-  const entrada = useEntradaDeLado(value, lado.current);
+  const entradaDeLado = useEntradaDeLado(value, lado.current);
+  const entrada = emPe
+    ? {opacity: entradaDeLado.opacity, transform: [{translateY: entradaDeLado.transform[0]!.translateX}]}
+    : entradaDeLado;
   const altura = useAlturaQueSegue(value);
   const secundaria = variant === "secondary";
-  const comFio = secundaria;
+  // A linha de ponta a ponta é só da secundária DEITADA, como na web (a em pé não tem linha).
+  const comFio = secundaria && !emPe;
   // S-04 (05/11/2026): a aba escolhida DESLIZA (`deslize.tsx`) — a cápsula amarela, e na secundária o fio de baixo.
   // Na cápsula, o item que se toca tem o recheio do trilho em cima e embaixo; o indicador o desconta (o lote 121).
   const fila = useFilaQueDesliza(value, secundaria ? 0 : t.size.space1);
@@ -1556,28 +1835,20 @@ export function Tabs({
   // secundária, o próprio item, como antes.
   const embrulharNaCapsula = (conteudo: React.ReactElement<{children?: React.ReactNode}>, ativa: boolean) =>
     secundaria ? conteudo.props.children : (
-    <View {...marcaHC(ativa ? "escolhida" : "desligada")} style={[s.abaDeTab, ativa && !fila.pronto && s.abaDeTabAtiva]}>
+    <View {...marcaHC(ativa ? "escolhida" : "desligada")} style={[s.abaDeTab, emPe && {justifyContent: "flex-start"}, ativa && !fila.pronto && s.abaDeTabAtiva]}>
       {conteudo}
     </View>
   );
 
-  return (
-    <View style={style} {...rest}>
-      {/* O rolador é IRMÃO do painel, e a fila inteira é o `tablist`. Ele não recebe papel:
-          quem tem de ser a fila para o leitor de tela é o `View` de dentro, que contém as abas.
-          🔴 **AQUI MORAVA UM DEFEITO QUE EU PUBLIQUEI NA `0.8.5`.** Este rolador era um
-          `ScrollView` escrito à mão com `showsHorizontalScrollIndicator={false}` — ou seja, ele
-          rolava e **não dava sinal nenhum de que havia mais abas**. Quem não soubesse arrastar
-          não achava a terceira. **Quem nomeou foi o consumidor, pedindo outra coisa** (a fila de
-          opções do `SegmentedControl`), e a regra *"quem mais tem esse problema?"* trouxe até
-          aqui. A `FilaRolante` é a mesma peça nos dois. */}
-      <FilaRolante justify={justify} fill={secundaria || undefined} style={comFio ? s.filaSecundariaComFio : undefined}
-        marca={comFio ? {dataSet: {aureaLine: "tabs"}} : undefined}>
+  // A fila em si, a mesma deitada e em pé; deitada ela rola (`FilaRolante`), em pé é uma coluna.
+  const lista = (
         <View accessibilityRole="tablist" accessibilityLabel={label ?? strings.tabsLabel}
-              style={secundaria ? [s.abasSecundarias, {flexGrow: 1}, comFio && s.abasSecundariasSemBorda] : s.abas}>
+              style={secundaria
+                ? [s.abasSecundarias, emPe ? s.abasEmPeSecundarias : {flexGrow: 1}, comFio && s.abasSecundariasSemBorda]
+                : [s.abas, emPe && s.abasEmPe]}>
           <IndicadorQueDesliza alvo={fila.alvo} aoFicarPronto={fila.aoFicarPronto}
             style={secundaria ? undefined : [canto(t.size.radiusControl), s.abaDeTabAtiva]}>
-            {secundaria ? <View style={s.fioDaAba} /> : null}
+            {secundaria ? <View style={[s.fioDaAba, emPe && s.fioDaAbaEmPe]} /> : null}
           </IndicadorQueDesliza>
           {tabs.map((it) => {
             const ativa = it.id === value;
@@ -1594,6 +1865,7 @@ export function Tabs({
                 accessibilityLabel={typeof it.label === "string" ? it.label : undefined}
                 style={[
                   secundaria ? s.abaSecundaria : s.toqueDaAba,
+                  secundaria && emPe && s.abaEmPe,
                   it.disabled && {opacity: t.size.opacityDisabled},
                 ]}>
                 {embrulharNaCapsula(<>
@@ -1610,12 +1882,29 @@ export function Tabs({
                     </Text>
                   : it.label}
                 </>, ativa)}
-                {ativa && secundaria && !fila.pronto && <View style={s.fioDaAba} />}
+                {ativa && secundaria && !fila.pronto && <View style={[s.fioDaAba, emPe && s.fioDaAbaEmPe]} />}
               </Pressable>
             );
           })}
         </View>
+  );
+
+  return (
+    <View style={emPe ? [s.raizEmPe, style] : style} {...rest}>
+      {/* O rolador é IRMÃO do painel, e a fila inteira é o `tablist`. Ele não recebe papel:
+          quem tem de ser a fila para o leitor de tela é o `View` de dentro, que contém as abas.
+          🔴 **AQUI MORAVA UM DEFEITO QUE EU PUBLIQUEI NA `0.8.5`.** Este rolador era um
+          `ScrollView` escrito à mão com `showsHorizontalScrollIndicator={false}` — ou seja, ele
+          rolava e **não dava sinal nenhum de que havia mais abas**. Quem não soubesse arrastar
+          não achava a terceira. **Quem nomeou foi o consumidor, pedindo outra coisa** (a fila de
+          opções do `SegmentedControl`), e a regra *"quem mais tem esse problema?"* trouxe até
+          aqui. A `FilaRolante` é a mesma peça nos dois. */}
+      {emPe ? lista : (
+      <FilaRolante justify={justify} fill={secundaria || undefined} style={comFio ? s.filaSecundariaComFio : undefined}
+        marca={comFio ? {dataSet: {aureaLine: "tabs"}} : undefined}>
+        {lista}
       </FilaRolante>
+      )}
 
       {/* O painel é um cartão `inset`, como na web (`card card-inset`). **Ele NÃO recebe papel.**
           🔴 **E esta linha custou DOIS erros meus em dez minutos, em direções opostas — fica
@@ -1641,15 +1930,16 @@ export function Tabs({
       {/* O lote 136: a caixa de fora segura a altura durante a troca; a de dentro nasce de novo com a aba (`key`), entra de
           lado e diz a altura nova. Nenhuma das duas tem papel nem nome: o leitor de tela passa por elas. */}
       {aberta ? (
-        <View style={altura.estilo}>
+        <View style={[altura.estilo, emPe && s.ladoDoPainel]}>
           <Animated.View key={aberta.id} onLayout={altura.aoMedir} style={entrada}>
             {panel === "plain" ? (
-              <View accessibilityLabel={typeof aberta.label === "string" ? aberta.label : undefined} style={s.painel}>
+              <View accessibilityLabel={typeof aberta.label === "string" ? aberta.label : undefined}
+                style={[s.painel, emPe && s.painelEmPe]}>
                 {aberta.content}
               </View>
             ) : (
               <Card variant="inset" accessibilityLabel={typeof aberta.label === "string" ? aberta.label : undefined}
-                style={s.painel}>
+                style={[s.painel, emPe && s.painelEmPe]}>
                 {aberta.content}
               </Card>
             )}

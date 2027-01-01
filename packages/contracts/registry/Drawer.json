@@ -84,7 +84,7 @@
       "name": "side",
       "type": "\"left\" | \"right\" | \"top\" | \"bottom\"",
       "default": "bottom",
-      "description": "The edge it slides from — all four; bottom is the panel that rises on a phone. left/right are PHYSICAL sides. The side ones are 320 wide on a phone and 384 from 640 up (never more than 85% of the screen), with the 22 corner on the inner side; top and bottom take the full width and up to 85% of the height, with the 32 sheet corner and the 36 × 4 handle. A swipe toward its edge closes it. The default is bottom. On native the default stays right: the native drawer only slides sideways, and the panel that rises from the bottom is BottomSheet."
+      "description": "The edge it slides from — all four; bottom is the panel that rises on a phone. left/right are PHYSICAL sides. The side ones are 320 wide on a phone and 384 from 640 up (never more than 85% of the screen), with the 22 corner on the inner side; top and bottom take the full width and up to 85% of the height, with the 32 sheet corner and the 36 × 4 handle. A swipe toward its edge closes it. The default is bottom. On native the default stays right; top and bottom have the same grabber as the web, and BottomSheet stays."
     },
     {
       "name": "scroll",
@@ -96,13 +96,13 @@
       "name": "snapPoints",
       "type": "Array<number | string>",
       "default": "—",
-      "description": "Web only (on native, BottomSheet has the same prop). The heights the top or bottom drawer stops at: a fraction of the screen from 0 to 1, pixels above 1, or a CSS length such as \"20rem\". Dragging and releasing picks the height by distance and by the speed of the hand; below the smallest, it closes. Dragging past the tallest resists. Ignored on the left and right drawers."
+      "description": "The heights the top or bottom drawer stops at: a fraction of the screen from 0 to 1, pixels above 1, or a CSS length such as \"20rem\". Dragging and releasing picks the height by distance and by the speed of the hand; below the smallest, it closes. Dragging past the tallest resists. Ignored on the left and right drawers. On native, fractions or points (no CSS length)."
     },
     {
       "name": "defaultSnapPoint",
       "type": "number | string",
       "default": "the first of snapPoints",
-      "description": "Web only. The height it opens at."
+      "description": "The height it opens at. Without it, the first of snapPoints."
     }
   ]
 }

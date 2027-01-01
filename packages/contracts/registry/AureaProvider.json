@@ -111,7 +111,7 @@
       "name": "spriteUrl",
       "type": "string",
       "default": "\"/aurea-icons.svg\"",
-      "description": "Where the icon sprite lives. Application configuration, so it belongs here and not on every Icon — an app served from a sub-path used to lose every glyph and had to be fixed component by component."
+      "description": "Where the icon sprite lives. Application configuration, so it belongs here and not on every Icon — an app served from a sub-path used to lose every glyph and had to be fixed component by component. Web only."
     },
     {
       "name": "direction",
@@ -135,7 +135,7 @@
       "name": "portalContainer",
       "type": "HTMLElement | null",
       "default": "—",
-      "description": "Where every popup mounts: dialog, drawer, tooltip, popover, hover card, both menus, notification panel, combobox list and toasts. Unset, they mount on document.body — which is what lets them stack and position without inheriting overflow or transform from anything. Point it at a node inside one of your landmarks when you need popup content to satisfy the \"all content in a landmark\" check."
+      "description": "Where every popup mounts: dialog, drawer, tooltip, popover, hover card, both menus, notification panel, combobox list and toasts. Unset, they mount on document.body — which is what lets them stack and position without inheriting overflow or transform from anything. Point it at a node inside one of your landmarks when you need popup content to satisfy the \"all content in a landmark\" check. Web only."
     },
     {
       "name": "theme",
@@ -183,7 +183,7 @@
       "name": "toastPlacement",
       "type": "\"top\" | \"top-start\" | \"top-end\" | \"bottom\" | \"bottom-start\" | \"bottom-end\"",
       "default": "\"bottom\"",
-      "description": "Where the toasts of useToast() appear. bottom (the middle of the bottom edge) is the default. 460 wide from 640 up; the screen minus 16 on each side on a phone. A provider inside another one has no toast region of its own: its toasts go to the outer provider's stack, at the outer placement."
+      "description": "Where the toasts of useToast() appear. bottom (the middle of the bottom edge) is the default. 460 wide from 640 up; the screen minus 16 on each side on a phone. A provider inside another one has no toast region of its own: its toasts go to the outer provider's stack, at the outer placement. On native, each ToastHost reads the nearest provider that says it; without it, the toasts stay at the bottom, at the end, as before."
     },
     {
       "name": "brand",

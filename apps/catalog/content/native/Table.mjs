@@ -1,7 +1,7 @@
 // A Table do nativo no site (bloco 1, o 5-A — 23/10/2026): no aparelho ela NÃO é uma grade — cada linha vira um cartão,
 // e cada célula leva o nome da coluna junto. A API é outra da web: `columns` + `rows`, dados em vez de `<thead>`.
 import {createElement as h, useState} from "react";
-import {Badge, Table, Text} from "../../../../packages/native/dist/index.js";
+import {Badge, Switch, Table, Text} from "../../../../packages/native/dist/index.js";
 
 const largura = {width: "min(24rem, 100%)"};
 
@@ -39,6 +39,22 @@ function Tocavel() {
     h(Text, {size: "sm", tone: "muted"}, tocada ? `Opened: ${tocada.description}` : "Touch a row"));
 }
 
+// A comparação: a linha igual nos dois modelos leva `same: true`, e o "Só diferenças" a esconde.
+const MODELOS = [{key: "spec", header: "Spec", primary: true}, {key: "a", header: "Model A"}, {key: "b", header: "Model B"}];
+const FICHA = [
+  {id: "bateria", spec: "Battery life", a: "10 hours", b: "14 hours"},
+  {id: "tomada", spec: "Plug", a: "USB-C", b: "USB-C", same: true},
+  {id: "peso", spec: "Weight", a: "1.4 kg", b: "1.2 kg"},
+];
+function Comparar() {
+  const [so, setSo] = useState(true);
+  return h("div", {style: {...largura, display: "grid", gap: "var(--space-3)"}},
+    h(Switch, {label: "Differences only", checked: so, onCheckedChange: setSo}),
+    h(Table, {caption: "Compare models", columns: MODELOS, rows: FICHA, keyExtractor: (l) => l.id,
+      differencesOnly: so, highlightColumn: 2}),
+    h(Text, {size: "sm", tone: "muted"}, "Model B is the recommended one."));
+}
+
 export default {
   install: 'import {Table} from "@aurea-uds/native";',
   description: "Rows and columns of data — and on the phone it is not a grid. Each row becomes a card and each cell carries its column's name, so four numbers never stand alone. The API is data: columns plus rows.",
@@ -50,6 +66,8 @@ export default {
     onRowPress: "Makes each row a button that receives the row. Without it a row is not a target, and does not pretend to be.",
     empty: "What to show with no rows. Without it, the empty phrase from the strings table.",
     dividers: "The rows together in one card, with a light line between them and none after the last — the web's dividers, in the phone's layout, where each row is already a card. No effect with the Ember brand.",
+    highlightColumn: "The column to highlight, counted from 0 in the order of columns: its cell gets a light yellow background in every card. It is only color, so also say in text which one is chosen.",
+    differencesOnly: "Hides the rows the app marked with same: true — the web's \"differences only\". The phone has no sticky header, sticky first column or fit: each row is a card.",
     style: "Style for the list.",
     testID: "Test id of the list.",
   },
@@ -99,6 +117,21 @@ const withStatus = [...columns,
       render: () => h("div", {style: {...largura, display: "grid", gap: "var(--space-6)"}},
         h(Table, {caption: "Striped cards", columns: COLUNAS, rows: LINHAS, keyExtractor: (l) => l.id, variant: "default", striped: true}),
         h(Table, {caption: "Loose rows", columns: COLUNAS, rows: LINHAS, keyExtractor: (l) => l.id, variant: "rows", striped: true})),
+    },
+    {
+      title: "Compare",
+      description: "highlightColumn marks one column in every card; differencesOnly hides the rows marked same: true.",
+      code: `const columns = [{key: "spec", header: "Spec", primary: true}, {key: "a", header: "Model A"}, {key: "b", header: "Model B"}];
+const rows = [
+  {id: "battery", spec: "Battery life", a: "10 hours", b: "14 hours"},
+  {id: "plug", spec: "Plug", a: "USB-C", b: "USB-C", same: true},
+  {id: "weight", spec: "Weight", a: "1.4 kg", b: "1.2 kg"},
+];
+
+<Switch label="Differences only" checked={only} onCheckedChange={setOnly} />
+<Table caption="Compare models" columns={columns} rows={rows} keyExtractor={row => row.id}
+  differencesOnly={only} highlightColumn={2} />`,
+      render: () => h(Comparar),
     },
     {
       title: "Empty",
