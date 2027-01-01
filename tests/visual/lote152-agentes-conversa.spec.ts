@@ -160,7 +160,9 @@ test.describe("lote 152 · os agentes, a conversa e os blocos com vida", () => {
     const d = porQuadro<string>(page, 900, `getComputedStyle(${em("c152-saude", ".health-latency path")}).d`);
     await page.locator('[data-teste="c152-saude"] .health-select', {hasText: "Database"}).click();
     expect(distintos((await x).filter((t) => t !== "-")), "o destaque anda").toBeGreaterThan(3);
-    expect(distintos(await d), "a linha muda de forma").toBeGreaterThan(3);
+    // O Safari não anima o `d` pelo CSS (`CSS.supports("d", …)` é falso): lá a linha nova entra de uma vez.
+    const formas = distintos(await d);
+    if (await page.evaluate(() => CSS.supports("d", 'path("M0 0")'))) expect(formas, "a linha muda de forma").toBeGreaterThan(3);
     await expect(sel).toContainText("Database");
     await expect(page.locator('[data-teste="c152-saude"] .health-select', {hasText: "Database"})).toHaveAttribute("aria-pressed", "true");
   });

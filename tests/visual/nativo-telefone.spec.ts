@@ -132,9 +132,11 @@ test("o destaque do rádio sai 8 em cima e embaixo do item escolhido, e os valor
   const inicios = () => lista.evaluate((el) => {
     // O terceiro do exemplo é o `layout="inline"`, lado a lado.
     const pares = [...[...el.querySelectorAll('[role="list"]')].at(-1)!.querySelectorAll('[role="listitem"]')];
-    return new Set(pares.map((par) => Math.round(par.children[1]!.getBoundingClientRect().left))).size;
+    const esquerdas = pares.map((par) => par.children[1]!.getBoundingClientRect().left);
+    return Math.max(...esquerdas) - Math.min(...esquerdas);
   });
-  await expect.poll(inicios).toBe(1);
+  // Menos de 1: o `react-native-web` arredonda a largura medida do nome, e no WebKit sobra uma fração (59 e 59,4).
+  await expect.poll(inicios).toBeLessThan(1);
 });
 
 test("a linha do tempo para no centro do último ponto", async ({page: p, baseURL}) => {

@@ -313,6 +313,9 @@ test.describe(`catálogo · varredura de todas as páginas · bloco ${k + 1}/${B
         await page.setViewportSize({width: largura, height: 720});
         await abrir(page, url(f), avisar);
         await abrirExemplos(page);
+        // A tabela que o navegador só desenha perto da tela (`content-visibility`) fica com a cor do outro tema enquanto está
+        // longe, e o Firefox a conta como texto. Desenhada, ela entra na medida com a cor que a pessoa vê.
+        await page.addStyleTag({content: "*{content-visibility:visible!important}"});
         // O tema se diz nos DOIS casos: sem escolha guardada, o site abre no tema do computador, e o do navegador de teste é o
         // claro (V27-61).
         {

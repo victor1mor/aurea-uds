@@ -134,7 +134,8 @@ for (const [nome, q] of [["Gold, claro", "?tema=light"], ["Ember, escuro", "?tem
       const gravando = porQuadro<number>(page, 700, `(() => { const c = document.querySelector('[data-teste="circulo"] .progress-circle-fill'); return c ? Math.round(parseFloat(getComputedStyle(c).strokeDashoffset)) : -1; })()`);
       await page.getByRole("button", {name: "Show"}).click();
       const v = (await gravando).filter((x) => x >= 0);
-      expect(Math.max(...v), JSON.stringify(v)).toBeGreaterThan(90);
+      // Enche: a sobra diminui diante da pessoa até o valor. O primeiro quadro visto pode já vir no meio do caminho.
+      expect(Math.max(...v) - v.at(-1)!, JSON.stringify(v)).toBeGreaterThan(10);
       expect(v.at(-1)).toBeLessThan(62);
       await page.waitForTimeout(300);
       for (let i = 0; i < 1; i++) await page.getByRole("button", {name: "More"}).click();

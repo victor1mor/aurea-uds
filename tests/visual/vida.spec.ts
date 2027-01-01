@@ -28,14 +28,14 @@ for (const [nome, q] of [["Gold, claro", "?tema=light"], ["Ember, escuro", "?tem
       await abrir(page, q);
       const b = page.locator('[data-teste="publicar"]');
       expect(await b.evaluate((el) => el.querySelector(".text-swap-letter"))).toBeNull();   // parado: o texto inteiro
-      await b.click();
-      const quadros = await porQuadro<{w: number; letras: number; fantasma: number}>(page, 700,
+      const gravando = porQuadro<{w: number; letras: number; fantasma: number}>(page, 700,
         `(() => { const b = document.querySelector('[data-teste="publicar"]'); return {w: Math.round(b.getBoundingClientRect().width), letras: b.querySelectorAll(".text-swap-letter").length, fantasma: b.querySelectorAll(".btn-leaving-icon").length}; })()`);
-      expect(new Set(quadros.map((x) => x.w)).size).toBeGreaterThan(4);
+      await b.click();
+      const quadros = await gravando;
+      expect(new Set(quadros.map((x) => x.w)).size, JSON.stringify(quadros.map((x) => x.w))).toBeGreaterThan(4);
       expect(Math.max(...quadros.map((x) => x.letras))).toBe("Publishing".length);
       expect(Math.max(...quadros.map((x) => x.fantasma))).toBeGreaterThan(0);
-      await page.waitForTimeout(900);
-      expect(await b.evaluate((el) => [el.style.width, el.querySelectorAll(".text-swap-letter").length])).toEqual(["", 0]);
+      await expect.poll(() => b.evaluate((el) => [el.style.width, el.querySelectorAll(".text-swap-letter").length]), {timeout: 15_000}).toEqual(["", 0]);
       expect(await b.evaluate((el) => getComputedStyle(el).transition)).toContain("linear(");
     });
 

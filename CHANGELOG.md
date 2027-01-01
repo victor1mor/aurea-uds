@@ -17,6 +17,12 @@ em inglês e ficam como estão: são registro.
 
 ## [Unreleased]
 
+### O registro da 0.121.0 (31/12/2026)
+
+- **A 0.121.0 publicada** (a seção dela, abaixo); o `released-surface.json` regravado da junção do pedido #226: nenhum componente novo e
+  duas frases novas na web, `sortableMoveUp` e `sortableMoveDown`.
+- Não muda nenhum pacote publicado.
+
 ### O registro da 0.120.0 (31/12/2026)
 
 - **A 0.120.0 publicada** (a seção dela, abaixo); o `released-surface.json` regravado da junção do pedido #225: nenhum componente novo e
@@ -572,7 +578,36 @@ como deveria funcionar"*.
 
 ---
 
+## [0.121.1] — 2027-01-01
+
+**O que a rodada completa nos três navegadores achou** (o item 05 da verificação de prontidão da 1.0). Pela primeira vez, todas as provas de
+`tests/visual/` passaram no Chromium, no Firefox e no WebKit: 24 de 24 partes, na rodada 53096045781 (01/01/2027). Só correção: nenhuma prop,
+token, frase ou nome muda, e nada muda na tela parada.
+
+### Corrigido
+
+- **O foco volta à linha da `DataGrid` no Firefox e no Safari** (`@aurea-uds/react`). Quando o app pergunta antes de fechar o painel de detalhe
+  (um `ConfirmDialog`), o foco voltava à tabela só no Chromium: os outros dois não avisam que ele saiu de uma janela tirada da página, e ele
+  caía no corpo do documento. Agora a saída da janela também é vigiada.
+- **A página não pula no Firefox** (`@aurea-uds/react`): na `DataGrid` com `stickyHeader="page"`, abrir o painel de detalhe tirava o cabeçalho do
+  lugar por um instante, e o Firefox rolava a página a distância inteira.
+- **O botão de legenda do `MediaPlayer` acompanha a mudança feita por fora** (`@aurea-uds/react`): pelo menu do próprio navegador ou pelo código
+  do app. Ele ficava no estado antigo.
+
+### Site
+
+- **A lateral e o índice não sobem mais no fim da página**, no Firefox com "menos movimento": a altura era lida no meio da transição.
+
+### As provas
+
+- As cinco provas de animação dispensadas no WebKit em 17/12/2026 voltaram a valer. A causa não era a versão do navegador: a tela de teste
+  desenha poucas vezes por segundo, e a medida agora é por quadro (`tests/visual/movimento.ts`). Resta uma dispensa, a página de dentro do vídeo.
+- As provas do calendário esperam ele terminar de abrir antes de clicar (`tests/visual/calendario.ts`).
+
 ## [0.121.0] — 2026-12-31
+
+✅ **Publicada em 31/12/2026, entre 15:13 e 15:15 (Brasília, medido no npm: `native`, `react` e `contracts` às 15:13, `core`, `fonts` e
+`icons` às 15:14, `tokens` às 15:15), pela publicação em etapa, da junção do pedido #226** (`3eb9464c8`).
 
 **As decisões de aparência e de nomes que a verificação de prontidão da 1.0 deixou para o Victor** (27/12/2026), em cinco sessões: os selos, a
 tabela, a Ember, o toque, o desenho do celular, o site e os nomes que a 1.0 congela ([ADR-0098](decisions/0098-os-nomes-que-a-1-0-congela.md)).

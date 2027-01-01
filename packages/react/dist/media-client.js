@@ -87,6 +87,16 @@ export function MediaPlayer({ kind = "video", src, poster, title, subtitle, clas
         setCaptionsOn(el.textTracks[0]?.mode === "showing");
         syncVol();
     } };
+    React.useEffect(() => {
+        const el = m(), faixas = el?.textTracks;
+        if (!el || !faixas?.addEventListener)
+            return;
+        const ler = () => { if (el.readyState < 1)
+            return; setHasCaptions(faixas.length > 0); setCaptionsOn(faixas[0]?.mode === "showing"); };
+        const quando = ["change", "addtrack", "removetrack"];
+        quando.forEach(q => faixas.addEventListener(q, ler));
+        return () => quando.forEach(q => faixas.removeEventListener(q, ler));
+    }, [kind]);
     const playedPct = duration > 0 ? Math.min(100, (current / duration) * 100) : 0;
     const bufferedPct = duration > 0 ? Math.min(100, (buffered / duration) * 100) : 0;
     const volPct = muted ? 0 : Math.round(volume * 100);

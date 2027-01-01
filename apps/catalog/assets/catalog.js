@@ -1383,19 +1383,29 @@ if (catalogo) {
   var laterais = document.querySelectorAll(".app-shell-docs > .sidebar");
   if (!laterais.length) return;
   var pedido = 0;
+  // O teto de cada lateral, o da folha: lido só sem o nosso por cima, e com a transição desligada (01/01/2027). Com "menos
+  // movimento", toda propriedade transita por um instante; no Firefox, a altura lida logo depois de tirar o teto ainda era
+  // a da lateral encolhida, e uma rolagem sim, outra não, a coluna subia para trás da barra de cima.
+  function teto(lateral) {
+    lateral.style.transitionProperty = "none";
+    lateral.style.removeProperty("max-block-size");
+    var cs = getComputedStyle(lateral), topo = parseFloat(cs.top) || 0, max = parseFloat(cs.maxHeight);
+    lateral.style.removeProperty("transition-property");
+    return {preso: cs.position === "sticky", topo: topo, max: isNaN(max) ? innerHeight - topo : max};
+  }
+  var tetos = [];
   function ajusta() {
     pedido = 0;
-    laterais.forEach(function (lateral) {
-      lateral.style.removeProperty("max-block-size");
-      var cs = getComputedStyle(lateral);
-      if (cs.position !== "sticky") return;
-      var sobra = lateral.parentElement.getBoundingClientRect().bottom - (parseFloat(cs.top) || 0);
-      if (sobra < lateral.getBoundingClientRect().height) lateral.style.maxBlockSize = Math.max(sobra, 0) + "px";
+    laterais.forEach(function (lateral, i) {
+      if (!tetos[i] || !lateral.style.maxBlockSize) tetos[i] = teto(lateral);
+      var t = tetos[i], sobra = lateral.parentElement.getBoundingClientRect().bottom - t.topo;
+      var valor = t.preso && sobra < t.max ? Math.max(sobra, 0) + "px" : "";
+      if (lateral.style.maxBlockSize !== valor) lateral.style.maxBlockSize = valor;
     });
   }
   function pede() { if (!pedido) pedido = requestAnimationFrame(ajusta); }
   addEventListener("scroll", pede, {passive: true});
-  addEventListener("resize", pede);
+  addEventListener("resize", function () { tetos = []; pede(); });
   pede();
 })();
 
@@ -1559,6 +1569,7 @@ if (catalogo) {
       if (v == null) d.documentElement.removeAttribute(a); else d.documentElement.setAttribute(a, v);
     });
     d.documentElement.style.fontSize = pct + "%";
+    janela.style.transitionProperty = "none"; // com "menos movimento", a altura transitaria, e a medida seria a de antes (como em _lateral.js)
     janela.style.height = "0px";
     janela.style.height = d.documentElement.scrollHeight + "px";
   }

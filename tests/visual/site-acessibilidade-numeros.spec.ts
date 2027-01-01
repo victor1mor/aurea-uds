@@ -28,10 +28,12 @@ async function medir(page: Page, seletor: string): Promise<number> {
   // Um pixel dentro da peça, longe do texto e da bolinha da chave, e um logo acima dela.
   const dentro = {x: caixa.x + caixa.width * 0.75, y: caixa.y + caixa.height / 2};
   const fora = {x: dentro.x, y: caixa.y - 10};
-  const foto = (await page.screenshot({animations: "disabled"})).toString("base64");
+  const foto = (await page.screenshot({animations: "disabled", scale: "css"})).toString("base64");
   return page.evaluate(async ([base64, a, b]) => {
-    const img = await createImageBitmap(await (await fetch(`data:image/png;base64,${base64}`)).blob());
-    const tela = new OffscreenCanvas(img.width, img.height).getContext("2d")!;
+    // `Image` e `<canvas>` da página: nem todo WebKit tem `OffscreenCanvas`.
+    const img = Object.assign(new Image(), {src: `data:image/png;base64,${base64}`});
+    await img.decode();
+    const tela = Object.assign(document.createElement("canvas"), {width: img.width, height: img.height}).getContext("2d")!;
     tela.drawImage(img, 0, 0);
     const luz = ({x, y}: {x: number, y: number}) => [...tela.getImageData(Math.floor(x), Math.floor(y), 1, 1).data].slice(0, 3)
       .map(c => c / 255).map(c => c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4)

@@ -238,7 +238,10 @@ function topoParado(caixa:HTMLElement):number{
 function usePresoNaPagina(ligado:boolean,grade:React.RefObject<HTMLTableElement|null>,montagem:unknown){
   React.useLayoutEffect(()=>{
     const tabela=grade.current;
-    if(!ligado||!tabela)return;
+    if(!tabela)return;
+    // Desligou: o cabeçalho volta ao lugar. Só aqui, e nunca entre uma medida e outra: o Firefox segura a rolagem pelo que está
+    // no alto da tela, que é este cabeçalho, e tirá-lo do lugar por um instante fazia a PÁGINA pular a distância inteira.
+    if(!ligado){for(const th of tabela.querySelectorAll<HTMLElement>("thead th"))if(th.style.translate)th.style.translate="";return}
     const caixa=tabela.closest<HTMLElement>(".table-wrap");
     if(!caixa)return;
     let quadro=0;
@@ -259,8 +262,7 @@ function usePresoNaPagina(ligado:boolean,grade:React.RefObject<HTMLTableElement|
     // O título que chega ou muda de lugar (coluna mostrada, trocada, a das caixinhas) vai para o topo no mesmo quadro.
     const titulos=typeof MutationObserver==="undefined"?null:new MutationObserver(pedir);
     if(tabela.tHead)titulos?.observe(tabela.tHead,{childList:true,subtree:true});
-    return()=>{cancelAnimationFrame(quadro);removeEventListener("scroll",pedir,{capture:true});removeEventListener("resize",pedir);vigia?.disconnect();titulos?.disconnect();
-      for(const th of tabela.querySelectorAll<HTMLElement>("thead th"))th.style.translate="";};
+    return()=>{cancelAnimationFrame(quadro);removeEventListener("scroll",pedir,{capture:true});removeEventListener("resize",pedir);vigia?.disconnect();titulos?.disconnect();};
   // `montagem`: o que muda o desenho da tabela de uma vez (o painel de detalhe que abre) e pede uma medida nova.
   },[ligado,grade,montagem]);
 }
@@ -591,8 +593,12 @@ export function DataGrid<T extends RowData>({data,columns,label,filterable,pageS
       parar();
       if(semLugar())voltar();
     })};
-    const parar=()=>{clearTimeout(espera);janela.removeEventListener("focusout",saiu)};
+    // Sair da página com o foco dentro só avisa (`focusout`) no Chromium; no Firefox e no Safari o foco cai no corpo calado.
+    // Por isso a saída da janela também se vigia.
+    const vigia=new MutationObserver(()=>{if(!janela.isConnected)saiu()});
+    const parar=()=>{clearTimeout(espera);janela.removeEventListener("focusout",saiu);vigia.disconnect()};
     janela.addEventListener("focusout",saiu);
+    vigia.observe(janela.getRootNode(),{childList:true,subtree:true});
     return parar;
   },[linhaAberta?.id]);
   // Em janela estreita o painel aperta a tabela, e o botão com o foco saía da vista. Só quando o foco está NA LINHA que

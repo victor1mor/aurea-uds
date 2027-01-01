@@ -97,12 +97,17 @@ for (const {pagina, botao, busca, linhas} of TRES) {
     await expect(janela.getByText("No command matches")).toHaveCount(linhas.length ? 0 : 1);
   });
 
-  test(`Esc, clique fora e escolher fecham, e o foco volta ao botão: ${pagina}`, async ({page}) => {
+  test(`Esc, clique fora e escolher fecham, e o foco volta ao botão: ${pagina}`, async ({page, browserName}) => {
     await abreAPagina(page, pagina);
     const janela = page.getByRole("dialog");
     const abre = page.locator("#preview").getByRole("button", {name: botao});
+    // O Safari não dá o foco ao botão clicado com o mouse, e não há foco para voltar: lá, a paleta abre pelo teclado.
+    const abrir = async () => {
+      if (browserName === "webkit") await abre.press("Enter"); else await abre.click();
+      await expect(janela.getByRole("searchbox")).toBeFocused();
+    };
 
-    await abre.click();
+    await abrir();
     await expect(janela).toHaveCount(1);
     // A que abre com texto na busca: o primeiro Esc só limpa o texto (o SearchField, desde a 0.118.0); o seguinte fecha.
     if (busca) {
@@ -114,13 +119,13 @@ for (const {pagina, botao, busca, linhas} of TRES) {
     await expect(janela).toHaveCount(0);
     await expect(abre).toBeFocused();
 
-    await abre.click();
+    await abrir();
     await expect(janela).toHaveCount(1);
     await page.mouse.click(20, page.viewportSize()!.height - 20);
     await expect(janela).toHaveCount(0);
     await expect(abre).toBeFocused();
 
-    await abre.click();
+    await abrir();
     await janela.getByRole("searchbox").fill("sett");
     await expect(janela.locator(".menu-item")).toHaveText(["Open settings,"]);
     await janela.getByRole("button", {name: /^Open settings/}).click();
@@ -128,7 +133,7 @@ for (const {pagina, botao, busca, linhas} of TRES) {
     await expect(abre).toBeFocused();
 
     // Reaberta, volta ao começo que o título promete.
-    await abre.click();
+    await abrir();
     await expect(janela.getByRole("searchbox")).toHaveValue(busca);
   });
 }

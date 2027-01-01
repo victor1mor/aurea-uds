@@ -4,6 +4,9 @@
 // crescia, a variação do número trocava seca e a novidade da linha do tempo aparecia pronta. E com "menos movimento", nada
 // disso anda. O tempo do gráfico (a mola suave nas marcas do motor) é provado no `tests/unit/lote138b-dados.test.tsx`.
 import {expect, test, type Page} from "@playwright/test";
+import {porQuadro, TELA_1X} from "./movimento";
+
+test.use(TELA_1X);
 
 const BANCO = "/apps/keyboard-probe/out/dados.html";
 const abrir = async (page: Page, reduzir = false) => {
@@ -11,14 +14,6 @@ const abrir = async (page: Page, reduzir = false) => {
   await page.goto(BANCO, {waitUntil: "networkidle"});
   await page.waitForTimeout(200);
 };
-/** Amostra uma leitura a cada quadro, por `ms`, a partir de agora. */
-function porQuadro<T>(page: Page, ms: number, ler: string): Promise<T[]> {
-  return page.evaluate(([ms, ler]) => new Promise<T[]>((ok) => {
-    const f = new Function(`return (${ler})`) as () => T; const v: T[] = []; const t0 = performance.now();
-    const passo = () => { v.push(f()); performance.now() - t0 < Number(ms) ? requestAnimationFrame(passo) : ok(v); };
-    requestAnimationFrame(passo);
-  }), [String(ms), ler] as const);
-}
 const distintos = (v: unknown[]) => new Set(v.map((x) => JSON.stringify(x))).size;
 const em = (teste: string, sel: string) => `document.querySelector('[data-teste="${teste}"] ${sel}')`;
 // o deslocamento que a linha tem AGORA, em relação ao lugar dela (o que a mola anda; parado, 0)

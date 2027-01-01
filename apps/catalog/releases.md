@@ -2,6 +2,14 @@
 
 Every update to Aurea: what is new, what changed, what was fixed and what may break.
 
+## v0.121.1
+
+January 1, 2027
+
+Keyboard focus and scrolling fixes for DataGrid in Firefox and Safari, and a captions button in MediaPlayer that stays in step with the browser.
+
+[Read full release notes →](https://aureauds.dev/release-v0-121-1.md)
+
 ## v0.121.0
 
 December 31, 2026

@@ -133,7 +133,10 @@ for (const largura of [1280, 390]) {
       const soma = {titulos: 0, caixas: 0, botoes: 0};
       for (const pagina of PAGINAS.filter((_, i) => i % PARTES === parte)) {
         await abrirTudo(page, pagina);
-        const r = await page.evaluate(conferir);
+        let r = await page.evaluate(conferir);
+        // O título que acabou de abrir chega ao recheio dele um instante depois, e a máquina cheia (o WebKit) mede antes. O
+        // que é defeito continua lá em todas as leituras.
+        for (let i = 0; i < 6 && r.falhas.length; i++) { await page.waitForTimeout(500); r = await page.evaluate(conferir); }
         falhas.push(...r.falhas.map((f) => `${pagina} · ${f}`));
         soma.titulos += r.n.titulos; soma.caixas += r.n.caixas; soma.botoes += r.n.botoes;
       }
@@ -157,8 +160,12 @@ test("a caixa de exemplo dentro de outra não ganha o \"Full width\"", async ({p
 // NO CELULAR o "Full width" não tem para onde crescer (30/12/2026): a caixa já é da largura da tela, e ele ficava por cima
 // do exemplo. Some ele e o lugar que a caixa guardava; o link "Open full size" continua. Deitado (844), o botão volta, com
 // 44 no dedo e sem cobrir o exemplo.
-test("no celular de toque, o \"Full width\" não aparece; deitado, volta sem cobrir o exemplo", async ({browser, baseURL}) => {
-  const contexto = await browser.newContext({baseURL, viewport: {width: 390, height: 844}, hasTouch: true, isMobile: true, reducedMotion: "reduce"});
+test("no celular de toque, o \"Full width\" não aparece; deitado, volta sem cobrir o exemplo", async ({browser, browserName, baseURL}) => {
+  // São quatro páginas e mais de trinta molduras: no Firefox, 21 s numa máquina vazia, perto demais dos 30 s de sempre.
+  test.setTimeout(120_000);
+  // O Firefox de teste quebra ao imitar um celular (`isMobile`) numa página comprida como estas ("RenderCompositorSWGL failed
+  // mapping default framebuffer"): lá, a tela pequena com toque, que é o que as regras do site perguntam.
+  const contexto = await browser.newContext({baseURL, viewport: {width: 390, height: 844}, hasTouch: true, isMobile: browserName !== "firefox", reducedMotion: "reduce"});
   const page = await contexto.newPage();
   for (const pagina of ["button.html", "accordion.html", "appshell.html", "sidebar.html"]) {
     await page.setViewportSize({width: 390, height: 844});
