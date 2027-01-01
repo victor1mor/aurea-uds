@@ -70,7 +70,7 @@ export type {
 
 export {Button, IconButton, LinkButton, ThemeToggle, CloseButton} from "./actions.js";
 export type {
-  ButtonProps, IconButtonProps, LinkButtonProps, ThemeToggleProps, CloseButtonProps, AureaButtonAppearance, AureaButtonSize, AureaButtonTone, AureaShareData,
+  ButtonProps, IconButtonProps, LinkButtonProps, ThemeToggleProps, CloseButtonProps, AureaButtonAppearance, AureaButtonSize, AureaButtonTone, AureaButtonVariant, AureaShareData,
 } from "./actions.js";
 
 // ── Lote 2 — o painel, que é só leitura ────────────────────────────────────────────────────
