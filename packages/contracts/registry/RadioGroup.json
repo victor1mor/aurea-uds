@@ -92,19 +92,19 @@
       "name": "description",
       "type": "ReactNode",
       "default": "—",
-      "description": "A line under the label, joined to the group by aria-describedby."
+      "description": "A line under the label, joined to the group by aria-describedby. On React Native too, read as its own text."
     },
     {
       "name": "error",
       "type": "ReactNode",
       "default": "—",
-      "description": "The error at the end; marks every option invalid."
+      "description": "The error at the end; marks every option invalid. On React Native the screen reader hears it on each option."
     },
     {
       "name": "value / defaultValue",
       "type": "string",
       "default": "—",
-      "description": "The chosen option's value: controlled, or where it starts. In the list, the selected option sits on a soft highlight (the text at 6%, reaching 8 above and below and 12 to the sides, with the card corner) that glides to the newly selected one with the firm spring; the old dot shrinks away. With reduced motion, it moves at once."
+      "description": "The chosen option's value: controlled, or where it starts. In the list, the selected option sits on a soft highlight (the text at 6%, reaching 8 above and below and 12 to the sides, with the card corner) that glides to the newly selected one with the firm spring; the old dot shrinks away. With reduced motion, it moves at once. On React Native the group keeps the choice only when you pass defaultValue or value."
     },
     {
       "name": "onValueChange",
@@ -116,7 +116,7 @@
       "name": "name",
       "type": "string",
       "default": "the group's own",
-      "description": "The name of every option, for a form."
+      "description": "The name of every option, for a form. Web only: nothing submits a form on React Native."
     },
     {
       "name": "orientation",
@@ -140,7 +140,7 @@
       "name": "required",
       "type": "boolean",
       "default": "false",
-      "description": "The asterisk on the label, and required on the options."
+      "description": "The asterisk on the label, and required on the options. On React Native it is the asterisk only."
     },
     {
       "name": "variant",

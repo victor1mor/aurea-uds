@@ -67,7 +67,13 @@
       "name": "labelHidden",
       "type": "boolean",
       "default": "false",
-      "description": "Keeps the label in the DOM but out of sight, as the Checkbox does — for a row of bare controls, where the group names them."
+      "description": "Keeps the label in the DOM but out of sight, as the Checkbox does — for a row of bare controls, where the group names them. On native the text is not drawn and stays as the accessibility name and hint; a non-text label needs accessibilityLabel."
+    },
+    {
+      "name": "onCheckedChange",
+      "type": "(checked: boolean) => void",
+      "default": "—",
+      "description": "Called with true when this radio becomes the chosen one — the same name as on Switch, on web and on React Native. onChange still works; with both, both run, onCheckedChange first."
     },
     {
       "name": "description",

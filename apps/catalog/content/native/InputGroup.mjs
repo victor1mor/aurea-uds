@@ -1,7 +1,7 @@
 // O InputGroup do nativo no site (bloco 1, o 5-A — 23/10/2026): a caixa de campo que aceita um glifo na frente e um
 // botão atrás, rodando pelo `react-native-web`. Todo valor das props do tipo em exemplo (`api-surface-native.json`).
 import {createElement as h, useState} from "react";
-import {Field, Icon, IconButton, Input, InputGroup, InputGroupAddon} from "../../../../packages/native/dist/index.js";
+import {Field, Icon, IconButton, Input, InputGroup, InputGroupAddon, Text} from "../../../../packages/native/dist/index.js";
 import {cada} from "../_eixos.mjs";
 
 const largura = {width: "min(24rem, 100%)"};
@@ -22,6 +22,7 @@ export default {
   install: 'import {InputGroup, InputGroupAddon} from "@aurea-uds/native";',
   api: {
     size: "The size step. Without it, the Field's around it, as on the Input.",
+    width: "The width of the box, in points or a percentage string. Without it, the whole line.",
     disabled: "Disables the box and the control inside. Without it, the Field's.",
     testID: "Test id of the box.",
   },
@@ -73,6 +74,19 @@ export default {
       render: () => h("div", {style: largura}, h(Field, {label: "Website"}, h(InputGroup, {disabled: true},
         h(InputGroupAddon, null, h(Icon, {name: "lock", size: "sm"})),
         h(Input, {defaultValue: "example.com"})))),
+    },
+    {
+      title: "Width",
+      description: "width sizes the box to what is typed in it: an amount does not need the whole line.",
+      code: `<Field label="Tip">
+  <InputGroup width={160}>
+    <InputGroupAddon><Text tone="muted">R$</Text></InputGroupAddon>
+    <Input placeholder="0,00" keyboardType="numeric" />
+  </InputGroup>
+</Field>`,
+      render: () => h("div", {style: largura}, h(Field, {label: "Tip"}, h(InputGroup, {width: 160},
+        h(InputGroupAddon, null, h(Text, {tone: "muted"}, "R$")),
+        h(Input, {placeholder: "0,00", keyboardType: "numeric"})))),
     },
   ],
 };
