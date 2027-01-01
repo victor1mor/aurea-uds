@@ -668,6 +668,14 @@ const dobrar = (v: string): string => {
     : minusculo;
 };
 
+/** O `width` da web no telefone: `rem` e `px` viram pontos, `%` fica, `auto` é o tamanho do conteúdo (numa coluna que
+ *  estica, a linha inteira, como na web). O campo não encolhe, como o `flex: none` de lá. */
+function larguraPedida(t: ReturnType<typeof useAureaTokens>, width: NonNullable<SearchFieldProps["width"]>): ViewStyle {
+  const n = parseFloat(width);
+  const largura = width === "auto" ? "auto" : width.endsWith("rem") ? n * t.remInDp : width.endsWith("px") ? n : (width as `${number}%`);
+  return {width: largura, flexGrow: 0, flexShrink: 0};
+}
+
 // ─────────────────────────────────────────────────────────────────────────────────────────────
 // SearchField — o campo que filtra o que JÁ ESTÁ na tela
 // ─────────────────────────────────────────────────────────────────────────────────────────────
@@ -675,6 +683,9 @@ const dobrar = (v: string): string => {
 export interface SearchFieldProps {
   value?: string;
   onChangeText?: (v: string) => void;
+  /** A largura do campo, como na web: `"20rem"` (também `%` ou `px`) ou `"auto"`, do tamanho do conteúdo numa linha. Sem
+   *  ela, 100% da linha. O `size` muda altura e letra, nunca a largura. */
+  width?: `${number}rem` | `${number}%` | `${number}px` | "auto";
   /** Chamado com o texto já esperado. Mesma espera do `Combobox`, e mesmo padrão de 250 ms. */
   onSearchChange?: (query: string) => void;
   searchDelay?: number;
@@ -706,7 +717,7 @@ export interface SearchFieldProps {
  */
 export function SearchField({
   value, onChangeText, onSearchChange, searchDelay = ESPERA_PADRAO, placeholder, disabled, size,
-  icon = "magnifying-glass", clearable = true, onSubmit, style, testID,
+  icon = "magnifying-glass", clearable = true, onSubmit, width, style, testID,
 }: SearchFieldProps) {
   const t = useAureaTokens();
   // ADR-0078: dentro de uma superfície branca o campo volta ao cinza.
@@ -724,6 +735,7 @@ export function SearchField({
   // o botão de limpar precisa para saber se tem o que limpar.
   const [interno, setInterno] = React.useState("");
   const texto = value ?? interno;
+  const mexeu = useAvisoDeMudanca(value);
   // O lote 147: o x de limpar entra crescendo de 0,5 com a mola firme, como o x do `Combobox` (a marca que entra, do lote
   // 139); sai de uma vez. O que já estava na tela ao abrir não entra. Com menos movimento, nada se move.
   const comX = clearable && texto.length > 0 && !inativo;
@@ -740,6 +752,7 @@ export function SearchField({
 
   const digitar = React.useCallback((v: string) => {
     setInterno(v);
+    mexeu();
     onChangeText?.(v);
     if (!buscaAtual.current) return;
     cancelar();
@@ -748,7 +761,7 @@ export function SearchField({
       relogio.current = null;
       buscaAtual.current?.(v);
     }, searchDelay);
-  }, [cancelar, onChangeText, searchDelay]);
+  }, [cancelar, mexeu, onChangeText, searchDelay]);
 
   return (
     <View
@@ -771,6 +784,7 @@ export function SearchField({
           paddingStart: respiroDoTamanho(t, tam) - (focado ? t.size.focusWidth : t.size.borderWidth),
           paddingEnd: recuoDoBotaoNaPonta(t, focado ? t.size.focusWidth : t.size.borderWidth)},
         inativo && s.desabilitado,
+        width != null && larguraPedida(t, width),
         style,
       ]}>
       {icon && <Icon name={icon} size="sm" color={peleDaMarca?.color ?? t.color.subtleForeground} />}
@@ -798,6 +812,8 @@ export function SearchField({
           s.campoDeTexto,
           {fontSize: fonteDoTamanho(t, tam), fontFamily: t.font.ui[400],
            color: t.color.foreground},
+          // `width="auto"`: o campo tem a própria largura (numa linha não há de onde esticar).
+          width === "auto" && {flexGrow: 0, flexShrink: 1, flexBasis: 10 * t.remInDp},
           // No navegador o foco é a borda da caixa: o anel da web sairia por dentro dela (0.55.0).
           semAnelDaWeb(),
         ]}

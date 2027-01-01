@@ -1,7 +1,7 @@
 // O SearchField do nativo no site (bloco 1, o 5-A — 23/10/2026). Todo valor das props do tipo em exemplo. O nome do campo
 // vem do `Field` em volta; sem ele, do `placeholder`.
 import {createElement as h, useState} from "react";
-import {Field, SearchField, Stack, Text} from "../../../../packages/native/dist/index.js";
+import {Button, Cluster, Field, SearchField, Stack, Text} from "../../../../packages/native/dist/index.js";
 import {cada} from "../_eixos.mjs";
 
 const NOMES = ["Ana Lima", "Bruno Reis", "Carla Dias", "Davi Melo", "Elisa Rocha"];
@@ -45,6 +45,7 @@ export default {
     icon: "The magnifying glass, decorative. magnifying-glass by default; another name, or false to remove it.",
     clearable: "The X that empties the field, shown while there is text. On by default.",
     onSubmit: "Called by the keyboard's search key.",
+    width: 'The field width, as on the web: "20rem" (also % or px), or "auto" for its content size in a row. Without it, the whole line.',
     style: "Added to the box's style.",
     testID: "Test id of the box; the field gets -campo and the X -limpar.",
   },
@@ -91,6 +92,18 @@ export default {
         h(Campo, {label: "Filter", icon: false, defaultText: "invoices"}),
         h(Campo, {label: "Tag", icon: "funnel", clearable: false, defaultText: "urgent"}),
         h(Field, {label: "Archive"}, h(SearchField, {disabled: true, value: "2025"}))),
+    },
+    {
+      title: "Width",
+      description: "width sets the field's width and leaves the height to size: 12rem, or auto next to a button.",
+      code: `<SearchField width="12rem" placeholder="12rem" />
+<Cluster>
+  <SearchField width="auto" placeholder="Auto" />
+  <Button>Search</Button>
+</Cluster>`,
+      render: () => h("div", {style: coluna},
+        h(SearchField, {width: "12rem", placeholder: "12rem"}),
+        h(Cluster, null, h(SearchField, {width: "auto", placeholder: "Auto"}), h(Button, null, "Search"))),
     },
   ],
 };
