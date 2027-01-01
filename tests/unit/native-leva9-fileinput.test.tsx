@@ -152,6 +152,23 @@ describe("leva 9 · FileInput com vários", () => {
   });
 });
 
+describe("leva 9 · a linha subindo numa tela estreita", () => {
+  it("o nome guarda 80 e a barra cede; antes da subida e depois, a linha é a de sempre", async () => {
+    const {upload, chamadas} = envio();
+    render(<Envolve><FileInput upload={upload} /></Envolve>);
+    sistema("relatorio-trimestral.pdf");
+    await escolher();
+    const estiloDe = (v: Record<string, unknown>) => Object.assign({}, ...[v.style].flat(5).filter(Boolean));
+    const linhaDoNome = () => __instancias("View").filter((v) => String(v.accessibilityLabel).startsWith("relatorio")).at(-1)!;
+    expect(estiloDe(linhaDoNome())).toMatchObject({minWidth: 80});
+    expect(estiloDe(__instancias("View").filter((v) => v.accessibilityRole === "progressbar").at(-1)!)).toMatchObject({flexShrink: 1, minWidth: 32});
+    await resposta(chamadas[0].ok);
+    expect(estiloDe(linhaDoNome()).minWidth).toBe(0);
+    // pronto, o tamanho não quebra em duas linhas
+    expect(estiloDe(__instancias("Text").filter((x) => /^2(\.0)? KB$/i.test(String(x.children))).at(-1)!)).toMatchObject({flexShrink: 0});
+  });
+});
+
 describe("leva 9 · FileInput com fila guardada, miniatura, rótulo e dica", () => {
   const guardada: FileQueueItem[] = [
     {id: "f0", name: "subindo.pdf", bytes: 100, status: "uploading", progress: 0.3},

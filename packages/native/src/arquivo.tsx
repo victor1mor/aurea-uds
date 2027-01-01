@@ -62,10 +62,15 @@ const folha = criarFolha((t: AureaTokens) => ({
   desabilitado: {opacity: t.size.opacityDisabled},
   nomeETamanho: {flex: 1, minWidth: 0, flexDirection: "row", alignItems: "center", gap: t.size.space2},
   nome: {flexShrink: 1},
+  // na fila, o tamanho e a situação não quebram em duas linhas: quem encolhe é o nome
+  inteiro: {flexShrink: 0},
   // A fila (leva 9). As medidas são as da web (`.file-thumb`, `.file-progress`, `.file-percent`,
   // `.file-queue-actions`, `.file-conflict`, `.file-receipt`).
   miniatura: {width: t.size.space5, height: t.size.space5, ...canto(t.size.radiusSm)},
-  barra: {width: t.size.space20, flexShrink: 0},
+  // No telefone os botões têm o toque de 44, e a linha da web não cabe inteira: subindo, o nome guarda 80 e a barra cede
+  // (na web a barra não encolhe; aqui o nome virava uma letra numa tela estreita).
+  nomeSubindo: {minWidth: t.size.space20},
+  barra: {width: t.size.space20, flexShrink: 1, minWidth: t.size.space8},
   porcento: {minWidth: t.size.space8, textAlign: "right"},
   acoes: {flexDirection: "row", justifyContent: "flex-end"},
   conflito: {
@@ -451,15 +456,15 @@ export function FileInput({
     return (
       <LinhaQueAbre key={e.id} nova={montado.current}>{(sair) => (
         <View style={[s.caixa, medida, {paddingRight: recuoDoBotaoNaPonta(t, t.size.borderWidth)}]}>
-          <View style={s.nomeETamanho} accessible accessibilityLabel={leitura}>
+          <View style={[s.nomeETamanho, subindo && s.nomeSubindo]} accessible accessibilityLabel={leitura}>
             {imagem
               ? <Image source={{uri: e.file!.uri}} style={s.miniatura} />
               : fileIcon && <Icon name={fileIcon} size="sm" color={t.color.subtleForeground} />}
             <Text size="sm" numberOfLines={1} ellipsizeMode="middle" style={s.nome}>{e.name}</Text>
             {e.status === "done" && <Icon name="check-circle" weight="fill" size="sm" color={t.color.foreground} />}
-            {!subindo && !parado && !falhou && tamanho && <Text size="xs" tone="muted">{tamanho}</Text>}
-            {e.checksum && !subindo && !parado && !falhou && <Text size="xs" tone="muted" font="code">{e.checksum.slice(0, 8)}</Text>}
-            {situacaoNaLinha && <Text size="xs" tone={falhou ? "danger" : "muted"}>{situacaoNaLinha}</Text>}
+            {!subindo && !parado && !falhou && tamanho && <Text size="xs" tone="muted" style={s.inteiro}>{tamanho}</Text>}
+            {e.checksum && !subindo && !parado && !falhou && <Text size="xs" tone="muted" font="code" style={s.inteiro}>{e.checksum.slice(0, 8)}</Text>}
+            {situacaoNaLinha && <Text size="xs" tone={falhou ? "danger" : "muted"} style={s.inteiro}>{situacaoNaLinha}</Text>}
           </View>
           {subindo && (
             <>
