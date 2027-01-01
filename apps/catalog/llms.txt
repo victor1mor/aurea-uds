@@ -473,6 +473,7 @@ Every page below is Markdown. The whole documentation in one file: https://aurea
 - [Observability · ops](https://aureauds.dev/recipe-observability-ops.md)
 
 ## Releases
+- [v0.121.1](https://aureauds.dev/release-v0-121-1.md): Keyboard focus and scrolling fixes for DataGrid in Firefox and Safari, and a captions button in MediaPlayer that stays in step with the browser.
 - [v0.121.0](https://aureauds.dev/release-v0-121-0.md): One name for each idea ahead of 1.0, tables that fit their box, status badges you can see on light, 44-pixel touch targets, and a site that opens in your system theme.
 - [v0.120.0](https://aureauds.dev/release-v0-120-0.md): Each component keeps its own text size, nothing fades into the background it sits on, native details catch up with the web, and importing only the Button costs a quarter of what it did.
 - [v0.119.0](https://aureauds.dev/release-v0-119-0.md): Search commands by words that are not on screen, code no longer shows through the copy button, and every main example works when pasted into a new project.
