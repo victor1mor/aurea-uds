@@ -7,8 +7,10 @@
 // ⚠ As partes são `contentEditable` (o item 10): o foco vai pelo `el.focus()` do navegador. O `locator.focus()` da ferramenta
 // TIRA o foco antes de focar um campo editável, e para a peça isso é sair do campo (nenhum clique, Tab ou seta faz isso).
 import {expect, test, type Locator, type Page} from "@playwright/test";
+import {calendarioParado, contarOsCliquesSeReprovar} from "./calendario";
 
 const BANCO = "/apps/keyboard-probe/out/datas.html";
+contarOsCliquesSeReprovar();
 const bloco = (page: Page, nome: string) => page.locator(`[data-teste="${nome}"]`);
 const app = (b: Locator) => b.locator('[data-teste="app"]');
 const enviado = async (b: Locator) => {
@@ -88,7 +90,12 @@ const limpar = (b: Locator) => b.getByRole("button", {name: "Clear"}).click();
 
 async function escolher(page: Page, b: Locator, ...dias: number[]) {
   await gatilho(b).click();
-  for (const n of dias) await dia(page, n).click();
+  await calendarioParado(page);
+  for (const [i, n] of dias.entries()) {
+    await dia(page, n).click();
+    // o primeiro dia do intervalo conta antes do segundo clique: sem isto, a falha só aparecia no fim, sem a causa
+    if (i < dias.length - 1) await expect(page.getByRole("dialog").locator("td[data-selected]:not([data-outside]) > button"), "o primeiro dia conta").toHaveText(String(n));
+  }
   await expect(page.getByRole("dialog")).toBeHidden();
 }
 async function vazio(b: Locator, frase: string, doApp = "null") {

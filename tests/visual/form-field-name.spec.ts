@@ -3,6 +3,7 @@
 // pacote de antes: o `Select` quebrava e não fechava, a caixa e a chave chegavam "on" sem marcar, data, hora e grupos
 // chegavam `undefined` (e a data quebrava ao digitar), e com `hint` a frase do servidor sumia do leitor de tela.
 import {expect, test, type Locator, type Page} from "@playwright/test";
+import {calendarioParado} from "./calendario";
 
 const BANCO = "/apps/keyboard-probe/out/formulario.html";
 
@@ -84,6 +85,7 @@ test("marcar, desmarcar, escolher e apagar: o envio acompanha, sem exceção", a
   await no(page, "horaVazia").locator("[data-type=hour]").focus();
   await page.keyboard.type("0930a");
   await no(page, "escolheData").locator("button.select-trigger").click();
+  await calendarioParado(page);
   await page.locator(".date-picker-popover").getByRole("button", {name: /December 15/}).click();
   await expect(page.locator(".date-picker-popover")).toHaveCount(0);
 
@@ -155,6 +157,7 @@ test("mudar o campo apaga o erro do servidor, e o formulário volta a enviar", a
   await no(page, "horaVazia").locator("[data-type=hour]").focus();
   await page.keyboard.type("0930a");
   await no(page, "escolheData").locator("button.select-trigger").click();
+  await calendarioParado(page);
   await page.locator(".date-picker-popover").getByRole("button", {name: /December 15/}).click();
   await opcao(page, "radio", "A").click();
   await opcao(page, "grupo", "Y").click();

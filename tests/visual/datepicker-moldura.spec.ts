@@ -1,4 +1,5 @@
 import {test, expect, type Page, type FrameLocator, type Locator} from "@playwright/test";
+import {calendarioParado, contarOsCliquesSeReprovar} from "./calendario";
 
 // O AUR-018 (a reauditoria da Codex da 0.115.1, 14/12/2026): na página /datepicker a 1280 × 900, nas molduras de 270, o
 // calendário do `DatePicker` da web abria para CIMA e saía pelo topo da moldura (o dia 6 a −66, o 11 do intervalo a −20):
@@ -13,6 +14,7 @@ import {test, expect, type Page, type FrameLocator, type Locator} from "@playwri
 // clique interceptado pela página).
 
 test.use({locale: "en-US"});
+contarOsCliquesSeReprovar();
 
 const UMA = "datepicker.html", INTERVALO = "datepicker-a-range.html";
 
@@ -61,7 +63,7 @@ async function diasDentro(p: Page, el: Locator, f: FrameLocator) {
 
 const abrirCalendario = async (f: FrameLocator) => {
   await f.locator("button.date-picker-trigger").click();
-  await expect(f.locator(".date-picker-popover table")).toBeVisible();
+  await calendarioParado(f);
 };
 const dia = (f: FrameLocator, n: number) => f.locator(".date-picker-popover td:not([data-outside]) button").filter({hasText: new RegExp(`^${n}$`)});
 const valor = (f: FrameLocator) => f.locator('input[type="hidden"]').inputValue();
@@ -119,6 +121,7 @@ for (const {largura, altura, movimento} of [{largura: 1280, altura: 900, movimen
       await abrirCalendario(f);
       await dia(f, 20).click();
       await expect(f.locator(".date-picker-popover table")).toBeVisible();
+      expect(await valor(f), "o primeiro dia conta").toBe("2026-08-20/2026-08-20");
       await dia(f, 24).click();
       await expect(f.locator(".date-picker-popover")).toHaveCount(0);
       expect(await valor(f)).toBe("2026-08-20/2026-08-24");
@@ -152,6 +155,7 @@ test.describe("as molduras abertas direto", () => {
       await p.goto(`/apps/catalog/embeds/${arq}`, {waitUntil: "load"});
       await expect(p.locator("#root[data-ligada]")).toHaveCount(1);
       await p.locator("button.date-picker-trigger").click();
+      await calendarioParado(p);
       await p.locator(".date-picker-popover td:not([data-outside]) button").filter({hasText: /^6$/}).click();
       if (arq === INTERVALO) await p.locator(".date-picker-popover td:not([data-outside]) button").filter({hasText: /^11$/}).click();
       await expect(p.locator(".date-picker-popover")).toHaveCount(0);
