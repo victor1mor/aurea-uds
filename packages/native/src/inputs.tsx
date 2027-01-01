@@ -1335,6 +1335,8 @@ interface ContextoDoGrupo {
   onValueChange?: (value: string) => void;
   disabled?: boolean;
   invalid?: boolean;
+  /** A frase do `error` do grupo, para a dica de cada opção. */
+  erro?: string;
   indicatorPlacement?: AureaRadioIndicatorPlacement;
   variant?: AureaRadioGroupVariant;
   /** O lote 148: o item diz onde está, dentro do grupo, para o destaque ir até ele. */
@@ -1346,9 +1348,17 @@ type MedivelNoGrupo = {measureLayout?: (outro: unknown, ok: (x: number, y: numbe
 const GrupoDeRadio = React.createContext<ContextoDoGrupo | null>(null);
 
 export interface RadioGroupProps extends ViewProps {
-  /** O valor do item escolhido. Controlado: quem guarda é a tela. */
+  /** O valor do item escolhido. Controlado: quem guarda é a tela. Sem ele, use o `defaultValue`. */
   value?: string;
+  /** A opção que começa escolhida, quando quem guarda a escolha é o grupo (o mesmo nome da web). */
+  defaultValue?: string;
   onValueChange?: (value: string) => void;
+  /** A frase de ajuda embaixo do nome do grupo, em cima das opções. */
+  description?: React.ReactNode;
+  /** A frase de erro embaixo das opções: pinta o grupo de inválido e o leitor de tela a lê em cada opção. */
+  error?: React.ReactNode;
+  /** Escolha obrigatória: o asterisco no nome do grupo, como na web. Quem cobra a escolha é o app. */
+  required?: boolean;
   /** Desliga o grupo inteiro. */
   disabled?: boolean;
   /** Pinta o grupo de erro (marca e rótulo na cor de perigo), como o estado inválido da referência. */
@@ -1408,8 +1418,8 @@ export interface RadioGroupItemProps extends Omit<PressableProps, "children" | "
 }
 
 function RaizDoGrupoDeRadio({
-  value, onValueChange, disabled, invalid, label, labelHidden, orientation = "vertical", indicatorPlacement,
-  variant = "list", style, children, ...rest
+  value, defaultValue, onValueChange, description, error, required, disabled, invalid, label, labelHidden,
+  orientation = "vertical", indicatorPlacement, variant = "list", style, children, ...rest
 }: RadioGroupProps) {
   const t = useAureaTokens();
   // O DESTAQUE QUE DESLIZA (o lote 148, como a web): na lista, a linha escolhida tem o fundo suave (o texto a 6%), que sai
@@ -1425,20 +1435,42 @@ function RaizDoGrupoDeRadio({
     });
   }, []);
   const [, setPronto] = React.useState(false);
-  const caixa = lista && value != null ? caixas[value] : undefined;
+  // O grupo só guarda a escolha quando o app deu o `defaultValue`: sem ele e sem `value`, tudo como antes.
+  const [guarda] = React.useState(defaultValue !== undefined);
+  const [proprio, setProprio] = React.useState(defaultValue);
+  const escolhido = value ?? proprio;
+  const caixa = lista && escolhido != null ? caixas[escolhido] : undefined;
   // Item 63: o destaque sai 8 em cima e embaixo, como o da web (`inset: -space2 -space3`); o texto não encosta na borda.
   const alvo = caixa ? {x: caixa.x - t.size.space3, y: caixa.y - t.size.space2, width: caixa.width + 2 * t.size.space3,
     height: caixa.height + 2 * t.size.space2} : null;
   const mexeu = useAvisoDeMudanca(value);
-  const escolher = (v: string) => { mexeu(); onValueChange?.(v); };
+  const escolher = (v: string) => { mexeu(); if (value === undefined && guarda) setProprio(v); onValueChange?.(v); };
   // A frase do `Form errors` no `Field name` em volta pinta as marcas de erro, como na web (o `error` do `Field`, não).
   const comFraseDoForm = !!React.useContext(AvisoDoCampoCtx)?.temFrase;
-  const invalido = invalid || comFraseDoForm;
-  const contexto = React.useMemo(() => ({value, onValueChange: escolher, disabled, invalid: invalido, indicatorPlacement, variant, medir: lista ? medir : undefined, grupo}),
-    [value, onValueChange, disabled, invalido, indicatorPlacement, variant, lista, medir, mexeu]);
+  const comErro = error != null && error !== false && error !== "";
+  const invalido = invalid || comErro || comFraseDoForm;
+  const frase = typeof error === "string" && error !== "" ? error : undefined;
+  const contexto = React.useMemo(() => ({value: escolhido, onValueChange: escolher, disabled, invalid: invalido, erro: frase,
+    indicatorPlacement, variant, medir: lista ? medir : undefined, grupo}),
+    [escolhido, value, onValueChange, disabled, invalido, frase, indicatorPlacement, variant, lista, medir, mexeu]);
   // O nome na tela (item 70), como na web: em cima, a 16 das opções; com erro, vermelho (ADR-0094).
   const nomeNaTela = !labelHidden && !!label;
   const deitado = orientation === "horizontal";
+  const vao = lista ? t.size.space4 : t.size.space3;
+  const comDescricao = description != null && description !== false && description !== "";
+  const s = folha(t);
+  // O nome, com o asterisco da web quando a escolha é obrigatória, na cor da frase de erro e fora da leitura.
+  const nome = nomeNaTela && (() => {
+    const texto = invalido ? <Text size="sm" weight={500} tone="danger">{label}</Text> : label;
+    if (!required) return texto;
+    return (
+      <View style={s.nomeObrigatorio}>
+        {typeof texto === "string" ? <Text size="sm" weight={500} style={s.nomeQueQuebra}>{texto}</Text> : texto}
+        <Text size="sm" weight={500} tone="danger"
+              accessibilityElementsHidden importantForAccessibility="no-hide-descendants">*</Text>
+      </View>
+    );
+  })();
   return (
     <GrupoDeRadio.Provider value={contexto}>
       <View
@@ -1447,18 +1479,30 @@ function RaizDoGrupoDeRadio({
         accessibilityLabel={label}
         {...estadoAcessivel({disabled: !!disabled})}
         // o vão da web entre os itens (16); no cartão de escolha, 12, como os cartões dela
-        style={[{gap: lista ? t.size.space4 : t.size.space3, flexDirection: deitado ? "row" : "column"},
-          nomeNaTela && deitado && {flexWrap: "wrap"}, style]}
+        style={[{gap: vao, flexDirection: deitado ? "row" : "column"},
+          (nomeNaTela || comDescricao || comErro) && deitado && {flexWrap: "wrap"}, style]}
         {...rest}>
         {lista && <IndicadorQueDesliza alvo={alvo} aoFicarPronto={setPronto}
           style={{backgroundColor: preenchimento(t, 1), ...canto(t.size.radiusCard)}} />}
-        {nomeNaTela && (
+        {(nomeNaTela || comDescricao) && (() => {
           // Deitado, o nome toma a linha inteira e as opções vão para a de baixo. No cartão, o vão do grupo é 12: mais 4.
-          <Label style={[deitado && {width: "100%"}, !lista && {marginBottom: t.size.space1}]}>
-            {invalido ? <Text size="sm" weight={500} tone="danger">{label}</Text> : label}
-          </Label>
-        )}
+          const solto = [deitado && {width: "100%" as const}, !lista && {marginBottom: t.size.space1}];
+          if (!comDescricao) return <Label style={solto}>{nome}</Label>;
+          // A descrição encosta no nome, como na web: os dois numa caixa só.
+          return (
+            <View style={solto}>
+              {nomeNaTela && <Label>{nome}</Label>}
+              {typeof description === "string" ? <Text size="xs" tone="muted">{description}</Text> : description}
+            </View>
+          );
+        })()}
         {children}
+        {comErro && (
+          // A 8 das opções, como na web.
+          <View style={[{marginTop: t.size.space2 - vao}, deitado && {width: "100%"}]}>
+            {typeof error === "string" ? <Text size="xs" tone="danger">{error}</Text> : error}
+          </View>
+        )}
       </View>
     </GrupoDeRadio.Provider>
   );
@@ -1538,7 +1582,7 @@ function ItemDoGrupoDeRadio({
       accessibilityRole="radio"
       {...estadoAcessivel({checked: escolhido, disabled: !!inativo})}
       accessibilityLabel={accessibilityLabel ?? (typeof label === "string" ? label : undefined)}
-      accessibilityHint={typeof description === "string" ? description : undefined}
+      accessibilityHint={[grupo?.erro, typeof description === "string" ? description : undefined].filter(Boolean).join(". ") || undefined}
       style={[
         {flexDirection: "row", alignItems: "center", justifyContent: "space-between",
          gap: t.size.space3, minHeight: t.size.targetMin},
