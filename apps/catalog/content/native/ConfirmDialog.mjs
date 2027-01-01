@@ -23,6 +23,9 @@ export default {
     cancelLabel: "The way out, before the confirm button in reading order. Without it, the strings phrase (\"Cancel\"). On a touch screen the focus is not moved to it: the screen reader reads the description first.",
     confirmLabel: "Name the action, not the agreement: \"Delete\" tells what the button does. Without it, the strings phrase (\"Continue\").",
     onCancel: "Required. Fires on the cancel button and on Android's Back button. A tap outside does NOT close this dialog.",
+    icon: "An icon in a circle above the title: the registry name or your own icon. Decorative — the title says what it is.",
+    iconTone: "The color of the icon's circle: neutral, brand, info, success, warning or danger. Without it, danger when destructive and neutral otherwise.",
+    placement: "Where it opens: center (default), top, bottom, or auto — at the bottom on a narrow screen.",
     testID: "The id for tests; the two buttons get the same id with -cancelar and -confirmar.",
   },
   examples: [
@@ -58,6 +61,29 @@ export default {
       render: () => h(ComPergunta, {rotulo: "Publish report", feito: "Published.",
         props: {title: "Publish the report?", description: "Everyone in the workspace will see it.",
           confirmLabel: "Publish", cancelLabel: "Not yet"}}),
+    },
+    {
+      title: "Icon",
+      description: "icon draws it above the title. destructive makes it red; iconTone chooses another color.",
+      code: `<ConfirmDialog open={open} icon="trash" destructive title="Delete this report?"
+  description="It cannot be brought back." confirmLabel="Delete" onConfirm={remove} onCancel={close} />
+<ConfirmDialog open={open} icon="check-circle" iconTone="success" title="Publish the report?"
+  description="Everyone in the workspace will see it." confirmLabel="Publish" onConfirm={publish} onCancel={close} />`,
+      render: () => h("div", {style: {display: "flex", flexWrap: "wrap", gap: "var(--space-3)"}},
+        h(ComPergunta, {rotulo: "Delete", tom: "danger", feito: "Deleted.",
+          props: {icon: "trash", destructive: true, title: "Delete this report?", description: "It cannot be brought back.",
+            confirmLabel: "Delete"}}),
+        h(ComPergunta, {rotulo: "Publish", feito: "Published.",
+          props: {icon: "check-circle", iconTone: "success", title: "Publish the report?",
+            description: "Everyone in the workspace will see it.", confirmLabel: "Publish"}})),
+    },
+    {
+      title: "At the bottom",
+      description: "placement=\"bottom\" opens it near the thumb.",
+      code: `<ConfirmDialog open={open} placement="bottom" title="Leave the form?"
+  description="What you typed is not saved." onConfirm={leave} onCancel={close} />`,
+      render: () => h(ComPergunta, {rotulo: "Leave the form", feito: "Left the form.",
+        props: {placement: "bottom", title: "Leave the form?", description: "What you typed is not saved."}}),
     },
     {
       title: "Default labels",

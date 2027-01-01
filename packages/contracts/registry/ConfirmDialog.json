@@ -110,7 +110,7 @@
       "name": "placement",
       "type": "\"auto\" | \"center\" | \"top\" | \"bottom\"",
       "default": "\"auto\"",
-      "description": "Where it sits; auto is at the bottom on a phone and in the middle from 640 up."
+      "description": "Where it sits; auto is at the bottom on a phone and in the middle from 640 up. On native the default is center."
     }
   ],
   "variants": [],

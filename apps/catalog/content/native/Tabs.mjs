@@ -30,6 +30,7 @@ export default {
     tabs: "Tab and panel together: {id, label, content, disabled?}. Only the open panel is mounted, so a panel's own state (scroll, typed text) is lost when you switch; keep it outside if it matters.",
     onValueChange: "Called with the id of the tab touched.",
     justify: "Where the row of tabs sits when it fits: start, center or end. When it does not fit, it scrolls sideways.",
+    orientation: "horizontal (default) or vertical: the tabs in a column, the panel beside them. The web's responsive object is not here — use useWindowDimensions.",
     variant: "primary is the capsule, with the open tab on a lifted segment; secondary drops the capsule and marks the open tab with the Aurea selected line.",
   },
   examples: [
@@ -51,6 +52,15 @@ export default {
       valores: ["start", "center", "end"], estilo: larga,
       codigo: v => `<Tabs justify="${v}" label="Report" tabs={tabs} value={tab} onValueChange={setTab} />`,
       peca: v => h(Abas, {justify: v, label: `Report, ${v}`})}),
+    {
+      title: "Vertical",
+      description: "orientation=\"vertical\" stacks the tabs at the side of the panel.",
+      code: `<Tabs orientation="vertical" label="Report" tabs={tabs} value={tab} onValueChange={setTab} />
+<Tabs orientation="vertical" variant="secondary" label="Report" tabs={tabs} value={tab} onValueChange={setTab} />`,
+      render: () => h("div", {style: larga},
+        h("div", {style: largura}, h(Abas, {orientation: "vertical", label: "Report, vertical"})),
+        h("div", {style: largura}, h(Abas, {orientation: "vertical", variant: "secondary", label: "Report, vertical secondary"}))),
+    },
     {
       title: "A tab that does not open",
       description: "disabled on a tab dims it and announces it as disabled.",

@@ -3,14 +3,15 @@
 import {createElement as h, Fragment, useRef, useState} from "react";
 import {FlatList, View} from "react-native";
 import {Button, Card, Dialog, Field, Input, Stack, Text} from "../../../../packages/native/dist/index.js";
+import {cada} from "../_eixos.mjs";
 
 // Um exemplo = um botão que abre e a caixa com o corpo e o rodapé que o exemplo pede.
-function ComBotao({rotulo, titulo, corpo, rodape, scroll}) {
+function ComBotao({rotulo, titulo, corpo, rodape, scroll, ...props}) {
   const [open, setOpen] = useState(false);
   const fechar = () => setOpen(false);
   return h(View, {style: {alignItems: "flex-start"}},
     h(Button, {onPress: () => setOpen(true)}, rotulo),
-    h(Dialog, {open, title: titulo, onClose: fechar, scroll,
+    h(Dialog, {open, title: titulo, onClose: fechar, scroll, ...props,
       footer: rodape ? rodape(fechar) : undefined}, corpo));
 }
 
@@ -36,6 +37,11 @@ export default {
   api: {
     title: "REQUIRED. The accessible name, drawn as the header: a dialog with no name announces only \"window\".",
     onClose: "Called by Android's back button, by a tap on the backdrop and by the close button — one exit for the three, so the dialog cannot be dismissable one way and not another.",
+    size: "The width: xs 320, sm 384, md 448, lg 512, xl 1024, or full (the whole screen, inside the safe areas). On a narrow phone the dialog is as wide as the screen allows. Without it, up to 560.",
+    dismissible: "false: a tap outside, Android's back button, the VoiceOver gesture and the close button (greyed out) stop closing it. Close it from a button of your own.",
+    icon: "An icon in a circle above the title: the registry name or your own icon. Decorative — the title says what it is.",
+    iconTone: "The color of the icon's circle: neutral (default), brand, info, success, warning or danger.",
+    placement: "Where it opens: center (default), top, bottom, or auto — at the bottom on a narrow screen, in the middle on a wide one.",
     scroll: "The body scrolls (a ScrollView), and the title and footer stay put. Turn it off when the content already scrolls on its own — a FlatList, for one.",
     origin: "Where the dialog is born (a quick look): the ref of a View that wraps a Card. On open, the dialog leaves that box and grows to the middle; on close it goes back into it, faster. With reduced motion it opens as usual.",
     style: "Style of the dialog's surface.",
@@ -95,6 +101,32 @@ export default {
         h(ComBotao, {rotulo: "Members", titulo: "Members", scroll: false,
           corpo: h(FlatList, {data: ["Ana Lima", "Bruno Reis", "Carla Dias", "Davi Melo"], keyExtractor: (n) => n,
             renderItem: ({item}) => h(Text, null, item)})})),
+    },
+    cada({titulo: "Sizes", descricao: "The widest the dialog gets. On a phone the small ones already fill the screen; full takes all of it.",
+      valores: ["xs", "sm", "md", "lg", "xl", "full"],
+      codigo: v => `<Dialog size="${v}" open={open} onClose={close} title="Size ${v}">…</Dialog>`,
+      peca: v => h(ComBotao, {size: v, rotulo: v, titulo: `Size ${v}`,
+        corpo: h(Text, null, "The report now shows the last 90 days.")})}),
+    cada({titulo: "Icon", descricao: "An icon above the title, in the tone of what the dialog says.",
+      valores: ["neutral", "brand", "info", "success", "warning", "danger"],
+      codigo: v => `<Dialog icon="info" iconTone="${v}" open={open} onClose={close} title="Heads up">…</Dialog>`,
+      peca: v => h(ComBotao, {icon: "info", iconTone: v, rotulo: v, titulo: "Heads up",
+        corpo: h(Text, null, "The report now shows the last 90 days.")})}),
+    cada({titulo: "Placement", descricao: "auto puts it at the bottom on a phone, near the thumb, and in the middle on a wide screen.",
+      valores: ["center", "top", "bottom", "auto"],
+      codigo: v => `<Dialog placement="${v}" open={open} onClose={close} title="Where it opens">…</Dialog>`,
+      peca: v => h(ComBotao, {placement: v, rotulo: v, titulo: "Where it opens",
+        corpo: h(Text, null, `placement ${v}`)})}),
+    {
+      title: "Only a button closes it",
+      description: "dismissible={false}: tapping outside, the back button and the close button do nothing. The footer button is the way out.",
+      code: `<Dialog dismissible={false} open={open} onClose={close} title="Saving your changes"
+  footer={<Button tone="brand" onPress={close}>Done</Button>}>
+  <Text>Keep this open until the upload ends.</Text>
+</Dialog>`,
+      render: () => h(ComBotao, {dismissible: false, rotulo: "Save changes", titulo: "Saving your changes",
+        corpo: h(Text, null, "Keep this open until the upload ends."),
+        rodape: (fechar) => h(Button, {tone: "brand", onPress: fechar}, "Done")}),
     },
     {
       title: "A quick look from a card",
