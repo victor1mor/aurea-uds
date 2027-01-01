@@ -29,7 +29,7 @@ import {
 } from "react-native";
 import Svg, {Path} from "react-native-svg";
 import {SafeAreaInsetsContext, initialWindowMetrics} from "react-native-safe-area-context";
-import {canto, criarFolha, estadoAcessivel, dentroDaBorda, letraDoToken, type EstadoAcessivel} from "./estilos.js";
+import {canto, criarFolha, estadoAcessivel, dentroDaBorda, juntarAvisos, letraDoToken, type EstadoAcessivel} from "./estilos.js";
 import {FundoEmVolta, NaSuperficie} from "./superficie.js";
 import {Icon, type AureaIcon} from "./icon.js";
 import {Text} from "./text.js";
@@ -92,6 +92,10 @@ const folha = criarFolha((t: AureaTokens) => ({
   // Cresce, mas sem `flex: 1`: com base zero, num painel que tem a largura do conteúdo, o rótulo
   // não empurraria a largura e quebraria letra a letra.
   rotulo: {flexGrow: 1, flexShrink: 1, minWidth: 0},
+  // O ITEM COM EXPLICAÇÃO (`description`, como o da web desde a 0.55.0): o nome e, embaixo, a explicação na letra pequena e
+  // na cor de apoio; o canto vira o de caixa (o do cartão menos `space1`), porque a cápsula numa linha dupla vira um ovo.
+  textos: {flexGrow: 1, flexShrink: 1, minWidth: 0, gap: t.size.space05},
+  itemComDescricao: {...canto(t.size.radiusCard - t.size.space1)},
   // A casa da marca: a caixa de 20 do indicador da referência, com o `check` de 16 — a mesma do
   // `Select`. Largura FIXA, como o `.menu-mark` da web: o rótulo não anda quando a marca aparece.
   indicador: {width: t.size.iconMd, height: t.size.iconMd, alignItems: "center", justifyContent: "center"},
@@ -146,7 +150,8 @@ const preso = (v: number, min: number, max: number) => Math.max(min, Math.min(v,
  * baixo num gatilho no pé da tela acaba EM CIMA do gatilho. Depois de virar, ele ainda é preso à
  * janela, como o dela.
  */
-function posicionar(a: Retangulo, c: Tamanho, W: number, H: number, r: Recuo, d: number, pedido: AureaOverlaySide) {
+function posicionar(a: Retangulo, c: Tamanho, W: number, H: number, r: Recuo, d: number, pedido: AureaOverlaySide,
+                    alinhar: "start" | "center" | "end" = "center", rtl = false) {
   const vertical = pedido === "top" || pedido === "bottom";
   let lado = pedido;
   if (vertical) {
@@ -160,9 +165,12 @@ function posicionar(a: Retangulo, c: Tamanho, W: number, H: number, r: Recuo, d:
     if (pedido === "right" && c.width > direita && esquerda > direita) lado = "left";
     if (pedido === "left" && c.width > esquerda && direita > esquerda) lado = "right";
   }
-  const left = vertical ? a.x + a.width / 2 - c.width / 2
+  // `align` (a 0.55.0 da web): em cima e embaixo, o começo é o da escrita (a direita, da direita para a esquerda); dos lados,
+  // o começo é o alto.
+  const ponta = alinhar === "center" ? 0.5 : (alinhar === "end") !== (vertical && rtl) ? 1 : 0;
+  const left = vertical ? a.x + (a.width - c.width) * ponta
     : lado === "right" ? a.x + a.width + d : a.x - d - c.width;
-  const top = !vertical ? a.y + a.height / 2 - c.height / 2
+  const top = !vertical ? a.y + (a.height - c.height) * ponta
     : lado === "bottom" ? a.y + a.height + d : a.y - d - c.height;
   return {
     lado,
@@ -283,6 +291,8 @@ interface CamadaProps {
   label?: string;
   testID?: string;
   children?: React.ReactNode;
+  /** Por onde a janela se alinha ao gatilho. Sem ele, pelo meio. */
+  align?: "start" | "center" | "end";
 }
 
 /**
@@ -298,7 +308,7 @@ interface CamadaProps {
  * primeiro — se o fim da animação não chegar, o relógio fecha; (3) com "reduzir movimento" (ou sem resposta do
  * sistema), some na hora, como antes; (4) reabrir no meio da saída cancela a saída.
  */
-export function CamadaPresa({c, side, seta = false, menu = false, label, testID, children}: CamadaProps) {
+export function CamadaPresa({c, side, seta = false, menu = false, label, testID, children, align = "center"}: CamadaProps) {
   // A camada sai do fluxo: o FUNDO é pintado com os tokens do APP (ADR-0063 — ver `useTokensDoApp`).
   // O texto e o ícone de dentro leem o tema do app sozinhos, porque estão dentro do `ForaDaMarca`.
   const tf = useTokensDoApp();
@@ -316,7 +326,8 @@ export function CamadaPresa({c, side, seta = false, menu = false, label, testID,
   // do `Popover` da web. Com a seta, a altura dela: a ponta encosta no gatilho, sem passar por cima.
   const distancia = seta ? alturaDaSeta(tf) : tf.size.space2;
   const pronto = c.aberto && c.ancora != null && c.tamanho != null;
-  const posAberto = pronto ? posicionar(c.ancora!, c.tamanho!, W, H, recuo, distancia, side) : null;
+  const rtl = useDirecaoRtl();
+  const posAberto = pronto ? posicionar(c.ancora!, c.tamanho!, W, H, recuo, distancia, side, align, rtl) : null;
 
   // O último lugar em que o painel apareceu: é nele que ele se apaga, depois que a camada já fechou.
   const retrato = React.useRef<Retrato | null>(null);
@@ -517,10 +528,19 @@ function TituloDoPopover({title}: {title: React.ReactNode}) {
 // O modelo do menu — a MESMA união da web
 // ─────────────────────────────────────────────────────────────────────────────────────────────
 
-interface MenuItemBase {label: React.ReactNode; disabled?: boolean; leadingIcon?: AureaIcon}
+interface MenuItemBase {
+  label: React.ReactNode; disabled?: boolean; leadingIcon?: AureaIcon;
+  /** A explicação embaixo do nome, na letra pequena — como na web. */
+  description?: React.ReactNode;
+  /** O ícone na ponta do item (o "abre fora" de um link, por exemplo) — como na web. */
+  trailingIcon?: AureaIcon;
+}
 /** Item de ação. `kind` é opcional, como na web. */
 export interface MenuActionDef extends MenuItemBase {
   kind?: "item";
+  /** O toque (DOC-11): o mesmo nome da web. */
+  onPress?: () => void;
+  /** O nome antigo, que continua valendo; com os dois, rodam os dois. */
   onClick?: () => void;
   /**
    * O item que DESTRÓI dado, com o texto e o toque no tom de perigo — o `danger` do item da
@@ -531,6 +551,8 @@ export interface MenuActionDef extends MenuItemBase {
 /** Item que abre um endereço — no aparelho, pelo `Linking`. Sem `disabled`, como na web. */
 export interface MenuLinkDef {
   kind: "link"; label: React.ReactNode; leadingIcon?: AureaIcon; href: string;
+  /** A explicação embaixo do nome e o ícone na ponta, como nos outros itens. */
+  description?: React.ReactNode; trailingIcon?: AureaIcon;
   /** Fechar ao tocar. Padrão `true`, como na web. */
   closeOnClick?: boolean;
 }
@@ -559,6 +581,11 @@ export interface DropdownMenuProps {
   trigger: React.ReactElement;
   items: MenuEntry[];
   side?: AureaOverlaySide;
+  /**
+   * Por onde o menu se alinha ao gatilho, como na web: `start` e `end` encostam a ponta dele na ponta do botão; sem ele,
+   * `center`. Na folha de baixo (`mobileSheet`) não há o que alinhar.
+   */
+  align?: "start" | "center" | "end";
   /** O nome do menu para o leitor de tela. */
   label?: string;
   /**
@@ -595,7 +622,9 @@ const apagado = (k: string, aberto: string | null) =>
  * O estado de quem alterna sem ser controlado (`defaultChecked`, `defaultValue`) mora AQUI, e não no
  * painel: o painel desmonta ao fechar, e o item marcado tem de continuar marcado na próxima vez.
  */
-export function DropdownMenu({trigger, items, side = "bottom", label, mobileSheet = false, testID}: DropdownMenuProps) {
+export function DropdownMenu({
+  trigger, items, side = "bottom", align = "center", label, mobileSheet = false, testID,
+}: DropdownMenuProps) {
   const {width: W} = useWindowDimensions();
   const tf = useTokensDoApp();
   const s = folha(tf);
@@ -619,7 +648,7 @@ export function DropdownMenu({trigger, items, side = "bottom", label, mobileShee
   return (
     <>
       {c.gatilho}
-      <CamadaPresa c={c} side={side} menu label={label} testID={testID}>
+      <CamadaPresa c={c} side={side} align={align} menu label={label} testID={testID}>
         <ScrollView keyboardShouldPersistTaps="handled" style={s.rolagem}>{renderizar(items, "", null, ctx)}</ScrollView>
       </CamadaPresa>
     </>
@@ -695,6 +724,7 @@ function renderizarNivel(items: MenuEntry[], prefixo: string, paiSub: string | n
         const ligado = cb.checked ?? (ctx.marcado[k] as boolean | undefined) ?? cb.defaultChecked ?? false;
         return (
           <Linha key={k} ctx={ctx} papel="checkbox" rotulo={cb.label} icone={cb.leadingIcon}
+            descricao={cb.description} ponta={cb.trailingIcon}
             estado={{checked: ligado}} inativo={!!cb.disabled || apagado(k, subAberto)}
             marca={ligado ? <Icon name="check" size="sm" color={ctx.tf.color.mutedForeground} /> : null}
             aoTocar={() => {
@@ -708,6 +738,7 @@ function renderizarNivel(items: MenuEntry[], prefixo: string, paiSub: string | n
         const l = it as MenuLinkDef;
         return (
           <Linha key={k} ctx={ctx} papel="link" rotulo={l.label} icone={l.leadingIcon}
+            descricao={l.description} ponta={l.trailingIcon}
             inativo={apagado(k, subAberto)}
             aoTocar={() => {
               // Endereço que nenhum app abre rejeita a promessa; não há o que dizer, e não pode virar erro solto.
@@ -733,8 +764,9 @@ function renderizarNivel(items: MenuEntry[], prefixo: string, paiSub: string | n
         const a = it as MenuActionDef;
         return (
           <Linha key={k} ctx={ctx} papel="menuitem" rotulo={a.label} icone={a.leadingIcon}
+            descricao={a.description} ponta={a.trailingIcon}
             destrutivo={a.destructive} inativo={!!a.disabled || apagado(k, subAberto)}
-            aoTocar={() => { a.onClick?.(); ctx.fechar(); }} />
+            aoTocar={() => { juntarAvisos(a.onPress, a.onClick)?.(); ctx.fechar(); }} />
         );
       }
     }
@@ -763,10 +795,14 @@ interface LinhaProps {
   inativo?: boolean;
   destrutivo?: boolean;
   final?: React.ReactNode;
+  descricao?: React.ReactNode;
+  ponta?: AureaIcon;
   aoTocar: () => void;
 }
 
-function Linha({ctx, papel, rotulo, icone, marca, estado, inativo = false, destrutivo = false, final, aoTocar}: LinhaProps) {
+function Linha({
+  ctx, papel, rotulo, icone, marca, estado, inativo = false, destrutivo = false, final, descricao, ponta, aoTocar,
+}: LinhaProps) {
   const {tf, s} = ctx;
   const cor = destrutivo ? letraDoToken(tf, "destructive") ?? tf.color.destructive : tf.color.foreground;
   return (
@@ -778,13 +814,22 @@ function Linha({ctx, papel, rotulo, icone, marca, estado, inativo = false, destr
         : papel === "link" ? "link" : "menuitem"}
       {...estadoAcessivel({...estado, disabled: inativo})}
       style={({pressed}) => [
-        s.item, pressed && (destrutivo ? s.itemTocandoPerigo : s.itemTocando), inativo && s.desabilitado,
+        s.item, descricao != null && s.itemComDescricao,
+        pressed && (destrutivo ? s.itemTocandoPerigo : s.itemTocando), inativo && s.desabilitado,
       ]}>
       {icone ? <Icon name={icone} size="md" color={cor} /> : null}
-      {typeof rotulo === "string" || typeof rotulo === "number"
+      {descricao != null ? (
+        <View style={s.textos}>
+          {typeof rotulo === "string" || typeof rotulo === "number"
+            ? <Text size="md" weight={500} tone={destrutivo ? "danger" : "default"}>{rotulo}</Text> : rotulo}
+          {typeof descricao === "string" || typeof descricao === "number"
+            ? <Text size="xs" tone="muted">{descricao}</Text> : descricao}
+        </View>
+      ) : typeof rotulo === "string" || typeof rotulo === "number"
         // 16 em peso médio, o título do item da referência.
         ? <Text size="md" weight={500} tone={destrutivo ? "danger" : "default"} style={s.rotulo}>{rotulo}</Text>
         : <View style={s.rotulo}>{rotulo}</View>}
+      {ponta ? <Icon name={ponta} size="md" color={destrutivo ? cor : tf.color.mutedForeground} /> : null}
       {final}
       {/* D4 (aprovado em 19/10/2026 e visto na imagem em 14/11/2026, *"pode"*): a marca do escolhido no FIM da linha, como
           a da web (`.menu-mark` com `order:2`) e a da referência. A casa continua de largura fixa. */}
@@ -825,6 +870,7 @@ function LinhaDeSubmenu({ctx, def, aberto, inativo, alternar, children}: {
     <View>
       {aberto ? <View pointerEvents="none" style={s.fundoDoSubmenu} /> : null}
       <Linha ctx={ctx} papel="menuitem" rotulo={def.label} icone={def.leadingIcon}
+        descricao={def.description} ponta={def.trailingIcon}
         estado={{expanded: aberto}} inativo={inativo} final={seta} aoTocar={alternar} />
       {aberto ? children : null}
     </View>
