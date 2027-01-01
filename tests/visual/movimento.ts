@@ -7,49 +7,55 @@
 //      CSS em andamento), no máximo 6 s a mais. O que se cobra da amostra não muda: ela só não para antes da hora;
 //   3. o que anda por CSS ou por `animate()` anda no relógio, e com poucos quadros a amostra não vê o meio: aí vale também
 //      a animação DECLARADA (`gravarAnimacoes`). O que anda por código (a mola quadro a quadro) se mede pela amostra;
-//   4. no WebKit, enquanto se amostra, o que anda no relógio anda em CÂMERA LENTA (31/12/2026: na rodada dos três navegadores
-//      ainda reprovavam 11, com 2 a 4 posições vistas onde se pedem mais de 4). A peça tem de andar do mesmo jeito; o que
-//      muda é haver quadros para vê-la;
-//   5. a mola que anda por CÓDIGO (`animarMola`) não está no relógio das animações: quem a mede chama `relogioPorQuadro`
-//      antes de abrir a página, e no WebKit cada quadro vale 50 ms, demore o que demorar (a rodada de 31/12/2026, à noite: o
-//      botão que se transforma e a lista da busca, 2 e 3 larguras vistas onde se pedem mais de 4; os quadros chegam tão
-//      desiguais que só andar mais devagar não bastou: de 103 a 117 num quadro só).
+//   4. no WebKit, enquanto se amostra, o tempo anda POR QUADRO, demore o quadro o que demorar: cada animação do navegador
+//      se divide em 16 passos, um por quadro, e a mola que anda por código (`animarMola`, pelo `requestAnimationFrame`)
+//      recebe 50 ms por quadro. A câmera lenta de antes não bastava: na rodada de 31/12/2026 os quadros chegaram tão
+//      desiguais que a largura foi de 103 a 117 num quadro só. A peça tem de andar do mesmo jeito (a que pula continua
+//      pulando, e reprova); o que muda é haver quadros para vê-la.
 import {expect, type Page} from "@playwright/test";
 
 export const TELA_1X = {deviceScaleFactor: 1} as const;
 
-/** No WebKit, o tempo entregue a cada quadro do `requestAnimationFrame` anda 50 ms por quadro. Chamar antes de abrir a página. */
-export async function relogioPorQuadro(page: Page) {
-  if (page.context().browser()?.browserType().name() !== "webkit") return;
-  await page.addInitScript(() => {
-    const original = window.requestAnimationFrame.bind(window);
-    let deVerdade = -1, daProva = 0;
-    window.requestAnimationFrame = (f) => original((t) => {
-      if (t !== deVerdade) { deVerdade = t; daProva += 50; }   // os pedidos do mesmo quadro recebem o mesmo tempo
-      f(daProva);
-    });
-  });
-}
-
 /** Amostra a leitura `ler` a cada quadro: por `ms`, e depois até a peça parar. */
 export function porQuadro<T>(page: Page, ms: number, ler: string): Promise<T[]> {
-  const lenta = page.context().browser()?.browserType().name() === "webkit" ? "sim" : "";
-  return page.evaluate(([ms, ler, lenta]) => new Promise<T[]>((ok) => {
+  const safari = page.context().browser()?.browserType().name() === "webkit" ? "sim" : "";
+  return page.evaluate(([ms, ler, safari]) => new Promise<T[]>((ok) => {
+    type Relogio = {usos: number; quadro: number; tempo: number; passo: Map<Animation, number>; pedir: typeof requestAnimationFrame};
+    const w = window as unknown as {__relogio?: Relogio};
+    const finitas = () => document.getAnimations().filter((a) => a.effect?.getComputedTiming().iterations !== Infinity);
+    // um relógio só, também com duas amostras ao mesmo tempo
+    const r: Relogio = w.__relogio ??= {usos: 0, quadro: -1, tempo: 0, passo: new Map(), pedir: window.requestAnimationFrame.bind(window)};
+    const virar = (t: number) => {
+      if (t === r.quadro) return;
+      r.tempo = r.quadro < 0 ? t : r.tempo + 50; r.quadro = t;
+      for (const a of finitas()) {
+        const fim = Number(a.effect!.getComputedTiming().endTime);
+        // o primeiro quadro é o começo; menos de 100 ms é pular, não andar (com "menos movimento" a folha deixa 0,01 ms)
+        if (!r.passo.has(a)) { if (a.playState !== "running" || !(fim >= 100)) continue; a.pause(); a.currentTime = 0; r.passo.set(a, 0); continue; }
+        const n = r.passo.get(a)! + 1; r.passo.set(a, n);
+        if (n > 16) { if (a.playState === "paused") a.finish(); } else a.currentTime = fim * Math.min(n / 16, 0.999);
+      }
+    };
+    if (safari && !r.usos++) window.requestAnimationFrame = (f) => r.pedir((t) => { virar(t); f(r.tempo); });
+    const soltar = () => {
+      if (!safari || --r.usos) return;
+      window.requestAnimationFrame = r.pedir; r.quadro = -1;
+      for (const a of r.passo.keys()) if (a.playState === "paused") a.play();
+      r.passo.clear();
+    };
     const f = new Function(`return (${ler})`) as () => T; const v: T[] = []; const t0 = performance.now();
     let iguais = 0, mudou = false, anterior: string | undefined;
-    const passo = () => {
-      if (lenta) for (const a of document.getAnimations())
-        if (a.playbackRate === 1 && a.effect?.getComputedTiming().iterations !== Infinity) a.playbackRate = 0.25;
+    const passo = (quadro: number) => {
+      if (safari) virar(quadro);
       const x = f(); v.push(x);
       const s = JSON.stringify(x); mudou ||= anterior !== undefined && s !== anterior;
       iguais = s === anterior ? iguais + 1 : 0; anterior = s;
       const t = performance.now() - t0;
-      const andando = () => document.getAnimations().some((a) => a.playState === "running"
-        && a.effect?.getComputedTiming().iterations !== Infinity);
-      if (t < Number(ms) || ((!mudou || iguais < 5 || andando()) && t < Number(ms) + 6000)) requestAnimationFrame(passo); else ok(v);
+      const andando = () => finitas().some((a) => a.playState === "running" || (r.passo.has(a) && a.playState === "paused"));
+      if (t < Number(ms) || ((!mudou || iguais < 5 || andando()) && t < Number(ms) + 6000)) r.pedir(passo); else { soltar(); ok(v); }
     };
-    requestAnimationFrame(passo);
-  }), [String(ms), ler, lenta] as const);
+    r.pedir(passo);
+  }), [String(ms), ler, safari] as const);
 }
 
 /** Guarda toda animação DECLARADA na página: os quadros-chave de cada `animate()` e a propriedade de cada transição do

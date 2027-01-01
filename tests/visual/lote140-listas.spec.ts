@@ -3,18 +3,13 @@
 // a lista abria sem a vida do menu, a altura da lista pulava ao filtrar, o escolhido aparecia pronto no campo, o x surgia
 // sem crescer e o visto aparecia inteiro. E com menos movimento nada se move.
 import {expect, test, type Page} from "@playwright/test";
+import {porQuadro, TELA_1X} from "./movimento";
+
+test.use(TELA_1X);
 
 const BANCO = "/apps/keyboard-probe/out/listas.html";
 const abrir = async (page: Page, q = "") => { await page.goto(`${BANCO}${q}`, {waitUntil: "networkidle"}); await page.waitForTimeout(200); };
 
-/** Amostra uma leitura a cada quadro, por `ms`, a partir de agora. */
-function porQuadro<T>(page: Page, ms: number, ler: string): Promise<T[]> {
-  return page.evaluate(([ms, ler]) => new Promise<T[]>((ok) => {
-    const f = new Function(`return (${ler})`) as () => T; const v: T[] = []; const t0 = performance.now();
-    const passo = () => { v.push(f()); performance.now() - t0 < Number(ms) ? requestAnimationFrame(passo) : ok(v); };
-    requestAnimationFrame(passo);
-  }), [String(ms), ler] as const);
-}
 const distintos = (v: unknown[]) => new Set(v.map((x) => JSON.stringify(x))).size;
 const opcao = (page: Page, nome: string) => page.locator(".combobox-popup").getByRole("option", {name: nome, exact: true});
 /** A posição vertical de um `matrix(...)`, ou 0 sem ela. */
