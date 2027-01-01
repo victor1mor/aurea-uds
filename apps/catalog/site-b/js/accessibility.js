@@ -52,6 +52,7 @@
       if (v == null) d.documentElement.removeAttribute(a); else d.documentElement.setAttribute(a, v);
     });
     d.documentElement.style.fontSize = pct + "%";
+    janela.style.transitionProperty = "none"; // com "menos movimento", a altura transitaria, e a medida seria a de antes (como em _lateral.js)
     janela.style.height = "0px";
     janela.style.height = d.documentElement.scrollHeight + "px";
   }

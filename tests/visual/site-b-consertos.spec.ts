@@ -41,6 +41,33 @@ test("com o menu aberto, a setinha do Copy Markdown continua redonda e o menu en
   await expect(menu.locator(".menu-item-description").first()).toHaveText("View page as Markdown format");
 });
 
+// 01/01/2027: com "menos movimento", no Firefox, uma rolagem sim, outra não, o índice da direita subia para trás da barra
+// de cima (a altura lida logo depois de soltar o teto ainda era a da coluna encolhida). Mede as duas colunas no fim da
+// página, rolando para cima e para baixo, e depois de a janela mudar de altura.
+test("no fim da página, com menos movimento, nenhuma das duas laterais sobe", async ({page}) => {
+  await page.setViewportSize({width: 1280, height: 663});
+  await page.emulateMedia({reducedMotion: "reduce"});
+  await page.goto(`${SITE}/docs-accessibility.html`);
+  const aoFim = () => page.evaluate(() => { document.documentElement.style.scrollBehavior = "auto"; window.scrollTo(0, document.documentElement.scrollHeight); });
+  const confere = async (quando: string) => {
+    // A espera vem antes da medida (medir refaz a conta); a repetição é só para o quadro que o navegador ainda não desenhou.
+    await page.waitForTimeout(150);
+    await expect.poll(() => page.evaluate(() => [...document.querySelectorAll<HTMLElement>(".app-shell-docs > .sidebar")]
+      .map((l) => Math.round(l.getBoundingClientRect().top - parseFloat(getComputedStyle(l).top)))), {message: quando, timeout: 3000}).toEqual([0, 0]);
+  };
+  await page.evaluate(() => document.fonts.ready);
+  await aoFim();
+  for (let i = 0; i < 6; i++) {
+    await confere(`rolagem ${i}`);
+    await page.evaluate((d) => window.scrollBy(0, d), i % 2 ? 1 : -1);
+  }
+  for (const altura of [760, 600]) {
+    await page.setViewportSize({width: 1280, height: altura});
+    await aoFim();
+    await confere(`janela de ${altura}`);
+  }
+});
+
 test("no fim da página a lateral não sobe: o topo fica parado", async ({page}) => {
   // A janela alta do Victor: a lateral é mais alta que o que sobra no fim da página.
   await page.setViewportSize({width: 1303, height: 960});
