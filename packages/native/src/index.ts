@@ -110,6 +110,7 @@ export type {
   AureaNavItem, AureaNavListItem, AureaNavListIndicator, AureaStepItem, AureaStepState,
   AureaBottomNavVariant, AureaBottomNavIndicator, AureaBottomNavWidth, AureaBottomNavCurrentStyle, AureaHeaderVariant, AureaHeaderInset, AureaTopbarVariant, AureaTopbarInset,
   TabsProps, AureaTabItem, AureaTabsVariant, AureaTabsPanel,
+  AureaHeaderItem, AureaHeaderTab, AureaHeaderSize, AureaHeaderMaxWidth,
 } from "./navigation.js";
 
 // ── Lote 4 — os formulários ────────────────────────────────────────────────────────────────
