@@ -7,7 +7,7 @@
 - **O item 2 (o cinza dentro de uma superfície branca) foi substituído pela [ADR-0083](0083-a-paleta-da-1-0.md) (26/10/2026)** — o campo é branco com a sombra em todo lugar.
 - **Origem:** o Victor comparou a página inicial da Aurea com a da referência, as duas na mesma largura: *"porque nossos
   caixas não são brancas?"* — e o sistema que serviu de modelo à ADR-0077 também usa o campo branco. Viu a bancada com quatro saídas nos temas da Aurea (claro, escuro e a marca `lory`), no
-  notebook e no monitor de baixa visão: *"gostei Branco + sombra no meu notebook dá pra ver perfeitamente e no meu
+  notebook e no monitor de mais contraste: *"gostei Branco + sombra no meu notebook dá pra ver perfeitamente e no meu
   monitor va péssimo dá pra ver também por conta da sombra"*. E, sobre a sugestão: *"Pode seguir com a sugestão dos
   campos: branco com sombra no claro, escuro como hoje, cinza dentro de cartão."*
 

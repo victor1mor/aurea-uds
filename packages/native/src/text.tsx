@@ -86,7 +86,7 @@ export interface TextProps extends TextPropsRN {
 // 12 a 36 em SETE tamanhos.
 //
 // A escala nova sobe 25% por degrau, que é o mínimo para dois vizinhos serem distinguíveis a olho
-// nu, e **nada encolhe** — o que importa, porque o Victor tem baixa visão:
+// nu, e **nada encolhe** — o que importa, porque quem decide pediu mais contraste:
 //
 //     legenda, apoio .............. 13   (era 12)
 //     texto corrido, controle ..... 16   (era 13 e 14)

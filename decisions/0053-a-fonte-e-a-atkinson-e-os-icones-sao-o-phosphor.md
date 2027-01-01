@@ -59,7 +59,7 @@ Tudo nos arquivos publicados, baixados com `npm pack` em 01/10/2026.
 - A Atkinson Hyperlegible leva o nome do fundador do Braille Institute e foi feita *"para
   aumentar a legibilidade para leitores com baixa visão"* (README do repositório
   `googlefonts/atkinson-hyperlegible-next`). Letras parecidas (`I l 1`, `O 0`) têm desenhos
-  diferentes. O Victor tem baixa visão.
+  diferentes. Quem decide pediu mais contraste.
 - A fonte A era a outra finalista, por ter um controle de arredondamento. Perdeu para a
   legibilidade.
 - A referência não decide nenhuma das duas coisas: o pacote web dela usa a fonte do sistema, e a

@@ -674,7 +674,7 @@ referências). Peça ao Victor o documento de achados mais novo para conferir se
 
 37. **`0.40.0`, os campos brancos, feita em 22/10/2026** ([ADR-0078](decisions/0078-no-claro-o-campo-e-branco-com-sombra.md))
    — o Victor comparou a página inicial com a da referência (*"porque nossos caixas não são brancas?"*) e viu a bancada nos
-   temas da Aurea, no notebook e no monitor de baixa visão: *"gostei Branco + sombra"*. No claro, o campo solto é branco
+   temas da Aurea, no notebook e no monitor de mais contraste: *"gostei Branco + sombra"*. No claro, o campo solto é branco
    com o `--shadow-sm`; dentro de uma superfície branca, o cinza de antes, e a superfície escolhe sozinha
    (`--field-fill`/`--field-lift`); no escuro, nada muda. Aprovada pela bancada (*"Aprovado, pode seguir com a 0.40.0"*).
    ⚠ **A lição:** a lista das superfícies brancas esqueceu quatro que recebem campo (o `Header` flutuante e o de pílula,

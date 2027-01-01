@@ -53,7 +53,7 @@ cor da marca e o fio de baixo (a linguagem do escolhido da Aurea).
 - **A faixa tem 3px, não 2.** A Aurea tem borda em repouso nos campos (a referência não tem), e
   ela vira parte da faixa: borda de 1 + anel de 2. Com 2px (o anel cobrindo a borda), metade da
   linha ficaria sobre a borda cinza, que muda pouco de contraste; com 3px, os 2px de fora passam do
-  fundo para o amarelo. O Victor tem baixa visão. Proposto na bancada como escolha a confirmar.
+  fundo para o amarelo. Quem decide pediu mais contraste. Proposto na bancada como escolha a confirmar.
 - **O botão com contorno encosta o anel**; o da referência mostra borda + anel afastado. Foi a
   escolha **A** do Victor: nenhuma peça fica com duas linhas.
 

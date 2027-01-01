@@ -46,7 +46,7 @@ Uma tela só — a de Início do consumidor — mostrava de 12 a 36 em **sete** 
 | título de tela | 20 e 24 | **25** |
 | número em destaque | 30 | **31** |
 
-**Nada encolheu.** É condição, não coincidência: o Victor tem **baixa visão**, e uma escala que
+**Nada encolheu.** É condição, não coincidência: quem decide pediu **mais contraste**, e uma escala que
 resolvesse a queixa encolhendo o corpo seria pior que o problema.
 
 ## As três coisas que esta decisão escolheu, e por quê

@@ -2033,7 +2033,7 @@ export function ColorField({value,defaultValue,onValueChange,onValueCommitted,ch
 
 // ColorPicker (0.32.0, ADR-0069 — o Victor: "ColorPicker componente") — o seletor de cor da referência: o gatilho
 // é a amostra com o nome; a janela traz a área, a trilha do matiz e o CAMPO DO CÓDIGO, que está sempre lá (o
-// Victor: "sempre com campo do código e teclado" — baixa visão). Com `swatches`, as amostras também. A variação
+// Victor: "sempre com campo do código e teclado"). Com `swatches`, as amostras também. A variação
 // `variant="swatches"` é a "C": a paleta fechada — só as amostras e o código, sem a área e a trilha.
 // O CONTEÚDO PODE SER MONTADO (`children`), como na referência ("com campos", "com trilhas"): as peças de cor de
 // dentro — `ColorArea`, `Slider` com `channel`, `ColorField` — sem valor próprio repartem a cor do seletor.
