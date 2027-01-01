@@ -33,7 +33,7 @@ for (const [nome, q] of [["Gold, claro", "?tema=light"], ["Ember, escuro", "?tem
         `(() => { const b = document.querySelector('[data-teste="publicar"]'); return {w: Math.round(b.getBoundingClientRect().width), letras: b.querySelectorAll(".text-swap-letter").length, fantasma: b.querySelectorAll(".btn-leaving-icon").length}; })()`);
       await b.click();
       const quadros = await gravando;
-      expect(new Set(quadros.map((x) => x.w)).size).toBeGreaterThan(4);
+      expect(new Set(quadros.map((x) => x.w)).size, JSON.stringify(quadros.map((x) => x.w))).toBeGreaterThan(4);
       expect(Math.max(...quadros.map((x) => x.letras))).toBe("Publishing".length);
       expect(Math.max(...quadros.map((x) => x.fantasma))).toBeGreaterThan(0);
       await page.waitForTimeout(900);
