@@ -78,7 +78,7 @@ export default {
       code: `<NumberField label="Opacity" value={opacity} onValueChange={setOpacity} min={0} max={100} scrubbable />
 <NumberField label="Height" value={height} onValueChange={setHeight} min={0} scrubbable scrubDirection="vertical" />`,
       render: () => h("div", {style: coluna},
-        h(Campo, {inicio: 50, props: {label: "Opacity", min: 0, max: 100, scrubbable: true}}),
+        h(Campo, {inicio: 50, props: {label: "Opacity", min: 0, max: 100, scrubbable: true, testID: "opacity"}}),
         h(Campo, {inicio: 180, props: {label: "Height", min: 0, scrubbable: true, scrubDirection: "vertical"}})),
     },
   ],

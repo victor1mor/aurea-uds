@@ -68,7 +68,7 @@ export default {
       title: "Groups",
       description: "groupSize draws a dash between the groups.",
       code: `<OTPField length={6} groupSize={3} label="Code sent by SMS" />`,
-      render: () => h("div", null, h(OTPField, {length: 6, groupSize: 3, label: "Code sent by SMS"})),
+      render: () => h("div", null, h(OTPField, {length: 6, groupSize: 3, testID: "otp-groups", label: "Code sent by SMS"})),
     },
     {
       title: "Secondary",
