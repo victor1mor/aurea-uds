@@ -90,7 +90,8 @@ describe("Leva 9 N · `toastPlacement`", () => {
     expect([fim.alignSelf, fim.right, fim.top]).toEqual(["flex-end", 0, 0]);
   });
 
-  it("o provedor de dentro não troca o lugar", () => {
-    expect(montar("top", "bottom").pilha.top).toBe(0);
+  it("o provedor de dentro que não diz nada repete o de fora; o que diz, vale o dele", () => {
+    expect(montar("top").pilha.top).toBe(0);
+    expect(montar("top", "bottom").pilha.bottom).toBe(0);
   });
 });

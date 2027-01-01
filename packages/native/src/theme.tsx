@@ -91,7 +91,7 @@ type Valor = {
   modos?: Modos;
   /** A marca do app, para o tema num pedaço (`TemaDentro`) refazer os tokens com ela. */
   marca?: AureaBrand | null;
-  /** Só o provedor de fora escolhe; o de dentro repete o dele (a pilha é uma só, como na web). */
+  /** O de dentro que não diz repete o de fora, como nas outras opções: a pilha é do `ToastHost`, e cada um lê o seu. */
   lugarDosAvisos?: ToastPlacement;
 };
 
@@ -187,7 +187,7 @@ export type AureaProviderProps = {
   onThemeChange?: (t: AureaThemeName) => void;
   /** A escolha como foi feita, com `"system"` inteiro — o `onThemeChange` recebe o tema já resolvido. */
   onThemePreferenceChange?: (preference: AureaThemePreference) => void;
-  /** Onde o `ToastHost` empilha os avisos. Sem isto, como sempre: embaixo. Provedor dentro de outro não troca. */
+  /** Onde o `ToastHost` de baixo deste provedor empilha os avisos. Sem isto, como sempre: embaixo. */
   toastPlacement?: ToastPlacement;
   onDensityChange?: (d: AureaDensity) => void;
 };
@@ -216,7 +216,7 @@ export function AureaProvider({
     ? temaDoSistema
     : temaProprio ?? deFora?.tokens.theme ?? temaDoSistema;
   const preferencia = temaProprio ?? temaEfetivo;
-  const lugarDosAvisos = deFora ? deFora.lugarDosAvisos : toastPlacement;
+  const lugarDosAvisos = toastPlacement ?? deFora?.lugarDosAvisos;
   const densidadeEfetiva = density ?? densidadeInterna ?? deFora?.controle.density ?? DENSIDADE_PADRAO;
   const fontes = fontFamilies ?? deFora?.fontes;
   const marca = brand ?? deFora?.marca ?? null;
