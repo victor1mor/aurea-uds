@@ -24,7 +24,7 @@
 // e o caminho profundo é a forma documentada (ADR-0038, cláusula 1) — importar daqui traria os
 // 2571 ao grafo do bundler.
 export {AureaProvider, useAureaTheme, useAureaTokens} from "./theme.js";
-export type {AureaProviderProps, AureaThemeControl} from "./theme.js";
+export type {AureaProviderProps, AureaThemeControl, AureaThemePreference, ToastPlacement} from "./theme.js";
 
 // A barra de abas que flutua precisa contar a própria altura para a tela reservar o fim da
 // rolagem. Ver `barranav.tsx` — e o `BottomNav`, que é quem mede.
