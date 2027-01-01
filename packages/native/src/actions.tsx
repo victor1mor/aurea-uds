@@ -88,7 +88,9 @@ function pintar(t: AureaTokens, tone: AureaButtonTone) {
     // `CLAUDE.md`. O que mudou é qual dos dois se usa para ESCREVER.
     //
     // ⚠ Achado pelo app na tela de entrar, não por teste nosso — os 1430 passavam por cima.
-    brand: {solido: t.color.primary, texto: t.color.primaryForeground, sobre: t.color.link},
+    // Na Ember a letra é a do destaque, como o `.btn-tone-brand` da web (`--primary-emphasis`); a cor de link dela é o laranja
+    // vivo do botão (auditoria da leva 9, 01/01/2027). As outras marcas ficam como estavam.
+    brand: {solido: t.color.primary, texto: t.color.primaryForeground, sobre: t.brand === "ember" ? t.color.primaryEmphasis : t.color.link},
     // ⚠ MESMO DEFEITO DO TOM DA MARCA, achado por medir os outros tons em vez de parar no
     // primeiro: `destructive` escrito sobre o tema claro dá **4,30:1** — reprova por pouco, mas
     // reprova. O `danger400` passa nos DOIS temas (6,86 no claro, 7,47 no escuro), e não é

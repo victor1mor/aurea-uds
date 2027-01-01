@@ -5,7 +5,7 @@ import {render} from "@testing-library/react";
 import {beforeEach, describe, expect, it} from "vitest";
 import * as React from "react";
 import {StyleSheet, __instancias, __limpar} from "./native-stubs/react-native";
-import {AureaProvider, Text, useAureaTokens} from "../../packages/native/src/index.js";
+import {AureaProvider, Button, IconButton, LinkButton, Text, useAureaTokens} from "../../packages/native/src/index.js";
 
 const OUTRAS = [undefined, "sun", "honey", "orange", "magenta", "violet", "indigo", "cobalt", "cyan", "turquoise", "emerald", "lime"] as const;
 const TEMAS = ["light", "dark"] as const;
@@ -50,4 +50,36 @@ describe("as outras 12 marcas ficam como estavam", () => {
       expect(fora.color).toBe(tema === "light" ? t.color.primaryEmphasis : t.color.primary);
     }
   });
+});
+
+// A letra dos botões de marca sem fundo cheio (o mesmo ponto 2, em `Button`, `IconButton` e `LinkButton`): a web escreve
+// com `.btn-tone-brand { --btn-fg:var(--primary-emphasis) }`.
+function botoes(marca: string | undefined, tema: "light" | "dark", appearance: "outline" | "ghost") {
+  __limpar();
+  let t!: ReturnType<typeof useAureaTokens>;
+  const doIcone: string[] = [];
+  const Glifo = ({color}: {color?: string}) => { doIcone.push(color!); return null; };
+  const Sonda = () => { t = useAureaTokens(); return null; };
+  render(<AureaProvider theme={tema} brand={marca as never}><Sonda />
+    <Button appearance={appearance} tone="brand">texto</Button>
+    <LinkButton appearance={appearance} tone="brand">endereco</LinkButton>
+    <IconButton appearance={appearance} tone="brand" icon={Glifo as never} label="icone" />
+  </AureaProvider>);
+  const letra = (nome: string) => (StyleSheet.flatten(__instancias("Text").filter((p) => p.children === nome).at(-1)!.style as never) as Record<string, any>).color;
+  return {t, letras: [letra("texto"), letra("endereco"), doIcone.at(-1)]};
+}
+
+describe("a letra dos botões de marca", () => {
+  for (const tema of TEMAS) for (const appearance of ["outline", "ghost"] as const) {
+    it(`Ember lê o destaque (${tema}, ${appearance})`, () => {
+      const {t, letras} = botoes("ember", tema, appearance);
+      expect(letras).toEqual([t.color.primaryEmphasis, t.color.primaryEmphasis, t.color.primaryEmphasis]);
+    });
+    it(`as outras 12 ficam com a cor de link, como estavam (${tema}, ${appearance})`, () => {
+      for (const marca of OUTRAS) {
+        const {t, letras} = botoes(marca, tema, appearance);
+        expect(letras, marca ?? "gold").toEqual([t.color.link, t.color.link, t.color.link]);
+      }
+    });
+  }
 });
