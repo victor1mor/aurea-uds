@@ -20,7 +20,7 @@ import {useFundoEmVolta, useNaSuperficie} from "./superficie.js";
 import {useMaisContraste} from "./contraste.js";
 import {marcaHC, useRegraDoAltoContraste} from "./altocontraste.js";
 import {Icon, type AureaIcon, type AureaIconRegistry} from "./icon.js";
-import {Label, useCampo} from "./inputs.js";
+import {Label, useAvisoDeMudanca, useCampo} from "./inputs.js";
 import {driverNativo, useReduceMotion} from "./movimento.js";
 import {formatarNumero} from "./numero.js";
 import {animarMola, useEntradaNova, useLugarQueDesliza, useMarcaQueEntra, useForcaQueVolta, NumeroQueRola} from "./vida.js";
@@ -64,6 +64,8 @@ const folha = criarFolha((t: AureaTokens) => ({
   // altura sai da largura, por isso não é escrita. A pele é a do `Input` — borda, fundo e a cápsula.
   codigo: {alignSelf: "flex-start", maxWidth: "100%"},
   casas: {flexDirection: "row", alignItems: "center", gap: t.size.space2},
+  // O tracinho entre os grupos (`.otp-separator` da web): 6 × 2, ponta arredondada.
+  traco: {width: t.size.space1 + t.size.space05, height: t.size.space05, ...canto(t.size.radiusSm), backgroundColor: t.color.borderStrong},
   casa: {
     width: t.size.touchControlHMd, aspectRatio: 1, flexShrink: 1, minWidth: 0,
     alignItems: "center", justifyContent: "center",
@@ -560,6 +562,10 @@ export interface OTPFieldProps {
   onValueChange?: (value: string) => void;
   /** Esconde os dígitos atrás de um ponto. */
   mask?: boolean;
+  /** O tracinho entre os grupos: a cada `groupSize` casas (3 num código de 6), como na web. */
+  groupSize?: number;
+  /** `secondary`: o cinza do `Input` secundário, sem a sombra, para pôr sobre um cartão. O padrão, `primary`. */
+  variant?: "primary" | "secondary";
   disabled?: boolean;
   /** O nome do campo para o leitor de tela. Dentro de um `Field`, vale o rótulo dele. */
   label?: string;
@@ -650,7 +656,7 @@ function useCasasComVida(valor: string, mask: boolean | undefined, invalido: boo
  * dígitos entram, como na web. Para o leitor de tela é um campo só, com o nome do `label` (ou do
  * `Field`); as casas ficam fora da árvore, para ele não ler cada dígito duas vezes.
  */
-export function OTPField({length, value, defaultValue, onValueChange, mask, disabled, label, style, testID}: OTPFieldProps) {
+export function OTPField({length, value, defaultValue, onValueChange, mask, disabled, label, groupSize, variant, style, testID}: OTPFieldProps) {
   const t = useAureaTokens();
   // ADR-0078: dentro de uma superfície branca o campo volta ao cinza.
   const naSuperficie = useNaSuperficie();
@@ -672,10 +678,13 @@ export function OTPField({length, value, defaultValue, onValueChange, mask, disa
   const lugares = React.useRef<Array<{x: number; y: number; w: number; h: number}>>([]);
   const anel = useAnelQueDesliza(daVez);
 
+  // Com `Form errors`, mudar o código limpa a frase do campo (o `Field name`).
+  const mexeu = useAvisoDeMudanca(value);
   const aoDigitar = (texto: string) => {
     const novo = proximoCodigo(valor, texto, length);
     // Letra rejeitada: o valor não muda, e o campo controlado volta sozinho ao que era.
     if (novo === valor) return;
+    mexeu();
     if (value === undefined) setProprio(novo);
     onValueChange?.(novo);
   };
@@ -698,14 +707,17 @@ export function OTPField({length, value, defaultValue, onValueChange, mask, disa
           // A da vez é a primeira vazia, só com o campo em foco; cheio, nenhuma (a referência).
           const ativa = focado && i === valor.length;
           const anelChegando = anel.indo != null && anel.indo.para === i;
+          const traco = !!groupSize && groupSize > 0 && (i + 1) % groupSize === 0 && i < length - 1;
           return (
+            <React.Fragment key={i}>
             <View
-              key={i}
               testID={testID ? `${testID}-casa-${i}` : undefined}
               onLayout={(e) => { const l = e.nativeEvent.layout; lugares.current[i] = {x: l.x, y: l.y, w: l.width, h: l.height}; }}
               style={[
                 s.casa,
                 fundoDeCampo(t, naSuperficie, maisContraste),
+                // o cinza do `.input-secondary` da web, sem a sombra do campo branco
+                variant === "secondary" && {backgroundColor: t.color.secondary, boxShadow: []},
                 ativa && s.casaAtiva,
                 ativa && !anelChegando && {borderColor: focoDoCampo(t, maisContraste)},
                 ativa && anelChegando && {borderColor: "transparent"},
@@ -723,6 +735,9 @@ export function OTPField({length, value, defaultValue, onValueChange, mask, disa
                     : <Text style={[s.digito, pele && {color: pele.color}]}>{digito}</Text>)
                 : ativa ? <CursorDoCodigo cor={pele?.color} /> : null}
             </View>
+            {traco && <View testID={testID ? `${testID}-traco-${i}` : undefined}
+                            style={[s.traco, pele && {backgroundColor: pele.color}]} />}
+            </React.Fragment>
           );
         })}
         {anel.indo && lugares.current[anel.indo.de] && lugares.current[anel.indo.para] && (() => {
