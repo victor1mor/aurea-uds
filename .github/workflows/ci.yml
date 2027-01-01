@@ -90,6 +90,13 @@ jobs:
           path: ${{ runner.temp }}/copy-compila.json
           if-no-files-found: ignore
 
+      # O peso das páginas (V27-06, 01/01/2027): nenhuma fica mais de 10% mais pesada do que na medida de partida
+      # (`scripts/peso-das-paginas.json`). Mede o site montado como vai ao ar.
+      - name: Nenhuma página do site passou do peso
+        run: |
+          node scripts/montar-site.mjs --destino "$RUNNER_TEMP/site-para-pesar"
+          node scripts/peso-das-paginas.mjs "$RUNNER_TEMP/site-para-pesar"
+
       # Critério 26 do QUALITY.md e condição 1 da ADR-0010: só `dist/` entra no tarball.
       # Era conferência à mão até 31/07/2026. Roda DEPOIS do build porque mede o que sairia
       # publicado, e o que sairia depende do build.
