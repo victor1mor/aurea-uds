@@ -147,6 +147,8 @@ export interface AureaStrings {
   fileTooLarge: string;
   /** O aviso do arquivo de um tipo que o `accept` não aceita. Mesmo nome e frase da web. */
   fileWrongType: string;
+  /** O que o `DatePicker` com `range` mostra quando não há datas escolhidas. Mesmo nome e frase da web. */
+  dateRangePlaceholder: string;
   /** A frase de cada estado universal. */
   universalState: Record<AureaUniversalState, string>;
 }
@@ -196,6 +198,7 @@ export const defaultStrings: AureaStrings = {
   fileRemove: "Remove",
   fileTooLarge: "File exceeds the size limit",
   fileWrongType: "File type not allowed",
+  dateRangePlaceholder: "Pick a date range",
   universalState: {
     waiting_user: "Waiting for someone to act.",
     waiting_approval: "Waiting for approval.",
@@ -252,6 +255,7 @@ export const ptBR: AureaStrings = {
   fileRemove: "Remover",
   fileTooLarge: "Arquivo maior que o limite",
   fileWrongType: "Tipo de arquivo não aceito",
+  dateRangePlaceholder: "Escolher período",
   universalState: {
     waiting_user: "Esperando alguém agir.",
     waiting_approval: "Esperando aprovação.",

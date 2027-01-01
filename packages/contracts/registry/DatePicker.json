@@ -96,7 +96,7 @@
       "name": "range",
       "type": "boolean",
       "default": "false",
-      "description": "Pick a range instead of one date. Every time the calendar opens, the first pick is one end and the second is the other, in any order — it does not stretch the range that was there. The panel grows out of the trigger; before the second click the band follows the pointer, and the ends glide between days."
+      "description": "Pick a range instead of one date. Every time the calendar opens, the first pick is one end and the second is the other, in any order — it does not stretch the range that was there. The panel grows out of the trigger; before the second click the band follows the pointer, and the ends glide between days. On native it opens Aurea's calendar on a phone too, because the system's dialog picks one day."
     },
     {
       "name": "mode",
@@ -120,13 +120,13 @@
       "name": "format",
       "type": "(d: Date) => string",
       "default": "the locale's language",
-      "description": "How a date is written on the trigger. The default is day, short month and year in the language of locale — English without it, the same on the server and in the browser."
+      "description": "How a date is written on the trigger. The default is day, short month and year in the language of locale — English without it, the same on the server and in the browser. On native without locale, the device's format."
     },
     {
       "name": "locale",
-      "type": "DayPickerLocale",
-      "default": "English",
-      "description": "The language of the trigger AND the calendar, together: the object from react-day-picker/locale (import {ptBR} from \"react-day-picker/locale\"), the same one Calendar takes. It never comes from the environment, so the server and the browser write the same text."
+      "type": "DayPickerLocale | string (native)",
+      "default": "English (web), the device's language (native)",
+      "description": "The language of the trigger AND the calendar, together: the object from react-day-picker/locale (import {ptBR} from \"react-day-picker/locale\"), the same one Calendar takes. It never comes from the environment, so the server and the browser write the same text. On native, which has no react-day-picker, it also takes a code such as \"pt-BR\"; the object's code and weekStartsOn are read."
     },
     {
       "name": "placeholder",
@@ -144,7 +144,7 @@
       "name": "name",
       "type": "string",
       "default": "—",
-      "description": "Sends the value with a form: yyyy-mm-dd, from the LOCAL date; a range goes as yyyy-mm-dd/yyyy-mm-dd, the ISO 8601 interval. A disabled picker is not sent."
+      "description": "Sends the value with a form: yyyy-mm-dd, from the LOCAL date; a range goes as yyyy-mm-dd/yyyy-mm-dd, the ISO 8601 interval. A disabled picker is not sent. Web only: on a phone nothing sends a form."
     },
     {
       "name": "size",
@@ -162,25 +162,25 @@
       "name": "id",
       "type": "string",
       "default": "—",
-      "description": "Id of the TRIGGER, which is the focusable node — it is what a <label htmlFor> points at. Inside a Field, the Field gives it one."
+      "description": "Id of the TRIGGER, which is the focusable node — it is what a <label htmlFor> points at. Inside a Field, the Field gives it one. Web only."
     },
     {
       "name": "aria-label",
       "type": "string",
       "default": "—",
-      "description": "Names the trigger when there is no visible label, and the calendar window too. With a Field, prefer the Field's label."
+      "description": "Names the trigger when there is no visible label, and the calendar window too. With a Field, prefer the Field's label. Web only: on native use label or the Field's label."
     },
     {
       "name": "aria-labelledby",
       "type": "string",
       "default": "—",
-      "description": "Names the trigger and the calendar window by another element's id."
+      "description": "Names the trigger and the calendar window by another element's id. Web only."
     },
     {
       "name": "aria-describedby",
       "type": "string",
       "default": "—",
-      "description": "Goes to the trigger. It is spelled out because this component unpacks a fixed list of props and drops anything else."
+      "description": "Goes to the trigger. It is spelled out because this component unpacks a fixed list of props and drops anything else. Web only."
     },
     {
       "name": "aria-invalid",
@@ -192,7 +192,7 @@
       "name": "className",
       "type": "string",
       "default": "—",
-      "description": "Merged onto the trigger, after the Aurea skin."
+      "description": "Merged onto the trigger, after the Aurea skin. Web only."
     }
   ],
   "axes": {

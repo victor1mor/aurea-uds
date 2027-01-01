@@ -14,6 +14,13 @@
 //   o dia: a altura de controle do meio (`controlHMd`), redondo, 14 em peso médio, algarismos da mesma largura
 //   o escolhido no amarelo da marca, com a letra do botão principal; o de hoje no amarelo a 10% sobre o cinza;
 //   o dia de fora do mês apagado a 50%; o que não se escolhe, desativado e riscado
+//   no intervalo (`range`, como o `.calendar` da web): as PONTAS cheias e o meio numa faixa suave (o amarelo a 18% sobre o
+//   cinza), contínua de um dia ao outro e redonda onde a semana quebra; com só a primeira ponta, a faixa vai até o dia sob
+//   o mouse ou com o foco (só no navegador: no dedo não há mouse)
+//
+// ── NO TELEFONE (leva 9, 01/01/2027) ──────────────────────────────────────────────────────────────────────────────────
+// O diálogo de data do Android e do iPhone escolhe UM dia só. Por isso o `DatePicker range` abre ESTE calendário também no
+// aparelho. Lá o dia e as setas têm o tamanho do toque (44, ou o que couber numa tela estreita).
 // A grade é a do motor da web: a semana começa no domingo, seis semanas, os dias dos meses vizinhos à mostra.
 //
 // ── O TECLADO É O DO CALENDÁRIO DA WEB ──────────────────────────────────────────────────────────────────────────────
@@ -22,7 +29,7 @@
 //   (com Shift, um ano); Enter e Espaço escolhem. O dia que não se escolhe fica para trás: a seta pula para o seguinte.
 //   O Esc fecha a janela, e o foco volta ao gatilho — quem faz é a janela do `react-native-web` (o `Modal`).
 import * as React from "react";
-import {Pressable, View, type PressableStateCallbackType} from "react-native";
+import {Platform, Pressable, View, useWindowDimensions, type PressableStateCallbackType} from "react-native";
 import {criarFolha, canto, misturaOpaca} from "./estilos.js";
 import {Icon} from "./icon.js";
 import {Text} from "./text.js";
@@ -38,6 +45,8 @@ const folha = criarFolha((t: AureaTokens) => ({
   linha: {flexDirection: "row"},
   diaDaSemana: {width: t.size.controlHMd, alignItems: "center", paddingBottom: t.size.space2},
   celula: {width: t.size.controlHMd, height: t.size.controlHMd},
+  // A faixa do intervalo, atrás do dia: a célula inteira (o meio) ou a metade de dentro (as pontas).
+  faixa: {position: "absolute", top: 0, bottom: 0, start: 0, end: 0},
   dia: {width: t.size.controlHMd, height: t.size.controlHMd, alignItems: "center", justifyContent: "center", ...canto(t.size.radiusFull)},
 }));
 
@@ -54,9 +63,17 @@ const somarMeses = (d: Date, n: number) => {
 const primeiroDoMes = (d: Date) => new Date(d.getFullYear(), d.getMonth(), 1);
 const maiusculaNoComeco = (s: string) => s.charAt(0).toLocaleUpperCase() + s.slice(1);
 
+/** A língua do calendário: um código ("pt-BR") ou o objeto `DayPickerLocale` da web, com o `code` e o dia em que a semana começa. */
+export type LinguaDoCalendario = string | {code?: string; options?: {weekStartsOn?: 0 | 1 | 2 | 3 | 4 | 5 | 6}};
+export const codigoDaLingua = (l: LinguaDoCalendario | undefined) => (typeof l === "string" ? l : l?.code);
+
 export interface CalendarioDoNavegadorProps {
   /** O dia escolhido. */
   valor?: Date;
+  /** O intervalo escolhido (`range`): quando vem, o calendário desenha as pontas e a faixa. */
+  intervalo?: {from: Date | undefined; to?: Date};
+  eIntervalo?: boolean;
+  lingua?: LinguaDoCalendario;
   minimo?: Date;
   maximo?: Date;
   /** O dia escolhido pelo toque, pelo clique ou pelo Enter (sem a hora: quem chama junta a hora que já tinha). */
@@ -65,18 +82,35 @@ export interface CalendarioDoNavegadorProps {
 }
 
 /**
- * O calendário da Aurea, só no navegador. Interno: quem o usa é o `DatePicker` (`sistema.tsx`), dentro da janela presa
- * ao gatilho (`menu.tsx`). Não sai pelo pacote.
+ * O calendário da Aurea: no navegador, e no aparelho só no intervalo. Interno: quem o usa é o `DatePicker`
+ * (`sistema.tsx`), dentro da janela presa ao gatilho (`menu.tsx`). Não sai pelo pacote.
  */
-export function CalendarioDoNavegador({valor, minimo, maximo, aoEscolher, testID}: CalendarioDoNavegadorProps) {
+export function CalendarioDoNavegador({valor, intervalo, eIntervalo, lingua, minimo, maximo, aoEscolher, testID}: CalendarioDoNavegadorProps) {
   const t = useAureaTokens();
   const s = folha(t);
   const rtl = useDirecaoRtl();
+  const noAparelho = Platform.OS !== "web";
+  const codigo = codigoDaLingua(lingua);
+  const primeiroDaSemana = (typeof lingua === "object" && lingua.options?.weekStartsOn) || 0;
+  // No aparelho o dia tem o tamanho do toque (44); numa tela estreita, o que couber dentro da janela (as margens e o
+  // recheio dela), nunca menos que o do navegador (36).
+  const {width: largura} = useWindowDimensions();
+  const lado = noAparelho
+    ? Math.max(t.size.controlHMd, Math.min(t.size.targetMin, Math.floor((largura - 2 * t.size.space3 - 2 * t.size.space4) / 7)))
+    : t.size.controlHMd;
+  const quadrado = noAparelho ? {width: lado, height: lado} : null;
+  const de = intervalo?.from && soDia(intervalo.from), ate = intervalo?.to && soDia(intervalo.to);
+  // A FAIXA QUE ESTICA (o lote 148, como a web): com a primeira ponta e sem a segunda, até o dia sob o mouse ou o foco.
+  const [sobre, setSobre] = React.useState<Date | undefined>(undefined);
+  const saida = React.useRef<ReturnType<typeof setTimeout> | null>(null);
+  React.useEffect(() => () => { if (saida.current) clearTimeout(saida.current); }, []);
+  const passar = (d: Date) => { if (saida.current) { clearTimeout(saida.current); saida.current = null; } setSobre(d); };
+  const sair = () => { saida.current = setTimeout(() => { saida.current = null; setSobre(undefined); }, 0); };
   const min = minimo && soDia(minimo), max = maximo && soDia(maximo);
   const fora = React.useCallback((d: Date) => (!!min && d < min) || (!!max && d > max), [min?.getTime(), max?.getTime()]);
   // O dia que recebe o foco ao abrir: o escolhido; sem ele, hoje; preso entre os limites.
   const inicial = React.useMemo(() => {
-    let d = soDia(valor ?? new Date());
+    let d = soDia(valor ?? intervalo?.from ?? new Date());
     if (min && d < min) d = min;
     if (max && d > max) d = max;
     return d;
@@ -93,6 +127,7 @@ export function CalendarioDoNavegador({valor, minimo, maximo, aoEscolher, testID
   const aberto = React.useRef(false);
   const levarFoco = React.useRef(false);
   React.useEffect(() => {
+    if (noAparelho) return;
     const id = setTimeout(() => { aberto.current = true; dias.current.get(chave(foco))?.focus?.(); }, 0);
     return () => clearTimeout(id);
   }, []); // eslint-disable-line react-hooks/exhaustive-deps -- só ao abrir
@@ -117,8 +152,8 @@ export function CalendarioDoNavegador({valor, minimo, maximo, aoEscolher, testID
     ArrowRight: () => andar(rtl ? -1 : 1),
     ArrowUp: () => andar(-7),
     ArrowDown: () => andar(7),
-    Home: () => andar(-foco.getDay()),
-    End: () => andar(6 - foco.getDay()),
+    Home: () => andar(-((foco.getDay() - primeiroDaSemana + 7) % 7)),
+    End: () => andar(6 - ((foco.getDay() - primeiroDaSemana + 7) % 7)),
     PageUp: (shift) => andarPara(somarMeses(foco, shift ? -12 : -1)),
     PageDown: (shift) => andarPara(somarMeses(foco, shift ? 12 : 1)),
   };
@@ -133,13 +168,14 @@ export function CalendarioDoNavegador({valor, minimo, maximo, aoEscolher, testID
     },
   } as object;
 
-  // As seis semanas a partir do domingo de antes do dia 1 — a grade do motor da web, sempre do mesmo tamanho.
-  const comeco = somarDias(mes, -mes.getDay());
+  // As seis semanas a partir do começo da semana de antes do dia 1 (o domingo, ou o dia da língua) — a grade do motor da
+  // web, sempre do mesmo tamanho.
+  const comeco = somarDias(mes, -((mes.getDay() - primeiroDaSemana + 7) % 7));
   const semanas = Array.from({length: 6}, (_, w) => Array.from({length: 7}, (_, i) => somarDias(comeco, w * 7 + i)));
-  const nomeDoMes = maiusculaNoComeco(mes.toLocaleDateString(undefined, {month: "long", year: "numeric"}));
+  const nomeDoMes = maiusculaNoComeco(mes.toLocaleDateString(codigo, {month: "long", year: "numeric"}));
   const diasDaSemana = semanas[0].map((d) => ({
-    curto: d.toLocaleDateString(undefined, {weekday: "short"}).replace(/\.$/, ""),
-    longo: d.toLocaleDateString(undefined, {weekday: "long"}),
+    curto: d.toLocaleDateString(codigo, {weekday: "short"}).replace(/\.$/, ""),
+    longo: d.toLocaleDateString(codigo, {weekday: "long"}),
   }));
 
   const anterior = somarMeses(mes, -1), seguinte = somarMeses(mes, 1);
@@ -155,15 +191,21 @@ export function CalendarioDoNavegador({valor, minimo, maximo, aoEscolher, testID
   };
 
   const fundoDaSeta = ({hovered, pressed}: PressableStateCallbackType & {hovered?: boolean}) =>
-    [s.seta, (hovered || pressed) && {backgroundColor: t.color.secondary}];
+    [s.seta, quadrado, (hovered || pressed) && {backgroundColor: t.color.secondary}];
   // RTL: a seta de "antes" aponta para a direita, e a de "depois" para a esquerda (as setas da `Pagination` e do `Carousel`).
   const setaAntes = rtl ? "caret-right" : "caret-left", setaDepois = rtl ? "caret-left" : "caret-right";
-  const nomeAntes = new Intl.RelativeTimeFormat(undefined, {numeric: "auto"}).format(-1, "month");
-  const nomeDepois = new Intl.RelativeTimeFormat(undefined, {numeric: "auto"}).format(1, "month");
+  // Nem todo motor do aparelho tem o `Intl.RelativeTimeFormat`: sem ele, a seta se chama pelo mês para onde leva.
+  const nomeDaSeta = (passo: -1 | 1, alvo: Date) => {
+    try { return new Intl.RelativeTimeFormat(codigo, {numeric: "auto"}).format(passo, "month"); } catch {
+      return alvo.toLocaleDateString(codigo, {month: "long", year: "numeric"});
+    }
+  };
+  const nomeAntes = nomeDaSeta(-1, anterior);
+  const nomeDepois = nomeDaSeta(1, seguinte);
 
   return (
     <View testID={testID}>
-      <View style={s.topo}>
+      <View style={[s.topo, noAparelho && {height: lado}]}>
         <Text size="sm" weight={500} style={s.mes} accessibilityLiveRegion="polite" role="status">{nomeDoMes}</Text>
         <View style={s.setas}>
           <Pressable role="button" accessibilityLabel={maiusculaNoComeco(nomeAntes)} disabled={semAnterior}
@@ -185,35 +227,66 @@ export function CalendarioDoNavegador({valor, minimo, maximo, aoEscolher, testID
       <View role="grid" aria-label={nomeDoMes} style={s.grade} {...aoTeclar}>
         <View role="row" style={s.linha}>
           {diasDaSemana.map((d) => (
-            <View key={d.longo} role="columnheader" aria-label={d.longo} style={s.diaDaSemana}>
+            <View key={d.longo} role="columnheader" aria-label={d.longo} style={[s.diaDaSemana, noAparelho && {width: lado}]}>
               <Text size="xs" weight={500} tone="muted" aria-hidden>{d.curto}</Text>
             </View>
           ))}
         </View>
         {semanas.map((semana, w) => (
           <View key={w} role="row" style={s.linha}>
-            {semana.map((d) => {
-              const escolhido = mesmoDia(d, valor);
+            {semana.map((d, i) => {
+              const inicio = eIntervalo && mesmoDia(d, de), fim = eIntervalo && mesmoDia(d, ate);
+              const meio = !!(eIntervalo && de && ate && d > de && d < ate);
+              const escolhido = eIntervalo ? inicio || fim || meio : mesmoDia(d, valor);
               const deFora = d.getMonth() !== mes.getMonth();
               const deHoje = mesmoDia(d, hoje);
               const bloqueado = fora(d);
               const focavel = mesmoDia(d, foco);
-              const fundo = escolhido ? (deFora ? t.color.secondary : t.color.primary)
+              // O meio do intervalo não tem o círculo cheio: é a faixa atrás, com a letra do texto (o de fora do mês fica como
+              // na web: o círculo cinza do escolhido de fora, sem faixa).
+              const noMeio = meio && !deFora;
+              const fundo = noMeio ? undefined : escolhido ? (deFora ? t.color.secondary : t.color.primary)
                 : deHoje ? misturaOpaca(t.color.primary, t.color.secondary, 0.1) : undefined;
-              const letra = escolhido ? (deFora ? t.color.mutedForeground : t.color.primaryForeground)
+              const letra = noMeio ? t.color.foreground : escolhido ? (deFora ? t.color.mutedForeground : t.color.primaryForeground)
                 : deHoje ? t.color.primaryEmphasis : deFora ? t.color.mutedForeground : t.color.foreground;
+              // Que faixa esta célula tem: a inteira (o meio), a metade de dentro (a ponta) — a do intervalo escolhido ou a
+              // prévia até o dia sob o mouse. Começo e fim no mesmo dia: sem faixa.
+              let faixaDaqui: "inteira" | "depois" | "antes" | undefined;
+              if (eIntervalo && !deFora && de) {
+                let a: Date | undefined = de, b: Date | undefined = ate;
+                if (!b && sobre && !mesmoDia(sobre, de)) [a, b] = sobre < de ? [sobre, de] : [de, sobre];
+                if (a && b && !mesmoDia(a, b)) {
+                  if (mesmoDia(d, a)) faixaDaqui = "depois";
+                  else if (mesmoDia(d, b)) faixaDaqui = "antes";
+                  else if (d > a && d < b) faixaDaqui = "inteira";
+                }
+              }
+              const corDaFaixa = faixaDaqui && misturaOpaca(t.color.primary, t.color.secondary, 0.18);
               return (
-                <View key={chave(d)} {...({role: "gridcell"} as object)} aria-selected={escolhido} style={s.celula}>
+                <View key={chave(d)} {...({role: "gridcell"} as object)} aria-selected={escolhido} style={[s.celula, quadrado]}>
+                  {faixaDaqui === "inteira" && (i === 0 || i === 6) ? (
+                    // Onde a semana quebra, a faixa arredonda: a cápsula da célula, e a metade de dentro reta por cima.
+                    <>
+                      <View aria-hidden style={[s.faixa, canto(t.size.radiusFull), {backgroundColor: corDaFaixa}]} />
+                      <View aria-hidden style={[s.faixa, i === 0 ? {start: lado / 2} : {end: lado / 2}, {backgroundColor: corDaFaixa}]} />
+                    </>
+                  ) : faixaDaqui ? (
+                    <View aria-hidden testID={testID ? `${testID}-faixa-${faixaDaqui}` : undefined}
+                      style={[s.faixa, faixaDaqui === "depois" ? {start: lado / 2} : faixaDaqui === "antes" ? {end: lado / 2} : null,
+                        {backgroundColor: corDaFaixa}]} />
+                  ) : null}
                   <Pressable
                     ref={(n) => { if (n) dias.current.set(chave(d), n as unknown as {focus?: () => void}); else dias.current.delete(chave(d)); }}
                     role="button" focusable={focavel} tabIndex={focavel ? 0 : -1} disabled={bloqueado} aria-disabled={bloqueado}
-                    accessibilityLabel={d.toLocaleDateString(undefined, {weekday: "long", year: "numeric", month: "long", day: "numeric"})}
+                    accessibilityLabel={d.toLocaleDateString(codigo, {weekday: "long", year: "numeric", month: "long", day: "numeric"})}
+                    {...(noAparelho ? {accessibilityState: {selected: escolhido, disabled: bloqueado}} : null)}
                     aria-current={deHoje ? "date" : undefined}
                     onPress={() => aoEscolher(d)}
-                    onFocus={() => { if (!mesmoDia(d, foco)) setFoco(d); }}
+                    onFocus={() => { if (!mesmoDia(d, foco)) setFoco(d); if (eIntervalo) passar(d); }}
+                    {...(eIntervalo && !noAparelho ? {onHoverIn: () => passar(d), onHoverOut: sair} : null)}
                     testID={testID ? `${testID}-dia-${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}` : undefined}
                     style={({hovered, pressed}: PressableStateCallbackType & {hovered?: boolean}) => [
-                      s.dia,
+                      s.dia, quadrado,
                       fundo ? {backgroundColor: fundo} : (hovered || pressed) && !bloqueado ? {backgroundColor: t.color.secondary} : null,
                       // Nas cores forçadas o fundo some: a borda transparente do escolhido vira a cor do texto do sistema, e
                       // o dia escolhido continua marcado (sem as cores forçadas, ela não se vê — o "sem linha", ADR-0072).

@@ -25,6 +25,17 @@ function HoraDaReuniao() {
     h(DatePicker, {mode: "time", value: inicio, onValueChange: (d) => { setInicio(d); setChamadas((n) => n + 1); }}));
 }
 
+// Leva 9: o intervalo guarda as duas pontas aqui, e a frase embaixo diz o que a tela recebeu.
+function Estadia({props = {}, rotulo = "Stay"}) {
+  const [periodo, setPeriodo] = useState({from: new Date(2026, 9, 23), to: new Date(2026, 9, 27)});
+  const noites = periodo?.from && periodo.to ? Math.round((periodo.to - periodo.from) / 86400000) : 0;
+  return h(Field, {label: rotulo, hint: periodo?.to ? `${noites} ${noites === 1 ? "night" : "nights"}.` : "Pick the other day."},
+    h(DatePicker, {range: true, value: periodo, onValueChange: setPeriodo, format: curta, ...props}));
+}
+
+// Leva 9: a peça guarda a escolha sozinha (defaultValue), e a língua muda o gatilho e o calendário.
+const solto = (rotulo, props) => h(Field, {label: rotulo}, h(DatePicker, props));
+
 // Sem o ícone (lote C3, 11/12/2026): o gatilho continua abrindo o calendário; a frase embaixo acompanha a data.
 function Lembrete() {
   const [data, setData] = useState(new Date(2026, 9, 23));
@@ -34,15 +45,18 @@ function Lembrete() {
 
 export default {
   install: 'import {DatePicker} from "@aurea-uds/native/system";',
-  description: "A field that opens the platform's own date or time picker: Aurea draws the trigger, the calendar is the system's — and in the browser, Aurea's own calendar or time picker. One date, no range. It lives in @aurea-uds/native/system, with @react-native-community/datetimepicker as an optional peer.",
+  description: "A field that opens the platform's own date or time picker: Aurea draws the trigger, the calendar is the system's — and in the browser, Aurea's own calendar or time picker. With range, two taps pick a range on Aurea's calendar, on a phone too, because the system's dialog picks one day. It lives in @aurea-uds/native/system, with @react-native-community/datetimepicker as an optional peer.",
   api: {
-    value: "The chosen date (controlled). There is no range on native: one Date.",
-    onValueChange: "Called with the picked Date. On a phone the system dialog closes on its own, and cancelling it calls nothing. In the browser's time picker, the hour (and AM or PM) also calls it, before you choose the minute.",
+    value: "The chosen date (controlled): a Date, or {from, to} with range. null is empty; undefined clears too, once your app has sent a value.",
+    defaultValue: "The starting date when you do not control it: the component keeps what is picked.",
+    range: "Pick a range instead of one date. Every time the calendar opens, the first tap is one end and the second the other, in any order, and the second closes it. With a value your app controls, keep every change, including the one with only the start.",
+    locale: "The language of the trigger and of Aurea's calendar: a code (\"pt-BR\") or the web's object from react-day-picker/locale, which also sets the first day of the week. Without it, the device's language. The Android single-day dialog follows the device.",
+    onValueChange: "Called with the picked Date (with range, {from, to}: once at the first tap, with only from, and again at the second). On a phone the system dialog closes on its own, and cancelling it calls nothing. In the browser's time picker, the hour (and AM or PM) also calls it, before you choose the minute.",
     mode: "date (the default) or time: which picker opens (in the browser, see The time picker in the browser). In time mode the trigger writes the hour and minutes, and the empty one asks for a time.",
     minimumDate: "The system dialog does not offer days before it (in the browser, Aurea's calendar disables them).",
     maximumDate: "The system dialog does not offer days after it (in the browser, Aurea's calendar disables them).",
-    format: "How the Date is written on the trigger. Without it, the device's format: the date, or the hour and minutes in time mode.",
-    placeholder: "The text of the empty trigger. Without it, the strings phrase: \"Pick a date\", or \"Pick a time\" in time mode.",
+    format: "How a Date is written on the trigger. Without it, the device's format: the date, or the hour and minutes in time mode; with locale, the day, short month and year in that language. With range, each end is written this way.",
+    placeholder: "The text of the empty trigger. Without it, the strings phrase: \"Pick a date\", \"Pick a time\" in time mode, or \"Pick a date range\" with range.",
     icon: "The icon at the end of the trigger: calendar for a date and none for a time by default; false removes it. It has to be in the app's icon registry.",
     label: "The name for the screen reader when the field has no visible label, as in NumberField. It is not drawn; without it, the label of the Field around.",
     size: "The field height, the same steps as Select and Input: 40, 48 and 56.",
@@ -113,6 +127,32 @@ const short = (d: Date) => d.toLocaleDateString("en-GB", {day: "numeric", month:
   <DatePicker value={date} disabled />
 </Field>`,
       render: () => h("div", {style: largura}, h(Campo, {rotulo: "Date (disabled)", inicio: new Date(2026, 9, 23), props: {disabled: true}})),
+    },
+    {
+      title: "Range",
+      description: "range picks two days on Aurea's calendar — in the browser and on a phone. Open it and tap two days, in any order; the band joins them, and the second tap closes it.",
+      code: `const [stay, setStay] = useState<DateRange>({from: new Date(2026, 9, 23), to: new Date(2026, 9, 27)});
+<Field label="Stay">
+  <DatePicker range value={stay} onValueChange={setStay} />
+</Field>`,
+      render: () => h("div", {style: largura}, h(Estadia)),
+    },
+    {
+      title: "Default value",
+      description: "Without value, defaultValue is the starting date and the component keeps what you pick.",
+      code: `<Field label="First day">
+  <DatePicker defaultValue={new Date(2026, 9, 23)} />
+</Field>`,
+      render: () => h("div", {style: largura}, solto("First day", {defaultValue: new Date(2026, 9, 23), format: curta})),
+    },
+    {
+      title: "Language",
+      description: "locale writes the trigger and the calendar in that language; the web's locale object also sets the first day of the week.",
+      code: `<Field label="Fecha">
+  <DatePicker range locale="es-ES" defaultValue={{from: new Date(2026, 9, 5), to: new Date(2026, 9, 9)}} />
+</Field>`,
+      render: () => h("div", {style: largura}, solto("Fecha", {range: true, locale: "es-ES",
+        defaultValue: {from: new Date(2026, 9, 5), to: new Date(2026, 9, 9)}})),
     },
   ],
 };
