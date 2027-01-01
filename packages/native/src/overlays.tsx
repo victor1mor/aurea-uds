@@ -489,7 +489,7 @@ export function ConfirmDialog({
 // Drawer
 // ─────────────────────────────────────────────────────────────────────────────────────────────
 
-export type AureaDrawerSide = "left" | "right";
+export type AureaDrawerSide = "left" | "right" | "top" | "bottom";
 
 export interface DrawerProps {
   open: boolean;
@@ -499,12 +499,33 @@ export interface DrawerProps {
   /**
    * De qual borda ele entra. É um lado FÍSICO, não lógico — a ficha da web decide isso e a razão
    * atravessa inteira: um painel preso à direção da escrita se mudaria de lado ao trocar o
-   * idioma, e um painel de navegação não deve andar.
+   * idioma, e um painel de navegação não deve andar. Sem ele, `right` (na web o padrão é `bottom`).
    */
   side?: AureaDrawerSide;
+  /** A linha de ações, embaixo — o mesmo nome da web. */
+  footer?: React.ReactNode;
+  /**
+   * As alturas em que a gaveta de CIMA ou de BAIXO para, como na web: até 1, a fração da tela; acima de 1, pontos. A dos
+   * lados não tem. Arrastar escolhe a altura; abaixo da menor, fecha.
+   */
+  snapPoints?: number[];
+  /** A altura em que ela abre. Sem ela, a primeira de `snapPoints`. */
+  defaultSnapPoint?: number;
   scroll?: boolean;
   style?: StyleProp<ViewStyle>;
   testID?: string;
+}
+
+/** As alturas de parada da folha de baixo e da gaveta de cima e de baixo: a peça tem a MAIOR, e cada uma é um recuo. */
+function useParadas(snapPoints: number[] | undefined, defaultSnapPoint: number | undefined, tela: number) {
+  const chave = snapPoints?.join(",") ?? "";
+  return React.useMemo(() => {
+    if (!snapPoints?.length) return null;
+    const alturas = snapPoints.map((v) => alturaDaParada(v, tela));
+    const maior = Math.max(...alturas);
+    const inicial = alturaDaParada(defaultSnapPoint ?? snapPoints[0], tela);
+    return {maior, deslocamentos: alturas.map((h) => maior - h), inicial: Math.max(0, maior - inicial)};
+  }, [chave, defaultSnapPoint, tela]);
 }
 
 /**
@@ -519,7 +540,7 @@ export interface DrawerProps {
  * cascata de `prefers-reduced-motion` que a web ganha de graça.
  */
 export function Drawer({
-  open, title, children, onClose, side = "right", scroll = true, style, testID,
+  open, title, children, onClose, side = "right", footer, snapPoints, defaultSnapPoint, scroll = true, style, testID,
 }: DrawerProps) {
   const t = useTokensDoApp();
   const s = folha(t);
@@ -527,34 +548,56 @@ export function Drawer({
   const reduzir = useReduceMotion();
   const progresso = React.useRef(new Animated.Value(0)).current;
   const Corpo = scroll ? ScrollView : View;
+  // De cima e de baixo, o gesto e a entrada são no eixo de cima para baixo; dos lados, como sempre. `sentido` é o lado para
+  // onde ela sai: +1 para a direita e para baixo, -1 para a esquerda e para cima.
+  const vertical = side === "top" || side === "bottom";
+  const sentido = side === "right" || side === "bottom" ? 1 : -1;
+  const {height: tela} = useWindowDimensions();
+  const area = useAreaDoSistema();
+  const paradas = useParadas(vertical ? snapPoints : undefined, defaultSnapPoint, tela);
+  const base = React.useRef(0);
   // O lote 150 (o 1.0-G): A GAVETA SE ARRASTA, como a da web. Para o lado da borda, ela segue o dedo; soltar além de um terço
-  // da largura (ou jogando) fecha com a velocidade do dedo; antes disso, volta com a mola suave. Para dentro, cede pouco,
-  // com resistência (no máximo `space6`). Com menos movimento, não se arrasta: o X e o fundo fecham.
+  // do tamanho (ou jogando) fecha com a velocidade do dedo; antes disso, volta com a mola suave. Para dentro, cede pouco,
+  // com resistência (no máximo `space6`). Com menos movimento, não se arrasta: o X e o fundo fecham. A de cima e a de baixo
+  // com alturas continuam se arrastando (é como se chega às outras alturas), sem a mola.
   const arrasto = React.useRef(new Animated.Value(0)).current;
-  const largura = React.useRef(0);
-  const lado = side === "right" ? 1 : -1;
+  const tamanho = React.useRef(0);
   const gestos = React.useMemo(() => PanResponder.create({
-    onMoveShouldSetPanResponder: (_e, g) => reduzir === false && Math.abs(g.dx) > 6 && Math.abs(g.dx) > Math.abs(g.dy),
-    // Pegou o arrasto de lado, não solta no meio: sem isto, a área que rola por dentro tomava o gesto no quadro seguinte
+    onMoveShouldSetPanResponder: (_e, g) => {
+      const d = (vertical ? g.dy : g.dx) * sentido, atravessado = vertical ? g.dx : g.dy;
+      if (reduzir !== false && !paradas) return false;
+      if (vertical) return d > 6 ? d > Math.abs(atravessado) : paradas != null && base.current > 0 && d < -6;
+      return Math.abs(d) > 6 && Math.abs(d) > Math.abs(atravessado);
+    },
+    // Pegou o arrasto, não solta no meio: sem isto, a área que rola por dentro tomava o gesto no quadro seguinte
     // (medido no navegador: a gaveta ganhava e perdia o gesto na hora, e não andava).
     onPanResponderTerminationRequest: () => false,
     onPanResponderMove: (_e, g) => {
-      const d = g.dx * lado;
-      arrasto.setValue(lado * (d > 0 ? d : -comResistencia(-d, t.size.space6)));
+      const d = base.current + (vertical ? g.dy : g.dx) * sentido;
+      arrasto.setValue(sentido * (d > 0 ? d : -comResistencia(-d, t.size.space6)));
     },
     onPanResponderRelease: (_e, g) => {
-      const d = g.dx * lado, v = g.vx * lado;
-      if (d > Math.max(t.size.space20, largura.current / 3) || v > 0.5) {
-        Animated.spring(arrasto, {toValue: lado * (largura.current || 480), velocity: g.vx, ...t.spring.springFirm,
-          useNativeDriver: driverNativo(), overshootClamping: true}).start(() => onClose());
+      const d = (vertical ? g.dy : g.dx) * sentido, vel = vertical ? g.vy : g.vx, v = vel * sentido;
+      const fecha = (ate: number) => Animated.spring(arrasto, {toValue: sentido * ate, velocity: vel, ...t.spring.springFirm,
+        useNativeDriver: driverNativo(), overshootClamping: true}).start(() => onClose());
+      const volta = (ate: number) => Animated.spring(arrasto, {toValue: sentido * ate, velocity: vel, ...t.spring.springSmooth,
+        useNativeDriver: driverNativo()}).start();
+      if (paradas) {
+        const alvo = escolherParada(base.current + d, v, paradas.deslocamentos, paradas.maior, t.size.durationSlow);
+        if (alvo === paradas.maior) { if (reduzir !== false) { onClose(); return; } fecha(paradas.maior); return; }
+        base.current = alvo;
+        if (reduzir !== false) { arrasto.setValue(sentido * alvo); return; }
+        volta(alvo);
         return;
       }
-      Animated.spring(arrasto, {toValue: 0, velocity: g.vx, ...t.spring.springSmooth, useNativeDriver: driverNativo()}).start();
+      if (d > Math.max(t.size.space20, tamanho.current / 3) || v > 0.5) { fecha(tamanho.current || 480); return; }
+      volta(0);
     },
-  }), [reduzir, lado, arrasto, onClose, t.size.space6, t.size.space20, t.spring.springFirm, t.spring.springSmooth]);
+  }), [reduzir, vertical, sentido, paradas, arrasto, onClose, t.size.space6, t.size.space20, t.size.durationSlow, t.spring.springFirm, t.spring.springSmooth]);
+
+  React.useLayoutEffect(() => { if (open) { base.current = paradas?.inicial ?? 0; arrasto.setValue(sentido * base.current); } }, [open, arrasto]);
 
   React.useEffect(() => {
-    if (open) arrasto.setValue(0);
     if (!open) { progresso.setValue(0); return; }
     // `reduzir !== false` e não `reduzir === true`: enquanto a leitura não voltou (`null`), o
     // silêncio é o certo. Animar no escuro é tocar um quadro na cara de quem pediu que não.
@@ -567,8 +610,14 @@ export function Drawer({
 
   const desloca = progresso.interpolate({
     inputRange: [0, 1],
-    outputRange: [side === "right" ? 480 : -480, 0],
+    outputRange: [sentido * (vertical ? tela : 480), 0],
   });
+  const posicao = Animated.add(desloca, arrasto);
+  const puxador = vertical ? (
+    <View style={s.puxadorArea} accessible={false} importantForAccessibility="no-hide-descendants">
+      <View style={s.puxador} />
+    </View>
+  ) : null;
 
   return (
     <ForaDaMarca>
@@ -581,20 +630,29 @@ export function Drawer({
         <Animated.View
           {...gestos.panHandlers}
           onAccessibilityEscape={onClose}
-          onLayout={(e) => { largura.current = e.nativeEvent.layout.width; }}
+          onLayout={(e) => { tamanho.current = vertical ? e.nativeEvent.layout.height : e.nativeEvent.layout.width; }}
           style={[
-            s.gaveta, side === "right" ? s.gavetaDireita : s.gavetaEsquerda,
-            {transform: [{translateX: Animated.add(desloca, arrasto)}]}, style,
+            vertical ? s.gavetaVertical : s.gaveta,
+            side === "right" ? s.gavetaDireita : side === "left" ? s.gavetaEsquerda : side === "bottom" ? s.gavetaBaixo
+              : [s.gavetaCima, {paddingTop: t.size.space5 + area.top}],
+            paradas && {height: paradas.maior, maxHeight: paradas.maior},
+            {transform: [vertical ? {translateY: posicao} : {translateX: posicao}]}, style,
           ]}>
+          {side === "bottom" ? puxador : null}
           {/* 0.32.0: a anatomia do `Dialog` (a da referência, como a gaveta da web desta versão): o
               título 18 em peso médio, 8 até o corpo, e o X no canto, solto do fluxo — o `CloseButton`. */}
           <Text size="lg" weight={500} font="heading" accessibilityRole="header"
                 style={[s.tituloDaJanela, s.tituloComFechar]}>{title}</Text>
-          <View style={[s.fechar, s.fecharDaGaveta]}><CloseButton label={strings.close} onPress={onClose} /></View>
-          <Corpo {...(scroll ? {style: s.rolagemComAnel, contentContainerStyle: [s.corpo, s.anelDaRolagem], keyboardShouldPersistTaps: "handled" as const} : {style: s.corpo})}>
+          <View style={[s.fechar, s.fecharDaGaveta, side === "top" && {top: t.size.space4 + area.top}]}>
+            <CloseButton label={strings.close} onPress={onClose} />
+          </View>
+          <Corpo {...(scroll ? {style: s.rolagemComAnel, contentContainerStyle: [s.corpo, s.anelDaRolagem], keyboardShouldPersistTaps: "handled" as const}
+            : {style: [s.corpo, footer != null && !vertical && {flexGrow: 1}]})}>
             {/* ADR-0078: a janela é superfície branca; o campo de dentro fica cinza. */}
             <NaSuperficie.Provider value><FundoEmVolta.Provider value="cartao">{children}</FundoEmVolta.Provider></NaSuperficie.Provider>
           </Corpo>
+          {footer ? <View style={s.rodape}>{footer}</View> : null}
+          {side === "bottom" ? <RecuoDaFolha /> : side === "top" ? puxador : null}
         </Animated.View>
         </View>
       </KeyboardAvoiding>
@@ -664,14 +722,7 @@ export function BottomSheet({
   const Corpo = scroll ? ScrollView : View;
   // O lote 150: as alturas de parada. A folha tem a MAIOR delas; cada parada é um deslocamento para baixo (a maior, 0).
   const {height: tela} = useWindowDimensions();
-  const chaveDasParadas = snapPoints?.join(",") ?? "";
-  const paradas = React.useMemo(() => {
-    if (!snapPoints?.length) return null;
-    const alturas = snapPoints.map((v) => alturaDaParada(v, tela));
-    const maior = Math.max(...alturas);
-    const inicial = alturaDaParada(defaultSnapPoint ?? snapPoints[0], tela);
-    return {maior, deslocamentos: alturas.map((h) => maior - h), inicial: Math.max(0, maior - inicial)};
-  }, [chaveDasParadas, defaultSnapPoint, tela]);
+  const paradas = useParadas(snapPoints, defaultSnapPoint, tela);
   const base = React.useRef(0);
 
   // O lote 137: a folha volta ao lugar quando ABRE (era quando fechava — e, no fechar por arrasto, ela pulava de volta
