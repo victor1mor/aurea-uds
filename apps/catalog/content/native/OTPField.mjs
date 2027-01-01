@@ -1,7 +1,7 @@
 // O OTPField do nativo no site (bloco 1, o 5-A — 23/10/2026): o campo de código de uso único, rodando pelo
 // `react-native-web` — um campo de texto invisível por cima das casas, que recebe o teclado e o colar.
 import {createElement as h, useState} from "react";
-import {Field, OTPField, Text} from "../../../../packages/native/dist/index.js";
+import {Card, Field, OTPField, Text} from "../../../../packages/native/dist/index.js";
 
 const largura = {width: "fit-content", maxWidth: "min(24rem, 100%)"};
 
@@ -21,6 +21,8 @@ export default {
     onValueChange: "Called on every digit, and once with the whole code when it is pasted or filled from the SMS.",
     label: "The name the screen reader hears; for it the boxes are one field. Inside a Field, the Field's label.",
     disabled: "Dims the boxes; the field takes no input. Without it, the Field's.",
+    groupSize: "A dash between groups of boxes: 3 for a 6-digit code.",
+    variant: "secondary fills the boxes with the secondary gray and no shadow, for a field on a card. primary is the default.",
     style: "Style for the row of boxes.",
     testID: "Test id of the row; each box gets `<testID>-casa-<n>` and the field `<testID>-campo`.",
   },
@@ -61,6 +63,23 @@ export default {
       title: "Disabled",
       code: `<OTPField length={6} label="Code sent by SMS" disabled />`,
       render: () => h("div", null, h(OTPField, {length: 6, label: "Code sent by SMS", disabled: true})),
+    },
+    {
+      title: "Groups",
+      description: "groupSize draws a dash between the groups.",
+      code: `<OTPField length={6} groupSize={3} label="Code sent by SMS" />`,
+      render: () => h("div", null, h(OTPField, {length: 6, groupSize: 3, testID: "otp-groups", label: "Code sent by SMS"})),
+    },
+    {
+      title: "Primary and secondary",
+      description: "primary is the default, for the page. secondary has the gray boxes, for a field on a card.",
+      code: `<OTPField variant="primary" length={4} label="Gate code" />
+<Card>
+  <OTPField variant="secondary" length={4} label="Card PIN" />
+</Card>`,
+      render: () => h("div", {style: {display: "grid", gap: "var(--space-4)", justifyItems: "center"}},
+        h(OTPField, {variant: "primary", length: 4, label: "Gate code"}),
+        h(Card, null, h(OTPField, {variant: "secondary", length: 4, label: "Card PIN"}))),
     },
   ],
 };

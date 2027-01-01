@@ -1,6 +1,6 @@
 import { Fragment as _Fragment, jsx as _jsx, jsxs as _jsxs } from "react/jsx-runtime";
 import * as React from "react";
-import { Animated, Easing, Pressable, View } from "react-native";
+import { Animated, Easing, Image, Pressable, View } from "react-native";
 import { IconButton, folgaDoToque } from "./actions.js";
 import { canto, cantosDaBarra, acentoDoTom, comOpacidade, criarFolha, estadoAcessivel, fioDoAcabamento, fundoDoTom, misturaNoOklab, misturaOpaca, preenchimento, preenchimentoDoTom, dentroDaBorda } from "./estilos.js";
 import { useFundoEmVolta } from "./superficie.js";
@@ -25,6 +25,7 @@ const folha = criarFolha((t) => ({
     selo_md: {},
     selo_lg: { paddingVertical: dentroDaBorda(t, t.size.space1 * 1.5), paddingHorizontal: dentroDaBorda(t, t.size.space4) },
     ponto: { width: t.size.space2, height: t.size.space2, ...canto(t.size.radiusFull) },
+    miniatura: { width: t.size.space4, height: t.size.space4, ...canto(t.size.radiusFull), resizeMode: "cover" },
     justo: { alignSelf: "flex-start" },
     ancora: { position: "relative", alignSelf: "flex-start" },
     sobreposto: { position: "absolute", zIndex: 1, paddingVertical: 0, paddingHorizontal: t.size.space05,
@@ -55,17 +56,20 @@ export const formatarContagem = formatBadgeCount;
 export const LETRA_DO_SELO = (t, size) => size === "lg" ? { fontSize: t.size.textBase, lineHeight: t.size.space6 }
     : size === "md" ? { fontSize: t.size.textSm, lineHeight: t.size.space5 }
         : { fontSize: t.size.textXs, lineHeight: t.size.space4 };
-export function Badge({ tone: tomPedido = "neutral", emphasis = "soft", size = "md", dot, count, max = 99, showZero, leading, trailing, fit = "auto", anchor, anchorShape = "square", badgeContent, invisible, ring, children, style, ...rest }) {
-    const tone = tomPedido === "brand" ? "primary" : tomPedido;
+export function Badge({ tone: tomPedido = "neutral", emphasis = "soft", size = "md", dot, count, max = 99, showZero, leading, trailing, fit = "auto", anchor, anchorShape = "square", badgeContent, invisible, ring, image, imageAlt = "", children, style, ...rest }) {
+    const tone = tomPedido === "brand" ? "primary" : tomPedido === "running" ? "info" : tomPedido === "paused" ? "warning"
+        : tomPedido === "review" ? "violet" : tomPedido;
+    const offline = tone === "offline";
+    const suave = emphasis === "soft" || emphasis === "flat";
     const t = useAureaTokens();
     const s = folha(t);
     const categoria = ehCategoria(tone) ? coresDaCategoria(t)[tone] : null;
-    const acento = categoria ? categoria[0] : acentoDoTom(t, tone);
-    const fundo = categoria ? categoria[1] : fundoDoTom(t, tone);
+    const acento = categoria ? categoria[0] : offline ? t.color.subtleForeground : acentoDoTom(t, tone);
+    const fundo = categoria ? categoria[1] : offline ? preenchimento(t, 1) : fundoDoTom(t, tone);
     const fundoEmVolta = useFundoEmVolta();
-    const erroNoErro = fundoEmVolta === "erro" && tone === "danger" && emphasis === "soft";
-    const semFundo = (fundoEmVolta === "inset" && tone === "neutral" && emphasis === "soft") || erroNoErro;
-    const cheio = categoria ? undefined : preenchimentoDoTom(t, tone);
+    const erroNoErro = fundoEmVolta === "erro" && tone === "danger" && suave;
+    const semFundo = (fundoEmVolta === "inset" && tone === "neutral" && suave) || erroNoErro;
+    const cheio = categoria ? undefined : offline ? [t.color.mutedForeground, t.color.background] : preenchimentoDoTom(t, tone);
     const pele = emphasis === "solid"
         ? { backgroundColor: cheio ? cheio[0] : acento, borderColor: "transparent" }
         : emphasis === "outline"
@@ -79,7 +83,7 @@ export function Badge({ tone: tomPedido = "neutral", emphasis = "soft", size = "
         : emphasis === "solid" ? (cheio ? cheio[1] : t.color.background)
             : emphasis === "outline" && tone !== "primary" ? misturaOpaca(letra, t.color.foreground, 0.8) : letra;
     const fio = ring && emphasis !== "solid"
-        ? { boxShadow: [fioDoAcabamento(t, categoria ? "neutral" : tone, letra)] } : null;
+        ? { boxShadow: [fioDoAcabamento(t, categoria || offline ? "neutral" : tone, letra)] } : null;
     const marcaDoFio = ring !== undefined ? { dataSet: { ring: String(ring) } } : {};
     const numero = count != null ? formatarContagem(count, max) : undefined;
     const miolo = anchor ? (numero ?? badgeContent) : (numero ?? children);
@@ -110,7 +114,9 @@ export function Badge({ tone: tomPedido = "neutral", emphasis = "soft", size = "
     const rola = numero != null || typeof miolo === "number";
     const texto = ehTexto ? String(miolo) : "";
     const largura = useLarguraDoSelo(texto, ehTexto, rola);
-    const conteudo = (vivo, texto) => _jsxs(_Fragment, { children: [dot && !soPonto && _jsx(View, { style: [s.ponto, { backgroundColor: corDoTexto }] }), !soPonto && leading, ehTexto
+    const conteudo = (vivo, texto) => _jsxs(_Fragment, { children: [dot && !soPonto && _jsx(View, { style: [s.ponto, { backgroundColor: corDoTexto }] }), !soPonto && image != null && image !== ""
+                ? _jsx(Image, { source: typeof image === "string" ? { uri: image } : image, accessible: !!imageAlt, accessibilityLabel: imageAlt || undefined, style: s.miniatura })
+                : null, !soPonto && leading, ehTexto
                 ? (!vivo ? letraDoSelo(texto)
                     : rola ? _jsx(NumeroQueRola, { linha: linhaDaLetra, render: (x) => letraDoSelo(x), aoTerminar: largura.soltar, children: texto })
                         : _jsx(TextoQueTroca, { render: (x) => letraDoSelo(x), children: texto }))
@@ -273,7 +279,7 @@ export function Status({ variant: variantAntigo, tone, state, children, style, .
     const cor = v === "online" || v === "success" ? (t.color.success400 ?? t.color.success)
         : v === "away" || v === "warning" ? (t.color.warning400 ?? t.color.warning)
             : v === "busy" || v === "danger" ? (t.color.danger400 ?? t.color.destructive)
-                : v === "info" ? (t.color.info400 ?? t.color.info)
+                : v === "info" || v === "running" ? (t.color.info400 ?? t.color.info)
                     : v === "offline" ? t.color.subtleForeground
                         : t.color.mutedForeground;
     const rotulo = children ?? (state ? strings.universalState[state] : null);
@@ -316,7 +322,8 @@ export function useFalhaDaFoto(source) {
         setFalha({ source, falhou: false, vez });
     return [!outra && falha.falhou, () => setFalha({ source, falhou: true, vez }), vez];
 }
-export function Avatar({ source, alt, fallback, size = "md", tone = "neutral", emphasis = "default", style, testID }) {
+export function Avatar({ source: fonteDoRn, src, alt, fallback, size = "md", tone = "neutral", emphasis = "default", style, testID }) {
+    const source = fonteDoRn ?? src;
     const t = useAureaTokens();
     const s = folha(t);
     const [falhou, falhar, vez] = useFalhaDaFoto(source);

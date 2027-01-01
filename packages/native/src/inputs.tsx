@@ -49,7 +49,7 @@ import {
   type ViewProps, type ViewStyle,
 } from "react-native";
 import Svg, {Path} from "react-native-svg";
-import {juntarAvisos, canto, cantosDeCima, criarFolha, estadoAcessivel, peleDoCartao, peleDoCartaoEscolhido, preenchimento, fundoDeCampo, bordaDeFoco, dentroDaBorda, semAnelDaWeb, marcaDoControle, aroDoEstilo, peleDoSegmento, marcaDoEstilo, contornoDeErro, acentoDoTom} from "./estilos.js";
+import {larguraPedida, type AureaWidth, juntarAvisos, canto, cantosDeCima, criarFolha, estadoAcessivel, peleDoCartao, peleDoCartaoEscolhido, preenchimento, fundoDeCampo, bordaDeFoco, dentroDaBorda, semAnelDaWeb, marcaDoControle, aroDoEstilo, peleDoSegmento, marcaDoEstilo, contornoDeErro, acentoDoTom} from "./estilos.js";
 import {useFundoEmVolta, useNaSuperficie} from "./superficie.js";
 import {useMaisContraste} from "./contraste.js";
 import {marcaHC, useRegraDoAltoContraste} from "./altocontraste.js";
@@ -335,10 +335,10 @@ export interface FieldProps extends ViewProps {
    */
   orientation?: "vertical" | "horizontal";
   /**
-   * A largura da coluna do rótulo, com `orientation="horizontal"`: pontos, `"40%"` ou `"auto"` (do tamanho do rótulo). Sem
+   * A largura da coluna do rótulo, com `orientation="horizontal"`: pontos, `"12rem"`, `"40%"` ou `"auto"` (do tamanho do rótulo). Sem
    * ela, 192 (os 12rem da web), que num telefone deixa pouco ao controle.
    */
-  labelWidth?: number | "auto" | `${number}%`;
+  labelWidth?: AureaWidth;
   children?: React.ReactNode;
 }
 
@@ -484,7 +484,7 @@ export function Field({
   const deitado = orientation === "horizontal";
   // A coluna do rótulo: 12rem da web (192), um número, uma porcentagem ou o tamanho do rótulo; o recuo das linhas de baixo
   // é o dela, medido.
-  const largura = labelWidth ?? t.size.space24 * 2;
+  const largura = labelWidth != null ? larguraPedida(t, labelWidth) : t.size.space24 * 2;
   const [coluna, setColuna] = React.useState(typeof largura === "number" ? largura : 0);
   const vao = deitado ? t.size.space1 : t.size.space2;
 
@@ -872,8 +872,8 @@ interface ControleProps {
 export interface InputGroupProps extends ViewProps {
   /** O degrau do sistema. Cai no `Field` em volta quando não vem, como no `Input`. */
   size?: AureaFieldSize;
-  /** A largura do grupo, em pontos ou porcentagem (o mesmo nome da web). Sem ela, ocupa a linha inteira. */
-  width?: number | `${number}%`;
+  /** A largura do grupo, como na web: `"20rem"` (também `%`, `px` ou pontos) ou `"auto"`. Sem ela, ocupa a linha inteira. */
+  width?: AureaWidth;
   disabled?: boolean;
   testID?: string;
 }
@@ -941,7 +941,7 @@ export function InputGroup({size, width, disabled, children, style, testID, ...r
         // Com encaixe em bloco a altura NÃO entra: um `height: undefined` por cima não a apaga no `react-native-web`, e o
         // bloco saía para fora da caixa (visto na foto).
         !blocos && {height: alturaDoTamanho(t, tam)},
-        width != null && {width, flexGrow: 0, flexShrink: 0, maxWidth: "100%" as const},
+        width != null && {width: larguraPedida(t, width), flexGrow: 0, flexShrink: 0, maxWidth: "100%" as const},
         // Com encaixe em bloco, o grupo vira coluna e cresce com ele, no canto do cartão, como na web. O recheio de cima e de
         // baixo desconta a borda, que engrossa no foco: a altura não muda ao focar.
         blocos && {flexDirection: "column" as const, alignItems: "stretch" as const, gap: 0,

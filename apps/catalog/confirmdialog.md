@@ -106,4 +106,4 @@ export function Example() {
 | `onCancel` | `() => void` | — | REQUIRED. Fires on the cancel button. Neither Escape nor a click outside closes this dialog — that is the difference from Dialog, and it is why an accidental click cannot answer for the user. |
 | `icon` | `IconName` | — | An icon in a 40 circle above the title. |
 | `iconTone` | `"neutral" \| "brand" \| "info" \| "success" \| "warning" \| "danger"` | destructive ? "danger" : "neutral" | The circle's color. Left out, it follows destructive. |
-| `placement` | `"auto" \| "center" \| "top" \| "bottom"` | "auto" | Where it sits; auto is at the bottom on a phone and in the middle from 640 up. |
+| `placement` | `"auto" \| "center" \| "top" \| "bottom"` | "auto" | Where it sits; auto is at the bottom on a phone and in the middle from 640 up. On native the default is center. |

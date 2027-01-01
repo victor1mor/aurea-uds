@@ -16,9 +16,9 @@ const FOTOS = [
 const COM_LEGENDA = FOTOS.map((f) => ({...f, caption: f.alt}));
 const largura = {width: "min(100%, 36rem)"};
 
-function Escolher({zoom, items = COM_LEGENDA}) {
+function Escolher({zoom, selectionMode, items = COM_LEGENDA}) {
   const [selected, setSelected] = useState("back");
-  return h("div", {style: largura}, h(Gallery, {label: "Product photos", items, selected, onSelect: setSelected, zoom}));
+  return h("div", {style: largura}, h(Gallery, {label: "Product photos", items, selected, onSelect: setSelected, zoom, selectionMode}));
 }
 
 // Escolher várias: o app guarda a lista.
@@ -65,11 +65,12 @@ export default {
 <Gallery
   label="Product photos"
   items={photos}
+  selectionMode="single"
   selectedId={chosen}
   onSelect={setChosen}
   zoom
 />`,
-      render: () => h(Escolher, {zoom: true}),
+      render: () => h(Escolher, {zoom: true, selectionMode: "single"}),
     },
     {
       title: "Several at once",

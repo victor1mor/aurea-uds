@@ -11,9 +11,9 @@ export declare function AureaProvider({ children, strings, direction: direcaoPed
     strings?: Partial<AureaStrings>;
     /** Tells the engine which way the inline axis runs, so popup sides and arrow keys mirror, and the arrows that point one way (breadcrumb, pagination, carousel, the row and submenu chevrons) point the way the text reads. On the web the CSS mirrors on its own through logical properties — but you still have to put dir="rtl" on your <html>; the provider does not touch the DOM. On native, unset means the device setting (I18nManager.isRTL); the system already mirrors the layout, and the provider mirrors the NavList and submenu chevrons. */
     direction?: "ltr" | "rtl";
-    /** Where the icon sprite lives. Application configuration, so it belongs here and not on every Icon — an app served from a sub-path used to lose every glyph and had to be fixed component by component. */
+    /** Where the icon sprite lives. Application configuration, so it belongs here and not on every Icon — an app served from a sub-path used to lose every glyph and had to be fixed component by component. Web only. */
     spriteUrl?: string;
-    /** Where every popup mounts: dialog, drawer, tooltip, popover, hover card, both menus, notification panel, combobox list and toasts. Unset, they mount on document.body — which is what lets them stack and position without inheriting overflow or transform from anything. Point it at a node inside one of your landmarks when you need popup content to satisfy the "all content in a landmark" check. */
+    /** Where every popup mounts: dialog, drawer, tooltip, popover, hover card, both menus, notification panel, combobox list and toasts. Unset, they mount on document.body — which is what lets them stack and position without inheriting overflow or transform from anything. Point it at a node inside one of your landmarks when you need popup content to satisfy the "all content in a landmark" check. Web only. */
     portalContainer?: HTMLElement | null;
     /** Controlled theme. Pass it to command; the provider then never writes it on its own. "system" follows the computer's light/dark (prefers-color-scheme) and changes with it. */
     theme?: AureaThemePreference;
@@ -29,7 +29,7 @@ export declare function AureaProvider({ children, strings, direction: direcaoPed
     defaultDensity?: AureaDensity;
     /** Fires with the new density. */
     onDensityChange?: (density: AureaDensity) => void;
-    /** Where the toasts of useToast() appear. bottom (the middle of the bottom edge) is the default. 460 wide from 640 up; the screen minus 16 on each side on a phone. A provider inside another one has no toast region of its own: its toasts go to the outer provider's stack, at the outer placement. */
+    /** Where the toasts of useToast() appear. bottom (the middle of the bottom edge) is the default. 460 wide from 640 up; the screen minus 16 on each side on a phone. A provider inside another one has no toast region of its own: its toasts go to the outer provider's stack, at the outer placement. On native, each ToastHost reads the nearest provider that says it; without it, the toasts stay at the bottom, at the end, as before. */
     toastPlacement?: ToastPlacement;
     /** The brand palette — the same names as the native provider's brand and as data-brand. The provider writes data-brand on <html>, and puts back what was there when it leaves; without brand it leaves the document alone, so a data-brand written by hand still works. A brand changes color only. */
     brand?: AureaBrand;

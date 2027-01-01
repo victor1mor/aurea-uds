@@ -43,6 +43,8 @@ import IcList from "../../../packages/native/icons/list.js";
 import IcLock from "../../../packages/native/icons/lock.js";
 import IcMagnifyingGlass from "../../../packages/native/icons/magnifying-glass.js";
 import IcMinus from "../../../packages/native/icons/minus.js";
+import IcMonitor from "../../../packages/native/icons/monitor.js";
+import IcMonitorFill from "../../../packages/native/icons/monitor-fill.js";
 import IcMoon from "../../../packages/native/icons/moon.js";
 import IcMoonFill from "../../../packages/native/icons/moon-fill.js";
 import IcPaperclip from "../../../packages/native/icons/paperclip.js";
@@ -68,6 +70,10 @@ import IcX from "../../../packages/native/icons/x.js";
 import IcXBold from "../../../packages/native/icons/x-bold.js";
 import IcXCircle from "../../../packages/native/icons/x-circle.js";
 import IcXCircleFill from "../../../packages/native/icons/x-circle-fill.js";
+import IcArrowCounterClockwise from "../../../packages/native/icons/arrow-counter-clockwise.js";
+import IcPause from "../../../packages/native/icons/pause.js";
+import IcPlay from "../../../packages/native/icons/play.js";
+import IcDotsSixVertical from "../../../packages/native/icons/dots-six-vertical.js";
 
 export const ICONES_DO_SITE = {
   "arrow-down-right": IcArrowDownRight,
@@ -112,9 +118,15 @@ export const ICONES_DO_SITE = {
   "lock": IcLock,
   "magnifying-glass": IcMagnifyingGlass,
   "minus": IcMinus,
+  "monitor": IcMonitor,
+  "monitor-fill": IcMonitorFill,
   "moon": IcMoon,
   "moon-fill": IcMoonFill,
+  "dots-six-vertical": IcDotsSixVertical,
   "paperclip": IcPaperclip,
+  "arrow-counter-clockwise": IcArrowCounterClockwise,
+  "pause": IcPause,
+  "play": IcPlay,
   "pencil-simple": IcPencilSimple,
   "plus": IcPlus,
   "share-network": IcShareNetwork,

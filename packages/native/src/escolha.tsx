@@ -20,12 +20,15 @@ import {useFundoEmVolta, useNaSuperficie} from "./superficie.js";
 import {useMaisContraste} from "./contraste.js";
 import {marcaHC, useRegraDoAltoContraste} from "./altocontraste.js";
 import {Icon, type AureaIcon, type AureaIconRegistry} from "./icon.js";
-import {Label, useCampo} from "./inputs.js";
+import {Label, useAvisoDeMudanca, useCampo} from "./inputs.js";
+import Svg, {Defs, LinearGradient, Pattern, Rect, Stop} from "react-native-svg";
+import {channelRange, colorName, corToHex, formatChannel, getChannel, hsbToRgb, parseColor, pureHue, setChannel, spaceOf, trackColors,
+  type ColorChannel, type ColorSpace, type Cor} from "./cor.js";
 import {driverNativo, useReduceMotion} from "./movimento.js";
 import {formatarNumero} from "./numero.js";
 import {animarMola, useEntradaNova, useLugarQueDesliza, useMarcaQueEntra, useForcaQueVolta, NumeroQueRola} from "./vida.js";
 import {Text} from "./text.js";
-import {useAureaStrings, useAureaTokens, usePeleSobreAMarca} from "./theme.js";
+import {useAureaStrings, useAureaTokens, usePeleSobreAMarca, useDirecaoRtl} from "./theme.js";
 import type {AureaTokens} from "./tokens.js";
 
 const folha = criarFolha((t: AureaTokens) => ({
@@ -55,6 +58,14 @@ const folha = criarFolha((t: AureaTokens) => ({
          backgroundColor: t.color.controlSelected},
   alcaDeitada: {width: t.size.space7, height: t.size.space5},
   alcaEmPe: {width: t.size.space5, height: t.size.space7},
+  // A trilha de cor: o gradiente é o fundo; o disco de 16, branco, com a cor escolhida no miolo (`.slider-color .slider-thumb`).
+  trilhoDeCor: {backgroundColor: "transparent"},
+  alcaDeCor: {width: t.size.space6, height: t.size.space5, padding: 0, backgroundColor: "transparent", alignItems: "center", justifyContent: "center"},
+  disco: {width: t.size.space4, height: t.size.space4, padding: 3 * t.size.borderWidth, ...canto(t.size.radiusFull),
+          backgroundColor: "#ffffff", boxShadow: [...t.shadowLayers.shadowMd]},
+  miolo: {flex: 1, overflow: "hidden", ...canto(t.size.radiusFull), backgroundColor: "#ffffff"},
+  quadro: {position: "absolute", width: "50%", height: "50%", backgroundColor: "#c8c8c8"},
+  miolinho: {position: "absolute", top: 0, right: 0, bottom: 0, left: 0},
   bolinha: {flex: 1, ...canto(t.size.radiusFull), backgroundColor: t.color.controlThumb,
             boxShadow: [...t.shadowLayers.shadowSm]},
 
@@ -64,6 +75,8 @@ const folha = criarFolha((t: AureaTokens) => ({
   // altura sai da largura, por isso não é escrita. A pele é a do `Input` — borda, fundo e a cápsula.
   codigo: {alignSelf: "flex-start", maxWidth: "100%"},
   casas: {flexDirection: "row", alignItems: "center", gap: t.size.space2},
+  // O tracinho entre os grupos (`.otp-separator` da web): 6 × 2, ponta arredondada.
+  traco: {width: t.size.space1 + t.size.space05, height: t.size.space05, ...canto(t.size.radiusSm), backgroundColor: t.color.borderStrong},
   casa: {
     width: t.size.touchControlHMd, aspectRatio: 1, flexShrink: 1, minWidth: 0,
     alignItems: "center", justifyContent: "center",
@@ -127,6 +140,29 @@ const IMPULSO_TEMPO = 0.12;
 
 export type AureaSliderOrientation = "horizontal" | "vertical";
 
+/** A trilha de cor, a variação do mesmo `Slider` (os nomes da web): com `channel`, o valor é a cor. */
+export interface SliderColorProps {
+  label: React.ReactNode;
+  labelHidden?: boolean;
+  /** O canal: `hue`, `saturation`, `brightness`, `lightness`, `red`, `green`, `blue` ou `alpha`. */
+  channel: ColorChannel;
+  /** O espaço de `hue` e `saturation` (`hsb`, o padrão, ou `hsl`). */
+  colorSpace?: ColorSpace;
+  /** A cor, em hex ou `rgb()`/`hsl()`/`hsb()`. */
+  value?: string;
+  defaultValue?: string;
+  /** A cada passo, com o hex (`#rrggbb`, ou `#rrggbbaa` com transparência). */
+  onValueChange?: (value: string) => void;
+  /** Ao soltar — o momento de salvar. */
+  onValueCommitted?: (value: string) => void;
+  orientation?: AureaSliderOrientation;
+  disabled?: boolean;
+  /** Mostrar o valor do canal ao lado do rótulo. Padrão: sim. */
+  showValue?: boolean;
+  style?: StyleProp<ViewStyle>;
+  testID?: string;
+}
+
 export interface SliderProps<V extends number | readonly number[] = number | readonly number[]> {
   /** O rótulo. Obrigatório: é o nome das alças. `labelHidden` o tira da tela e deixa para o leitor de tela. */
   label: React.ReactNode;
@@ -152,6 +188,7 @@ export interface SliderProps<V extends number | readonly number[] = number | rea
   showValue?: boolean;
   /** Com dois valores, o nome de cada alça, na ordem ("Mínimo", "Máximo"). */
   thumbLabels?: readonly string[];
+  channel?: undefined;
   /** O SLIDER ELÁSTICO (o lote 124), o mesmo da web: puxar além da ponta estica o trilho como borracha, e ele volta com
    *  a força do dedo; a alça incha na mão; a etiqueta do valor sobe sobre a alça e balança com a velocidade. Um valor só,
    *  deitado. Com menos movimento, nada estica nem balança. */
@@ -183,11 +220,75 @@ interface ControleDoDeslizante {
  * referência. Cada alça é um elemento `adjustable`: o leitor de tela anuncia o valor formatado e
  * desliza um passo para cima ou para baixo (`increment`/`decrement`).
  */
-export function Slider<V extends number | readonly number[]>({
+export function Slider<V extends number | readonly number[]>(props: SliderProps<V> | SliderColorProps) {
+  return props.channel
+    ? <SliderDeCor {...(props as SliderColorProps)} />
+    : <SliderDeNumero {...(props as SliderProps<V>)} />;
+}
+
+/** A cor de um texto; texto inválido fica na anterior. O cinza e o preto guardam o matiz de antes (o hex o perde). */
+function corDoTexto(texto: string | undefined, anterior?: Cor): Cor {
+  const nova = texto ? parseColor(texto) : null;
+  if (!nova) return anterior ?? {h: 0, s: 0, b: 1, a: 1};
+  if (anterior && (nova.s === 0 || nova.b === 0) && !/^\s*hs[lb]/i.test(texto!)) return {...nova, h: anterior.h, s: nova.b === 0 ? anterior.s : nova.s};
+  return nova;
+}
+
+/** A TRILHA DE COR (ADR-0069), variação do mesmo `Slider`: anda num canal, e o valor é a COR (hex), como na web. */
+function SliderDeCor({channel, colorSpace, value, defaultValue, onValueChange, onValueCommitted, ...resto}: SliderColorProps) {
+  const strings = useAureaStrings();
+  const [interno, setInterno] = React.useState<Cor>(() => corDoTexto(defaultValue));
+  const ultima = React.useRef<Cor>(interno);
+  let cor = interno;
+  if (value !== undefined) {
+    const chegou = parseColor(value);
+    const mesma = chegou !== null && corToHex(chegou) === corToHex(ultima.current);
+    cor = mesma ? ultima.current : corDoTexto(value, ultima.current);
+  }
+  ultima.current = cor;
+  const space = spaceOf(channel, colorSpace);
+  const {min, max, step} = channelRange(channel);
+  const mudarCor = (n: number) => {
+    ultima.current = setChannel(ultima.current, channel, n, space);
+    // sempre: no cinza o hex não muda com o matiz, e é este estado que redesenha
+    setInterno(ultima.current);
+    onValueChange?.(corToHex(ultima.current));
+  };
+  const falado = (n: number) => {
+    const base = `${strings.colorChannel[channel]} ${formatChannel(channel, n)}`;
+    if (channel === "alpha") return base;
+    return `${base}, ${colorName(hsbToRgb(channel === "hue" ? {h: n, s: 1, b: 1} : setChannel(cor, channel, n, space)), strings)}`;
+  };
+  const v = getChannel(cor, channel, space);
+  return (
+    <SliderDeNumero<number> {...resto} min={min} max={max} step={step} value={v}
+      onValueChange={mudarCor} onValueCommitted={() => onValueCommitted?.(corToHex(ultima.current))}
+      cor={{
+        doApp: value,
+        paradas: trackColors(cor, channel, space),
+        xadrez: channel === "alpha",
+        pino: channel === "hue" ? pureHue(v) : corToHex(channel === "alpha" ? cor : {...cor, a: 1}),
+        escrito: (n) => formatChannel(channel, n),
+        falado,
+      }} />
+  );
+}
+
+/** O que a trilha de cor troca no deslizante de número. */
+interface TrilhaDeCor {
+  doApp: string | undefined;
+  paradas: {cor: string; alfa: number}[];
+  xadrez: boolean;
+  pino: string;
+  escrito: (v: number) => string;
+  falado: (v: number) => string;
+}
+
+function SliderDeNumero<V extends number | readonly number[]>({
   label, labelHidden, value, defaultValue, onValueChange, onValueCommitted,
   min = 0, max = 100, step = 1, orientation = "horizontal", disabled, format, locale,
-  showValue = true, thumbLabels, elastic, style, testID,
-}: SliderProps<V>) {
+  showValue = true, thumbLabels, elastic, style, testID, cor,
+}: SliderProps<V> & {cor?: TrilhaDeCor}) {
   const t = useAureaTokens();
   const reduzirMovimento = useReduceMotion();
   const s = folha(t);
@@ -208,7 +309,10 @@ export function Slider<V extends number | readonly number[]>({
   const [arrastando, setArrastando] = React.useState<number | null>(null);
   // O ELÁSTICO (o lote 124): `sobra` é quanto o dedo passou da ponta, já com a resistência da borracha (em dp; negativo
   // no começo do trilho); `inclinacao` é o ângulo da etiqueta, que pende para o lado contrário da velocidade.
-  const elastico = !!elastic && !faixa && !vertical;
+  const elastico = !!elastic && !faixa && !vertical && !cor;
+  // Com `Form errors`, mudar o valor limpa a frase do campo (na cor, o que conta é o hex do app).
+  const mexeu = useAvisoDeMudanca(cor ? cor.doApp : value);
+  const rtl = useDirecaoRtl();
   const [sobra, setSobra] = React.useState(0);
   const inclinacao = React.useRef(new Animated.Value(0)).current;
   const pararVolta = React.useRef<(() => void) | null>(null);
@@ -226,10 +330,11 @@ export function Slider<V extends number | readonly number[]>({
 
   // A alça mede 28 no eixo do movimento; o curso dela é o trilho menos ela — a alça nunca sai do
   // trilho (a conta da referência).
-  const alca = t.size.space7;
+  // na trilha de cor a alça é o disco de 16 numa área de 24, e a folga das pontas (a do gradiente) é a metade dela
+  const alca = cor ? t.size.space6 : t.size.space7;
   const curso = Math.max(0, trilho - alca);
   const fracao = (v: number) => (max === min ? 0 : (v - min) / (max - min));
-  const texto = (v: number) => formatarNumero(v, locale, format);
+  const texto = (v: number) => (cor ? cor.escrito(v) : formatarNumero(v, locale, format));
 
   // O valor vivo do gesto. Entre dois movimentos o React pode não ter desenhado ainda, então quem
   // arrasta lê e escreve aqui; a cada desenho ele volta a ser o que a tela mostra.
@@ -248,6 +353,7 @@ export function Slider<V extends number | readonly number[]>({
     lista[i] = v;
     vivos.current = lista;
     if (value === undefined) setProprio(lista);
+    mexeu();
     onValueChange?.(saida(lista));
   };
   const comprometer = () => onValueCommitted?.(saida(vivos.current));
@@ -387,8 +493,10 @@ export function Slider<V extends number | readonly number[]>({
       }}
       hitSlop={vertical ? {left: folga, right: folga} : {top: folga, bottom: folga}}
       testID={testID ? `${testID}-trilho` : undefined}
-      style={[s.trilho, noInset, vertical && s.trilhoVertical, esticado]}>
-      <View pointerEvents="none" style={[s.preenchimento, vertical ? s.preenchimentoEmPe : s.preenchimentoDeitado, preenchido]} />
+      style={[s.trilho, noInset, vertical && s.trilhoVertical, esticado, cor && s.trilhoDeCor]}>
+      {cor
+        ? <FundoDeCor cor={cor} comprimento={trilho} folga={alca / 2} vertical={vertical} rtl={rtl} />
+        : <View pointerEvents="none" style={[s.preenchimento, vertical ? s.preenchimentoEmPe : s.preenchimentoDeitado, preenchido]} />}
       {valores.map((v, i) => (
         <AlcaDoDeslizante
           key={i}
@@ -400,6 +508,8 @@ export function Slider<V extends number | readonly number[]>({
           inativo={inativo}
           nome={thumbLabels?.[i] ?? nomeDoGrupo}
           valorEscrito={texto(v)}
+          falado={cor?.falado(v)}
+          pino={cor?.pino}
           porcento={Math.round(fracao(v) * 100)}
           elastico={elastico}
           contraEscala={sobra !== 0 ? [1 / sx, 1 / sy] : null}
@@ -434,8 +544,11 @@ export function Slider<V extends number | readonly number[]>({
 
 function AlcaDoDeslizante({
   indice, ctl, vertical, deslocamento, arrastando, inativo, nome, valorEscrito, porcento,
-  rotulosDasAcoes, testID, elastico = false, contraEscala = null, inclinacao, forca = null,
+  rotulosDasAcoes, testID, elastico = false, contraEscala = null, inclinacao, forca = null, falado, pino,
 }: {
+  /** Na trilha de cor: o que o leitor ouve e a cor do disco. */
+  falado?: string;
+  pino?: string;
   forca?: {lado: number; vez: number} | null;
   elastico?: boolean;
   contraEscala?: [number, number] | null;
@@ -498,10 +611,10 @@ function AlcaDoDeslizante({
       // O motor do aparelho converte min, max e now para INTEIRO, e um valor fracionário (0,75)
       // derruba a ponte — por isso a escala de 0 a 100, como na referência; quem fala o valor é o
       // `text`, já formatado.
-      accessibilityValue={{min: 0, max: 100, now: porcento, text: valorEscrito}}
+      accessibilityValue={{min: 0, max: 100, now: porcento, text: falado ?? valorEscrito}}
       // O `react-native-web` 0.21 lê só os `aria-value*` (o `accessibilityValue` em objeto ficou para trás): sem eles, o
       // `role="slider"` saía sem valor no navegador. O aparelho junta os dois com o mesmo número (bloco 1, 24/10/2026).
-      aria-valuemin={0} aria-valuemax={100} aria-valuenow={porcento} aria-valuetext={valorEscrito}
+      aria-valuemin={0} aria-valuemax={100} aria-valuenow={porcento} aria-valuetext={falado ?? valorEscrito}
       accessibilityActions={[{name: "increment", label: rotulosDasAcoes[0]}, {name: "decrement", label: rotulosDasAcoes[1]}]}
       onAccessibilityAction={(e: AccessibilityActionEvent) => {
         const nomeDaAcao = e.nativeEvent.actionName;
@@ -509,14 +622,24 @@ function AlcaDoDeslizante({
         else if (nomeDaAcao === "decrement") ctl.current.passo(indice, -1);
       }}
       {...estadoAcessivel({disabled: inativo})}
-      style={[s.alca, vertical ? s.alcaEmPe : s.alcaDeitada, vertical ? {bottom: deslocamento} : {left: deslocamento},
+      style={[s.alca, vertical ? s.alcaEmPe : s.alcaDeitada, pino != null && s.alcaDeCor, vertical ? {bottom: deslocamento} : {left: deslocamento},
         {transform: [vertical ? {translateY: empurrao} : {translateX: empurrao},
           ...(contraEscala ? [{scaleX: contraEscala[0]}, {scaleY: contraEscala[1]}] : [])]}]}>
       {/* A BOLHA (o lote 148, como a web): sobre a alça na mão, crescendo com a mola firme. Só desenho. Vem ANTES da bolinha
           na árvore (ela fica fora da alça, por cima; a bolinha continua sendo a última peça da alça). */}
-      {!elastico && <BolhaDoValor ligado={arrastando} texto={valorEscrito} vertical={vertical} />}
-      <Animated.View style={[s.bolinha, maisContraste && {backgroundColor: marcaDoControle(t, t.color.controlThumb, true)},
-        {transform: [{scale: escala}]}]} />
+      {!elastico && pino == null && <BolhaDoValor ligado={arrastando} texto={valorEscrito} vertical={vertical} />}
+      {pino != null
+        ? (
+          <View testID={testID ? `${testID}-disco` : undefined} style={s.disco}>
+            {/* o xadrez aparece através da cor transparente, como na web */}
+            <View style={s.miolo}>
+              <View style={[s.quadro, {top: 0, left: 0}]} /><View style={[s.quadro, {bottom: 0, right: 0}]} />
+              <View style={[s.miolinho, {backgroundColor: pino}]} />
+            </View>
+          </View>
+        )
+        : <Animated.View style={[s.bolinha, maisContraste && {backgroundColor: marcaDoControle(t, t.color.controlThumb, true)},
+          {transform: [{scale: escala}]}]} />}
       {/* A etiqueta do valor (o elástico, o lote 124): sobre a alça, presa embaixo, inclina com a velocidade. Desenho só:
           quem diz o valor é a própria alça (`accessibilityValue`). */}
       {elastico && arrastando && inclinacao
@@ -528,6 +651,41 @@ function AlcaDoDeslizante({
             <Text size="sm" weight={600} numeric style={{color: t.color.background}}>{valorEscrito}</Text>
           </Animated.View>
         : null}
+    </View>
+  );
+}
+
+/**
+ * O fundo da trilha de cor (`.slider-color .slider-track` da web): o gradiente do canal de ponta a ponta, com as paradas
+ * começando e acabando na folga do disco, e, no alfa, o xadrez embaixo. Desenhado com o `react-native-svg`, que o pacote
+ * já pede. Na escrita da direita para a esquerda o começo é a direita.
+ */
+function FundoDeCor({cor, comprimento, folga, vertical, rtl}: {cor: TrilhaDeCor; comprimento: number; folga: number; vertical: boolean; rtl: boolean}) {
+  const t = useAureaTokens();
+  const id = React.useId().replace(/[^A-Za-z0-9]/g, "");
+  const n = cor.paradas.length - 1;
+  const onde = (i: number) => (comprimento > 2 * folga ? (folga + (comprimento - 2 * folga) * (i / n)) / comprimento : i / n);
+  const quadro = t.size.space1;
+  const raio = t.size.space5 / 2;
+  return (
+    <View pointerEvents="none" accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={{position: "absolute", top: 0, right: 0, bottom: 0, left: 0}}>
+      <Svg width="100%" height="100%">
+        <Defs>
+          {cor.xadrez && (
+            <Pattern id={`${id}x`} width={quadro * 2} height={quadro * 2} patternUnits="userSpaceOnUse">
+              <Rect x={0} y={0} width={quadro * 2} height={quadro * 2} fill="#ffffff" />
+              <Rect x={0} y={0} width={quadro} height={quadro} fill="#c8c8c8" />
+              <Rect x={quadro} y={quadro} width={quadro} height={quadro} fill="#c8c8c8" />
+            </Pattern>
+          )}
+          <LinearGradient id={`${id}g`} x1={vertical ? "0" : rtl ? "1" : "0"} y1={vertical ? "1" : "0"}
+                          x2={vertical ? "0" : rtl ? "0" : "1"} y2="0">
+            {cor.paradas.map((p, i) => <Stop key={i} offset={onde(i)} stopColor={p.cor} stopOpacity={p.alfa} />)}
+          </LinearGradient>
+        </Defs>
+        {cor.xadrez && <Rect x={0} y={0} width="100%" height="100%" rx={raio} fill={`url(#${id}x)`} />}
+        <Rect x={0} y={0} width="100%" height="100%" rx={raio} fill={`url(#${id}g)`} />
+      </Svg>
     </View>
   );
 }
@@ -560,6 +718,10 @@ export interface OTPFieldProps {
   onValueChange?: (value: string) => void;
   /** Esconde os dígitos atrás de um ponto. */
   mask?: boolean;
+  /** O tracinho entre os grupos: a cada `groupSize` casas (3 num código de 6), como na web. */
+  groupSize?: number;
+  /** `secondary`: o cinza do `Input` secundário, sem a sombra, para pôr sobre um cartão. O padrão, `primary`. */
+  variant?: "primary" | "secondary";
   disabled?: boolean;
   /** O nome do campo para o leitor de tela. Dentro de um `Field`, vale o rótulo dele. */
   label?: string;
@@ -650,7 +812,7 @@ function useCasasComVida(valor: string, mask: boolean | undefined, invalido: boo
  * dígitos entram, como na web. Para o leitor de tela é um campo só, com o nome do `label` (ou do
  * `Field`); as casas ficam fora da árvore, para ele não ler cada dígito duas vezes.
  */
-export function OTPField({length, value, defaultValue, onValueChange, mask, disabled, label, style, testID}: OTPFieldProps) {
+export function OTPField({length, value, defaultValue, onValueChange, mask, disabled, label, groupSize, variant, style, testID}: OTPFieldProps) {
   const t = useAureaTokens();
   // ADR-0078: dentro de uma superfície branca o campo volta ao cinza.
   const naSuperficie = useNaSuperficie();
@@ -672,10 +834,13 @@ export function OTPField({length, value, defaultValue, onValueChange, mask, disa
   const lugares = React.useRef<Array<{x: number; y: number; w: number; h: number}>>([]);
   const anel = useAnelQueDesliza(daVez);
 
+  // Com `Form errors`, mudar o código limpa a frase do campo (o `Field name`).
+  const mexeu = useAvisoDeMudanca(value);
   const aoDigitar = (texto: string) => {
     const novo = proximoCodigo(valor, texto, length);
     // Letra rejeitada: o valor não muda, e o campo controlado volta sozinho ao que era.
     if (novo === valor) return;
+    mexeu();
     if (value === undefined) setProprio(novo);
     onValueChange?.(novo);
   };
@@ -698,14 +863,17 @@ export function OTPField({length, value, defaultValue, onValueChange, mask, disa
           // A da vez é a primeira vazia, só com o campo em foco; cheio, nenhuma (a referência).
           const ativa = focado && i === valor.length;
           const anelChegando = anel.indo != null && anel.indo.para === i;
+          const traco = !!groupSize && groupSize > 0 && (i + 1) % groupSize === 0 && i < length - 1;
           return (
+            <React.Fragment key={i}>
             <View
-              key={i}
               testID={testID ? `${testID}-casa-${i}` : undefined}
               onLayout={(e) => { const l = e.nativeEvent.layout; lugares.current[i] = {x: l.x, y: l.y, w: l.width, h: l.height}; }}
               style={[
                 s.casa,
                 fundoDeCampo(t, naSuperficie, maisContraste),
+                // o cinza do `.input-secondary` da web, sem a sombra do campo branco
+                variant === "secondary" && {backgroundColor: t.color.secondary, boxShadow: []},
                 ativa && s.casaAtiva,
                 ativa && !anelChegando && {borderColor: focoDoCampo(t, maisContraste)},
                 ativa && anelChegando && {borderColor: "transparent"},
@@ -723,6 +891,9 @@ export function OTPField({length, value, defaultValue, onValueChange, mask, disa
                     : <Text style={[s.digito, pele && {color: pele.color}]}>{digito}</Text>)
                 : ativa ? <CursorDoCodigo cor={pele?.color} /> : null}
             </View>
+            {traco && <View testID={testID ? `${testID}-traco-${i}` : undefined}
+                            style={[s.traco, pele && {backgroundColor: pele.color}]} />}
+            </React.Fragment>
           );
         })}
         {anel.indo && lugares.current[anel.indo.de] && lugares.current[anel.indo.para] && (() => {

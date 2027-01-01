@@ -72,6 +72,21 @@ export default {
       render: () => h("div", {style: largo}, h(ComLimpar)),
     },
     {
+      title: "Which end",
+      description: "side puts the addon at that end, wherever it is written. Without side, the order of the JSX decides.",
+      code: `<Field label="Price">
+  <InputGroup>
+    <Input defaultValue="120" keyboardType="numeric" />
+    <InputGroupAddon side="start" layout="inline"><Text tone="muted">$</Text></InputGroupAddon>
+    <InputGroupAddon side="end"><Text tone="muted">a month</Text></InputGroupAddon>
+  </InputGroup>
+</Field>`,
+      render: () => h("div", {style: largo}, h(Field, {label: "Price"}, h(InputGroup, null,
+        h(Input, {defaultValue: "120", keyboardType: "numeric"}),
+        h(InputGroupAddon, {side: "start", layout: "inline"}, h(Text, {tone: "muted"}, "$")),
+        h(InputGroupAddon, {side: "end"}, h(Text, {tone: "muted"}, "a month"))))),
+    },
+    {
       title: "A line of its own",
       description: "layout=\"block\" with side: the count sits under the field, inside the same box.",
       code: `<Field label="Note for the driver">

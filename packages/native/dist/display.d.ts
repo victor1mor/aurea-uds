@@ -4,8 +4,9 @@ import { type TomDeCor } from "./estilos.js";
 import { type AureaUniversalState } from "./strings.js";
 import type { AureaTokens } from "./tokens.js";
 export type AureaBadgeCategory = "red" | "orange" | "green" | "teal" | "cyan" | "blue" | "violet" | "pink";
+export type AureaBadgeState = "running" | "paused" | "offline" | "review";
 export type AureaBadgeTone = TomDeCor | "brand" | AureaBadgeCategory;
-export type AureaBadgeEmphasis = "soft" | "outline" | "solid";
+export type AureaBadgeEmphasis = "soft" | "outline" | "solid" | "flat";
 export type AureaBadgeSize = "xs" | "sm" | "md" | "lg";
 export type AureaBadgeAnchor = "top-end" | "top-start" | "bottom-end" | "bottom-start";
 export type AureaBadgeFit = "auto" | "content";
@@ -15,7 +16,7 @@ export declare const formatBadgeCount: (count: number, max?: number) => string;
 export declare const formatarContagem: typeof formatBadgeCount;
 export interface BadgeProps extends ViewProps {
     /** The color, with the native package's name — the same names on web and native. The same axis as variant; it wins when both are given. `brand` is the name of the yellow, as in `Button`; `primary` still works, as an alias. */
-    tone?: AureaBadgeTone;
+    tone?: AureaBadgeTone | AureaBadgeState;
     /** How loud the tone is. `soft` is the tinted pill you already know; `outline` is contour only; `solid` fills with the accent and is what a notification counter wants. All 36 combinations of variant × emphasis × theme were measured for contrast — the lowest is 5.6:1, and the skin spec keeps it that way. flat is the soft tone without the line around it. */
     emphasis?: AureaBadgeEmphasis;
     /** `md` is the historical size and did not move, so nothing that already uses Badge changed. `xs` (16px, borderless) is the counter that rides on an icon — it is what BottomNav asks for; `sm` sits between them; `lg` is for a standalone label. Every size is its OWN class, never a contextual override: `geometry.spec` holds `.badge` to one height per page, and a rule that shrank it by context reproved — correctly. ANCHORED (with `anchor`), the badge is the 16px counter until you choose a size: then `sm` is 16, `md` 28 and `lg` 32, as in the native package, with a single digit drawn as a circle. */
@@ -44,6 +45,10 @@ export interface BadgeProps extends ViewProps {
     invisible?: boolean;
     /** A finish the app chooses: around a badge that is not solid, its tone at 30%, inside the edge — it never changes the size. It is a line — the named exception to "no line", only when chosen. Writes data-ring; the same attribute on a container (or <html>) covers the badges inside, and ring={false} takes one out. On solid it draws nothing. Web and native. */
     ring?: boolean;
+    /** A round picture at the start — an avatar or a flag. Empty alt when it is decorative, which is the usual case beside a name. */
+    image?: ImageSourcePropType | string;
+    /** A round picture at the start — an avatar or a flag. Empty alt when it is decorative, which is the usual case beside a name. */
+    imageAlt?: string;
     /** The label — or, with `anchor`, the element being decorated. Short by construction: it is a pill, and a badge that wraps to a second line is a sentence in the wrong component. */
     children?: React.ReactNode;
 }
@@ -52,12 +57,12 @@ export declare const LETRA_DO_SELO: (t: AureaTokens, size: string) => {
     lineHeight: number;
 };
 /** Short metadata label or status marker. */
-export declare function Badge({ tone: tomPedido, emphasis, size, dot, count, max, showZero, leading, trailing, fit, anchor, anchorShape, badgeContent, invisible, ring, children, style, ...rest }: BadgeProps): React.JSX.Element;
+export declare function Badge({ tone: tomPedido, emphasis, size, dot, count, max, showZero, leading, trailing, fit, anchor, anchorShape, badgeContent, invisible, ring, image, imageAlt, children, style, ...rest }: BadgeProps): React.JSX.Element;
 export type ChipProps = BadgeProps;
 /** Another name for Badge, for those who know this piece as a chip. Identical in everything: the same props, the same look, the same behavior. */
 export declare function Chip(props: BadgeProps): React.JSX.Element;
 export declare const coresDaCategoria: (t: AureaTokens) => Record<AureaBadgeCategory, [string, string]>;
-export type AureaStatusVariant = "neutral" | "online" | "offline" | "busy" | "away" | "success" | "warning" | "danger" | "info";
+export type AureaStatusVariant = "neutral" | "online" | "offline" | "busy" | "away" | "running" | "success" | "warning" | "danger" | "info";
 export interface StatusProps extends ViewProps {
     /** Which condition, and therefore which dot. The operational names (online/busy/away) and the semantic ones (success/warning/danger) map to the same theme-aware tokens — pick the vocabulary of your domain. */
     tone?: AureaStatusVariant;
@@ -74,6 +79,8 @@ export type AureaAvatarSize = "sm" | "md" | "lg";
 export interface AvatarProps {
     /** The picture with the React Native name: the same as src, and it wins when both are given. */
     source?: ImageSourcePropType | string;
+    /** The picture. A broken URL falls back instead of showing the browser's broken-image glyph — measured, it did not before. */
+    src?: string;
     /** Empty by default, because an avatar usually sits beside the name it stands for and repeating it is noise. Fill it when the avatar is the only identification. */
     alt?: string;
     /** What shows with no src, or when src fails: initials, an icon, anything. Without it the circle is empty, which is a legitimate placeholder. */
@@ -91,7 +98,7 @@ export type AureaAvatarTone = "neutral" | "brand" | "danger" | "success" | "warn
 export declare const temFoto: (source: unknown) => boolean;
 export declare function useFalhaDaFoto(source: unknown): [boolean, () => void, number];
 /** Represents a user or entity with image or initials. */
-export declare function Avatar({ source, alt, fallback, size, tone, emphasis, style, testID }: AvatarProps): React.JSX.Element;
+export declare function Avatar({ source: fonteDoRn, src, alt, fallback, size, tone, emphasis, style, testID }: AvatarProps): React.JSX.Element;
 export type AureaKPIDirection = "up" | "down" | "flat";
 export type AureaKPITone = "success" | "danger" | "neutral";
 export type AureaKPIVariant = "card" | "plain" | "brand";

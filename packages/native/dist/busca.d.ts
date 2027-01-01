@@ -1,5 +1,6 @@
 import * as React from "react";
 import { type TextInputProps, type StyleProp, type ViewStyle } from "react-native";
+import { type AureaWidth } from "./estilos.js";
 import { type AureaIcon } from "./icon.js";
 import { type AureaFieldSize } from "./inputs.js";
 export interface AureaComboboxItem {
@@ -13,6 +14,10 @@ export interface ComboboxProps {
     items: AureaComboboxItem[];
     /** The selected option, or null. It is recognised by its value: an equal option built again (a reloaded list, a server answer, saved data, an object written inline) counts as the same one, and the field shows the label you pass here. Give each option its own value. */
     value?: AureaComboboxItem | null;
+    /** The option chosen at the start, without state in the app (uncontrolled). Use value + onValueChange to control it instead. On native, the field keeps the choice only with defaultValue or value. */
+    defaultValue?: AureaComboboxItem | null;
+    /** Accessible name of the field. On native, a string label is written above the field and names the trigger; inside a Field, the Field's label wins. */
+    label?: React.ReactNode;
     /** Fires with the chosen option. */
     onValueChange?: (v: AureaComboboxItem | null) => void;
     /** What the person typed, after searchDelay, with the native name. With it, Aurea does not filter: items is the list the app already searched (a remote catalogue), and Aurea draws what comes back. */
@@ -43,11 +48,13 @@ export interface ComboboxProps {
     testID?: string;
 }
 /** Text field with an autocomplete listbox. */
-export declare function Combobox({ items, value, onValueChange, onSearchChange, searchDelay, loading, onEndReached, placeholder, searchPlaceholder, empty, clearable, draggable, disabled, size, chevron, searchIcon, searchKeyboardType, style, testID, }: ComboboxProps): React.JSX.Element;
+export declare function Combobox({ items, value: doApp, defaultValue, label, onValueChange, onSearchChange, searchDelay, loading, onEndReached, placeholder, searchPlaceholder, empty, clearable, draggable, disabled, size, chevron, searchIcon, searchKeyboardType, style, testID, }: ComboboxProps): React.JSX.Element;
 export interface SearchFieldProps {
     /** Controlled or uncontrolled. */
     value?: string;
     onChangeText?: (v: string) => void;
+    /** The field width: "20rem" or "auto". Without it, 100% of the line as always. `size` changes height and type, never width. On native: rem, % or px, and "auto" for the size of its content in a row. */
+    width?: AureaWidth;
     /** Called with the text once the typing pauses for searchDelay — the place to run a search that costs something. Clearing (the X or Escape) calls it with "". onChange still runs on every key. The same name as the native SearchField. */
     onSearchChange?: (query: string) => void;
     /** How long the typing must pause before onSearchChange, in ms; 0 calls on every key. The same default as the native SearchField and Combobox. */
@@ -67,4 +74,4 @@ export interface SearchFieldProps {
     testID?: string;
 }
 /** Text field specialized for search, with clear affordance. With text in the field, an Aurea clear button (the same ghost icon button as Combobox, named "Clear search") replaces the browser's own, so it looks the same in every browser — Firefox draws none. It stays out of the Tab order: from the keyboard, Escape clears. Clearing goes through the app's `onChange`, so a controlled field empties too, and the focus returns to the field. Inside a Dialog, a Drawer or a popover, the first Escape only clears and the next one, with the field empty, closes it. Escape does not clear a read-only field. */
-export declare function SearchField({ value, onChangeText, onSearchChange, searchDelay, placeholder, disabled, size, icon, clearable, onSubmit, style, testID, }: SearchFieldProps): React.JSX.Element;
+export declare function SearchField({ value, onChangeText, onSearchChange, searchDelay, placeholder, disabled, size, icon, clearable, onSubmit, width, style, testID, }: SearchFieldProps): React.JSX.Element;

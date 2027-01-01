@@ -1,7 +1,23 @@
 import * as React from "react";
 import { type StyleProp, type ViewStyle } from "react-native";
 import { type AureaIcon, type AureaIconRegistry } from "./icon.js";
+import { type ColorChannel, type ColorSpace } from "./cor.js";
 export type AureaSliderOrientation = "horizontal" | "vertical";
+export interface SliderColorProps {
+    label: React.ReactNode;
+    labelHidden?: boolean;
+    channel: ColorChannel;
+    colorSpace?: ColorSpace;
+    value?: string;
+    defaultValue?: string;
+    onValueChange?: (value: string) => void;
+    onValueCommitted?: (value: string) => void;
+    orientation?: AureaSliderOrientation;
+    disabled?: boolean;
+    showValue?: boolean;
+    style?: StyleProp<ViewStyle>;
+    testID?: string;
+}
 export interface SliderProps<V extends number | readonly number[] = number | readonly number[]> {
     /** REQUIRED. Names the thumbs. labelHidden keeps it for screen readers only. */
     label: React.ReactNode;
@@ -33,13 +49,15 @@ export interface SliderProps<V extends number | readonly number[] = number | rea
     showValue?: boolean;
     /** With two values, each thumb's name, in order ("Minimum", "Maximum"). */
     thumbLabels?: readonly string[];
+    /** The color track, a variation of this Slider: hue, saturation, brightness, lightness, red, green, blue or alpha. The value becomes the COLOR (hex), so several tracks share one color; the track is painted with the channel, the thumb shows the color, alpha has the checkerboard, and the screen reader hears the channel and the color's name. On native the track is drawn with react-native-svg and has no value bubble, as on the web. */
+    channel?: undefined;
     /** The elastic slider: pulling past either end stretches the track like rubber, and it springs back with the release speed; the thumb swells under the finger; a value tag rises over the thumb and sways with the speed. One value, horizontal. With reduced motion, nothing stretches or sways. */
     elastic?: boolean;
     style?: StyleProp<ViewStyle>;
     testID?: string;
 }
 /** Drawn slider: label and value on top, a 20 track with the fill, a capsule thumb. One value or a range of two, horizontal or vertical, number formatted by Intl. */
-export declare function Slider<V extends number | readonly number[]>({ label, labelHidden, value, defaultValue, onValueChange, onValueCommitted, min, max, step, orientation, disabled, format, locale, showValue, thumbLabels, elastic, style, testID, }: SliderProps<V>): React.JSX.Element;
+export declare function Slider<V extends number | readonly number[]>(props: SliderProps<V> | SliderColorProps): React.JSX.Element;
 export interface OTPFieldProps {
     /** REQUIRED. How many characters the code has. Without it the field cannot know when it is complete. */
     length: number;
@@ -51,7 +69,11 @@ export interface OTPFieldProps {
     onValueChange?: (value: string) => void;
     /** Hides the characters, the way a password does. */
     mask?: boolean;
-    /** Standard form states, forwarded to every box. */
+    /** The dash between groups: one every groupSize boxes (3 for a 6-digit code). Drawing only — the screen reader goes box by box. */
+    groupSize?: number;
+    /** secondary gives the boxes the neutral background of the secondary Input, for a field inside a card. */
+    variant?: "primary" | "secondary";
+    /** Standard form states, forwarded to every box. required is web only: on a phone nothing sends a form. */
     disabled?: boolean;
     /** Accessible name of the group — what the code is for. */
     label?: string;
@@ -59,7 +81,7 @@ export interface OTPFieldProps {
     testID?: string;
 }
 /** One box per character, for a verification code the user types or pastes. */
-export declare function OTPField({ length, value, defaultValue, onValueChange, mask, disabled, label, style, testID }: OTPFieldProps): React.JSX.Element;
+export declare function OTPField({ length, value, defaultValue, onValueChange, mask, disabled, label, groupSize, variant, style, testID }: OTPFieldProps): React.JSX.Element;
 export type AureaTagGroupSelectionMode = "none" | "single" | "multiple";
 export type AureaTagSize = "sm" | "md" | "lg";
 export type AureaTagVariant = "default" | "surface";

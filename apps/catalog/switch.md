@@ -152,9 +152,9 @@ export function Example() {
 | Prop | Type | Default | Description |
 |---|---|---|---|
 | `label` | `ReactNode` | — | REQUIRED. A switch with no label is a mystery toggle. |
-| `labelHidden` | `boolean` | false | Keeps the label in the DOM but out of sight, as the Checkbox does — for a switch whose name is already on screen beside it. |
+| `labelHidden` | `boolean` | false | Keeps the label in the DOM but out of sight, as the Checkbox does — for a switch whose name is already on screen beside it. On native the text is not drawn and stays as the accessibility name and hint; a non-text label needs accessibilityLabel. |
 | `description` | `ReactNode` | — | A muted line under the label, as on the Checkbox — then the label is set in bold. |
-| `indicatorPlacement` | `"start" \| "end"` | "start" | Where the switch sits: before the label (the default) or after it, with the label and description on the left — the same name as the native RadioGroup. |
+| `indicatorPlacement` | `"start" \| "end"` | "start" | Where the switch sits: before the label (the default) or after it, with the label and description on the left — the same name as the native RadioGroup. On React Native too. |
 | `checked / defaultChecked` | `boolean` | — | Controlled or uncontrolled. role="switch" is set for you. |
 | `onCheckedChange` | `(checked: boolean) => void` | — | Called with the new value, true or false — the same name as in React Native. onChange still works and still receives the input event; with both, both run, onCheckedChange first. |
 | `disabled` | `boolean` | false | Native disabled. |

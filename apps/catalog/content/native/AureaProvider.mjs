@@ -3,7 +3,7 @@
 import {createElement as h, useState} from "react";
 import {View} from "react-native";
 import {
-  AureaProvider, Button, Card, DataState, NavList, SegmentedControl, Stack, Text, ToastHost, ptBR, useAureaTheme, useToast,
+  AureaProvider, Button, Card, DataState, NavList, SegmentedControl, Stack, Text, ThemeToggle, ToastHost, ptBR, useAureaTheme, useToast,
 } from "../../../../packages/native/dist/index.js";
 import {FONTES_NO_NAVEGADOR} from "../../nativo/moldura.mjs";
 import {cada} from "../_eixos.mjs";
@@ -111,7 +111,7 @@ export default function App() {
       render: () => h("div", {style: {width: "min(22rem, 100%)"}}, h(Amostra)),
     },
     cada({titulo: "Theme", descricao: "A provider inside another paints its part of the screen in its own theme. Everything it does not say — the brand, the fonts, the sentences, the density, the icons — comes from the one above.",
-      valores: ["dark", "light"], estilo: grade,
+      valores: ["dark", "light", "system"], estilo: grade,
       codigo: v => `<AureaProvider theme="${v}">\n  <Card>…</Card>\n</AureaProvider>`,
       peca: v => h(Interno, {theme: v})}),
     cada({titulo: "Density", descricao: "compact tightens the card's padding and the control heights (a md button is 44 high), comfortable is the default (48), spacious opens them (52).",
@@ -150,6 +150,14 @@ export default function App() {
   <Card>…</Card>
 </AureaProvider>`,
       render: () => h("div", {style: grade}, h(ComOTemaDoApp, {highContrast: false}), h(ComOTemaDoApp, {highContrast: true})),
+    },
+    {
+      title: "Starting theme",
+      description: "defaultTheme is where the app starts when the provider keeps the choice. system follows the device until someone chooses.",
+      code: `<AureaProvider defaultTheme="system" fontFamilies={FONT_FAMILIES}>
+  <ThemeToggle mode="light-dark-system" />
+</AureaProvider>`,
+      render: () => h("div", {style: {width: "min(22rem, 100%)"}}, h(Caixa, {defaultTheme: "system", fora: h(Card, null, h(ThemeToggle, {mode: "light-dark-system"}))})),
     },
     {
       title: "Theme following the device",

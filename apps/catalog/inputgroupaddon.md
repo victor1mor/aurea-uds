@@ -44,5 +44,5 @@ export function Example() {
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
-| `side` | `AddonSide` | start | Which end of the group the addon is glued to. It is LOGICAL, not physical: in RTL "start" is the right-hand side. |
-| `layout` | `Responsive<AddonLayout>` | inline | "block" puts the addon on its own line above or below the control instead of beside it — the shape a filter bar takes when it runs out of width. Responsive, so it can be inline on a wide screen and block on a narrow one. |
+| `side` | `AddonSide` | start | Which end of the group the addon is glued to. It is LOGICAL, not physical: in RTL "start" is the right-hand side. On React Native, without it the addon stays where it is written. |
+| `layout` | `Responsive<AddonLayout>` | inline | "block" puts the addon on its own line above or below the control instead of beside it — the shape a filter bar takes when it runs out of width. Responsive, so it can be inline on a wide screen and block on a narrow one. On React Native too: "inline" or "block" (no responsive object). |

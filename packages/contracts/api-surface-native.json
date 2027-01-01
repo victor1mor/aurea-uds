@@ -3,14 +3,14 @@
   "_rule": "When this file and a component record disagree, this file wins: it comes from the compiler.",
   "schemaVersion": "1.0",
   "totals": {
-    "modules": 41,
+    "modules": 43,
     "components": 99,
-    "hooks": 54,
-    "literalAliases": 76,
-    "distinctProps": 256,
+    "hooks": 56,
+    "literalAliases": 86,
+    "distinctProps": 300,
     "publicComponents": 82,
     "internalComponents": 17,
-    "internalHooks": 44
+    "internalHooks": 46
   },
   "_projection": "entryPoints: what each entry point of package.json exports (the import that works). internal: what no entry point exports — an implementation detail, outside the contract. On a component, entryPoints says where it is imported from, and members lists its compound members (Card.Header).",
   "entryPoints": {
@@ -163,12 +163,14 @@
       "display#useFalhaDaFoto",
       "feedback#usePulsoDoEsqueleto",
       "feedback#useFaseDoEsqueleto",
+      "inputs#useAvisoDeMudanca",
       "menu#useCamada",
       "movimento#useAnuncioNoIPhone",
       "movimento#useMarcarPrimeiraTela",
       "screen#useRecuoDoSistema",
       "superficie#useNaSuperficie",
       "superficie#useFundoEmVolta",
+      "theme#useLugarDosAvisos",
       "theme#useAltoContraste",
       "theme#useDirecaoRtl",
       "theme#useSobreAMarca",
@@ -205,11 +207,35 @@
   "aliases": {
     "AureaButtonAppearance": {
       "module": "actions",
-      "raw": "\"solid\" | \"outline\" | \"ghost\"",
+      "raw": "\"solid\" | \"outline\" | \"ghost\" | \"link\" | \"nav\" | \"soft\"",
       "union": [
         "solid",
         "outline",
-        "ghost"
+        "ghost",
+        "link",
+        "nav",
+        "soft"
+      ]
+    },
+    "AureaButtonVariant": {
+      "module": "actions",
+      "raw": "\"primary\" | \"secondary\" | \"tertiary\" | \"outline\" | \"ghost\" | \"primary-outline\" | \"primary-ghost\" | \"danger\" | \"danger-outline\" | \"danger-ghost\" | \"link\" | \"link-primary\" | \"link-danger\" | \"nav\" | \"danger-soft\"",
+      "union": [
+        "primary",
+        "secondary",
+        "tertiary",
+        "outline",
+        "ghost",
+        "primary-outline",
+        "primary-ghost",
+        "danger",
+        "danger-outline",
+        "danger-ghost",
+        "link",
+        "link-primary",
+        "link-danger",
+        "nav",
+        "danger-soft"
       ]
     },
     "AureaButtonTone": {
@@ -245,6 +271,16 @@
       "raw": "{ uri: string; name: string; size?: number; mimeType?: string; }",
       "union": null
     },
+    "UploadFn": {
+      "module": "arquivo",
+      "raw": "(file: AureaFile, ctx: UploadContext) => Promise<void | { checksum?: string; }>",
+      "union": null
+    },
+    "LinguaDoCalendario": {
+      "module": "calendario",
+      "raw": "string | { code?: string; options?: { weekStartsOn?: 0 | 1 | 2 | 3 | 4 | 5 | 6; }; }",
+      "union": null
+    },
     "AureaChartMark": {
       "module": "chart",
       "raw": "\"line\" | \"area\" | \"bar\"",
@@ -253,6 +289,44 @@
         "area",
         "bar"
       ]
+    },
+    "ColorSpace": {
+      "module": "cor",
+      "raw": "\"rgb\" | \"hsl\" | \"hsb\"",
+      "union": [
+        "rgb",
+        "hsl",
+        "hsb"
+      ]
+    },
+    "ColorChannel": {
+      "module": "cor",
+      "raw": "\"hue\" | \"saturation\" | \"brightness\" | \"lightness\" | \"red\" | \"green\" | \"blue\" | \"alpha\"",
+      "union": [
+        "hue",
+        "saturation",
+        "brightness",
+        "lightness",
+        "red",
+        "green",
+        "blue",
+        "alpha"
+      ]
+    },
+    "ColorNameStrings": {
+      "module": "cor",
+      "raw": "Pick<AureaStrings, \"colorHue\" | \"colorTone\" | \"colorNameFormat\">",
+      "union": null
+    },
+    "ColorHueName": {
+      "module": "cor",
+      "raw": "keyof AureaStrings[\"colorHue\"]",
+      "union": null
+    },
+    "ColorToneName": {
+      "module": "cor",
+      "raw": "keyof AureaStrings[\"colorTone\"]",
+      "union": null
     },
     "AureaTimelineItem": {
       "module": "data",
@@ -302,6 +376,16 @@
         "pink"
       ]
     },
+    "AureaBadgeState": {
+      "module": "display",
+      "raw": "\"running\" | \"paused\" | \"offline\" | \"review\"",
+      "union": [
+        "running",
+        "paused",
+        "offline",
+        "review"
+      ]
+    },
     "AureaBadgeTone": {
       "module": "display",
       "raw": "TomDeCor | \"brand\" | AureaBadgeCategory",
@@ -309,11 +393,12 @@
     },
     "AureaBadgeEmphasis": {
       "module": "display",
-      "raw": "\"soft\" | \"outline\" | \"solid\"",
+      "raw": "\"soft\" | \"outline\" | \"solid\" | \"flat\"",
       "union": [
         "soft",
         "outline",
-        "solid"
+        "solid",
+        "flat"
       ]
     },
     "AureaBadgeSize": {
@@ -351,13 +436,14 @@
     },
     "AureaStatusVariant": {
       "module": "display",
-      "raw": "\"neutral\" | \"online\" | \"offline\" | \"busy\" | \"away\" | \"success\" | \"warning\" | \"danger\" | \"info\"",
+      "raw": "\"neutral\" | \"online\" | \"offline\" | \"busy\" | \"away\" | \"running\" | \"success\" | \"warning\" | \"danger\" | \"info\"",
       "union": [
         "neutral",
         "online",
         "offline",
         "busy",
         "away",
+        "running",
         "success",
         "warning",
         "danger",
@@ -487,6 +573,11 @@
         "step"
       ]
     },
+    "AureaWidth": {
+      "module": "estilos",
+      "raw": "number | `${number}rem` | `${number}%` | `${number}px` | \"auto\"",
+      "union": null
+    },
     "AureaAccordionVariant": {
       "module": "exibicao",
       "raw": "\"default\" | \"surface\"",
@@ -550,11 +641,12 @@
     },
     "AureaSpinnerSize": {
       "module": "feedback",
-      "raw": "\"sm\" | \"md\" | \"lg\"",
+      "raw": "\"sm\" | \"md\" | \"lg\" | \"xl\"",
       "union": [
         "sm",
         "md",
-        "lg"
+        "lg",
+        "xl"
       ]
     },
     "AureaSkeletonAnimation": {
@@ -579,13 +671,14 @@
     },
     "AureaAlertVariant": {
       "module": "feedback",
-      "raw": "\"neutral\" | \"info\" | \"success\" | \"warning\" | \"danger\"",
+      "raw": "\"neutral\" | \"info\" | \"success\" | \"warning\" | \"danger\" | \"brand\"",
       "union": [
         "neutral",
         "info",
         "success",
         "warning",
-        "danger"
+        "danger",
+        "brand"
       ]
     },
     "AureaDataStateValue": {
@@ -2109,7 +2202,7 @@
     },
     "CheckboxProps": {
       "module": "inputs",
-      "raw": "ControleProps & { variant?: \"default\" | \"pill\"; tone?: \"success\"; }",
+      "raw": "ControleProps & { variant?: \"default\" | \"pill\"; tone?: \"success\"; indeterminate?: boolean; }",
       "union": null
     },
     "RadioProps": {
@@ -2326,6 +2419,26 @@
       "raw": "AureaHeaderInset",
       "union": null
     },
+    "AureaHeaderSize": {
+      "module": "navigation",
+      "raw": "\"md\" | \"sm\"",
+      "union": [
+        "md",
+        "sm"
+      ]
+    },
+    "AureaHeaderMaxWidth": {
+      "module": "navigation",
+      "raw": "\"sm\" | \"md\" | \"lg\" | \"xl\" | \"2xl\" | \"full\"",
+      "union": [
+        "sm",
+        "md",
+        "lg",
+        "xl",
+        "2xl",
+        "full"
+      ]
+    },
     "TopbarProps": {
       "module": "navigation",
       "raw": "HeaderProps",
@@ -2381,12 +2494,48 @@
       "raw": "{ decimal: string; grupo: string; }",
       "union": null
     },
+    "AureaDialogSize": {
+      "module": "overlays",
+      "raw": "\"xs\" | \"sm\" | \"md\" | \"lg\" | \"xl\" | \"full\"",
+      "union": [
+        "xs",
+        "sm",
+        "md",
+        "lg",
+        "xl",
+        "full"
+      ]
+    },
+    "AureaDialogPlacement": {
+      "module": "overlays",
+      "raw": "\"auto\" | \"center\" | \"top\" | \"bottom\"",
+      "union": [
+        "auto",
+        "center",
+        "top",
+        "bottom"
+      ]
+    },
+    "AureaDialogIconTone": {
+      "module": "overlays",
+      "raw": "\"neutral\" | \"brand\" | \"info\" | \"success\" | \"warning\" | \"danger\"",
+      "union": [
+        "neutral",
+        "brand",
+        "info",
+        "success",
+        "warning",
+        "danger"
+      ]
+    },
     "AureaDrawerSide": {
       "module": "overlays",
-      "raw": "\"left\" | \"right\"",
+      "raw": "\"left\" | \"right\" | \"top\" | \"bottom\"",
       "union": [
         "left",
-        "right"
+        "right",
+        "top",
+        "bottom"
       ]
     },
     "AureaRowJustify": {
@@ -2421,6 +2570,16 @@
         "surface1",
         "surface2"
       ]
+    },
+    "DateRange": {
+      "module": "sistema",
+      "raw": "{ from: Date | undefined; to?: Date; }",
+      "union": null
+    },
+    "DatePickerProps": {
+      "module": "sistema",
+      "raw": "DatePickerBase & ({ range?: false; mode?: \"date\" | \"time\"; value?: Date | null; defaultValue?: Date | null; onValueChange?: (d: Date) => void; onChange?: (d: Date) => void; } | { range: true; mode?: \"date\"; value?: DateRange | null; defaultValue?: DateRange | null; onValueChange?: (r: DateRange) => void; onChange?: (r: DateRange) => void; })",
+      "union": null
     },
     "AureaPhoto": {
       "module": "sistema",
@@ -2514,12 +2673,13 @@
     },
     "AureaTypographyWeight": {
       "module": "text",
-      "raw": "\"normal\" | \"medium\" | \"semibold\" | \"bold\"",
+      "raw": "\"normal\" | \"medium\" | \"semibold\" | \"bold\" | \"extrabold\"",
       "union": [
         "normal",
         "medium",
         "semibold",
-        "bold"
+        "bold",
+        "extrabold"
       ]
     },
     "AureaTypographyAlign": {
@@ -2537,14 +2697,31 @@
       "raw": "AureaTypographyBase",
       "union": null
     },
+    "AureaThemePreference": {
+      "module": "theme",
+      "raw": "AureaThemeName | \"system\"",
+      "union": null
+    },
+    "ToastPlacement": {
+      "module": "theme",
+      "raw": "\"top\" | \"top-start\" | \"top-end\" | \"bottom\" | \"bottom-start\" | \"bottom-end\"",
+      "union": [
+        "top",
+        "top-start",
+        "top-end",
+        "bottom",
+        "bottom-start",
+        "bottom-end"
+      ]
+    },
     "AureaThemeControl": {
       "module": "theme",
-      "raw": "{ theme: AureaThemeName; density: AureaDensity; setTheme: (t: AureaThemeName) => void; setDensity: (d: AureaDensity) => void; toggleTheme: () => void; }",
+      "raw": "{ theme: AureaThemeName; preference: AureaThemePreference; density: AureaDensity; setTheme: (t: AureaThemePreference) => void; setDensity: (d: AureaDensity) => void; toggleTheme: () => void; }",
       "union": null
     },
     "AureaProviderProps": {
       "module": "theme",
-      "raw": "{ children: React.ReactNode; theme?: AureaThemeName; density?: AureaDensity; brand?: AureaBrand; defaultTheme?: AureaThemeName; defaultDensity?: AureaDensity; fontFamilies?: AureaFontFamilies; icons?: AureaIconRegistry; strings?: Partial<AureaStrings>; direction?: \"ltr\" | \"rtl\"; highContrast?: boolean; textSize?: AureaTextSize; onThemeChange?: (t: AureaThemeName) => void; onDensityChange?: (d: AureaDensity) => void; }",
+      "raw": "{ children: React.ReactNode; theme?: AureaThemePreference; density?: AureaDensity; brand?: AureaBrand; defaultTheme?: AureaThemePreference; defaultDensity?: AureaDensity; fontFamilies?: AureaFontFamilies; icons?: AureaIconRegistry; strings?: Partial<AureaStrings>; direction?: \"ltr\" | \"rtl\"; highContrast?: boolean; textSize?: AureaTextSize; onThemeChange?: (t: AureaThemeName) => void; onThemePreferenceChange?: (preference: AureaThemePreference) => void; toastPlacement?: ToastPlacement; onDensityChange?: (d: AureaDensity) => void; }",
       "union": null
     },
     "AureaToastType": {
@@ -2628,13 +2805,38 @@
               "values": null
             },
             {
+              "name": "variant",
+              "optional": true,
+              "type": "AureaButtonVariant",
+              "values": [
+                "primary",
+                "secondary",
+                "tertiary",
+                "outline",
+                "ghost",
+                "primary-outline",
+                "primary-ghost",
+                "danger",
+                "danger-outline",
+                "danger-ghost",
+                "link",
+                "link-primary",
+                "link-danger",
+                "nav",
+                "danger-soft"
+              ]
+            },
+            {
               "name": "appearance",
               "optional": true,
               "type": "AureaButtonAppearance",
               "values": [
                 "solid",
                 "outline",
-                "ghost"
+                "ghost",
+                "link",
+                "nav",
+                "soft"
               ]
             },
             {
@@ -2694,6 +2896,30 @@
             },
             {
               "name": "fullWidth",
+              "optional": true,
+              "type": "boolean",
+              "values": null
+            },
+            {
+              "name": "href",
+              "optional": true,
+              "type": "string",
+              "values": null
+            },
+            {
+              "name": "quiet",
+              "optional": true,
+              "type": "boolean",
+              "values": null
+            },
+            {
+              "name": "grow",
+              "optional": true,
+              "type": "boolean",
+              "values": null
+            },
+            {
+              "name": "keepWidth",
               "optional": true,
               "type": "boolean",
               "values": null
@@ -2809,13 +3035,38 @@
           "propsType": "IconButtonProps",
           "props": [
             {
+              "name": "variant",
+              "optional": true,
+              "type": "AureaButtonVariant",
+              "values": [
+                "primary",
+                "secondary",
+                "tertiary",
+                "outline",
+                "ghost",
+                "primary-outline",
+                "primary-ghost",
+                "danger",
+                "danger-outline",
+                "danger-ghost",
+                "link",
+                "link-primary",
+                "link-danger",
+                "nav",
+                "danger-soft"
+              ]
+            },
+            {
               "name": "appearance",
               "optional": true,
               "type": "AureaButtonAppearance",
               "values": [
                 "solid",
                 "outline",
-                "ghost"
+                "ghost",
+                "link",
+                "nav",
+                "soft"
               ]
             },
             {
@@ -2847,6 +3098,36 @@
               "name": "icons",
               "optional": true,
               "type": "AureaIconRegistry",
+              "values": null
+            },
+            {
+              "name": "fullWidth",
+              "optional": true,
+              "type": "boolean",
+              "values": null
+            },
+            {
+              "name": "href",
+              "optional": true,
+              "type": "string",
+              "values": null
+            },
+            {
+              "name": "quiet",
+              "optional": true,
+              "type": "boolean",
+              "values": null
+            },
+            {
+              "name": "grow",
+              "optional": true,
+              "type": "boolean",
+              "values": null
+            },
+            {
+              "name": "loading",
+              "optional": true,
+              "type": "boolean",
               "values": null
             },
             {
@@ -2965,6 +3246,24 @@
               "values": null
             },
             {
+              "name": "href",
+              "optional": true,
+              "type": "string",
+              "values": null
+            },
+            {
+              "name": "quiet",
+              "optional": true,
+              "type": "boolean",
+              "values": null
+            },
+            {
+              "name": "grow",
+              "optional": true,
+              "type": "boolean",
+              "values": null
+            },
+            {
               "name": "pressed",
               "optional": true,
               "type": "boolean",
@@ -3027,6 +3326,15 @@
               "optional": true,
               "type": "boolean",
               "values": null
+            },
+            {
+              "name": "mode",
+              "optional": true,
+              "type": "\"light-dark\" | \"light-dark-system\"",
+              "values": [
+                "light-dark",
+                "light-dark-system"
+              ]
             }
           ],
           "entryPoints": [
@@ -3081,6 +3389,48 @@
               "name": "max",
               "optional": true,
               "type": "number",
+              "values": null
+            },
+            {
+              "name": "multiple",
+              "optional": true,
+              "type": "boolean",
+              "values": null
+            },
+            {
+              "name": "upload",
+              "optional": true,
+              "type": "UploadFn",
+              "values": null
+            },
+            {
+              "name": "label",
+              "optional": true,
+              "type": "React.ReactNode",
+              "values": null
+            },
+            {
+              "name": "hint",
+              "optional": true,
+              "type": "React.ReactNode",
+              "values": null
+            },
+            {
+              "name": "initialQueue",
+              "optional": true,
+              "type": "FileQueueItem[]",
+              "values": null
+            },
+            {
+              "name": "onQueueChange",
+              "optional": true,
+              "type": "(queue: FileQueueItem[]) => void",
+              "values": null
+            },
+            {
+              "name": "preview",
+              "optional": true,
+              "type": "boolean",
               "values": null
             },
             {
@@ -3178,6 +3528,18 @@
               "name": "value",
               "optional": true,
               "type": "AureaComboboxItem | null",
+              "values": null
+            },
+            {
+              "name": "defaultValue",
+              "optional": true,
+              "type": "AureaComboboxItem | null",
+              "values": null
+            },
+            {
+              "name": "label",
+              "optional": true,
+              "type": "React.ReactNode",
               "values": null
             },
             {
@@ -3309,6 +3671,12 @@
               "values": null
             },
             {
+              "name": "width",
+              "optional": true,
+              "type": "AureaWidth",
+              "values": null
+            },
+            {
               "name": "onSearchChange",
               "optional": true,
               "type": "(query: string) => void",
@@ -3393,6 +3761,24 @@
               "name": "valor",
               "optional": true,
               "type": "Date",
+              "values": null
+            },
+            {
+              "name": "intervalo",
+              "optional": true,
+              "type": "{ from: Date | undefined; to?: Date; }",
+              "values": null
+            },
+            {
+              "name": "eIntervalo",
+              "optional": true,
+              "type": "boolean",
+              "values": null
+            },
+            {
+              "name": "lingua",
+              "optional": true,
+              "type": "LinguaDoCalendario",
               "values": null
             },
             {
@@ -3575,6 +3961,12 @@
       "clientDirective": false,
       "entryPoint": null
     },
+    "cor": {
+      "components": [],
+      "hooks": [],
+      "clientDirective": false,
+      "entryPoint": null
+    },
     "data": {
       "components": [
         {
@@ -3673,6 +4065,18 @@
             },
             {
               "name": "striped",
+              "optional": true,
+              "type": "boolean",
+              "values": null
+            },
+            {
+              "name": "highlightColumn",
+              "optional": true,
+              "type": "number",
+              "values": null
+            },
+            {
+              "name": "differencesOnly",
               "optional": true,
               "type": "boolean",
               "values": null
@@ -3795,6 +4199,12 @@
               "values": null
             },
             {
+              "name": "src",
+              "optional": true,
+              "type": "string",
+              "values": null
+            },
+            {
               "name": "alt",
               "optional": true,
               "type": "string",
@@ -3863,7 +4273,7 @@
             {
               "name": "tone",
               "optional": true,
-              "type": "AureaBadgeTone",
+              "type": "AureaBadgeTone | AureaBadgeState",
               "values": [
                 "neutral",
                 "primary",
@@ -3879,7 +4289,11 @@
                 "cyan",
                 "blue",
                 "violet",
-                "pink"
+                "pink",
+                "running",
+                "paused",
+                "offline",
+                "review"
               ]
             },
             {
@@ -3889,7 +4303,8 @@
               "values": [
                 "soft",
                 "outline",
-                "solid"
+                "solid",
+                "flat"
               ]
             },
             {
@@ -3984,6 +4399,18 @@
               "name": "ring",
               "optional": true,
               "type": "boolean",
+              "values": null
+            },
+            {
+              "name": "image",
+              "optional": true,
+              "type": "ImageSourcePropType | string",
+              "values": null
+            },
+            {
+              "name": "imageAlt",
+              "optional": true,
+              "type": "string",
               "values": null
             },
             {
@@ -4005,7 +4432,7 @@
             {
               "name": "tone",
               "optional": true,
-              "type": "AureaBadgeTone",
+              "type": "AureaBadgeTone | AureaBadgeState",
               "values": [
                 "neutral",
                 "primary",
@@ -4021,7 +4448,11 @@
                 "cyan",
                 "blue",
                 "violet",
-                "pink"
+                "pink",
+                "running",
+                "paused",
+                "offline",
+                "review"
               ]
             },
             {
@@ -4031,7 +4462,8 @@
               "values": [
                 "soft",
                 "outline",
-                "solid"
+                "solid",
+                "flat"
               ]
             },
             {
@@ -4126,6 +4558,18 @@
               "name": "ring",
               "optional": true,
               "type": "boolean",
+              "values": null
+            },
+            {
+              "name": "image",
+              "optional": true,
+              "type": "ImageSourcePropType | string",
+              "values": null
+            },
+            {
+              "name": "imageAlt",
+              "optional": true,
+              "type": "string",
               "values": null
             },
             {
@@ -4236,6 +4680,7 @@
                 "offline",
                 "busy",
                 "away",
+                "running",
                 "success",
                 "warning",
                 "danger",
@@ -4252,6 +4697,7 @@
                 "offline",
                 "busy",
                 "away",
+                "running",
                 "success",
                 "warning",
                 "danger",
@@ -4287,6 +4733,12 @@
       "hooks": [
         "useFalhaDaFoto"
       ],
+      "clientDirective": false,
+      "entryPoint": null
+    },
+    "endereco": {
+      "components": [],
+      "hooks": [],
       "clientDirective": false,
       "entryPoint": null
     },
@@ -4326,6 +4778,21 @@
               "optional": true,
               "type": "boolean",
               "values": null
+            },
+            {
+              "name": "groupSize",
+              "optional": true,
+              "type": "number",
+              "values": null
+            },
+            {
+              "name": "variant",
+              "optional": true,
+              "type": "\"primary\" | \"secondary\"",
+              "values": [
+                "primary",
+                "secondary"
+              ]
             },
             {
               "name": "disabled",
@@ -4452,6 +4919,12 @@
               "name": "thumbLabels",
               "optional": true,
               "type": "readonly string[]",
+              "values": null
+            },
+            {
+              "name": "channel",
+              "optional": true,
+              "type": "undefined",
               "values": null
             },
             {
@@ -4906,7 +5379,8 @@
                 "info",
                 "success",
                 "warning",
-                "danger"
+                "danger",
+                "brand"
               ]
             },
             {
@@ -4918,7 +5392,8 @@
                 "info",
                 "success",
                 "warning",
-                "danger"
+                "danger",
+                "brand"
               ]
             },
             {
@@ -5175,6 +5650,28 @@
               ]
             },
             {
+              "name": "showLabel",
+              "optional": true,
+              "type": "boolean",
+              "values": null
+            },
+            {
+              "name": "showValue",
+              "optional": true,
+              "type": "boolean",
+              "values": null
+            },
+            {
+              "name": "size",
+              "optional": true,
+              "type": "\"sm\" | \"md\" | \"lg\"",
+              "values": [
+                "sm",
+                "md",
+                "lg"
+              ]
+            },
+            {
               "name": "style",
               "optional": true,
               "type": "StyleProp<ViewStyle>",
@@ -5270,7 +5767,8 @@
               "values": [
                 "sm",
                 "md",
-                "lg"
+                "lg",
+                "xl"
               ]
             },
             {
@@ -5539,6 +6037,18 @@
               "values": null
             },
             {
+              "name": "onCheckedChange",
+              "optional": true,
+              "type": "(checked: boolean) => void",
+              "values": null
+            },
+            {
+              "name": "labelHidden",
+              "optional": true,
+              "type": "boolean",
+              "values": null
+            },
+            {
               "name": "variant",
               "optional": true,
               "type": "\"default\" | \"pill\"",
@@ -5554,6 +6064,12 @@
               "values": [
                 "success"
               ]
+            },
+            {
+              "name": "indeterminate",
+              "optional": true,
+              "type": "boolean",
+              "values": null
             }
           ],
           "entryPoints": [
@@ -5606,6 +6122,33 @@
               "values": null
             },
             {
+              "name": "name",
+              "optional": true,
+              "type": "string",
+              "values": null
+            },
+            {
+              "name": "description",
+              "optional": true,
+              "type": "React.ReactNode",
+              "values": null
+            },
+            {
+              "name": "orientation",
+              "optional": true,
+              "type": "\"vertical\" | \"horizontal\"",
+              "values": [
+                "vertical",
+                "horizontal"
+              ]
+            },
+            {
+              "name": "labelWidth",
+              "optional": true,
+              "type": "AureaWidth",
+              "values": null
+            },
+            {
               "name": "children",
               "optional": true,
               "type": "React.ReactNode",
@@ -5621,6 +6164,12 @@
           "kind": "function",
           "propsType": "FormProps",
           "props": [
+            {
+              "name": "errors",
+              "optional": true,
+              "type": "Record<string, string | string[]>",
+              "values": null
+            },
             {
               "name": "children",
               "optional": true,
@@ -5784,6 +6333,12 @@
               ]
             },
             {
+              "name": "width",
+              "optional": true,
+              "type": "AureaWidth",
+              "values": null
+            },
+            {
               "name": "disabled",
               "optional": true,
               "type": "boolean",
@@ -5810,6 +6365,24 @@
               "optional": true,
               "type": "string",
               "values": null
+            },
+            {
+              "name": "side",
+              "optional": true,
+              "type": "\"start\" | \"end\"",
+              "values": [
+                "start",
+                "end"
+              ]
+            },
+            {
+              "name": "layout",
+              "optional": true,
+              "type": "\"inline\" | \"block\"",
+              "values": [
+                "inline",
+                "block"
+              ]
             }
           ],
           "entryPoints": [
@@ -6064,6 +6637,18 @@
               "optional": true,
               "type": "string",
               "values": null
+            },
+            {
+              "name": "onCheckedChange",
+              "optional": true,
+              "type": "(checked: boolean) => void",
+              "values": null
+            },
+            {
+              "name": "labelHidden",
+              "optional": true,
+              "type": "boolean",
+              "values": null
             }
           ],
           "entryPoints": [
@@ -6082,9 +6667,33 @@
               "values": null
             },
             {
+              "name": "defaultValue",
+              "optional": true,
+              "type": "string",
+              "values": null
+            },
+            {
               "name": "onValueChange",
               "optional": true,
               "type": "(value: string) => void",
+              "values": null
+            },
+            {
+              "name": "description",
+              "optional": true,
+              "type": "React.ReactNode",
+              "values": null
+            },
+            {
+              "name": "error",
+              "optional": true,
+              "type": "React.ReactNode",
+              "values": null
+            },
+            {
+              "name": "required",
+              "optional": true,
+              "type": "boolean",
               "values": null
             },
             {
@@ -6274,6 +6883,12 @@
               "values": null
             },
             {
+              "name": "defaultValue",
+              "optional": true,
+              "type": "string",
+              "values": null
+            },
+            {
               "name": "onValueChange",
               "optional": true,
               "type": "(v: string) => void",
@@ -6407,6 +7022,21 @@
               "optional": true,
               "type": "(checked: boolean) => void",
               "values": null
+            },
+            {
+              "name": "labelHidden",
+              "optional": true,
+              "type": "boolean",
+              "values": null
+            },
+            {
+              "name": "indicatorPlacement",
+              "optional": true,
+              "type": "\"start\" | \"end\"",
+              "values": [
+                "start",
+                "end"
+              ]
             }
           ],
           "entryPoints": [
@@ -6545,6 +7175,7 @@
         }
       ],
       "hooks": [
+        "useAvisoDeMudanca",
         "useField",
         "useInputGroup",
         "useCampo",
@@ -6695,6 +7326,12 @@
               "values": null
             },
             {
+              "name": "columns",
+              "optional": true,
+              "type": "number",
+              "values": null
+            },
+            {
               "name": "gap",
               "optional": true,
               "type": "Gap",
@@ -6730,6 +7367,17 @@
               "optional": true,
               "type": "React.ReactNode",
               "values": null
+            },
+            {
+              "name": "spacing",
+              "optional": true,
+              "type": "\"none\" | \"tight\" | \"normal\" | \"loose\"",
+              "values": [
+                "none",
+                "tight",
+                "normal",
+                "loose"
+              ]
             }
           ],
           "entryPoints": [
@@ -6838,6 +7486,16 @@
               "optional": true,
               "type": "React.ReactNode",
               "values": null
+            },
+            {
+              "name": "align",
+              "optional": true,
+              "type": "\"start\" | \"center\" | \"end\"",
+              "values": [
+                "start",
+                "center",
+                "end"
+              ]
             }
           ],
           "entryPoints": [],
@@ -6869,6 +7527,16 @@
                 "right",
                 "bottom",
                 "left"
+              ]
+            },
+            {
+              "name": "align",
+              "optional": true,
+              "type": "\"start\" | \"center\" | \"end\"",
+              "values": [
+                "start",
+                "center",
+                "end"
               ]
             },
             {
@@ -7050,6 +7718,45 @@
               "name": "minTileWidth",
               "optional": true,
               "type": "number",
+              "values": null
+            },
+            {
+              "name": "selectionMode",
+              "optional": true,
+              "type": "\"single\" | \"multiple\"",
+              "values": [
+                "single",
+                "multiple"
+              ]
+            },
+            {
+              "name": "selectedIds",
+              "optional": true,
+              "type": "string[]",
+              "values": null
+            },
+            {
+              "name": "onSelectionChange",
+              "optional": true,
+              "type": "(ids: string[]) => void",
+              "values": null
+            },
+            {
+              "name": "hasMore",
+              "optional": true,
+              "type": "boolean",
+              "values": null
+            },
+            {
+              "name": "loading",
+              "optional": true,
+              "type": "boolean",
+              "values": null
+            },
+            {
+              "name": "onEndReached",
+              "optional": true,
+              "type": "() => void",
               "values": null
             },
             {
@@ -7344,6 +8051,103 @@
               "optional": true,
               "type": "React.ReactNode",
               "values": null
+            },
+            {
+              "name": "items",
+              "optional": true,
+              "type": "AureaHeaderItem[]",
+              "values": null
+            },
+            {
+              "name": "current",
+              "optional": true,
+              "type": "string",
+              "values": null
+            },
+            {
+              "name": "actions",
+              "optional": true,
+              "type": "React.ReactNode",
+              "values": null
+            },
+            {
+              "name": "maxWidth",
+              "optional": true,
+              "type": "AureaHeaderMaxWidth",
+              "values": [
+                "sm",
+                "md",
+                "lg",
+                "xl",
+                "2xl",
+                "full"
+              ]
+            },
+            {
+              "name": "itemsJustify",
+              "optional": true,
+              "type": "\"start\" | \"end\"",
+              "values": [
+                "start",
+                "end"
+              ]
+            },
+            {
+              "name": "size",
+              "optional": true,
+              "type": "AureaHeaderSize",
+              "values": [
+                "md",
+                "sm"
+              ]
+            },
+            {
+              "name": "divider",
+              "optional": true,
+              "type": "boolean",
+              "values": null
+            },
+            {
+              "name": "menuActions",
+              "optional": true,
+              "type": "React.ReactNode",
+              "values": null
+            },
+            {
+              "name": "navLabel",
+              "optional": true,
+              "type": "string",
+              "values": null
+            },
+            {
+              "name": "menuLabel",
+              "optional": true,
+              "type": "string",
+              "values": null
+            },
+            {
+              "name": "tabs",
+              "optional": true,
+              "type": "AureaHeaderTab[]",
+              "values": null
+            },
+            {
+              "name": "currentTab",
+              "optional": true,
+              "type": "string",
+              "values": null
+            },
+            {
+              "name": "tabsLabel",
+              "optional": true,
+              "type": "string",
+              "values": null
+            },
+            {
+              "name": "tabsEnd",
+              "optional": true,
+              "type": "React.ReactNode",
+              "values": null
             }
           ],
           "entryPoints": [
@@ -7532,6 +8336,15 @@
                 "card",
                 "plain"
               ]
+            },
+            {
+              "name": "orientation",
+              "optional": true,
+              "type": "\"horizontal\" | \"vertical\"",
+              "values": [
+                "horizontal",
+                "vertical"
+              ]
             }
           ],
           "entryPoints": [
@@ -7571,6 +8384,103 @@
             },
             {
               "name": "children",
+              "optional": true,
+              "type": "React.ReactNode",
+              "values": null
+            },
+            {
+              "name": "items",
+              "optional": true,
+              "type": "AureaHeaderItem[]",
+              "values": null
+            },
+            {
+              "name": "current",
+              "optional": true,
+              "type": "string",
+              "values": null
+            },
+            {
+              "name": "actions",
+              "optional": true,
+              "type": "React.ReactNode",
+              "values": null
+            },
+            {
+              "name": "maxWidth",
+              "optional": true,
+              "type": "AureaHeaderMaxWidth",
+              "values": [
+                "sm",
+                "md",
+                "lg",
+                "xl",
+                "2xl",
+                "full"
+              ]
+            },
+            {
+              "name": "itemsJustify",
+              "optional": true,
+              "type": "\"start\" | \"end\"",
+              "values": [
+                "start",
+                "end"
+              ]
+            },
+            {
+              "name": "size",
+              "optional": true,
+              "type": "AureaHeaderSize",
+              "values": [
+                "md",
+                "sm"
+              ]
+            },
+            {
+              "name": "divider",
+              "optional": true,
+              "type": "boolean",
+              "values": null
+            },
+            {
+              "name": "menuActions",
+              "optional": true,
+              "type": "React.ReactNode",
+              "values": null
+            },
+            {
+              "name": "navLabel",
+              "optional": true,
+              "type": "string",
+              "values": null
+            },
+            {
+              "name": "menuLabel",
+              "optional": true,
+              "type": "string",
+              "values": null
+            },
+            {
+              "name": "tabs",
+              "optional": true,
+              "type": "AureaHeaderTab[]",
+              "values": null
+            },
+            {
+              "name": "currentTab",
+              "optional": true,
+              "type": "string",
+              "values": null
+            },
+            {
+              "name": "tabsLabel",
+              "optional": true,
+              "type": "string",
+              "values": null
+            },
+            {
+              "name": "tabsEnd",
               "optional": true,
               "type": "React.ReactNode",
               "values": null
@@ -7690,6 +8600,21 @@
                 "decimal-pad",
                 "number-pad",
                 "numbers-and-punctuation"
+              ]
+            },
+            {
+              "name": "scrubbable",
+              "optional": true,
+              "type": "boolean",
+              "values": null
+            },
+            {
+              "name": "scrubDirection",
+              "optional": true,
+              "type": "\"horizontal\" | \"vertical\"",
+              "values": [
+                "horizontal",
+                "vertical"
               ]
             },
             {
@@ -7852,6 +8777,36 @@
               "values": null
             },
             {
+              "name": "icon",
+              "optional": true,
+              "type": "AureaIcon",
+              "values": null
+            },
+            {
+              "name": "iconTone",
+              "optional": true,
+              "type": "AureaDialogIconTone",
+              "values": [
+                "neutral",
+                "brand",
+                "info",
+                "success",
+                "warning",
+                "danger"
+              ]
+            },
+            {
+              "name": "placement",
+              "optional": true,
+              "type": "AureaDialogPlacement",
+              "values": [
+                "auto",
+                "center",
+                "top",
+                "bottom"
+              ]
+            },
+            {
               "name": "testID",
               "optional": true,
               "type": "string",
@@ -7910,6 +8865,55 @@
               "values": null
             },
             {
+              "name": "size",
+              "optional": true,
+              "type": "AureaDialogSize",
+              "values": [
+                "xs",
+                "sm",
+                "md",
+                "lg",
+                "xl",
+                "full"
+              ]
+            },
+            {
+              "name": "dismissible",
+              "optional": true,
+              "type": "boolean",
+              "values": null
+            },
+            {
+              "name": "icon",
+              "optional": true,
+              "type": "AureaIcon",
+              "values": null
+            },
+            {
+              "name": "iconTone",
+              "optional": true,
+              "type": "AureaDialogIconTone",
+              "values": [
+                "neutral",
+                "brand",
+                "info",
+                "success",
+                "warning",
+                "danger"
+              ]
+            },
+            {
+              "name": "placement",
+              "optional": true,
+              "type": "AureaDialogPlacement",
+              "values": [
+                "auto",
+                "center",
+                "top",
+                "bottom"
+              ]
+            },
+            {
               "name": "style",
               "optional": true,
               "type": "StyleProp<ViewStyle>",
@@ -7961,8 +8965,28 @@
               "type": "AureaDrawerSide",
               "values": [
                 "left",
-                "right"
+                "right",
+                "top",
+                "bottom"
               ]
+            },
+            {
+              "name": "footer",
+              "optional": true,
+              "type": "React.ReactNode",
+              "values": null
+            },
+            {
+              "name": "snapPoints",
+              "optional": true,
+              "type": "number[]",
+              "values": null
+            },
+            {
+              "name": "defaultSnapPoint",
+              "optional": true,
+              "type": "number",
+              "values": null
             },
             {
               "name": "scroll",
@@ -8003,6 +9027,12 @@
               "name": "valor",
               "optional": true,
               "type": "Date",
+              "values": null
+            },
+            {
+              "name": "lingua",
+              "optional": true,
+              "type": "LinguaDoCalendario",
               "values": null
             },
             {
@@ -8176,33 +9206,6 @@
           "propsType": "DatePickerProps",
           "props": [
             {
-              "name": "value",
-              "optional": true,
-              "type": "Date | null",
-              "values": null
-            },
-            {
-              "name": "onValueChange",
-              "optional": true,
-              "type": "(d: Date) => void",
-              "values": null
-            },
-            {
-              "name": "onChange",
-              "optional": true,
-              "type": "(d: Date) => void",
-              "values": null
-            },
-            {
-              "name": "mode",
-              "optional": true,
-              "type": "\"date\" | \"time\"",
-              "values": [
-                "date",
-                "time"
-              ]
-            },
-            {
               "name": "minimumDate",
               "optional": true,
               "type": "Date",
@@ -8229,6 +9232,12 @@
                 "md",
                 "lg"
               ]
+            },
+            {
+              "name": "locale",
+              "optional": true,
+              "type": "LinguaDoCalendario",
+              "values": null
             },
             {
               "name": "format",
@@ -8264,6 +9273,46 @@
               "name": "testID",
               "optional": true,
               "type": "string",
+              "values": null
+            },
+            {
+              "name": "range",
+              "optional": true,
+              "type": "false | true",
+              "values": null,
+              "requiredInSomeForms": true
+            },
+            {
+              "name": "mode",
+              "optional": true,
+              "type": "\"date\" | \"time\" | \"date\"",
+              "values": [
+                "date",
+                "time"
+              ]
+            },
+            {
+              "name": "value",
+              "optional": true,
+              "type": "Date | null | DateRange | null",
+              "values": null
+            },
+            {
+              "name": "defaultValue",
+              "optional": true,
+              "type": "Date | null | DateRange | null",
+              "values": null
+            },
+            {
+              "name": "onValueChange",
+              "optional": true,
+              "type": "(d: Date) => void | (r: DateRange) => void",
+              "values": null
+            },
+            {
+              "name": "onChange",
+              "optional": true,
+              "type": "(d: Date) => void | (r: DateRange) => void",
               "values": null
             }
           ],
@@ -8409,6 +9458,29 @@
               ]
             },
             {
+              "name": "tone",
+              "optional": true,
+              "type": "AureaTextTone",
+              "values": [
+                "default",
+                "muted",
+                "subtle",
+                "brand",
+                "primary",
+                "link",
+                "danger",
+                "success",
+                "warning",
+                "info"
+              ]
+            },
+            {
+              "name": "numeric",
+              "optional": true,
+              "type": "boolean",
+              "values": null
+            },
+            {
               "name": "weight",
               "optional": true,
               "type": "AureaTypographyWeight",
@@ -8416,7 +9488,8 @@
                 "normal",
                 "medium",
                 "semibold",
-                "bold"
+                "bold",
+                "extrabold"
               ]
             },
             {
@@ -8462,6 +9535,29 @@
               ]
             },
             {
+              "name": "tone",
+              "optional": true,
+              "type": "AureaTextTone",
+              "values": [
+                "default",
+                "muted",
+                "subtle",
+                "brand",
+                "primary",
+                "link",
+                "danger",
+                "success",
+                "warning",
+                "info"
+              ]
+            },
+            {
+              "name": "numeric",
+              "optional": true,
+              "type": "boolean",
+              "values": null
+            },
+            {
               "name": "weight",
               "optional": true,
               "type": "AureaTypographyWeight",
@@ -8469,7 +9565,8 @@
                 "normal",
                 "medium",
                 "semibold",
-                "bold"
+                "bold",
+                "extrabold"
               ]
             },
             {
@@ -8507,6 +9604,12 @@
                 "h5",
                 "h6"
               ]
+            },
+            {
+              "name": "level",
+              "optional": true,
+              "type": "1 | 2 | 3 | 4 | 5 | 6",
+              "values": null
             }
           ],
           "entryPoints": [
@@ -8528,6 +9631,29 @@
               ]
             },
             {
+              "name": "tone",
+              "optional": true,
+              "type": "AureaTextTone",
+              "values": [
+                "default",
+                "muted",
+                "subtle",
+                "brand",
+                "primary",
+                "link",
+                "danger",
+                "success",
+                "warning",
+                "info"
+              ]
+            },
+            {
+              "name": "numeric",
+              "optional": true,
+              "type": "boolean",
+              "values": null
+            },
+            {
               "name": "weight",
               "optional": true,
               "type": "AureaTypographyWeight",
@@ -8535,7 +9661,8 @@
                 "normal",
                 "medium",
                 "semibold",
-                "bold"
+                "bold",
+                "extrabold"
               ]
             },
             {
@@ -8569,6 +9696,16 @@
                 "body",
                 "body-sm",
                 "body-xs"
+              ]
+            },
+            {
+              "name": "size",
+              "optional": true,
+              "type": "\"base\" | \"sm\" | \"xs\"",
+              "values": [
+                "base",
+                "sm",
+                "xs"
               ]
             }
           ],
@@ -8660,13 +9797,31 @@
             {
               "name": "align",
               "optional": true,
-              "type": "\"auto\" | \"left\" | \"right\" | \"center\"",
+              "type": "\"auto\" | \"left\" | \"right\" | \"center\" | \"start\" | \"end\" | \"justify\"",
               "values": [
                 "auto",
                 "left",
                 "right",
-                "center"
+                "center",
+                "start",
+                "end",
+                "justify"
               ]
+            },
+            {
+              "name": "color",
+              "optional": true,
+              "type": "\"default\" | \"muted\"",
+              "values": [
+                "default",
+                "muted"
+              ]
+            },
+            {
+              "name": "truncate",
+              "optional": true,
+              "type": "boolean",
+              "values": null
             },
             {
               "name": "tracking",
@@ -8718,10 +9873,11 @@
             {
               "name": "theme",
               "optional": true,
-              "type": "AureaThemeName",
+              "type": "AureaThemePreference",
               "values": [
                 "dark",
-                "light"
+                "light",
+                "system"
               ]
             },
             {
@@ -8756,10 +9912,11 @@
             {
               "name": "defaultTheme",
               "optional": true,
-              "type": "AureaThemeName",
+              "type": "AureaThemePreference",
               "values": [
                 "dark",
-                "light"
+                "light",
+                "system"
               ]
             },
             {
@@ -8821,6 +9978,25 @@
               "values": null
             },
             {
+              "name": "onThemePreferenceChange",
+              "optional": true,
+              "type": "(preference: AureaThemePreference) => void",
+              "values": null
+            },
+            {
+              "name": "toastPlacement",
+              "optional": true,
+              "type": "ToastPlacement",
+              "values": [
+                "top",
+                "top-start",
+                "top-end",
+                "bottom",
+                "bottom-start",
+                "bottom-end"
+              ]
+            },
+            {
               "name": "onDensityChange",
               "optional": true,
               "type": "(d: AureaDensity) => void",
@@ -8872,6 +10048,7 @@
         }
       ],
       "hooks": [
+        "useLugarDosAvisos",
         "useAltoContraste",
         "useDirecaoRtl",
         "useAureaTheme",

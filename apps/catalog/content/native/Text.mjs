@@ -80,12 +80,13 @@ export default {
     {
       title: "Color, truncate and alignment",
       description: "color=\"muted\" is the web shortcut; tone wins over it. truncate cuts at one line.",
-      code: `<Text color="muted">Muted text</Text>
+      code: `<Text color="default">Default text</Text>
+<Text color="muted">Muted text</Text>
 <Text truncate>Reports close at midnight. Anything sent after that goes into the next day.</Text>
 <Text align="start">start</Text>
 <Text align="end">end</Text>
 <Text align="justify">Reports close at midnight. Anything sent after that goes into the next day.</Text>`,
-      render: () => h("div", {style: largura}, h(Text, {color: "muted"}, "Muted text"), h(Text, {truncate: true}, FRASE),
+      render: () => h("div", {style: largura}, h(Text, {color: "default"}, "Default text"), h(Text, {color: "muted"}, "Muted text"), h(Text, {truncate: true}, FRASE),
         h(Text, {align: "start"}, "start"), h(Text, {align: "end"}, "end"), h(Text, {align: "justify"}, FRASE)),
     },
   ],

@@ -73,11 +73,11 @@ export declare function Tabs({ tabs, value, onValueChange, onChange, label, orie
     onChange?: (id: string) => void;
     /** Accessible name of the tab list. */
     label?: string;
-    /** Resolved at runtime and handed to the engine, which publishes data-orientation/aria-orientation and adapts the arrow keys. */
+    /** Resolved at runtime and handed to the engine, which publishes data-orientation/aria-orientation and adapts the arrow keys. On native it takes only "horizontal" or "vertical" (no responsive object). */
     orientation?: Responsive<TabsOrientation>;
-    /** Automatic activation: the arrow switches the panel along with focus. Set false for the APG's manual pattern — the arrow moves focus and Enter/Space activates. Use false when switching a tab is expensive. */
+    /** Automatic activation: the arrow switches the panel along with focus. Set false for the APG's manual pattern — the arrow moves focus and Enter/Space activates. Use false when switching a tab is expensive. Web only: it is about the arrow keys. */
     activateOnFocus?: boolean;
-    /** Whether the arrow wraps from the last tab back to the first. */
+    /** Whether the arrow wraps from the last tab back to the first. Web only: it is about the arrow keys. */
     loopFocus?: boolean;
     /** The panel. `card` is an inset card. `plain` drops the box: the content starts on the same line as what is outside the Tabs, with only the space-2 gap above it. Both panels sit space-2 below the tabs. Use it when the content already has a frame (Table, DataGrid, a list of cards), which would otherwise be a box inside a box. The same prop on native. */
     panel?: TabsPanel;

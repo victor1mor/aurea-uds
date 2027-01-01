@@ -246,15 +246,15 @@ export function Example() {
 | `onValueChange` | `(value) => void` | — | Called on every step with the number (or the list). |
 | `onValueCommitted` | `(value) => void` | — | Called when the thumb is released — the moment to save. After a quick release (a flick, not an adjustment) the thumb carries on a little with the smooth spring to the nearest step, and this is called once, at the end, with that value. |
 | `min / max / step` | `number` | 0 / 100 / 1 | The scale. |
-| `largeStep` | `number` | 10 | The step for Page Up/Down and Shift + arrow. |
+| `largeStep` | `number` | 10 | The step for Page Up/Down and Shift + arrow. Web only: a phone has no Page Up/Down or Shift + arrow keys, and the screen reader moves by step. |
 | `orientation` | `horizontal \| vertical` | horizontal | Vertical stacks value, track and label; its height is --range-vertical-size. |
 | `format / locale` | `Intl.NumberFormatOptions / string` | — | How the value is written (currency, percent…), by the platform's Intl. |
 | `showValue` | `boolean` | true | Shows the value next to the label. The digits roll when the value changes at once (a key, a click); while dragging they follow the finger. A value bubble also rises over the thumb while it is dragged or has keyboard focus (not on the elastic slider, which has its own tag). At either end, the key that would push past makes the thumb strain and spring back, and a click on the track carries the thumb there with the firm spring. |
 | `thumbLabels` | `string[]` | — | With two values, each thumb's name, in order ("Minimum", "Maximum"). |
 | `disabled` | `boolean` | false | Disables the slider. |
-| `name` | `string` | — | For the form: the engine renders the hidden input with the raw value. |
-| `channel` | `ColorChannel` | — | The color track, a variation of this Slider: hue, saturation, brightness, lightness, red, green, blue or alpha. The value becomes the COLOR (hex), so several tracks share one color; the track is painted with the channel, the thumb shows the color, alpha has the checkerboard, and the screen reader hears the channel and the color's name. |
+| `name` | `string` | — | For the form: the engine renders the hidden input with the raw value. Web only: on a phone nothing sends a form. |
+| `channel` | `ColorChannel` | — | The color track, a variation of this Slider: hue, saturation, brightness, lightness, red, green, blue or alpha. The value becomes the COLOR (hex), so several tracks share one color; the track is painted with the channel, the thumb shows the color, alpha has the checkerboard, and the screen reader hears the channel and the color's name. On native the track is drawn with react-native-svg and has no value bubble, as on the web. |
 | `colorSpace` | `"hsb" \| "hsl" \| "rgb"` | "hsb" | With channel: the space of hue and saturation. The other channels already say theirs (red, green and blue are rgb), so one colorSpace serves every track of a picker; with hue or saturation, rgb reads as hsb. |
-| `className` | `string` | — | Merged onto the outermost element, after the Aurea skin. |
-| `id` | `string` | — | The id of the slider root. |
+| `className` | `string` | — | Merged onto the outermost element, after the Aurea skin. Web only. |
+| `id` | `string` | — | The id of the slider root. Web only. |
 | `elastic` | `boolean` | false | The elastic slider: pulling past either end stretches the track like rubber, and it springs back with the release speed; the thumb swells under the finger; a value tag rises over the thumb and sways with the speed. One value, horizontal. With reduced motion, nothing stretches or sways. |

@@ -189,3 +189,9 @@ export function estadoAcessivel(estado, papel) {
         "aria-pressed": pressed ?? (papel === "button" ? escolhido : undefined),
     };
 }
+export function larguraPedida(t, largura) {
+    if (typeof largura === "number" || largura === "auto")
+        return largura;
+    const n = parseFloat(largura);
+    return largura.endsWith("rem") ? n * t.remInDp : largura.endsWith("px") ? n : largura;
+}

@@ -44,6 +44,10 @@ const folha = criarFolha((t) => ({
     },
     linhaTocavel: { minHeight: t.size.targetMin ?? 44 },
     celula: { flexDirection: "row", gap: t.size.space3, alignItems: "flex-start" },
+    emDestaque: {
+        marginHorizontal: -t.size.space2, paddingHorizontal: t.size.space2, marginVertical: -t.size.space05,
+        paddingVertical: t.size.space05, ...canto(t.size.radiusMd), backgroundColor: misturaOpaca(t.color.primary, t.color.card, 0.1),
+    },
     nomeDaColuna: { flexShrink: 0, maxWidth: "45%", alignItems: "flex-start" },
     grupo: { ...canto(t.size.radiusLg), backgroundColor: t.color.card, overflow: "hidden" },
     linhaNoGrupo: { ...canto(0), backgroundColor: "transparent" },
@@ -138,7 +142,7 @@ export function DataList({ items, layout = "auto", style, testID }) {
                         : _jsx(View, { style: s.valor, children: item.value })] }, n));
         }) }));
 }
-export function Table({ caption, columns, rows, keyExtractor, onRowPress, empty, dividers, variant = "default", striped, virtualized = false, style, testID, }) {
+export function Table({ caption, columns, rows, keyExtractor, onRowPress, empty, dividers, variant = "default", striped, virtualized = false, highlightColumn, differencesOnly, style, testID, }) {
     const t = useAureaTokens();
     const s = folha(t);
     const soltas = variant === "rows";
@@ -150,6 +154,9 @@ export function Table({ caption, columns, rows, keyExtractor, onRowPress, empty,
     const strings = useAureaStrings();
     const principal = columns.find((c) => c.primary);
     const secundarias = columns.filter((c) => c !== principal);
+    const destacada = highlightColumn == null ? undefined : columns[highlightColumn];
+    const visiveis = React.useMemo(() => rows.map((linha, n) => ({ linha, n }))
+        .filter(({ linha }) => !(differencesOnly && linha.same === true)), [rows, differencesOnly]);
     const conteudo = React.useCallback((coluna, linha) => {
         if (coluna.cell)
             return coluna.cell(linha);
@@ -158,23 +165,23 @@ export function Table({ caption, columns, rows, keyExtractor, onRowPress, empty,
     }, []);
     const [colunaDosNomes, medirNome] = useColunaDosNomes(secundarias.map((c) => (typeof c.header === "string" ? c.header : "")).join("\n"));
     const desenharLinha = React.useCallback((linha, n) => {
-        const corpo = (_jsxs(_Fragment, { children: [principal ? (_jsx(View, { accessible: true, children: (() => {
+        const corpo = (_jsxs(_Fragment, { children: [principal ? (_jsx(View, { accessible: true, collapsable: false, style: principal === destacada && s.emDestaque, children: (() => {
                         const v = conteudo(principal, linha);
                         return typeof v === "string" ? _jsx(Text, { size: "md", weight: 600, numeric: true, font: "ui", children: v }) : v;
                     })() })) : null, secundarias.map((coluna) => {
                     const v = conteudo(coluna, linha);
                     const nome = typeof coluna.header === "string" && typeof v === "string"
                         ? `${coluna.header}: ${v}` : undefined;
-                    return (_jsxs(View, { accessible: true, accessibilityLabel: nome, style: s.celula, children: [_jsx(View, { style: [s.nomeDaColuna, colunaDosNomes ? { minWidth: colunaDosNomes } : null], children: _jsx(View, { onLayout: medirNome, children: typeof coluna.header === "string" ? _jsx(Text, { size: "sm", tone: "muted", children: coluna.header }) : coluna.header }) }), typeof v === "string" ? _jsx(Text, { size: "sm", numeric: true, font: "ui", style: s.valor, children: v }) : v] }, coluna.key));
+                    return (_jsxs(View, { accessible: true, accessibilityLabel: nome, collapsable: false, style: [s.celula, coluna === destacada && s.emDestaque], children: [_jsx(View, { style: [s.nomeDaColuna, colunaDosNomes ? { minWidth: colunaDosNomes } : null], children: _jsx(View, { onLayout: medirNome, children: typeof coluna.header === "string" ? _jsx(Text, { size: "sm", tone: "muted", children: coluna.header }) : coluna.header }) }), typeof v === "string" ? _jsx(Text, { size: "sm", numeric: true, font: "ui", style: s.valor, children: v }) : v] }, coluna.key));
                 })] }));
         return onRowPress
             ? _jsx(View, { role: "listitem", children: _jsx(Pressable, { accessibilityRole: "button", onPress: () => onRowPress(linha), style: ({ pressed }) => [s.linha, s.linhaTocavel, agrupada && s.linhaNoGrupo, peleDaFileira(n),
                         soltas && pressed && s.listraSolta], children: corpo }) })
             : _jsx(View, { role: "listitem", style: [s.linha, agrupada && s.linhaNoGrupo, peleDaFileira(n)], children: corpo });
-    }, [principal, secundarias, conteudo, onRowPress, s, agrupada, soltas, striped, t]);
+    }, [principal, secundarias, destacada, conteudo, onRowPress, s, agrupada, soltas, striped, t]);
     const chave = React.useCallback((linha, n) => keyExtractor ? keyExtractor(linha, n) : String(n), [keyExtractor]);
     const nomeDaLista = typeof caption === "string" ? caption : strings.tableLabel;
-    const chaves = keyExtractor && !virtualized ? rows.map((linha, n) => keyExtractor(linha, n)) : [];
+    const chaves = keyExtractor && !virtualized ? visiveis.map(({ linha, n }) => keyExtractor(linha, n)) : [];
     const deslize = useLinhasQueDeslizam(chaves);
     if (rows.length === 0) {
         return (_jsx(View, { style: [s.vazio, style], testID: testID, children: empty != null
@@ -182,10 +189,10 @@ export function Table({ caption, columns, rows, keyExtractor, onRowPress, empty,
                 : _jsx(Text, { size: "sm", tone: "muted", children: strings.dataEmpty }) }));
     }
     if (virtualized) {
-        return (_jsx(FlatList, { keyboardShouldPersistTaps: "handled", accessibilityRole: "list", accessibilityLabel: nomeDaLista, data: rows, keyExtractor: chave, renderItem: ({ item, index }) => desenharLinha(item, index), ItemSeparatorComponent: () => _jsx(View, { "aria-hidden": true, style: agrupada ? s.divisoria : { height: soltas ? t.size.space1 : t.size.space2 } }), style: [agrupada && s.grupo, style], testID: testID }));
+        return (_jsx(FlatList, { keyboardShouldPersistTaps: "handled", accessibilityRole: "list", accessibilityLabel: nomeDaLista, data: visiveis, keyExtractor: ({ linha, n }) => chave(linha, n), renderItem: ({ item, index }) => desenharLinha(item.linha, index), ItemSeparatorComponent: () => _jsx(View, { "aria-hidden": true, style: agrupada ? s.divisoria : { height: soltas ? t.size.space1 : t.size.space2 } }), style: [agrupada && s.grupo, style], testID: testID }));
     }
-    return (_jsx(View, { accessibilityRole: "list", accessibilityLabel: nomeDaLista, style: [agrupada ? s.grupo : s.tabela, soltas && s.tabelaSolta, style], testID: testID, children: rows.map((linha, n) => {
-            const k = chave(linha, n);
+    return (_jsx(View, { accessibilityRole: "list", accessibilityLabel: nomeDaLista, style: [agrupada ? s.grupo : s.tabela, soltas && s.tabelaSolta, style], testID: testID, children: visiveis.map(({ linha, n: origem }, n) => {
+            const k = chave(linha, origem);
             const d = keyExtractor ? deslize.deslocamento(k) : null;
             return (_jsxs(React.Fragment, { children: [agrupada && n > 0 ? _jsx(View, { "aria-hidden": true, style: s.divisoria }) : null, keyExtractor
                         ? _jsx(Animated.View, { onLayout: deslize.aoMedir(k), style: d ? { transform: [{ translateY: d }] } : undefined, children: desenharLinha(linha, n) })

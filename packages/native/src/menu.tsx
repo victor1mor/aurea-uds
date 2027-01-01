@@ -24,7 +24,7 @@
 // altura da barra de status. É pergunta para o `apps/native-smoke`, não para o dublê.
 import * as React from "react";
 import {
-  Animated, Easing, Linking, Modal, Platform, Pressable, ScrollView, View, useWindowDimensions,
+  Animated, Easing, Modal, Platform, Pressable, ScrollView, View, useWindowDimensions,
   type GestureResponderEvent, type LayoutChangeEvent,
 } from "react-native";
 import Svg, {Path} from "react-native-svg";
@@ -32,6 +32,7 @@ import {SafeAreaInsetsContext, initialWindowMetrics} from "react-native-safe-are
 import {canto, criarFolha, estadoAcessivel, dentroDaBorda, juntarAvisos, letraDoToken, type EstadoAcessivel} from "./estilos.js";
 import {FundoEmVolta, NaSuperficie} from "./superficie.js";
 import {Icon, type AureaIcon} from "./icon.js";
+import {abrirEndereco} from "./endereco.js";
 import {Text} from "./text.js";
 import {ForaDaMarca, useDirecaoRtl, useTokensDoApp} from "./theme.js";
 import {useReduceMotion, driverNativo} from "./movimento.js";
@@ -741,10 +742,8 @@ function renderizarNivel(items: MenuEntry[], prefixo: string, paiSub: string | n
             descricao={l.description} ponta={l.trailingIcon}
             inativo={apagado(k, subAberto)}
             aoTocar={() => {
-              // Endereço que nenhum app abre rejeita a promessa; não há o que dizer, e não pode virar erro solto.
-              // Só `https:`, `mailto:` e `tel:` (06/11/2026, a D5 da auditoria externa — decisão do Victor): o menu abria
-              // qualquer esquema (`sms:`, o de outro app…); o resto é ignorado.
-              if (/^(https|mailto|tel):/i.test(l.href.trim())) void Linking.openURL(l.href).catch(() => {});
+              // Só `https:`, `mailto:` e `tel:` (06/11/2026, a D5 da auditoria externa — decisão do Victor).
+              abrirEndereco(l.href);
               if (l.closeOnClick ?? true) ctx.fechar();
             }} />
         );

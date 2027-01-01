@@ -50,11 +50,23 @@ export interface GalleryProps {
     ratio?: number | string;
     /** Minimum width of a tile: the grid fits as many columns as it can. A number is pixels; text is any CSS length ("10rem"). 8rem (128) by default — the same name and default as native, where it is in dp. It sets --gallery-min on the grid, so the variable below still works. */
     minTileWidth?: number;
+    /** How many tiles can be chosen. With "multiple", every tile is a toggle button (aria-pressed) with the same .is-selected mark as everywhere else, clicking marks instead of zooming, and the chosen ids come from selectedIds. */
+    selectionMode?: "single" | "multiple";
+    /** The chosen tiles when selectionMode is "multiple". The gallery keeps no choice of its own, as with `selected`. */
+    selectedIds?: string[];
+    /** The new list after a tile is toggled, in the order they were chosen. The same name as DataGrid. */
+    onSelectionChange?: (ids: string[]) => void;
+    /** There is more after the last tile. A row after the grid is watched, and calls onReachEnd when it enters the screen. */
+    hasMore?: boolean;
+    /** A part is on its way: the row shows the Spinner, the list is aria-busy, and onReachEnd is not called again until it ends. */
+    loading?: boolean;
+    /** Called when the end row is on screen and nothing is loading. If the new part does not fill the screen, it is called again. On native the grid does not scroll by itself, so the end is measured a few times a second while there is more. */
+    onEndReached?: () => void;
     style?: StyleProp<ViewStyle>;
     testID?: string;
 }
 /** A grid of pictures you can pick from, and enlarge in the dialog that already exists. */
-export declare function Gallery({ items, label, selectedId, selected: selectedAntigo, onSelect, zoom, ratio, minTileWidth, style, testID, }: GalleryProps): React.JSX.Element;
+export declare function Gallery({ items, label, selectedId, selected: selectedAntigo, onSelect, zoom, ratio, minTileWidth, selectionMode, selectedIds, onSelectionChange, hasMore, loading, onEndReached, style, testID, }: GalleryProps): React.JSX.Element;
 export declare function FotoAmpliada({ source, title, alt, ratio, onClose, testID }: {
     source?: AureaImageSource;
     title: string;

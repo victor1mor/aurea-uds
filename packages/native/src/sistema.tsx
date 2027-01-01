@@ -39,13 +39,13 @@ import {useNaSuperficie} from "./superficie.js";
 import {useMaisContraste} from "./contraste.js";
 import {Alert} from "./feedback.js";
 import {Icon, type AureaIcon} from "./icon.js";
-import {alturaDoTamanho, respiroDoTamanho, PONTA_DO_ICONE, useCampo, type AureaFieldSize} from "./inputs.js";
+import {alturaDoTamanho, respiroDoTamanho, PONTA_DO_ICONE, useAvisoDeMudanca, useCampo, type AureaFieldSize} from "./inputs.js";
 import {FotoAmpliada, Image} from "./midia.js";
 import {Text} from "./text.js";
 import {useAureaStrings, useAureaTokens} from "./theme.js";
 import {useEntradaNova, TextoQueTroca} from "./vida.js";
 import {useCamada, CamadaPresa} from "./menu.js";
-import {CalendarioDoNavegador} from "./calendario.js";
+import {CalendarioDoNavegador, codigoDaLingua, type LinguaDoCalendario} from "./calendario.js";
 import {RelogioDoNavegador} from "./relogio.js";
 import type {AureaTokens} from "./tokens.js";
 
@@ -97,20 +97,24 @@ const foraDoX = (t: AureaTokens) =>
 // DatePicker
 // ─────────────────────────────────────────────────────────────────────────────────────────────
 
-export interface DatePickerProps {
-  /** `null` e `undefined` são o campo vazio (o `null` é o nome da web para "o app limpou"). */
-  value?: Date | null;
-  /** Chamado com a data escolhida. O mesmo nome das outras escolhas, e o da web. */
-  onValueChange?: (d: Date) => void;
-  /** @deprecated Use `onValueChange`. Continua valendo; com os dois, rodam os dois. */
-  onChange?: (d: Date) => void;
-  /** Padrão: a data de hoje, quando o diálogo abre sem valor. */
-  mode?: "date" | "time";
+/** O intervalo do `DatePicker range`: o mesmo formato do `DateRange` da web. */
+export type DateRange = {from: Date | undefined; to?: Date};
+
+export interface DatePickerBase {
   minimumDate?: Date;
   maximumDate?: Date;
   disabled?: boolean;
   size?: AureaFieldSize;
-  /** Como a data vira texto no gatilho. Padrão: o formato do aparelho — a data, ou a hora e os minutos no `mode="time"`. */
+  /**
+   * A língua do gatilho E do calendário: um código (`"pt-BR"`) ou o mesmo objeto da web (`import {ptBR} from
+   * "react-day-picker/locale"`). Padrão: a língua do aparelho. No Android o diálogo de um dia é do sistema e segue o
+   * aparelho.
+   */
+  locale?: LinguaDoCalendario;
+  /**
+   * Como a data vira texto no gatilho. Padrão: o formato do aparelho — a data, ou a hora e os minutos no `mode="time"`.
+   * Com `locale`, o dia, o mês curto e o ano nessa língua, como na web.
+   */
   format?: (d: Date) => string;
   placeholder?: string;
   /** O desenho no fim do gatilho. Padrão: o calendário na data e nenhum na hora; `false` tira. */
@@ -123,6 +127,21 @@ export interface DatePickerProps {
   style?: StyleProp<ViewStyle>;
   testID?: string;
 }
+
+// `null` é o VAZIO que o app controla (é com ele que se limpa). `undefined` limpa igual DEPOIS de o app ter mandado um valor.
+// Com `defaultValue` (ou no intervalo) e sem `value`, a peça guarda a escolha, como na web.
+export type DatePickerProps = DatePickerBase & (
+  | {range?: false; mode?: "date" | "time"; value?: Date | null; defaultValue?: Date | null;
+    /** Chamado com a data escolhida. O mesmo nome das outras escolhas, e o da web. */
+    onValueChange?: (d: Date) => void;
+    /** @deprecated Use `onValueChange`. Continua valendo; com os dois, rodam os dois. */
+    onChange?: (d: Date) => void}
+  /** O INTERVALO (como na web): dois toques no calendário, as duas pontas em qualquer ordem. */
+  | {range: true; mode?: "date"; value?: DateRange | null; defaultValue?: DateRange | null;
+    onValueChange?: (r: DateRange) => void;
+    /** @deprecated Use `onValueChange`. */
+    onChange?: (r: DateRange) => void}
+);
 
 /**
  * O campo de data — **a nossa pele, o calendário DELES**.
@@ -141,15 +160,38 @@ export interface DatePickerProps {
  *
  * Um app que não soubesse disso escreveria o caminho do Android e veria nada acontecer no iPhone.
  */
-export function DatePicker({
-  value: doApp, onValueChange, onChange: onChangeAntigo, mode = "date", minimumDate, maximumDate, disabled, size,
-  format, placeholder, icon: iconeDado, label, style, testID,
-}: DatePickerProps) {
-  const onChange = juntarAvisos(onValueChange, onChangeAntigo);
+export function DatePicker(props: DatePickerProps) {
+  const {
+    mode = "date", range, minimumDate, maximumDate, disabled, size, locale,
+    format, placeholder, icon: iconeDado, label, style, testID,
+  } = props;
+  const onChange = juntarAvisos(props.onValueChange as ((v: Date | DateRange) => void) | undefined,
+    props.onChange as ((v: Date | DateRange) => void) | undefined);
   // Item 63: no `mode="time"` sem `icon`, nenhum desenho (como o campo de hora da web); era o de calendário.
   const icon = iconeDado ?? (mode === "time" ? undefined : "calendar");
+  // QUEM GUARDA A ESCOLHA (como na web): o app, quando manda o `value`; a peça, quando ele pede com `defaultValue` (ou no
+  // intervalo) e não manda. Sem nada disso, o de sempre: quem mostra é o `value`. `undefined` depois de um valor é o app
+  // limpando, e o que a peça guardou sai junto.
+  const doApp = props.value;
+  const guarda = !!range || "defaultValue" in props;
+  const [solto, setSolto] = React.useState<Date | DateRange | undefined>(props.defaultValue ?? undefined);
+  const manda = doApp !== undefined;
+  const [mandava, setMandava] = React.useState(manda);
+  if (manda !== mandava) {
+    setMandava(manda);
+    if (!manda) setSolto(undefined);
+  }
   // O calendário, o relógio e o seletor do aparelho não recebem `null`: daqui para baixo, o vazio é um só.
-  const value = doApp ?? undefined;
+  const valor = (doApp !== undefined ? doApp : guarda ? solto : undefined) ?? undefined;
+  const intervalo = range ? valor as DateRange | undefined : undefined;
+  const value = range ? undefined : valor as Date | undefined;
+  // A frase que veio do `Form errors` para o `name` deste `Field` some quando a pessoa muda o valor.
+  const mexeu = useAvisoDeMudanca(doApp);
+  const escolher = (v: Date | DateRange) => {
+    mexeu();
+    if (doApp === undefined) setSolto(v);
+    onChange?.(v);
+  };
   const t = useAureaTokens();
   // ADR-0078: dentro de uma superfície branca o campo volta ao cinza.
   const naSuperficie = useNaSuperficie();
@@ -164,19 +206,26 @@ export function DatePicker({
 
   // No `mode="time"` o gatilho escreve a HORA, e o vazio pede um horário (bloco 1, 24/10/2026): sem `format`, ele
   // escrevia a data do dia e dizia "Pick a date" — a pessoa escolhia 14:30 e via 24/10/2026.
-  const vazio = placeholder ?? (mode === "time" ? strings.timePlaceholder : strings.datePlaceholder);
-  const texto = value
-    ? (format ? format(value)
-      : mode === "time" ? value.toLocaleTimeString(undefined, {hour: "2-digit", minute: "2-digit"})
-      : value.toLocaleDateString())
-    : vazio;
+  const codigo = codigoDaLingua(locale);
+  const escrever = (d: Date) => format ? format(d)
+    : mode === "time" ? d.toLocaleTimeString(codigo, {hour: "2-digit", minute: "2-digit"})
+    : codigo ? d.toLocaleDateString(codigo, {day: "numeric", month: "short", year: "numeric"})
+    : d.toLocaleDateString();
+  // O intervalo escreve as duas pontas, ou uma só quando começam e terminam no mesmo dia (como a web).
+  const de = intervalo?.from, ate = intervalo?.to;
+  const escrito = range
+    ? de ? (ate && ate.getTime() !== de.getTime() ? `${escrever(de)} – ${escrever(ate)}` : escrever(de)) : undefined
+    : value ? escrever(value) : undefined;
+  const vazio = placeholder
+    ?? (range ? strings.dateRangePlaceholder : mode === "time" ? strings.timePlaceholder : strings.datePlaceholder);
+  const texto = escrito ?? vazio;
 
   const receber = React.useCallback((evento: {type: string}, data?: Date) => {
     setAbertoNoIOS(false);
     // `dismissed` é a pessoa cancelando. Chamar `onChange` aí gravaria uma data que ninguém
     // escolheu — e no Android o `value` volta preenchido mesmo no cancelamento.
-    if (evento.type === "set" && data) onChange?.(data);
-  }, [onChange]);
+    if (evento.type === "set" && data) escolher(data);
+  }, [onChange, doApp]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const abrir = React.useCallback(() => {
     if (Platform.OS === "android") {
@@ -192,16 +241,19 @@ export function DatePicker({
 
   // O lote 148 (como a web): a data nova troca SÓ nas partes que mudam — a que fica depois chega de baixo, a que fica antes,
   // de cima (a hora também, no `mode="time"`). Sem o borrão da web (o aparelho não tem). O vazio e a primeira data, não.
-  const momento = value?.getTime();
-  const direcao = React.useRef<{t?: number; s: 1 | -1}>({t: momento, s: 1});
-  if (momento !== direcao.current.t) {
-    if (direcao.current.t !== undefined && momento !== undefined) direcao.current.s = momento < direcao.current.t ? -1 : 1;
-    direcao.current.t = momento;
+  const momento = range ? de?.getTime() : value?.getTime();
+  const fimDoIntervalo = range ? ate?.getTime() : undefined;
+  const direcao = React.useRef<{t?: number; f?: number; s: 1 | -1}>({t: momento, f: fimDoIntervalo, s: 1});
+  if (momento !== direcao.current.t || fimDoIntervalo !== direcao.current.f) {
+    const d = direcao.current;
+    const antes = d.t !== momento ? d.t : d.f, agora = d.t !== momento ? momento : fimDoIntervalo;
+    if (antes !== undefined && agora !== undefined) d.s = agora < antes ? -1 : 1;
+    d.t = momento; d.f = fimDoIntervalo;
   }
   const tamDaLetra = tam === "sm" ? "xs" : tam === "lg" ? "lg" : "md";
   const conteudo = (
     <>
-      {value
+      {escrito !== undefined
         ? <TextoQueTroca sentido={direcao.current.s}
             render={(x) => <Text size={tamDaLetra} tone="default" numberOfLines={1}>{x}</Text>}>{texto}</TextoQueTroca>
         : <Text size={tamDaLetra} tone="subtle" numberOfLines={1}>{texto}</Text>}
@@ -222,14 +274,16 @@ export function DatePicker({
 
   // O AUR-017 (o DP-CAL-NATIVO, 14/12/2026): NO NAVEGADOR, a data abre o CALENDÁRIO DA AUREA e a hora o SELETOR DA AUREA,
   // na janela presa ao gatilho — e não mais o campo do navegador invisível por cima do gatilho (o E16). O gatilho é a
-  // parada de Tab, com o foco à vista, e o Enter e o Espaço abrem.
-  if (Platform.OS === "web") {
+  // parada de Tab, com o foco à vista, e o Enter e o Espaço abrem. O INTERVALO usa o calendário da Aurea também no
+  // aparelho: o diálogo do sistema escolhe um dia só.
+  if (Platform.OS === "web" || range) {
     return (
-      <SeletorNoNavegador mode={mode} pele={pele} rotulo={label ?? campo?.label} texto={value ? texto : vazio} descricao={campo?.hint}
-        invalido={!!campo?.invalido} inativo={!!inativo} value={value} minimumDate={minimumDate} maximumDate={maximumDate}
-        onChange={onChange} testID={testID}>
+      <SeletorNaJanela mode={mode} pele={pele} rotulo={label ?? campo?.label} texto={texto} descricao={campo?.hint}
+        invalido={!!campo?.invalido} inativo={!!inativo} value={value} intervalo={intervalo} eIntervalo={!!range}
+        locale={locale} minimumDate={minimumDate} maximumDate={maximumDate}
+        onChange={escolher} testID={testID}>
         {conteudo}
-      </SeletorNoNavegador>
+      </SeletorNaJanela>
     );
   }
 
@@ -253,6 +307,8 @@ export function DatePicker({
           mode={mode}
           minimumDate={minimumDate}
           maximumDate={maximumDate}
+          // `locale` só existe no seletor do iPhone; no Android o diálogo segue o aparelho.
+          {...(codigo ? {locale: codigo} : null)}
           onChange={receber}
         />
       )}
@@ -261,38 +317,62 @@ export function DatePicker({
 }
 
 /**
- * O `DatePicker` NO NAVEGADOR (o AUR-017): o gatilho da Aurea abre, na janela presa a ele (a mesma do `Popover`), o
- * calendário da Aurea (data) ou o seletor de hora da Aurea (hora). Escolher o dia — ou o minuto — fecha a janela e devolve
- * o foco ao gatilho; o Esc e o clique fora fecham sem escolher. A data nova guarda a hora que o `value` já tinha, e a hora
- * nova guarda o dia (como o seletor do aparelho).
+ * O `DatePicker` NA JANELA (o AUR-017): no navegador, e no aparelho só no intervalo. O gatilho da Aurea abre, na janela
+ * presa a ele (a mesma do `Popover`), o calendário da Aurea (data) ou o seletor de hora da Aurea (hora). Escolher o dia —
+ * ou o minuto, ou a segunda ponta do intervalo — fecha a janela e devolve o foco ao gatilho; o Esc e o toque fora fecham
+ * sem escolher mais nada. A data nova guarda a hora que o `value` já tinha, e a hora nova guarda o dia (como o seletor do
+ * aparelho).
  */
-function SeletorNoNavegador({mode, pele, rotulo, texto, descricao, invalido, inativo, value, minimumDate, maximumDate, onChange, testID, children}: {
+function SeletorNaJanela({mode, pele, rotulo, texto, descricao, invalido, inativo, value, intervalo, eIntervalo, locale,
+  minimumDate, maximumDate, onChange, testID, children}: {
   mode: "date" | "time"; pele: StyleProp<ViewStyle>; rotulo?: string; texto: string; descricao?: string; invalido: boolean;
-  inativo: boolean; value?: Date; minimumDate?: Date; maximumDate?: Date; onChange?: (d: Date) => void; testID?: string;
+  inativo: boolean; value?: Date; intervalo?: DateRange; eIntervalo: boolean; locale?: LinguaDoCalendario;
+  minimumDate?: Date; maximumDate?: Date; onChange: (v: Date | DateRange) => void; testID?: string;
   children: React.ReactNode;
 }) {
-  const gatilho = (
+  const noNavegador = Platform.OS === "web";
+  const gatilho = noNavegador ? (
     <Pressable testID={testID} disabled={inativo} role="button" aria-haspopup="dialog"
       accessibilityLabel={rotulo ? `${rotulo}, ${texto}` : texto} accessibilityHint={descricao}
       aria-invalid={invalido || undefined} {...estadoAcessivel({disabled: inativo})} style={pele}>
       {children}
     </Pressable>
+  ) : (
+    <Pressable testID={testID} disabled={inativo} accessibilityRole="button" accessibilityLabel={rotulo}
+      accessibilityHint={descricao} accessibilityValue={{text: intervalo?.from ? texto : undefined}}
+      {...estadoAcessivel({disabled: inativo})} style={pele}>
+      {children}
+    </Pressable>
   );
-  const c = useCamada(gatilho);
+  // A PRIMEIRA PONTA desta abertura: o segundo toque fecha o intervalo com ela, mesmo que o app ainda não tenha respondido
+  // (ou não guarde) o aviso do primeiro. Fechou a janela, começa outro.
+  const primeira = React.useRef<Date | undefined>(undefined);
+  const c = useCamada(gatilho, () => { primeira.current = undefined; });
+  const nomeDoIntervalo = useAureaStrings().dateRangePlaceholder;
   return (
     <>
       {c.gatilho}
-      <CamadaPresa c={c} side="bottom" label={rotulo ?? texto} testID={testID ? `${testID}-${mode === "time" ? "relogio" : "calendario"}` : undefined}>
+      <CamadaPresa c={c} side="bottom" label={rotulo ?? (eIntervalo ? nomeDoIntervalo : texto)}
+        testID={testID ? `${testID}-${mode === "time" ? "relogio" : "calendario"}` : undefined}>
         {mode === "time"
-          ? <RelogioDoNavegador valor={value} testID={testID ? `${testID}-horas` : undefined}
-              aoEscolher={(d, fechar) => { if (fechar) c.fechar(); onChange?.(d); }} />
-          : <CalendarioDoNavegador valor={value} minimo={minimumDate} maximo={maximumDate}
+          ? <RelogioDoNavegador valor={value} lingua={locale} testID={testID ? `${testID}-horas` : undefined}
+              aoEscolher={(d, fechar) => { if (fechar) c.fechar(); onChange(d); }} />
+          : <CalendarioDoNavegador valor={value} intervalo={intervalo} eIntervalo={eIntervalo} lingua={locale}
+              minimo={minimumDate} maximo={maximumDate}
               testID={testID ? `${testID}-grade` : undefined}
               aoEscolher={(dia) => {
+                if (eIntervalo) {
+                  // A regra da web: o 1º toque é uma ponta, o 2º a outra, em qualquer ordem, e cada abertura começa um novo.
+                  const inicio = primeira.current;
+                  if (!inicio) { primeira.current = dia; onChange({from: dia, to: undefined}); return; }
+                  c.fechar();
+                  onChange(dia < inicio ? {from: dia, to: inicio} : {from: inicio, to: dia});
+                  return;
+                }
                 const d = new Date((value ?? new Date()).getTime());
                 d.setFullYear(dia.getFullYear(), dia.getMonth(), dia.getDate());
                 c.fechar();
-                onChange?.(d);
+                onChange(d);
               }} />}
       </CamadaPresa>
     </>
@@ -413,11 +493,17 @@ function MiniaturaQueChega({nova, style, children}: {nova: boolean; style: Style
   return <Animated.View style={[style, {opacity: v, transform: [{scale: v.interpolate({inputRange: [0, 1], outputRange: [0.6, 1]})}]}]}>{children}</Animated.View>;
 }
 
+const SEM_FOTOS: AureaPhoto[] = [];
+
 export function PhotoInput({
-  value = [], onValueChange, onChange: onChangeAntigo, max = 1, source = "camera", disabled, offerSettings = true,
+  value: doApp, onValueChange, onChange: onChangeAntigo, max = 1, source = "camera", disabled, offerSettings = true,
   onPermissionDenied, exif = false, addIcon = "camera", removeIcon = "x", style, testID,
 }: PhotoInputProps) {
-  const onChange = juntarAvisos(onValueChange, onChangeAntigo);
+  const avisar = juntarAvisos(onValueChange, onChangeAntigo);
+  const value = doApp ?? SEM_FOTOS;
+  // A frase que veio do `Form errors` para o `name` deste `Field` some quando a pessoa muda as fotos.
+  const mexeu = useAvisoDeMudanca(doApp);
+  const onChange = (fotos: AureaPhoto[]) => { mexeu(); avisar?.(fotos); };
   const t = useAureaTokens();
   const s = folha(t);
   const strings = useAureaStrings();

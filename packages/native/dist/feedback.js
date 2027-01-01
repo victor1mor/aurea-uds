@@ -8,7 +8,7 @@ import { Icon } from "./icon.js";
 import { IconeEmMoldura } from "./moldura.js";
 import { AnelQueGira } from "./giro.js";
 import { useReduceMotion, driverNativo, jaNaTela, textoDeNo, useAnuncioNoIPhone } from "./movimento.js";
-import { animarMola, useAlturaQueSegue, useCaixaQueAbre, useCaixaQueFecha, useSobeQuandoMuda } from "./vida.js";
+import { animarMola, NumeroQueRola, useAlturaQueSegue, useCaixaQueAbre, useCaixaQueFecha, useSobeQuandoMuda } from "./vida.js";
 import { gravidadeDoEstado } from "./strings.js";
 import { Text } from "./text.js";
 import { useAureaStrings, useAureaTokens } from "./theme.js";
@@ -19,6 +19,10 @@ const folha = criarFolha((t) => ({
     preenchimento: { height: "100%", ...canto(t.size.radiusFull), backgroundColor: t.color.primary },
     campoProgresso: { gap: t.size.space1 },
     apoioProgresso: { alignSelf: "flex-end" },
+    cabecaProgresso: { flexDirection: "row", alignItems: "flex-end", gap: t.size.space1 },
+    nomeProgresso: { flex: 1, minWidth: 0 },
+    apoioNaLinha: { marginLeft: "auto" },
+    trilho_sm: { height: t.size.space1 }, trilho_md: {}, trilho_lg: { height: t.size.space3 },
     algarismos: { fontVariant: ["tabular-nums"] },
     alerta: {
         flexDirection: "row", alignItems: "flex-start", gap: t.size.space3,
@@ -47,7 +51,7 @@ const folha = criarFolha((t) => ({
 export function Spinner({ size = "md", label, decorative, style, testID }) {
     const t = useAureaTokens();
     const strings = useAureaStrings();
-    const lado = size === "lg" ? t.size.iconXl : size === "md" ? t.size.iconLg : t.size.iconSm;
+    const lado = size === "xl" ? t.size.space10 : size === "lg" ? t.size.iconXl : size === "md" ? t.size.iconLg : t.size.iconSm;
     const acessibilidade = decorative
         ? { accessibilityElementsHidden: true, importantForAccessibility: "no-hide-descendants" }
         : { accessible: true, accessibilityRole: "progressbar",
@@ -136,7 +140,7 @@ const COR_DO_TOM = {
     brand: "primary", neutral: "mutedForeground", success: "success",
     warning: "warning", danger: "destructive", info: "info",
 };
-export function Progress({ value, label, detail, tone = "brand", style, testID }) {
+export function Progress({ value, label, detail, tone = "brand", showLabel = false, showValue = false, size = "md", style, testID }) {
     const t = useAureaTokens();
     const s = folha(t);
     const reduzir = useReduceMotion();
@@ -158,6 +162,9 @@ export function Progress({ value, label, detail, tone = "brand", style, testID }
     const largo = mostrado == null ? pct : Math.round(mostrado * 100) / 100;
     const temApoio = detail != null && detail !== false && detail !== "";
     const emTexto = temApoio && (typeof detail === "string" || typeof detail === "number") ? String(detail) : undefined;
+    const nome = showLabel && !!label;
+    const porCento = showValue && !temApoio && pct != null ? `${Math.round(pct)}%` : undefined;
+    const trilho = [s.trilho, s[`trilho_${size}`], noInset];
     const [largura, setLargura] = React.useState(0);
     const corrida = React.useRef(new Animated.Value(0)).current;
     const corre = semTotal && reduzir === false && largura > 0;
@@ -186,15 +193,23 @@ export function Progress({ value, label, detail, tone = "brand", style, testID }
         accessibilityLabel: label, accessibilityValue: valor,
     };
     const medir = semTotal ? (e) => setLargura(e.nativeEvent.layout.width) : undefined;
-    if (!temApoio) {
-        return _jsx(View, { ...papel, onLayout: medir, style: [s.trilho, noInset, style], children: preenchimento });
+    if (!temApoio && !nome && porCento == null) {
+        return _jsx(View, { ...papel, onLayout: medir, style: [...trilho, style], children: preenchimento });
     }
-    return (_jsxs(View, { ...papel, style: [s.campoProgresso, style], children: [emTexto != null
-                ? _jsx(Text, { type: "body-sm", weight: 500, tone: "muted", style: [s.apoioProgresso, s.algarismos], children: emTexto })
-                : _jsx(View, { style: s.apoioProgresso, children: detail }), _jsx(View, { onLayout: medir, style: [s.trilho, noInset], children: preenchimento })] }));
+    const letraDoApoio = (x, noLugar) => _jsx(Text, { type: "body-sm", weight: 500, tone: "muted", style: [noLugar, s.algarismos], children: x });
+    const noLugar = nome ? s.apoioNaLinha : s.apoioProgresso;
+    const apoio = emTexto != null ? letraDoApoio(emTexto, noLugar)
+        : temApoio ? _jsx(View, { style: noLugar, children: detail })
+            : porCento != null
+                ? _jsx(View, { style: noLugar, children: _jsx(NumeroQueRola, { linha: t.size.textSm * t.size.leadingNormal, render: (x) => letraDoApoio(x, {}), children: porCento }) })
+                : null;
+    return (_jsxs(View, { ...papel, style: [s.campoProgresso, style], children: [nome
+                ? _jsxs(View, { style: s.cabecaProgresso, children: [_jsx(Text, { type: "body-sm", weight: 500, style: s.nomeProgresso, children: label }), apoio] })
+                : apoio, _jsx(View, { onLayout: medir, style: trilho, children: preenchimento })] }));
 }
 export const ALERT_ICONS = {
     neutral: "info",
+    brand: "info",
     info: "info",
     success: "check-circle",
     warning: "warning",
@@ -211,7 +226,8 @@ accessibilityLabel, accessibilityHint, ...rest }) {
         : v === "warning" ? (t.color.warning400 ?? t.color.warning)
             : v === "danger" ? (t.color.danger400 ?? t.color.destructive)
                 : v === "neutral" ? t.color.foreground
-                    : (t.color.info400 ?? t.color.info);
+                    : v === "brand" ? t.color.link
+                        : (t.color.info400 ?? t.color.info);
     const suave = appearance === "soft" && t.brand !== "ember";
     const corDoTituloSuave = suave && v !== "neutral" ? misturaNoOklab(corDoIcone, t.color.foreground, 0.75) : undefined;
     const fundoEmVolta = useFundoEmVolta();
@@ -242,7 +258,7 @@ accessibilityLabel, accessibilityHint, ...rest }) {
             action != null && s.alertaComAcao, style, abre.estilo, caixa.estilo,
             fracao != null && { paddingVertical: t.size.space3 * fracao }], ...rest, onLayout: (e) => { abre.aoMedir(e); caixa.aoMedir(e); rest.onLayout?.(e); }, children: [_jsxs(View, { accessible: true, accessibilityLabel: accessibilityLabel, accessibilityHint: accessibilityHint, ...(v === "danger" ? { accessibilityRole: "alert" } : null), style: s.grupoDoAlerta, children: [_jsx(Animated.View, { style: { opacity: troca, transform: [{ scale: troca.interpolate({ inputRange: [0, 1], outputRange: [0.5, 1] }) }] }, children: _jsx(Icon, { name: icon ?? ICONE_DA_VARIANTE[v], size: "md", color: corDoIcone, weight: icon ? undefined : "fill" }) }), _jsxs(Animated.View, { style: [s.corpoDoAlerta, { opacity: troca, transform: [{ translateY: troca.interpolate({ inputRange: [0, 1], outputRange: [descida, 0] }) }] }], children: [title != null && (suave
                                 ? _jsx(Text, { size: "base", weight: 700, style: corDoTituloSuave ? { color: corDoTituloSuave } : undefined, children: title })
-                                : _jsx(Text, { size: "base", weight: 500, tone: v === "neutral" ? undefined : v, children: title })), children != null
+                                : _jsx(Text, { size: "base", weight: 500, tone: v === "neutral" || v === "brand" ? undefined : v, style: v === "brand" ? { color: corDoIcone } : undefined, children: title })), children != null
                                 ? (typeof children === "string" ? _jsx(Text, { size: suave ? "base" : "xs", tone: suave ? undefined : "muted", children: children }) : children)
                                 : state ? _jsx(Text, { size: suave ? "base" : "xs", tone: suave ? undefined : "muted", children: strings.universalState[state] }) : null] })] }), onDismiss ? _jsx(CloseButton, { label: strings.close, onPress: () => caixa.fechar(onDismiss) }) : null, action != null ? _jsx(View, { style: s.acaoDoAlerta, children: action }) : null] }));
 }

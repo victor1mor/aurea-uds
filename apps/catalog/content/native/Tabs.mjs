@@ -50,8 +50,8 @@ export default {
       peca: v => h("div", {style: largura}, h(Abas, {panel: v, label: `Report, ${v}`}))}),
     cada({titulo: "Justify", descricao: "Where the row of tabs sits when it fits.",
       valores: ["start", "center", "end"], estilo: larga,
-      codigo: v => `<Tabs justify="${v}" label="Report" tabs={tabs} value={tab} onValueChange={setTab} />`,
-      peca: v => h(Abas, {justify: v, label: `Report, ${v}`})}),
+      codigo: v => `<Tabs orientation="horizontal" justify="${v}" label="Report" tabs={tabs} value={tab} onValueChange={setTab} />`,
+      peca: v => h(Abas, {orientation: "horizontal", justify: v, label: `Report, ${v}`})}),
     {
       title: "Vertical",
       description: "orientation=\"vertical\" stacks the tabs at the side of the panel.",

@@ -1,6 +1,6 @@
 import { Fragment as _Fragment, jsx as _jsx, jsxs as _jsxs } from "react/jsx-runtime";
 import * as React from "react";
-import { Animated, Easing, Pressable, View, useWindowDimensions, } from "react-native";
+import { Animated, Easing, Modal, Pressable, ScrollView, View, useWindowDimensions, } from "react-native";
 import { SafeAreaInsetsContext, initialWindowMetrics } from "react-native-safe-area-context";
 import { useAnotarBottomNav } from "./barranav.js";
 import { Avatar, Badge, coresDaCategoria } from "./display.js";
@@ -14,7 +14,9 @@ import { IndicadorQueDesliza, useFilaQueDesliza } from "./deslize.js";
 import { driverNativo, useReduceMotion, textoDeNo, useAnuncioNoIPhone } from "./movimento.js";
 import { useAlturaQueSegue, useEntradaDeLado, useSobeQuandoMuda } from "./vida.js";
 import { Text } from "./text.js";
-import { useAureaStrings, useAureaTokens, useDirecaoRtl } from "./theme.js";
+import { ForaDaMarca, useAureaStrings, useAureaTokens, useDirecaoRtl, useTokensDoApp } from "./theme.js";
+import { IconButton } from "./actions.js";
+import { abrirEndereco } from "./endereco.js";
 import { breakpoints } from "@aurea-uds/tokens/native";
 const SEM_RECUO = { top: 0, right: 0, bottom: 0, left: 0 };
 const BOLINHA = 32;
@@ -40,6 +42,37 @@ const folha = criarFolha((t) => ({
         borderWidth: t.size.borderWidth, borderColor: "transparent",
         ...canto(t.size.radiusControl), backgroundColor: t.color.card,
     },
+    topoEmColuna: { flexDirection: "column", alignItems: "stretch", justifyContent: "flex-start", gap: t.size.space1 },
+    linhaDoTopo: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: t.size.space4 },
+    paraOFim: { marginStart: "auto" },
+    linksDoTopo: { flexDirection: "row", alignItems: "center", gap: t.size.space4 },
+    linkDoTopo: { minHeight: t.size.targetMin, justifyContent: "center" },
+    linkDoMenu: { alignSelf: "stretch", alignItems: "flex-start" },
+    acoesDoTopo: { flexDirection: "row", alignItems: "center", gap: t.size.space2 },
+    acoesDoTopoSm: { gap: t.size.space1 + t.size.space05 },
+    pilulaLarga: {
+        alignSelf: "stretch", marginTop: 0, backgroundColor: "transparent", borderWidth: 0,
+        paddingTop: t.size.space3 + t.size.space05, paddingHorizontal: t.size.space4, paddingBottom: 0,
+    },
+    capsulaLarga: {
+        minHeight: t.size.topbarHeight, gap: t.size.space3, paddingLeft: t.size.space5, paddingRight: t.size.space2,
+        ...canto(t.size.radiusControl), backgroundColor: t.color.card,
+        ...(t.shadowLayers.shadowMd ? { boxShadow: [...t.shadowLayers.shadowMd] } : null),
+    },
+    divisoriaDoTopo: { position: "absolute", left: 0, right: 0, bottom: 0, height: t.size.borderWidth, backgroundColor: t.color.border },
+    faixaDasAreas: { flexDirection: "row", alignItems: "center", gap: t.size.space4 },
+    areasRolam: { flexGrow: 1, flexShrink: 1, minWidth: 0 },
+    areas: { flexDirection: "row", alignItems: "flex-end", gap: t.size.space1 },
+    area: {
+        minHeight: t.size.targetMin, flexDirection: "row", alignItems: "flex-end", gap: t.size.space2,
+        paddingHorizontal: t.size.space1, paddingBottom: t.size.space2 + t.size.focusWidth,
+    },
+    fioDaArea: { position: "absolute", left: 0, right: 0, bottom: 0, height: t.size.focusWidth, backgroundColor: t.color.primary },
+    foraDoMenu: { position: "absolute", top: 0, right: 0, bottom: 0, left: 0 },
+    menuDoTopo: { position: "absolute", backgroundColor: t.color.background },
+    mioloDoMenu: { padding: t.size.space4, gap: t.size.space2 },
+    divisaoDoMenu: { marginTop: t.size.space2, height: t.size.borderWidth, backgroundColor: preenchimento(t, 2) },
+    acoesDoMenu: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: t.size.space2, paddingTop: t.size.space2 },
     barra: {
         flexDirection: "row", gap: t.size.space1, padding: t.size.space1,
         borderWidth: t.size.borderWidth, borderColor: "transparent",
@@ -136,6 +169,13 @@ const folha = criarFolha((t) => ({
     },
     fioDaAba: fioDoEscolhido(t),
     painel: { marginTop: t.size.space2 },
+    raizEmPe: { flexDirection: "row", alignItems: "flex-start", gap: t.size.space2 },
+    abasEmPe: { flexDirection: "column", alignItems: "stretch", gap: 0, ...canto(t.size.radiusLg) },
+    abasEmPeSecundarias: { flexDirection: "column", alignItems: "stretch", borderBottomWidth: 0 },
+    abaEmPe: { alignItems: "flex-start" },
+    fioDaAbaEmPe: { left: t.size.space3, right: t.size.space3 },
+    ladoDoPainel: { flex: 1, minWidth: 0 },
+    painelEmPe: { marginTop: 0 },
     trilha: { flexDirection: "row" },
     trilhaComNomeEmbaixo: { flexWrap: "wrap" },
     reguaDosNomes: { position: "absolute", top: 0, start: 0, end: 0, height: 0, overflow: "hidden", opacity: 0, alignItems: "flex-start" },
@@ -271,13 +311,80 @@ export function BottomNav({ items, current, variant = "floating", indicator = "c
                     : _jsxs(_Fragment, { children: [marca, rotulo] }) }, it.id));
         }) }));
 }
-export function Header({ variant = "floating", inset = "bar", brand, children, style, ...rest }) {
-    const s = folha(useAureaTokens());
-    return (_jsxs(View, { style: [
+export function Header({ variant = "floating", inset = "bar", brand, children, style, items, current, actions, maxWidth, itemsJustify = "end", size = "md", divider, menuActions, navLabel, menuLabel, tabs, currentTab, tabsLabel, tabsEnd, ...rest }) {
+    const t = useAureaTokens();
+    const s = folha(t);
+    const strings = useAureaStrings();
+    const { width: W } = useWindowDimensions();
+    const estreito = W < breakpoints.breakpointMd;
+    const site = !!items && items.length > 0;
+    const comAbas = !!tabs && tabs.length > 0;
+    const [menu, setMenu] = React.useState(null);
+    const barra = React.useRef(null);
+    React.useEffect(() => { if (!estreito)
+        setMenu(null); }, [estreito]);
+    const alternarMenu = () => {
+        if (menu) {
+            setMenu(null);
+            return;
+        }
+        const no = barra.current;
+        if (no?.measureInWindow)
+            no.measureInWindow((x, y, width, height) => setMenu({ x, y, width, height }));
+        else
+            setMenu({ x: 0, y: 0, width: W, height: t.size.topbarHeight });
+    };
+    const altura = size === "sm" ? t.size.space12 + t.size.space2 : t.size.topbarHeight;
+    const contida = maxWidth != null;
+    const contido = contida ? {
+        width: "100%", alignSelf: "center", paddingHorizontal: estreito ? t.size.space4 : t.size.space8,
+        maxWidth: maxWidth === "full" ? undefined : LARGURAS_DA_BARRA[maxWidth],
+    } : null;
+    const pilulaLarga = contida && variant === "pill";
+    const naSuperficie = (no) => variant === "flush" ? no : _jsx(NaSuperficie.Provider, { value: true, children: no });
+    const miolo = (_jsxs(_Fragment, { children: [brand != null && _jsx(View, { style: [s.marcaDoTopo, comAbas && { justifyContent: "center", minHeight: altura }], children: brand }), site && !estreito
+                ? _jsx(View, { accessibilityLabel: navLabel ?? strings.headerNavLabel, style: [s.linksDoTopo, itemsJustify === "end" ? s.paraOFim : { marginStart: t.size.space4 }], children: items.map((it) => _jsx(LinkDoTopo, { item: it, atual: it.id === current }, it.id)) })
+                : null, naSuperficie(children), actions != null
+                ? _jsx(View, { style: [s.acoesDoTopo, size === "sm" && s.acoesDoTopoSm, (!site || estreito || itemsJustify === "start") && s.paraOFim], children: naSuperficie(actions) })
+                : null, site && estreito
+                ? _jsx(View, { style: actions == null ? s.paraOFim : null, children: _jsx(IconButton, { name: menu ? "x" : "list", label: menuLabel ?? strings.headerMenuLabel, onPress: alternarMenu, ...estadoAcessivel({ expanded: !!menu }) }) })
+                : null] }));
+    return (_jsxs(View, { ref: barra, collapsable: false, style: [
             s.topo, s[`topo_${variant}`],
             variant === "flush" && inset !== "bar" && s[`topo_recuo_${inset}`],
+            size === "sm" && { minHeight: altura },
+            (comAbas || contida) && s.topoEmColuna,
+            comAbas && { paddingTop: 0, paddingBottom: 0, borderBottomWidth: 0 },
+            contida && { paddingHorizontal: 0 },
+            pilulaLarga && s.pilulaLarga,
             style,
-        ], ...rest, children: [brand != null && _jsx(View, { style: s.marcaDoTopo, children: brand }), variant === "flush" ? children : _jsx(NaSuperficie.Provider, { value: true, children: children })] }));
+        ], ...rest, children: [comAbas || contida ? (_jsxs(_Fragment, { children: [_jsx(View, { style: [s.linhaDoTopo, { minHeight: comAbas ? altura : undefined }, contido,
+                            pilulaLarga && s.capsulaLarga], children: miolo }), comAbas ? (_jsxs(View, { style: [s.faixaDasAreas, contido], children: [_jsx(ScrollView, { horizontal: true, showsHorizontalScrollIndicator: false, style: s.areasRolam, accessibilityLabel: tabsLabel ?? strings.headerTabsLabel, contentContainerStyle: [s.areas, !estreito && { gap: t.size.space3 }], children: tabs.map((aba) => _jsx(AreaDoTopo, { aba: aba, atual: aba.id === currentTab }, aba.id)) }), tabsEnd != null && !estreito ? _jsx(View, { children: tabsEnd }) : null] })) : null] })) : miolo, divider && variant === "flush" ? _jsx(View, { pointerEvents: "none", style: s.divisoriaDoTopo }) : null, menu && site ? (_jsx(MenuDoTopo, { caixa: menu, fechar: () => setMenu(null), nome: navLabel ?? strings.headerNavLabel, menuActions: menuActions, children: items.map((it) => _jsx(LinkDoTopo, { item: it, atual: it.id === current, noMenu: true, fechar: () => setMenu(null) }, it.id)) })) : null] }));
+}
+const LARGURAS_DA_BARRA = {
+    sm: breakpoints.breakpointSm, md: breakpoints.breakpointMd, lg: breakpoints.breakpointLg, xl: breakpoints.breakpointXl,
+    "2xl": breakpoints.breakpoint2xl,
+};
+function LinkDoTopo({ item, atual, noMenu = false, fechar }) {
+    const t = useAureaTokens();
+    const s = folha(t);
+    return (_jsx(Pressable, { onPress: () => { juntarAvisos(item.onPress, item.onClick)?.(); abrirEndereco(item.href); fechar?.(); }, accessibilityRole: item.href ? "link" : "button", ...estadoAcessivel({ selected: atual }, item.href ? "link" : undefined), style: [s.linkDoTopo, noMenu && s.linkDoMenu], children: typeof item.label === "string"
+            ? _jsx(Text, { size: "sm", weight: atual ? 500 : 400, style: { color: atual ? t.color.primaryEmphasis : t.color.mutedForeground }, children: item.label })
+            : item.label }));
+}
+function AreaDoTopo({ aba, atual }) {
+    const t = useAureaTokens();
+    const s = folha(t);
+    return (_jsxs(Pressable, { onPress: () => { aba.onPress?.(); abrirEndereco(aba.href); }, accessibilityRole: aba.href ? "link" : "button", ...estadoAcessivel({ selected: atual }, aba.href ? "link" : undefined), style: s.area, children: [aba.icon != null ? _jsx(View, { accessible: false, importantForAccessibility: "no-hide-descendants", children: aba.icon }) : null, typeof aba.label === "string"
+                ? _jsx(Text, { size: "sm", weight: 500, style: { color: atual ? t.color.foreground : t.color.mutedForeground }, children: aba.label })
+                : aba.label, atual ? _jsx(View, { style: s.fioDaArea }) : null] }));
+}
+function MenuDoTopo({ caixa, fechar, nome, menuActions, children }) {
+    const t = useTokensDoApp();
+    const s = folha(t);
+    const { height: H } = useWindowDimensions();
+    const topo = caixa.y + caixa.height;
+    return (_jsx(ForaDaMarca, { children: _jsxs(Modal, { visible: true, transparent: true, animationType: "fade", statusBarTranslucent: true, navigationBarTranslucent: true, onRequestClose: fechar, children: [_jsx(Pressable, { style: s.foraDoMenu, onPress: fechar, accessible: false }), _jsx(View, { accessibilityLabel: nome, onAccessibilityEscape: fechar, style: [s.menuDoTopo, { top: topo, left: caixa.x, width: caixa.width, maxHeight: H - topo - t.size.space8 }], children: _jsxs(ScrollView, { keyboardShouldPersistTaps: "handled", contentContainerStyle: s.mioloDoMenu, children: [children, menuActions != null ? (_jsxs(_Fragment, { children: [_jsx(View, { style: s.divisaoDoMenu }), _jsx(View, { style: s.acoesDoMenu, children: menuActions })] })) : null] }) })] }) }));
 }
 export function Topbar(props) {
     return _jsx(Header, { ...props });
@@ -516,7 +623,7 @@ export function Stepper({ items, label, variant = "default", orientation = "hori
         return trilha;
     return (_jsxs(View, { style: style, ...rest, children: [trilha, _jsx(QuadroDaEtapa, { atual: items.findIndex((it) => it.state === "active"), rtl: rtl, children: children })] }));
 }
-export function Tabs({ tabs, value, onValueChange, onChange: onChangeAntigo, label, justify, variant = "primary", panel = "card", style, ...rest }) {
+export function Tabs({ tabs, value, onValueChange, onChange: onChangeAntigo, label, justify, variant = "primary", panel = "card", orientation = "horizontal", style, ...rest }) {
     const onChange = juntarAvisos(onValueChange, onChangeAntigo);
     const t = useAureaTokens();
     useRegraDoAltoContraste();
@@ -527,25 +634,33 @@ export function Tabs({ tabs, value, onValueChange, onChange: onChangeAntigo, lab
     const indice = tabs.findIndex((it) => it.id === value);
     const indiceAntes = React.useRef(indice);
     const lado = React.useRef(0);
+    const emPe = orientation === "vertical";
     if (indiceAntes.current !== indice) {
-        lado.current = indiceAntes.current < 0 || indice < 0 ? 0 : (indice > indiceAntes.current ? 1 : -1) * (rtl ? -1 : 1);
+        lado.current = indiceAntes.current < 0 || indice < 0 ? 0 : (indice > indiceAntes.current ? 1 : -1) * (rtl && !emPe ? -1 : 1);
         indiceAntes.current = indice;
     }
-    const entrada = useEntradaDeLado(value, lado.current);
+    const entradaDeLado = useEntradaDeLado(value, lado.current);
+    const entrada = emPe
+        ? { opacity: entradaDeLado.opacity, transform: [{ translateY: entradaDeLado.transform[0].translateX }] }
+        : entradaDeLado;
     const altura = useAlturaQueSegue(value);
     const secundaria = variant === "secondary";
-    const comFio = secundaria;
+    const comFio = secundaria && !emPe;
     const fila = useFilaQueDesliza(value, secundaria ? 0 : t.size.space1);
-    const embrulharNaCapsula = (conteudo, ativa) => secundaria ? conteudo.props.children : (_jsx(View, { ...marcaHC(ativa ? "escolhida" : "desligada"), style: [s.abaDeTab, ativa && !fila.pronto && s.abaDeTabAtiva], children: conteudo }));
-    return (_jsxs(View, { style: style, ...rest, children: [_jsx(FilaRolante, { justify: justify, fill: secundaria || undefined, style: comFio ? s.filaSecundariaComFio : undefined, marca: comFio ? { dataSet: { aureaLine: "tabs" } } : undefined, children: _jsxs(View, { accessibilityRole: "tablist", accessibilityLabel: label ?? strings.tabsLabel, style: secundaria ? [s.abasSecundarias, { flexGrow: 1 }, comFio && s.abasSecundariasSemBorda] : s.abas, children: [_jsx(IndicadorQueDesliza, { alvo: fila.alvo, aoFicarPronto: fila.aoFicarPronto, style: secundaria ? undefined : [canto(t.size.radiusControl), s.abaDeTabAtiva], children: secundaria ? _jsx(View, { style: s.fioDaAba }) : null }), tabs.map((it) => {
-                            const ativa = it.id === value;
-                            return (_jsxs(Pressable, { ...(secundaria ? marcaHC(ativa ? "escolhida" : "desligada") : null), onLayout: fila.medir(it.id), onPress: it.disabled ? undefined : () => onChange?.(it.id), disabled: it.disabled, accessibilityRole: "tab", ...estadoAcessivel({ selected: ativa, disabled: !!it.disabled }), accessibilityLabel: typeof it.label === "string" ? it.label : undefined, style: [
-                                    secundaria ? s.abaSecundaria : s.toqueDaAba,
-                                    it.disabled && { opacity: t.size.opacityDisabled },
-                                ], children: [embrulharNaCapsula(_jsx(_Fragment, { children: typeof it.label === "string"
-                                            ? _jsx(Text, { size: "sm", weight: secundaria ? (ativa ? 600 : 400) : 500, 
-                                                style: { color: !ativa ? t.color.mutedForeground
-                                                        : secundaria ? t.color.foreground : t.color.primaryForeground }, children: it.label })
-                                            : it.label }), ativa), ativa && secundaria && !fila.pronto && _jsx(View, { style: s.fioDaAba })] }, it.id));
-                        })] }) }), aberta ? (_jsx(View, { style: altura.estilo, children: _jsx(Animated.View, { onLayout: altura.aoMedir, style: entrada, children: panel === "plain" ? (_jsx(View, { accessibilityLabel: typeof aberta.label === "string" ? aberta.label : undefined, style: s.painel, children: aberta.content })) : (_jsx(Card, { variant: "inset", accessibilityLabel: typeof aberta.label === "string" ? aberta.label : undefined, style: s.painel, children: aberta.content })) }, aberta.id) })) : null] }));
+    const embrulharNaCapsula = (conteudo, ativa) => secundaria ? conteudo.props.children : (_jsx(View, { ...marcaHC(ativa ? "escolhida" : "desligada"), style: [s.abaDeTab, emPe && { justifyContent: "flex-start" }, ativa && !fila.pronto && s.abaDeTabAtiva], children: conteudo }));
+    const lista = (_jsxs(View, { accessibilityRole: "tablist", accessibilityLabel: label ?? strings.tabsLabel, style: secundaria
+            ? [s.abasSecundarias, emPe ? s.abasEmPeSecundarias : { flexGrow: 1 }, comFio && s.abasSecundariasSemBorda]
+            : [s.abas, emPe && s.abasEmPe], children: [_jsx(IndicadorQueDesliza, { alvo: fila.alvo, aoFicarPronto: fila.aoFicarPronto, style: secundaria ? undefined : [canto(t.size.radiusControl), s.abaDeTabAtiva], children: secundaria ? _jsx(View, { style: [s.fioDaAba, emPe && s.fioDaAbaEmPe] }) : null }), tabs.map((it) => {
+                const ativa = it.id === value;
+                return (_jsxs(Pressable, { ...(secundaria ? marcaHC(ativa ? "escolhida" : "desligada") : null), onLayout: fila.medir(it.id), onPress: it.disabled ? undefined : () => onChange?.(it.id), disabled: it.disabled, accessibilityRole: "tab", ...estadoAcessivel({ selected: ativa, disabled: !!it.disabled }), accessibilityLabel: typeof it.label === "string" ? it.label : undefined, style: [
+                        secundaria ? s.abaSecundaria : s.toqueDaAba,
+                        secundaria && emPe && s.abaEmPe,
+                        it.disabled && { opacity: t.size.opacityDisabled },
+                    ], children: [embrulharNaCapsula(_jsx(_Fragment, { children: typeof it.label === "string"
+                                ? _jsx(Text, { size: "sm", weight: secundaria ? (ativa ? 600 : 400) : 500, 
+                                    style: { color: !ativa ? t.color.mutedForeground
+                                            : secundaria ? t.color.foreground : t.color.primaryForeground }, children: it.label })
+                                : it.label }), ativa), ativa && secundaria && !fila.pronto && _jsx(View, { style: [s.fioDaAba, emPe && s.fioDaAbaEmPe] })] }, it.id));
+            })] }));
+    return (_jsxs(View, { style: emPe ? [s.raizEmPe, style] : style, ...rest, children: [emPe ? lista : (_jsx(FilaRolante, { justify: justify, fill: secundaria || undefined, style: comFio ? s.filaSecundariaComFio : undefined, marca: comFio ? { dataSet: { aureaLine: "tabs" } } : undefined, children: lista })), aberta ? (_jsx(View, { style: [altura.estilo, emPe && s.ladoDoPainel], children: _jsx(Animated.View, { onLayout: altura.aoMedir, style: entrada, children: panel === "plain" ? (_jsx(View, { accessibilityLabel: typeof aberta.label === "string" ? aberta.label : undefined, style: [s.painel, emPe && s.painelEmPe], children: aberta.content })) : (_jsx(Card, { variant: "inset", accessibilityLabel: typeof aberta.label === "string" ? aberta.label : undefined, style: [s.painel, emPe && s.painelEmPe], children: aberta.content })) }, aberta.id) })) : null] }));
 }

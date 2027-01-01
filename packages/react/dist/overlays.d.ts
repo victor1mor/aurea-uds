@@ -16,7 +16,7 @@ export declare function Dialog({ open, title, children, footer, onClose, size, d
     footer?: ReactNode;
     /** Called by Escape, by the backdrop, and by the close button — one exit for the three, so a dialog cannot be dismissable one way and not another. */
     onClose: () => void;
-    /** The width: xs 320, sm 384, md 448 (the default), lg 512, xl (1024, the --breakpoint-lg token) for a wide detail view, and full: the screen minus the usual margin, keeping the 22 radius. */
+    /** The width: xs 320, sm 384, md 448 (the default), lg 512, xl (1024, the --breakpoint-lg token) for a wide detail view, and full: the screen minus the usual margin, keeping the 22 radius. On native, without size the dialog is up to 560 wide; xs to lg only show on a wide screen, because a phone is narrower than they are. */
     size?: DialogSize;
     /** false keeps the dialog open during an operation: no Escape, no click outside, and the close button is DISABLED rather than hidden, so the header does not move mid-operation. */
     dismissible?: boolean;
@@ -24,7 +24,7 @@ export declare function Dialog({ open, title, children, footer, onClose, size, d
     icon?: IconName;
     /** The circle's color: the state colors (the *-bg fill and the -400 glyph), or brand — the light yellow wash with the yellow-as-text glyph. */
     iconTone?: DialogIconTone;
-    /** Where the dialog sits. auto, the default: at the BOTTOM on a phone (below 640, where the thumb reaches) and in the middle from 640 up. */
+    /** Where the dialog sits. auto, the default: at the BOTTOM on a phone (below 640, where the thumb reaches) and in the middle from 640 up. On native the default is center. */
     placement?: DialogPlacement;
     /** The body scrolls, with the title and the footer held in place. Turn it off when the content already scrolls on its own (a long list, a conversation): the body stops scrolling and hands the remaining height to the content. The same prop as the native package. */
     scroll?: boolean;
@@ -53,7 +53,7 @@ export declare function ConfirmDialog({ open, title, description, confirmLabel, 
     icon?: IconName;
     /** The circle's color. Left out, it follows destructive. */
     iconTone?: DialogIconTone;
-    /** Where it sits; auto is at the bottom on a phone and in the middle from 640 up. */
+    /** Where it sits; auto is at the bottom on a phone and in the middle from 640 up. On native the default is center. */
     placement?: DialogPlacement;
 }): React.JSX.Element;
 export type DrawerSide = "left" | "right" | "top" | "bottom";
@@ -70,13 +70,13 @@ export declare function Drawer({ open, title, children, footer, onClose, side, s
     footer?: ReactNode;
     /** Escape, backdrop and close button all route here. */
     onClose: () => void;
-    /** The edge it slides from — all four; bottom is the panel that rises on a phone. left/right are PHYSICAL sides. The side ones are 320 wide on a phone and 384 from 640 up (never more than 85% of the screen), with the 22 corner on the inner side; top and bottom take the full width and up to 85% of the height, with the 32 sheet corner and the 36 × 4 handle. A swipe toward its edge closes it. The default is bottom. On native the default stays right: the native drawer only slides sideways, and the panel that rises from the bottom is BottomSheet. */
+    /** The edge it slides from — all four; bottom is the panel that rises on a phone. left/right are PHYSICAL sides. The side ones are 320 wide on a phone and 384 from 640 up (never more than 85% of the screen), with the 22 corner on the inner side; top and bottom take the full width and up to 85% of the height, with the 32 sheet corner and the 36 × 4 handle. A swipe toward its edge closes it. The default is bottom. On native the default stays right; top and bottom have the same grabber as the web, and BottomSheet stays. */
     side?: DrawerSide;
     /** The body scrolls, with the title and the footer held in place. Turn it off when the content already scrolls on its own: the body stops scrolling and hands the remaining height to the content. The same prop as the native package. */
     scroll?: boolean;
-    /** Web only (on native, BottomSheet has the same prop). The heights the top or bottom drawer stops at: a fraction of the screen from 0 to 1, pixels above 1, or a CSS length such as "20rem". Dragging and releasing picks the height by distance and by the speed of the hand; below the smallest, it closes. Dragging past the tallest resists. Ignored on the left and right drawers. */
+    /** The heights the top or bottom drawer stops at: a fraction of the screen from 0 to 1, pixels above 1, or a CSS length such as "20rem". Dragging and releasing picks the height by distance and by the speed of the hand; below the smallest, it closes. Dragging past the tallest resists. Ignored on the left and right drawers. On native, fractions or points (no CSS length). */
     snapPoints?: DrawerSnapPoint[];
-    /** Web only. The height it opens at. */
+    /** The height it opens at. Without it, the first of snapPoints. */
     defaultSnapPoint?: DrawerSnapPoint;
 }): React.JSX.Element;
 export type AccessGateProps = {
@@ -203,7 +203,7 @@ export declare function DropdownMenu({ trigger, items, side, align, label, mobil
     items: MenuEntry[];
     /** Preferred side; it flips when there is no room. */
     side?: OverlaySide;
-    /** How the menu lines up with the trigger along that side. end puts the menu's edge on the trigger's edge, as on a split button. */
+    /** How the menu lines up with the trigger along that side. end puts the menu's edge on the trigger's edge, as on a split button. On native the default is center too; the bottom sheet of mobileSheet ignores it. */
     align?: "start" | "center" | "end";
     /** Accessible name of the menu itself. Worth setting when a page has more than one — otherwise a screen reader lists several menus with nothing to tell them apart. */
     label?: string;

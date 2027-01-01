@@ -117,6 +117,10 @@ ${ACOES}
     valores: ["sm", "md"], estilo: coluna,
     codigo: v => `<${nome} size="${v}" maxWidth="sm" brand={brand} items={items} current={page} />`,
     peca: v => h(ComPaginas, {Comp, size: v, maxWidth: "sm", navLabel: `Main, size ${v}`, menuLabel: `Menu, size ${v}`})}),
+  cada({titulo: "Every width", descricao: "The widths of the web Container, from sm (640) to 2xl (1536); full has no limit. They show on a wide screen — on a phone every one fills the bar.",
+    valores: ["sm", "md", "lg", "xl", "2xl", "full"], estilo: coluna,
+    codigo: v => `<${nome} variant="flush" maxWidth="${v}" brand={<Text weight={700}>${v}</Text>} actions={<Button size="sm">Sign in</Button>} />`,
+    peca: v => h(Comp, {variant: "flush", maxWidth: v, brand: h(Text, {weight: 700}, v), actions: h(Button, {size: "sm"}, "Sign in")})}),
   {
     title: "A long title",
     description: "On a narrow screen the brand gives way: a one-line title ends in an ellipsis, and the actions beside it keep "

@@ -91,11 +91,13 @@ export default {
     },
     {
       title: "Track at the end",
-      description: "indicatorPlacement=\"end\": the text on the left, the track at the end of the row, as in a settings list.",
-      code: `<Switch label="Download on Wi-Fi only" indicatorPlacement="end" checked={wifiOnly} onChange={setWifiOnly} />
+      description: "indicatorPlacement=\"end\": the text on the left, the track at the end of the row, as in a settings list. start, the default, puts the track first.",
+      code: `<Switch label="Weekly summary" indicatorPlacement="start" checked={weekly} onChange={setWeekly} />
+<Switch label="Download on Wi-Fi only" indicatorPlacement="end" checked={wifiOnly} onChange={setWifiOnly} />
 <Switch label="Keep the screen on" description="While a recipe is open." indicatorPlacement="end"
   checked={awake} onChange={setAwake} />`,
       render: () => h("div", {style: linhaInteira},
+        h(Interruptor, {label: "Weekly summary", indicatorPlacement: "start"}),
         h(Interruptor, {label: "Download on Wi-Fi only", indicatorPlacement: "end", inicial: true}),
         h(Interruptor, {label: "Keep the screen on", description: "While a recipe is open.", indicatorPlacement: "end"})),
     },

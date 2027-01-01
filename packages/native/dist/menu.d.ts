@@ -29,8 +29,9 @@ interface CamadaProps {
     label?: string;
     testID?: string;
     children?: React.ReactNode;
+    align?: "start" | "center" | "end";
 }
-export declare function CamadaPresa({ c, side, seta, menu, label, testID, children }: CamadaProps): React.JSX.Element;
+export declare function CamadaPresa({ c, side, seta, menu, label, testID, children, align }: CamadaProps): React.JSX.Element;
 export interface PopoverProps {
     /** One element, and it becomes the trigger — the engine merges the ref and the ARIA into it instead of wrapping it, so your button stays your button. */
     trigger: React.ReactElement;
@@ -50,9 +51,12 @@ interface MenuItemBase {
     label: React.ReactNode;
     disabled?: boolean;
     leadingIcon?: AureaIcon;
+    description?: React.ReactNode;
+    trailingIcon?: AureaIcon;
 }
 export interface MenuActionDef extends MenuItemBase {
     kind?: "item";
+    onPress?: () => void;
     onClick?: () => void;
     destructive?: boolean;
 }
@@ -61,6 +65,8 @@ export interface MenuLinkDef {
     label: React.ReactNode;
     leadingIcon?: AureaIcon;
     href: string;
+    description?: React.ReactNode;
+    trailingIcon?: AureaIcon;
     closeOnClick?: boolean;
 }
 export interface MenuCheckboxDef extends MenuItemBase {
@@ -99,6 +105,8 @@ export interface DropdownMenuProps {
     items: MenuEntry[];
     /** Preferred side; it flips when there is no room. */
     side?: AureaOverlaySide;
+    /** How the menu lines up with the trigger along that side. end puts the menu's edge on the trigger's edge, as on a split button. On native the default is center too; the bottom sheet of mobileSheet ignores it. */
+    align?: "start" | "center" | "end";
     /** Accessible name of the menu itself. Worth setting when a page has more than one — otherwise a screen reader lists several menus with nothing to tell them apart. */
     label?: string;
     /** On a phone, the bottom sheet: on a narrow screen (below 48em, the md breakpoint), the menu rises from the bottom edge at the full width of the screen, with the sheet corner on top and a scrim behind; the handle follows a downward drag, and pulling past a third of its height, or a quick flick, closes it. The menu itself is the same (arrows, Esc, the gliding highlight). On a wide screen, the menu anchored to the trigger, as always. With reduced motion, it does not drag. On native the same, with label as the sheet title. */
@@ -106,5 +114,5 @@ export interface DropdownMenuProps {
     testID?: string;
 }
 /** Menu of actions triggered by a control. */
-export declare function DropdownMenu({ trigger, items, side, label, mobileSheet, testID }: DropdownMenuProps): React.JSX.Element;
+export declare function DropdownMenu({ trigger, items, side, align, label, mobileSheet, testID, }: DropdownMenuProps): React.JSX.Element;
 export {};

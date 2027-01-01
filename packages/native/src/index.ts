@@ -39,6 +39,7 @@ export type {
 // A fábrica de folhas memoizada por (tema, densidade). Pública porque o consumidor tem o mesmo
 // problema que os componentes daqui — e a medição em aparelho mostrou que ele é real.
 export {createStyles, withOpacity, criarFolha, comOpacidade} from "./estilos.js";
+export type {AureaWidth} from "./estilos.js";
 
 export {Text, Heading, Paragraph, Code} from "./text.js";
 export type {
@@ -233,6 +234,8 @@ export type {
 export type {AureaSkeletonAnimation} from "./feedback.js";
 
 export {Slider, OTPField, TagGroup} from "./escolha.js";
+export type {SliderColorProps} from "./escolha.js";
+export type {ColorChannel, ColorSpace} from "./cor.js";
 export type {
   SliderProps, AureaSliderOrientation, OTPFieldProps, TagGroupProps, AureaTagItem, AureaTagSize, AureaTagVariant,
   AureaTagGroupSelectionMode,

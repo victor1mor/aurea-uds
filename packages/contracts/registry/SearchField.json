@@ -82,7 +82,7 @@
       "name": "width",
       "type": "string",
       "default": "—",
-      "description": "The field width: \"20rem\" or \"auto\". Without it, 100% of the line as always. `size` changes height and type, never width."
+      "description": "The field width: \"20rem\" or \"auto\". Without it, 100% of the line as always. `size` changes height and type, never width. On native: rem, % or px, and \"auto\" for the size of its content in a row."
     },
     {
       "name": "onSearchChange",

@@ -95,19 +95,19 @@
       "name": "defaultValue",
       "type": "ComboboxOption | null",
       "default": "—",
-      "description": "The option chosen at the start, without state in the app (uncontrolled). Use value + onValueChange to control it instead."
+      "description": "The option chosen at the start, without state in the app (uncontrolled). Use value + onValueChange to control it instead. On native, the field keeps the choice only with defaultValue or value."
     },
     {
       "name": "name",
       "type": "string",
       "default": "—",
-      "description": "Identifies the field when a form is submitted: the chosen option goes out as its value, under this name."
+      "description": "Identifies the field when a form is submitted: the chosen option goes out as its value, under this name. Web only: on a phone nothing sends a form."
     },
     {
       "name": "required",
       "type": "boolean",
       "default": "false",
-      "description": "The form cannot be submitted empty, and the field is announced as required. Inside a Field with required, it arrives on its own."
+      "description": "The form cannot be submitted empty, and the field is announced as required. Inside a Field with required, it arrives on its own. Web only: on a phone nothing sends a form."
     },
     {
       "name": "placeholder",
@@ -119,7 +119,7 @@
       "name": "label",
       "type": "string",
       "default": "—",
-      "description": "Accessible name of the field."
+      "description": "Accessible name of the field. On native, a string label is written above the field and names the trigger; inside a Field, the Field's label wins."
     },
     {
       "name": "disabled",
@@ -179,37 +179,37 @@
       "name": "id",
       "type": "string",
       "default": "—",
-      "description": "Id of the INPUT, not of the container — it is what a <label htmlFor> has to point at. Without it one is generated."
+      "description": "Id of the INPUT, not of the container — it is what a <label htmlFor> has to point at. Without it one is generated. Web only."
     },
     {
       "name": "className",
       "type": "string",
       "default": "—",
-      "description": "Merged onto the field wrapper, not onto the input."
+      "description": "Merged onto the field wrapper, not onto the input. Web only."
     },
     {
       "name": "aria-describedby",
       "type": "string",
       "default": "—",
-      "description": "Goes to the input, which is the focusable node. It is spelled out because this component unpacks a fixed list of props and silently drops anything else — that is what kept Field from reaching the input (AUD-0001)."
+      "description": "Goes to the input, which is the focusable node. It is spelled out because this component unpacks a fixed list of props and silently drops anything else — that is what kept Field from reaching the input (AUD-0001). Web only: on native, Field does it."
     },
     {
       "name": "aria-invalid",
       "type": "boolean | \"true\" | \"false\"",
       "default": "—",
-      "description": "Same route and same reason as aria-describedby: the input carries it, the wrapper would not announce it."
+      "description": "Same route and same reason as aria-describedby: the input carries it, the wrapper would not announce it. Web only."
     },
     {
       "name": "aria-labelledby",
       "type": "string",
       "default": "—",
-      "description": "Id of a name already written on screen. It wins over label and aria-label, and the field keeps that name while the list is open. Inside a Field it arrives on its own."
+      "description": "Id of a name already written on screen. It wins over label and aria-label, and the field keeps that name while the list is open. Inside a Field it arrives on its own. Web only."
     },
     {
       "name": "aria-label",
       "type": "string",
       "default": "—",
-      "description": "Accessible name when there is no visible label — a filter in a grid without labels. With `label`, prefer `label`."
+      "description": "Accessible name when there is no visible label — a filter in a grid without labels. With `label`, prefer `label`. Web only."
     }
   ],
   "responsive": {

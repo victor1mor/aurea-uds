@@ -79,8 +79,11 @@ export default {
     },
     {
       title: "Label beside the control",
-      description: "orientation=\"horizontal\" with labelWidth: the settings row. The description stays under the control.",
-      code: `<Field label="City" orientation="horizontal" labelWidth={88}>
+      description: "orientation=\"horizontal\" with labelWidth: the settings row. The description stays under the control. vertical, the default, puts the label above.",
+      code: `<Field label="Street" orientation="vertical">
+  <Input defaultValue="Rua da Praia" />
+</Field>
+<Field label="City" orientation="horizontal" labelWidth={88}>
   <Input defaultValue="Porto Alegre" />
 </Field>
 <Field label="Radius" hint="km" orientation="horizontal" labelWidth={88}
@@ -88,6 +91,7 @@ export default {
   <Input defaultValue="12" keyboardType="numeric" />
 </Field>`,
       render: () => h("div", {style: coluna},
+        h(Field, {label: "Street", orientation: "vertical"}, h(Input, {defaultValue: "Rua da Praia"})),
         h(Field, {label: "City", orientation: "horizontal", labelWidth: 88}, h(Input, {defaultValue: "Porto Alegre"})),
         h(Field, {label: "Radius", hint: "km", orientation: "horizontal", labelWidth: 88,
           description: "Deliveries are offered inside this distance."}, h(Input, {defaultValue: "12", keyboardType: "numeric"}))),

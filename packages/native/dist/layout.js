@@ -69,7 +69,7 @@ export function Cluster({ align, justify, wrap, gap, style, ...rest }) {
         ], ...rest }));
 }
 const REM_DA_COLUNA = { xs: 8, sm: 12, md: 15, lg: 20 };
-export function Grid({ minColumnWidth: pedido = 240, gap, style, children, onLayout, ...rest }) {
+export function Grid({ minColumnWidth: pedido = 240, columns, gap, style, children, onLayout, ...rest }) {
     const t = useAureaTokens();
     const s = folha(t);
     const minColumnWidth = typeof pedido === "number" ? pedido : REM_DA_COLUNA[pedido] * t.remInDp;
@@ -82,13 +82,16 @@ export function Grid({ minColumnWidth: pedido = 240, gap, style, children, onLay
         + (numero(plano.borderLeftWidth) ?? numero(plano.borderWidth) ?? 0)
         + (numero(plano.borderRightWidth) ?? numero(plano.borderWidth) ?? 0);
     const celula = React.useMemo(() => {
+        const fixas = columns != null && columns > 0 ? Math.max(1, Math.floor(columns)) : null;
         if (largura == null || largura <= 0) {
+            if (fixas)
+                return { flexGrow: 1, flexShrink: 1, flexBasis: `${Math.floor(90 / fixas)}%`, maxWidth: `${100 / fixas}%`, minWidth: 0 };
             return { flexGrow: 0, flexShrink: 1, flexBasis: minColumnWidth, minWidth: minColumnWidth, maxWidth: "100%" };
         }
-        const colunas = Math.max(1, Math.floor((largura + vao) / (minColumnWidth + vao)));
+        const colunas = fixas ?? Math.max(1, Math.floor((largura + vao) / (minColumnWidth + vao)));
         const coluna = (largura - vao * (colunas - 1)) / colunas;
         return { flexGrow: 1, flexShrink: 1, flexBasis: Math.floor(coluna), maxWidth: coluna, minWidth: 0 };
-    }, [largura, minColumnWidth, vao]);
+    }, [largura, minColumnWidth, columns, vao]);
     return (_jsx(View, { style: [s.grid, vaoPedido, style], ...rest, onLayout: (e) => { setLargura(e.nativeEvent.layout.width - recuo); onLayout?.(e); }, children: React.Children.map(children, (filho) => {
             if (!React.isValidElement(filho))
                 return filho;
@@ -98,15 +101,21 @@ export function Grid({ minColumnWidth: pedido = 240, gap, style, children, onLay
         }) }));
 }
 const numero = (v) => (typeof v === "number" ? v : undefined);
-export function Separator({ orientation = "horizontal", label, style, ...rest }) {
+const respiroDoSeparador = (t, spacing, vertical) => {
+    if (!spacing || spacing === "none")
+        return null;
+    const v = spacing === "tight" ? t.size.space2 : spacing === "loose" ? t.size.space6 : t.size.space4;
+    return vertical ? { marginHorizontal: v } : { marginVertical: v };
+};
+export function Separator({ orientation = "horizontal", label, spacing = "none", style, ...rest }) {
     const t = useAureaTokens();
     const s = folha(t);
     if (label != null) {
-        return (_jsxs(View, { style: [s.separadorRotulado, style], ...rest, children: [_jsx(View, { style: s.separadorPedaco }), typeof label === "string"
+        return (_jsxs(View, { style: [s.separadorRotulado, respiroDoSeparador(t, spacing, false), style], ...rest, children: [_jsx(View, { style: s.separadorPedaco }), typeof label === "string"
                     ? _jsx(Text, { size: "sm", tone: "muted", children: label })
                     : label, _jsx(View, { style: s.separadorPedaco })] }));
     }
-    return (_jsx(View, { style: [s.separador, orientation === "vertical" ? s.separadorV : s.separadorH, style], ...rest }));
+    return (_jsx(View, { style: [s.separador, orientation === "vertical" ? s.separadorV : s.separadorH, respiroDoSeparador(t, spacing, orientation === "vertical"), style], ...rest }));
 }
 export function Card(props) {
     if (props.variant === "contrast") {

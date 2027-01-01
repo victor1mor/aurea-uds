@@ -537,3 +537,12 @@ export function estadoAcessivel(estado: EstadoAcessivel | undefined, papel?: Pap
     "aria-pressed": pressed ?? (papel === "button" ? escolhido : undefined),
   };
 }
+
+/** Uma largura pedida pelo app, escrita como na web (`"20rem"`, `"50%"`, `"320px"`, `"auto"`) ou em pontos. */
+export type AureaWidth = number | `${number}rem` | `${number}%` | `${number}px` | "auto";
+/** A largura da web no telefone: `rem` e `px` viram pontos; número, `%` e `auto` ficam. */
+export function larguraPedida(t: AureaTokens, largura: AureaWidth): number | `${number}%` | "auto" {
+  if (typeof largura === "number" || largura === "auto") return largura;
+  const n = parseFloat(largura);
+  return largura.endsWith("rem") ? n * t.remInDp : largura.endsWith("px") ? n : largura as `${number}%`;
+}

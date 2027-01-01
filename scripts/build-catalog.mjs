@@ -3585,6 +3585,13 @@ for (const [file, html] of [...paginas, ...embeds]) write(join(outDir, file), cr
 }
 for (const [file, texto] of arquivosDeTexto) write(join(outDir, file), texto);
 
+// O ÍCONE QUE FALTA (01/01/2027): o nativo não desenha nada quando o registro não tem o ícone. A `moldura.mjs` anota cada nome
+// pedido e não achado, e a montagem PARA com a lista. A forma cheia (`-fill`) que falta não conta: a peça usa a regular.
+{
+  const faltam = [...nativo.ICONES_QUE_FALTAM].filter(n => !/-(fill|bold)$/.test(n) || nativo.ICONES_QUE_FALTAM.has(n.replace(/-(fill|bold)$/, "")));
+  if (faltam.length) throw new Error(`os exemplos do nativo pedem ícones fora de apps/catalog/nativo/icones.mjs: ${faltam.sort().join(", ")}`);
+}
+
 const rich = Object.keys(content).length;
 console.log(`build-catalog: ${paginas.length} pages — ${ordered.length} components `
   + `(${rich} rich, ${Object.keys(starters).length} starters), ${patterns.length} patterns, `

@@ -71,14 +71,14 @@ import {
   type StyleProp, type ViewStyle,
 } from "react-native";
 import {IconButton} from "./actions.js";
-import {canto, cantosDeCima, criarFolha, estadoAcessivel, preenchimento, fundoDeCampo, bordaDeFoco, dentroDaBorda, semAnelDaWeb, contornoDeErro} from "./estilos.js";
+import {larguraPedida, type AureaWidth, canto, cantosDeCima, criarFolha, estadoAcessivel, preenchimento, fundoDeCampo, bordaDeFoco, dentroDaBorda, semAnelDaWeb, contornoDeErro} from "./estilos.js";
 import {useNaSuperficie} from "./superficie.js";
 import {useMaisContraste} from "./contraste.js";
 import {Spinner} from "./feedback.js";
 import {Icon, type AureaIcon} from "./icon.js";
 import {
   KeyboardAvoiding, alturaDoTamanho, indicadorDaEscolhida, respiroDoTamanho, PONTA_DO_ICONE, recuoDoBotaoNaPonta, useCampo,
-  type AureaFieldSize,
+  type AureaFieldSize, Label, useAvisoDeMudanca,
 } from "./inputs.js";
 import {useReduceMotion, driverNativo} from "./movimento.js";
 import {useSobeQuandoMuda, useEntradaQueAssenta, estiloDaCascata, useMarcaQueEntra} from "./vida.js";
@@ -225,6 +225,10 @@ export interface ComboboxProps {
    * Guardar só o `value` deixaria o campo em branco no instante seguinte à escolha.
    */
   value?: AureaComboboxItem | null;
+  /** A escolha do começo, sem estado no app (como na web). Com ela o campo guarda a escolha; com `value`, manda o `value`. */
+  defaultValue?: AureaComboboxItem | null;
+  /** O rótulo escrito em cima do campo (como na web). Dentro de um `Field`, o nome é o do `Field`. */
+  label?: React.ReactNode;
   onValueChange?: (v: AureaComboboxItem | null) => void;
   /**
    * O que foi digitado, já com espera. **A presença desta prop DESLIGA o filtro da Aurea** — é a
@@ -299,12 +303,12 @@ export interface ComboboxProps {
  * gatilho, de qualquer forma, não aceita digitação. Quem digita é o campo da folha, que leva
  * `role="search"` — esse mapeia nos dois. A tabela com arquivo e linha está no topo deste módulo.
  *
- * ⚠ **Ele não guarda a escolha nem o texto buscado.** `value` e o que se digita são do app, como
- * na web e pela mesma razão do achado I1 da auditoria: um componente com a sua própria cópia do
- * estado é a segunda fonte de verdade que ninguém sabe que existe.
+ * ⚠ **Ele não guarda o texto buscado, e a escolha só com `defaultValue`.** Sem ela, `value` e o que
+ * se digita são do app, pela razão do achado I1 da auditoria: um componente com a sua própria cópia
+ * do estado é a segunda fonte de verdade que ninguém sabe que existe.
  */
 export function Combobox({
-  items, value, onValueChange, onSearchChange, searchDelay = ESPERA_PADRAO, loading,
+  items, value: doApp, defaultValue, label, onValueChange, onSearchChange, searchDelay = ESPERA_PADRAO, loading,
   onEndReached, placeholder, searchPlaceholder, empty, clearable = true, draggable = true,
   disabled, size, chevron = "caret-down", searchIcon = "magnifying-glass", searchKeyboardType, style, testID,
 }: ComboboxProps) {
@@ -322,6 +326,18 @@ export function Combobox({
   const campo = useCampo();
   const tam = size ?? campo?.size ?? "md";
   const inativo = disabled ?? campo?.disabled;
+
+  // Sem `value` e sem `defaultValue` nada muda: o campo só mostra o que o app passa.
+  const [interno, setInterno] = React.useState<AureaComboboxItem | null>(defaultValue ?? null);
+  const value = doApp !== undefined ? doApp : defaultValue !== undefined ? interno : undefined;
+  // Com `Form errors`, escolher ou limpar apaga a frase do campo.
+  const mexeu = useAvisoDeMudanca(doApp);
+  const escolher = (v: AureaComboboxItem | null) => {
+    if (doApp === undefined) setInterno(v);
+    mexeu();
+    onValueChange?.(v);
+  };
+  const rotulo = campo?.label ?? (typeof label === "string" ? label : undefined);
 
   const [aberto, setAberto] = React.useState(false);
   const [texto, setTexto] = React.useState("");
@@ -416,64 +432,74 @@ export function Combobox({
 
   const nada = !loading && filtrados.length === 0;
 
+  // Com `label`, o rótulo e a caixa são uma peça só, e o `style` vai para ela (como o `className` da web).
+  const comRotulo = (caixa: React.ReactNode) => label == null ? caixa : (
+    <View style={[{gap: t.size.space2}, style]}>
+      {typeof label === "string" ? <Label>{label}</Label> : label}
+      {caixa}
+    </View>
+  );
+
   return (
     <>
       {/* A CÁPSULA É SÓ A MOLDURA. Ela não toca em nada — quem toca são os dois irmãos abaixo.
           A razão está no comentário de `gatilho`, na folha de estilo. */}
-      <View
-        style={[
-          s.caixa,
-          fundoDeCampo(t, naSuperficie, maisContraste),
-          // 0.32.0: o gatilho do `Select` — altura de toque e 12 entre o texto e as ações (era 13 e nada). Item 71: o texto
-          // começa onde começa no `Input`, e a seta fica a 16.
-          {height: alturaDoTamanho(t, tam), gap: t.size.space3,
-           paddingStart: dentroDaBorda(t, respiroDoTamanho(t, tam)), paddingEnd: dentroDaBorda(t, PONTA_DO_ICONE(t))},
-          campo?.invalido && s.invalido,
-          // Sobre a marca a tinta vence inválido — ver `usePeleSobreAMarca`.
-          peleDaMarca,
-          inativo && s.desabilitado,
-          style,
-        ]}>
-        <Pressable
-          testID={testID}
-          onPress={inativo ? undefined : () => setAberto(true)}
-          disabled={inativo}
-          accessibilityRole="button"
-          accessibilityLabel={campo?.label}
-          accessibilityHint={campo?.hint}
-          accessibilityValue={{text: value?.label}}
-          {...estadoAcessivel({disabled: !!inativo, expanded: aberto})}
-          style={s.gatilho}>
-          <Animated.View style={[{flex: 1, minWidth: 0}, sobe]}>
-            <Text size={tam === "sm" ? "xs" : tam === "lg" ? "lg" : "md"}
-                  tone={value ? "default" : "subtle"} numberOfLines={1}>
-              {value?.label ?? placeholder ?? ""}
-            </Text>
-          </Animated.View>
-        </Pressable>
-        <View style={s.acoes}>
-          {comX && (
-            <Animated.View style={{opacity: x.interpolate({inputRange: [0, 0.5], outputRange: [0, 1], extrapolate: "clamp"}),
-                                   transform: [{scale: x.interpolate({inputRange: [0, 1], outputRange: [0.5, 1]})}]}}>
-              <IconButton name="x" label={strings.comboboxClear} appearance="ghost" size="sm"
-                          onPress={() => onValueChange?.(null)}
-                          testID={testID ? `${testID}-limpar` : undefined} />
+      {comRotulo(
+        <View
+          style={[
+            s.caixa,
+            fundoDeCampo(t, naSuperficie, maisContraste),
+            // 0.32.0: o gatilho do `Select` — altura de toque e 12 entre o texto e as ações (era 13 e nada). Item 71: o texto
+            // começa onde começa no `Input`, e a seta fica a 16.
+            {height: alturaDoTamanho(t, tam), gap: t.size.space3,
+             paddingStart: dentroDaBorda(t, respiroDoTamanho(t, tam)), paddingEnd: dentroDaBorda(t, PONTA_DO_ICONE(t))},
+            campo?.invalido && s.invalido,
+            // Sobre a marca a tinta vence inválido — ver `usePeleSobreAMarca`.
+            peleDaMarca,
+            inativo && s.desabilitado,
+            label == null && style,
+          ]}>
+          <Pressable
+            testID={testID}
+            onPress={inativo ? undefined : () => setAberto(true)}
+            disabled={inativo}
+            accessibilityRole="button"
+            accessibilityLabel={rotulo}
+            accessibilityHint={campo?.hint}
+            accessibilityValue={{text: value?.label}}
+            {...estadoAcessivel({disabled: !!inativo, expanded: aberto})}
+            style={s.gatilho}>
+            <Animated.View style={[{flex: 1, minWidth: 0}, sobe]}>
+              <Text size={tam === "sm" ? "xs" : tam === "lg" ? "lg" : "md"}
+                    tone={value ? "default" : "subtle"} numberOfLines={1}>
+                {value?.label ?? placeholder ?? ""}
+              </Text>
             </Animated.View>
-          )}
-          {chevron && (
-            // No aparelho, quem fala é o campo (a setinha é só área de toque); no navegador ela é uma parada de Tab, e sem
-            // papel nem nome era um alvo mudo — lá ela é o botão "abrir a lista", como o da web (ADR-0081, 24/10/2026).
-            <Pressable accessible={Platform.OS === "web"}
-                       role={Platform.OS === "web" ? "button" : undefined}
-                       accessibilityLabel={Platform.OS === "web" ? strings.comboboxOpen : undefined}
-                       disabled={inativo} style={s.setaToque}
-                       onPress={inativo ? undefined : () => setAberto(true)}
-                       testID={testID ? `${testID}-seta` : undefined}>
-              <Icon name={chevron} size="sm" color={t.color.subtleForeground} />
-            </Pressable>
-          )}
+          </Pressable>
+          <View style={s.acoes}>
+            {comX && (
+              <Animated.View style={{opacity: x.interpolate({inputRange: [0, 0.5], outputRange: [0, 1], extrapolate: "clamp"}),
+                                     transform: [{scale: x.interpolate({inputRange: [0, 1], outputRange: [0.5, 1]})}]}}>
+                <IconButton name="x" label={strings.comboboxClear} appearance="ghost" size="sm"
+                            onPress={() => escolher(null)}
+                            testID={testID ? `${testID}-limpar` : undefined} />
+              </Animated.View>
+            )}
+            {chevron && (
+              // No aparelho, quem fala é o campo (a setinha é só área de toque); no navegador ela é uma parada de Tab, e sem
+              // papel nem nome era um alvo mudo — lá ela é o botão "abrir a lista", como o da web (ADR-0081, 24/10/2026).
+              <Pressable accessible={Platform.OS === "web"}
+                         role={Platform.OS === "web" ? "button" : undefined}
+                         accessibilityLabel={Platform.OS === "web" ? strings.comboboxOpen : undefined}
+                         disabled={inativo} style={s.setaToque}
+                         onPress={inativo ? undefined : () => setAberto(true)}
+                         testID={testID ? `${testID}-seta` : undefined}>
+                <Icon name={chevron} size="sm" color={t.color.subtleForeground} />
+              </Pressable>
+            )}
+          </View>
         </View>
-      </View>
+      )}
 
       {/* ⚠ `statusBarTranslucent` e `navigationBarTranslucent` são **props de ANDROID** — inertes
           no iOS. Ficam porque o `BottomSheet` do Lote 5 (`overlays.tsx:455`) as usa, e duas
@@ -585,7 +611,7 @@ export function Combobox({
                 <Animated.View style={estiloDaCascata(entrada, index, tf.size.space1)}>
                 <Pressable
                   disabled={item.disabled}
-                  onPress={() => { onValueChange?.(item); fechar(); }}
+                  onPress={() => { escolher(item); fechar(); }}
                   accessibilityRole="menuitem"
                   {...estadoAcessivel({
                     selected: item.value === value?.value, disabled: !!item.disabled,
@@ -649,6 +675,9 @@ const dobrar = (v: string): string => {
 export interface SearchFieldProps {
   value?: string;
   onChangeText?: (v: string) => void;
+  /** A largura do campo, como na web: `"20rem"` (também `%`, `px` ou pontos) ou `"auto"`, do tamanho do conteúdo numa linha. Sem
+   *  ela, 100% da linha. O `size` muda altura e letra, nunca a largura. */
+  width?: AureaWidth;
   /** Chamado com o texto já esperado. Mesma espera do `Combobox`, e mesmo padrão de 250 ms. */
   onSearchChange?: (query: string) => void;
   searchDelay?: number;
@@ -680,7 +709,7 @@ export interface SearchFieldProps {
  */
 export function SearchField({
   value, onChangeText, onSearchChange, searchDelay = ESPERA_PADRAO, placeholder, disabled, size,
-  icon = "magnifying-glass", clearable = true, onSubmit, style, testID,
+  icon = "magnifying-glass", clearable = true, onSubmit, width, style, testID,
 }: SearchFieldProps) {
   const t = useAureaTokens();
   // ADR-0078: dentro de uma superfície branca o campo volta ao cinza.
@@ -698,6 +727,7 @@ export function SearchField({
   // o botão de limpar precisa para saber se tem o que limpar.
   const [interno, setInterno] = React.useState("");
   const texto = value ?? interno;
+  const mexeu = useAvisoDeMudanca(value);
   // O lote 147: o x de limpar entra crescendo de 0,5 com a mola firme, como o x do `Combobox` (a marca que entra, do lote
   // 139); sai de uma vez. O que já estava na tela ao abrir não entra. Com menos movimento, nada se move.
   const comX = clearable && texto.length > 0 && !inativo;
@@ -714,6 +744,7 @@ export function SearchField({
 
   const digitar = React.useCallback((v: string) => {
     setInterno(v);
+    mexeu();
     onChangeText?.(v);
     if (!buscaAtual.current) return;
     cancelar();
@@ -722,7 +753,7 @@ export function SearchField({
       relogio.current = null;
       buscaAtual.current?.(v);
     }, searchDelay);
-  }, [cancelar, onChangeText, searchDelay]);
+  }, [cancelar, mexeu, onChangeText, searchDelay]);
 
   return (
     <View
@@ -745,6 +776,7 @@ export function SearchField({
           paddingStart: respiroDoTamanho(t, tam) - (focado ? t.size.focusWidth : t.size.borderWidth),
           paddingEnd: recuoDoBotaoNaPonta(t, focado ? t.size.focusWidth : t.size.borderWidth)},
         inativo && s.desabilitado,
+        width != null && {width: larguraPedida(t, width), flexGrow: 0, flexShrink: 0},
         style,
       ]}>
       {icon && <Icon name={icon} size="sm" color={peleDaMarca?.color ?? t.color.subtleForeground} />}
@@ -772,6 +804,8 @@ export function SearchField({
           s.campoDeTexto,
           {fontSize: fonteDoTamanho(t, tam), fontFamily: t.font.ui[400],
            color: t.color.foreground},
+          // `width="auto"`: o campo tem a própria largura (numa linha não há de onde esticar).
+          width === "auto" && {flexGrow: 0, flexShrink: 1, flexBasis: 10 * t.remInDp},
           // No navegador o foco é a borda da caixa: o anel da web sairia por dentro dela (0.55.0).
           semAnelDaWeb(),
         ]}

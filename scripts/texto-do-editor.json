@@ -31,6 +31,7 @@
     "Aurea: o <Button share> copiou o link, mas não tem como avisar — ponha o <AureaProvider> em volta do app (ou carregue o aurea.js na página).": "Aurea: <Button share> copied the link but has no way to say so — wrap the app in <AureaProvider> (or load aurea.js on the page).",
     "sem área de transferência": "no clipboard",
     "Aurea: não abriu o endereço ": "Aurea: could not open the address ",
+    "Aurea: o href abre só https:, mailto: e tel:. Use o onPress para ": "Aurea: href opens only https:, mailto: and tel:. Use onPress for ",
     "Aurea: <Toggle> sem `children` visível e sem `label` não tem nome acessível — quem usa leitor de tela encontra um botão anônimo. Passe `label` quando o toggle for só ícone.": "Aurea: <Toggle> without visible `children` and without `label` has no accessible name — screen reader users find an unnamed button. Pass `label` when the toggle is icon-only.",
     "DependencyGraph: layout=\\\"layered\\\", \\\"tree\\\" e \\\"radial\\\" precisam do pacote `elkjs` (peer opcional). Ficou a arrumação simples.": "DependencyGraph: layout=\\\"layered\\\", \\\"tree\\\" and \\\"radial\\\" need the `elkjs` package (optional peer). The simple layout was used.",
     "DependencyGraph: `layer` só vale quando todo nó fora de contêiner tem um (e todo contêiner, ou um nó dentro dele). Ficou a arrumação sem faixas.": "DependencyGraph: `layer` only works when every node outside a container has one (and every container, or a node inside it). The layout without bands was used.",

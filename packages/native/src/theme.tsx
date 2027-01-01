@@ -281,20 +281,20 @@ export function AureaProvider({
 
 const DirecaoContext = React.createContext<"ltr" | "rtl" | null>(null);
 
-/**
- * Interno: `true` quando a escrita corre da direita para a esquerda — a do `AureaProvider` mais próximo que disse
- * `direction` ou, sem nenhum, a do aparelho (`I18nManager.isRTL`), como o `useIsRTL` da referência do celular.
- */
-/** Interno: `true` com o alto contraste do app ligado (`highContrast` no `AureaProvider`). Fora de provedor, `false`. */
 /** De uso interno: o lugar que o provedor de fora escolheu para a pilha de avisos (`toastPlacement`). */
 export function useLugarDosAvisos(): ToastPlacement | undefined {
   return React.useContext(Contexto)?.lugarDosAvisos;
 }
 
+/** Interno: `true` com o alto contraste do app ligado (`highContrast` no `AureaProvider`). Fora de provedor, `false`. */
 export function useAltoContraste(): boolean {
   return React.useContext(Contexto)?.modos?.alto ?? false;
 }
 
+/**
+ * Interno: `true` quando a escrita corre da direita para a esquerda — a do `AureaProvider` mais próximo que disse
+ * `direction` ou, sem nenhum, a do aparelho (`I18nManager.isRTL`), como o `useIsRTL` da referência do celular.
+ */
 export function useDirecaoRtl(): boolean {
   const d = React.useContext(DirecaoContext);
   return d ? d === "rtl" : I18nManager.isRTL;

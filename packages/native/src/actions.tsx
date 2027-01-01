@@ -17,9 +17,11 @@
 //   ~~`appearance:"nav"`~~ — entrou na leva 9, com `link` e `soft`. ⚠ A marca do item ATUAL (o `aria-current` da web) não
 //                 tem par aqui: o celular não tem essa propriedade.
 import * as React from "react";
-import {AccessibilityInfo, Animated, Linking, Platform, Pressable, Share, View, useWindowDimensions, type GestureResponderEvent, type LayoutChangeEvent, type PressableProps} from "react-native";
+import {AccessibilityInfo, Animated, Platform, Pressable, Share, View, useWindowDimensions, type GestureResponderEvent, type LayoutChangeEvent, type PressableProps} from "react-native";
 import {aroDoEstilo, brilhoDoBotao, canto, comOpacidade, criarFolha, fioDoAcabamento, misturaOpaca, preenchimento, REACAO_AO_TOQUE, estadoAcessivel, dentroDaBorda} from "./estilos.js";
 import {AnelQueGira} from "./giro.js";
+import {abrirEndereco} from "./endereco.js";
+import {IndicadorQueDesliza, useFilaQueDesliza} from "./deslize.js";
 import {driverNativo, useReduceMotion} from "./movimento.js";
 import {TextoQueTroca, useCorQueMuda, useIconeQueTroca, useLarguraQueAcompanha, useSegurar} from "./vida.js";
 import {GlifoParado, Icon, type AureaIconRegistry, type AureaIcon, type IconWeight} from "./icon.js";
@@ -146,11 +148,6 @@ function peleDoBotao(
   // Sem linha (16/10/2026): o de CONTORNO, sem a linha, ganha o fundo — o tom a 16%, o neutro a 10%.
   if (appearance === "outline") return {fundo: naMarca ?? (tone !== "neutral" ? comOpacidade(cor.solido, 0.16) : preenchimento(t, 2)), letra};
   return {fundo: "transparent", letra};
-}
-
-/** Abre o endereço do `href` pelo `Linking`. Sem app que o abra, o sistema recusa: avisa só quem desenvolve. */
-function abrirEndereco(href: string) {
-  void Linking.openURL(href).catch((e) => { if (__DEV__) console.warn(`Aurea: não abriu o endereço ${href}`, e); });
 }
 
 /**
@@ -298,7 +295,8 @@ export interface ButtonProps extends Omit<PressableProps, "children" | "style"> 
   fullWidth?: boolean;
   /**
    * O botão é um LINK (o `href` da web): o toque abre o endereço pelo `Linking` do React Native, depois do `onPress`, e o
-   * leitor de tela anuncia "link". Desativado ou ocupado, não abre.
+   * leitor de tela anuncia "link". Só `https:`, `mailto:` e `tel:`, como no menu; para outro, use o `onPress`. Desativado ou
+   * ocupado, não abre.
    */
   href?: string;
   /** Menos peso, como na web: a letra apagada e um degrau menor. Para o botão de ferramenta de um topo. */
@@ -786,8 +784,72 @@ function BotaoDeIcone({
 // do texto; no escuro o SOL, no amarelo da marca. ⚠ Os glifos `moon` e `sun` (na forma cheia, `moon-fill` e `sun-fill`) saem do registro do
 // app, como os do `Alert`: sem eles o ícone não desenha, e o `Icon` avisa no desenvolvimento.
 /** Fechado: sem `appearance` e sem `tone`, porque a cor é a do glifo. */
-export interface ThemeToggleProps extends Omit<IconButtonBase, "label" | "onPress" | "variant" | "appearance" | "tone" | "share" | "glow" | "ring" | "href" | "loading" | "quiet" | "grow" | "fullWidth"> {}
-export function ThemeToggle(props: ThemeToggleProps) {
+export interface ThemeToggleProps extends Omit<IconButtonBase, "label" | "onPress" | "variant" | "appearance" | "tone" | "share" | "glow" | "ring" | "href" | "loading" | "quiet" | "grow" | "fullWidth"> {
+  /** `"light-dark"` (o padrão): o botão que alterna. `"light-dark-system"`, como na web: a chave de três posições — claro,
+   *  escuro e sistema (seguir o do aparelho, e mudar junto). Ela tem um tamanho só, e pede também o glifo `monitor`. */
+  mode?: "light-dark" | "light-dark-system";
+}
+export function ThemeToggle({mode = "light-dark", ...props}: ThemeToggleProps) {
+  return mode === "light-dark-system"
+    ? <ChaveDeTema disabled={!!props.disabled} icons={props.icons} testID={props.testID} />
+    : <BotaoDeTema {...props} />;
+}
+
+/**
+ * A CHAVE DE TRÊS POSIÇÕES (a da web, 15/10/2026): a cápsula neutra com as três opções redondas, no tamanho do toque (44, o
+ * que a web faz na tela de toque). A escolhida fica branca com o glifo cheio na tinta; o sol dela é o amarelo da marca. O
+ * fundo desliza até a escolhida, e o glifo chega empurrado no sentido da escolha.
+ */
+function ChaveDeTema({disabled, icons, testID}: {disabled: boolean; icons?: AureaIconRegistry; testID?: string}) {
+  const {preference, setTheme} = useAureaTheme();
+  const t = useAureaTokens();
+  const f = useAureaStrings();
+  const fila = useFilaQueDesliza(preference);
+  const opcoes = [["light", "sun", f.themeLight], ["dark", "moon", f.themeDark], ["system", "monitor", f.themeSystem]] as const;
+  const escolhida = {...canto(t.size.radiusFull), backgroundColor: t.color.white, boxShadow: [...t.shadowLayers.shadowSm]};
+  return (
+    <View accessibilityRole="radiogroup" accessibilityLabel={f.themeChoice} testID={testID}
+      style={{flexDirection: "row", alignSelf: "flex-start", padding: t.size.space1, ...canto(t.size.radiusControl), backgroundColor: t.color.muted}}>
+      <IndicadorQueDesliza alvo={fila.alvo} aoFicarPronto={fila.aoFicarPronto} style={escolhida} />
+      {opcoes.map(([v, icone, nome], n) => {
+        const marcada = preference === v;
+        return (
+          <Pressable key={v} disabled={disabled} onLayout={fila.medir(v)} testID={testID ? `${testID}-${v}` : undefined}
+            onPress={() => { if (!marcada) setTheme(v); }}
+            accessibilityRole="radio" accessibilityLabel={nome} {...estadoAcessivel({checked: marcada, disabled})}
+            style={[{width: t.size.targetMin, height: t.size.targetMin, alignItems: "center", justifyContent: "center"},
+              marcada && !fila.pronto && escolhida, disabled && REACAO_AO_TOQUE.inerte]}>
+            <GlifoEmpurrado lugar={marcada ? n : null} escolhido={opcoes.findIndex(([x]) => x === preference)}>
+              <Icon name={icone} size="sm" icons={icons} weight={marcada ? "fill" : undefined}
+                color={!marcada ? t.color.mutedForeground : v === "light" ? t.color.brandYellow : t.color.black} />
+            </GlifoEmpurrado>
+          </Pressable>
+        );
+      })}
+    </View>
+  );
+}
+
+/** O glifo que acabou de ser escolhido chega andando `space1` no sentido da escolha; os outros ficam parados. */
+function GlifoEmpurrado({lugar, escolhido, children}: {lugar: number | null; escolhido: number; children: React.ReactNode}) {
+  const t = useAureaTokens();
+  const rtl = useDirecaoRtl();
+  const reduzir = useReduceMotion();
+  const anda = React.useRef(new Animated.Value(0)).current;
+  const antes = React.useRef(escolhido);
+  React.useEffect(() => {
+    const de = antes.current;
+    antes.current = escolhido;
+    if (lugar == null || de === escolhido || reduzir !== false) return;
+    anda.setValue(-Math.sign(escolhido - de) * (rtl ? -1 : 1) * t.size.space1);
+    const a = Animated.spring(anda, {toValue: 0, ...t.spring.springFirm, useNativeDriver: driverNativo()});
+    a.start();
+    return () => { a.stop(); anda.setValue(0); };
+  }, [escolhido]);
+  return <Animated.View style={{transform: [{translateX: anda}]}}>{children}</Animated.View>;
+}
+
+function BotaoDeTema(props: Omit<ThemeToggleProps, "mode">) {
   const {theme, toggleTheme} = useAureaTheme();
   const t = useAureaTokens();
   const s = useAureaStrings();

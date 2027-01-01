@@ -59,10 +59,14 @@ export interface TableProps<T> extends Virtualizavel {
     variant?: AureaTableVariant;
     /** Gives every other body row a fill — the 1st, the 3rd and so on — so the eye can follow a row across a wide table. Works with both variants; in rows, the striped rows take the 16 corner. It is a fill, not a line. On React Native the striped cards are the text at 6% over the card; with rows, the text at 6% with the 16 corner. */
     striped?: boolean;
+    /** The highlighted column, counted from 0 in reading order: its cells get the yellow at 10% over the cell fill (group bands are left out). When it changes, the highlight glides from the old column to the new one on the firm spring. Color only: also say in text which one is chosen (a Badge in the header), because color alone does not reach someone who cannot see it (WCAG 1.4.1). On native the column is counted in the order of columns, and its cell is highlighted in every card, without the glide. */
+    highlightColumn?: number;
+    /** The 'differences only' view — hides the rows the page marked as identical with <tr data-same>. The table does not compare cells itself; the page knows which rows are equal and owns the switch. On native, the app marks the row object with same: true. */
+    differencesOnly?: boolean;
     style?: StyleProp<ViewStyle>;
     testID?: string;
 }
 export type AureaTableVariant = "default" | "rows";
 /** Presents rows and columns of data — also a comparison table: groups of rows, the row's name pinned while scrolling sideways, the header pinned while scrolling down, the best value marked and a 'differences only' switch. Every cell has tabular figures, so price and year columns line up. */
-export declare function Table<T>({ caption, columns, rows, keyExtractor, onRowPress, empty, dividers, variant, striped, virtualized, style, testID, }: TableProps<T>): React.JSX.Element;
+export declare function Table<T>({ caption, columns, rows, keyExtractor, onRowPress, empty, dividers, variant, striped, virtualized, highlightColumn, differencesOnly, style, testID, }: TableProps<T>): React.JSX.Element;
 export {};

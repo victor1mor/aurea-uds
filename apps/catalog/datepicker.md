@@ -159,20 +159,20 @@ export function Example() {
 | `defaultValue` | `Date \| DateRange \| null` | — | The starting date when you do not control it. |
 | `onValueChange` | `(value) => void` | — | Called on every pick. A single date closes the calendar; a range closes on the second pick. |
 | `onChange` | `(value) => void` | — | Deprecated: use `onValueChange`. Still works, as an alias; with both, both run. |
-| `range` | `boolean` | false | Pick a range instead of one date. Every time the calendar opens, the first pick is one end and the second is the other, in any order — it does not stretch the range that was there. The panel grows out of the trigger; before the second click the band follows the pointer, and the ends glide between days. |
+| `range` | `boolean` | false | Pick a range instead of one date. Every time the calendar opens, the first pick is one end and the second is the other, in any order — it does not stretch the range that was there. The panel grows out of the trigger; before the second click the band follows the pointer, and the ends glide between days. On native it opens Aurea's calendar on a phone too, because the system's dialog picks one day. |
 | `mode` | `"date" \| "time"` | "date" | time asks for the time instead of the date: the hour and minute typed in parts (the TimeField), with no calendar, and the value a Date as in the native package. |
 | `minimumDate` | `Date` | — | Days before it are disabled, and the calendar does not go back past its month. |
 | `maximumDate` | `Date` | — | Days after it are disabled, and the calendar does not go past its month. |
-| `format` | `(d: Date) => string` | the locale's language | How a date is written on the trigger. The default is day, short month and year in the language of locale — English without it, the same on the server and in the browser. |
-| `locale` | `DayPickerLocale` | English | The language of the trigger AND the calendar, together: the object from react-day-picker/locale (import {ptBR} from "react-day-picker/locale"), the same one Calendar takes. It never comes from the environment, so the server and the browser write the same text. |
+| `format` | `(d: Date) => string` | the locale's language | How a date is written on the trigger. The default is day, short month and year in the language of locale — English without it, the same on the server and in the browser. On native without locale, the device's format. |
+| `locale` | `DayPickerLocale \| string (native)` | English (web), the device's language (native) | The language of the trigger AND the calendar, together: the object from react-day-picker/locale (import {ptBR} from "react-day-picker/locale"), the same one Calendar takes. It never comes from the environment, so the server and the browser write the same text. On native, which has no react-day-picker, it also takes a code such as "pt-BR"; the object's code and weekStartsOn are read. |
 | `placeholder` | `string` | strings.datePlaceholder | The text of the empty trigger. With range, strings.dateRangePlaceholder. |
 | `icon` | `IconName \| false` | "calendar" | The icon at the end of the trigger; false removes it. |
-| `name` | `string` | — | Sends the value with a form: yyyy-mm-dd, from the LOCAL date; a range goes as yyyy-mm-dd/yyyy-mm-dd, the ISO 8601 interval. A disabled picker is not sent. |
+| `name` | `string` | — | Sends the value with a form: yyyy-mm-dd, from the LOCAL date; a range goes as yyyy-mm-dd/yyyy-mm-dd, the ISO 8601 interval. A disabled picker is not sent. Web only: on a phone nothing sends a form. |
 | `size` | `Responsive<sm \| md \| lg>` | md | The field height, the same scale as Select and Input. |
 | `disabled` | `boolean` | false | The trigger does not open. |
-| `id` | `string` | — | Id of the TRIGGER, which is the focusable node — it is what a <label htmlFor> points at. Inside a Field, the Field gives it one. |
-| `aria-label` | `string` | — | Names the trigger when there is no visible label, and the calendar window too. With a Field, prefer the Field's label. |
-| `aria-labelledby` | `string` | — | Names the trigger and the calendar window by another element's id. |
-| `aria-describedby` | `string` | — | Goes to the trigger. It is spelled out because this component unpacks a fixed list of props and drops anything else. |
+| `id` | `string` | — | Id of the TRIGGER, which is the focusable node — it is what a <label htmlFor> points at. Inside a Field, the Field gives it one. Web only. |
+| `aria-label` | `string` | — | Names the trigger when there is no visible label, and the calendar window too. With a Field, prefer the Field's label. Web only: on native use label or the Field's label. |
+| `aria-labelledby` | `string` | — | Names the trigger and the calendar window by another element's id. Web only. |
+| `aria-describedby` | `string` | — | Goes to the trigger. It is spelled out because this component unpacks a fixed list of props and drops anything else. Web only. |
 | `aria-invalid` | `boolean \| "true" \| "false"` | — | The trigger turns red like the other fields, and a screen reader hears "invalid". Inside a Field with error it arrives on its own. Web only. |
-| `className` | `string` | — | Merged onto the trigger, after the Aurea skin. |
+| `className` | `string` | — | Merged onto the trigger, after the Aurea skin. Web only. |

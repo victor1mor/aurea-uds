@@ -146,12 +146,33 @@ export function Example() {
 }
 ```
 
+### Which one was chosen
+
+onCheckedChange is called with true when a radio becomes the chosen one — the same name as Switch and React Native.
+
+```tsx
+import {useState} from "react";
+import {Radio} from "@aurea-uds/react";
+
+export function Example() {
+  const [cup, setCup] = useState("small");
+
+  return (
+    <>
+      <Radio name="cup" label="Small" checked={cup === "small"} onCheckedChange={() => setCup("small")} />
+      <Radio name="cup" label="Large" checked={cup === "large"} onCheckedChange={() => setCup("large")} />
+    </>
+  );
+}
+```
+
 ## API Reference
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
 | `label` | `ReactNode` | — | REQUIRED. One radio per option, all sharing the same name. |
-| `labelHidden` | `boolean` | false | Keeps the label in the DOM but out of sight, as the Checkbox does — for a row of bare controls, where the group names them. |
+| `labelHidden` | `boolean` | false | Keeps the label in the DOM but out of sight, as the Checkbox does — for a row of bare controls, where the group names them. On native the text is not drawn and stays as the accessibility name and hint; a non-text label needs accessibilityLabel. |
+| `onCheckedChange` | `(checked: boolean) => void` | — | Called with true when this radio becomes the chosen one — the same name as on Switch, on web and on React Native. onChange still works; with both, both run, onCheckedChange first. |
 | `description` | `ReactNode` | — | A muted line under the label, as on the Checkbox — then the label is set in bold. |
 | `name` | `string` | — | What groups the set. Without it every radio is its own group and two can be on. |
 | `checked / defaultChecked` | `boolean` | — | Controlled or uncontrolled. |

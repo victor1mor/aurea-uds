@@ -30,7 +30,7 @@
 // deste módulo — a de acessibilidade, logo abaixo.
 import * as React from "react";
 import {
-  Animated, Easing, Linking, Modal, Pressable, ScrollView, View, useWindowDimensions, type ImageSourcePropType, type StyleProp,
+  Animated, Easing, Modal, Pressable, ScrollView, View, useWindowDimensions, type ImageSourcePropType, type StyleProp,
   type ViewProps, type ViewStyle, type LayoutChangeEvent,
 } from "react-native";
 import {SafeAreaInsetsContext, initialWindowMetrics} from "react-native-safe-area-context";
@@ -49,6 +49,7 @@ import {useAlturaQueSegue, useEntradaDeLado, useSobeQuandoMuda} from "./vida.js"
 import {Text} from "./text.js";
 import {ForaDaMarca, useAureaStrings, useAureaTokens, useDirecaoRtl, useTokensDoApp} from "./theme.js";
 import {IconButton} from "./actions.js";
+import {abrirEndereco} from "./endereco.js";
 import type {AureaTokens} from "./tokens.js";
 import {breakpoints} from "@aurea-uds/tokens/native";
 
@@ -1010,11 +1011,6 @@ const LARGURAS_DA_BARRA = {
   sm: breakpoints.breakpointSm, md: breakpoints.breakpointMd, lg: breakpoints.breakpointLg, xl: breakpoints.breakpointXl,
   "2xl": breakpoints.breakpoint2xl,
 } as const;
-
-/** O endereço que o app abre: só `https:`, `mailto:` e `tel:`, como no menu (a D5 da auditoria externa). */
-function abrirEndereco(href: string | undefined) {
-  if (href && /^(https|mailto|tel):/i.test(href.trim())) void Linking.openURL(href).catch(() => {});
-}
 
 function LinkDoTopo({item, atual, noMenu = false, fechar}: {item: AureaHeaderItem; atual: boolean; noMenu?: boolean; fechar?: () => void}) {
   const t = useAureaTokens();

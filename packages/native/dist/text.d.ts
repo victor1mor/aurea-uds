@@ -21,21 +21,27 @@ export interface TextProps extends TextPropsRN {
     /** Italic. It exists only in the body font (Inter); on headings and code it changes nothing, and the browser does not slant the letters on its own. */
     italic?: boolean;
     /** Text alignment. auto (the default) adds nothing and the text follows its container. start and end follow the writing direction, so the same value mirrors in RTL; left and right are the side of the screen, as on native. */
-    align?: "auto" | "left" | "right" | "center";
+    align?: "auto" | "left" | "right" | "center" | "start" | "end" | "justify";
+    /** Two colors only: the text color or the muted one. A closed list protects contrast — both pass AA on every Aurea surface. */
+    color?: "default" | "muted";
+    /** One line, cut with an ellipsis. Turns the element into a block so the cut has a width to measure against. */
+    truncate?: boolean;
     /** The letter spacing, with the native names and values. It wins over the role's letter spacing. */
     tracking?: "tight" | "normal" | "wide" | "wider" | "widest";
-    /** Value figures: on the web, the code font (IBM Plex Mono) with tabular figures (font-variant-numeric: tabular-nums) — for values and identifiers that line up in a column (price, year, contract number) or change on screen. Off by default: in running text the narrow "1" is right. Native: the same prop sets fontVariant ["tabular-nums"]; the native font change comes with the native typeface files. */
+    /** Value figures: on the web, the code font (IBM Plex Mono) with tabular figures (font-variant-numeric: tabular-nums) — for values and identifiers that line up in a column (price, year, contract number) or change on screen. Off by default: in running text the narrow "1" is right. On React Native the same: tabular figures in the code font. */
     numeric?: boolean;
     /** The working shimmer: a band of light sweeps across the words while something is working ("Generating summary"), and the text is marked busy (`aria-busy`). For one short line. It stops with reduced motion and in forced colors. Outside the band the letters are the muted text color (`--muted-foreground`), which keeps 4.5:1. On native, the same text is drawn twice: in the muted text color underneath and full inside the moving band. */
     shimmer?: boolean;
 }
 /** Text in one of a closed list of roles — a heading level, body text or code — never a loose size. */
-export declare function Text({ type, size, weight: pesoPedido, font: fontePedida, tone: tomPedido, leading, italic, align, tracking: trackingPedido, numeric, shimmer, style, ...rest }: TextProps): React.JSX.Element;
+export declare function Text({ type, size, weight: pesoPedido, font: fontePedida, tone: tomPedido, color, leading, italic, align: alinhamentoPedido, tracking: trackingPedido, numeric, shimmer, truncate, style, ...resto }: TextProps): React.JSX.Element;
 export type AureaTypographyColor = "default" | "muted";
-export type AureaTypographyWeight = "normal" | "medium" | "semibold" | "bold";
+export type AureaTypographyWeight = "normal" | "medium" | "semibold" | "bold" | "extrabold";
 export type AureaTypographyAlign = "start" | "center" | "end" | "justify";
 interface AureaTypographyBase extends Omit<TextPropsRN, "children"> {
     color?: AureaTypographyColor;
+    tone?: AureaTextTone;
+    numeric?: boolean;
     weight?: AureaTypographyWeight;
     align?: AureaTypographyAlign;
     truncate?: boolean;
@@ -44,15 +50,19 @@ interface AureaTypographyBase extends Omit<TextPropsRN, "children"> {
 export interface HeadingProps extends AureaTypographyBase {
     /** The level with the React Native name: type="h2" is the same as level={2}. It wins when both are given. */
     type?: "h1" | "h2" | "h3" | "h4" | "h5" | "h6";
+    /** The heading level: it renders h1…h6 and takes that role's size (4xl down to base, semibold, tight leading). There is no separate size prop — the level is the design. */
+    level?: 1 | 2 | 3 | 4 | 5 | 6;
 }
 /** A heading, h1 to h6. The level picks both the element and the size. */
-export declare function Heading({ type, accessibilityRole, ...rest }: HeadingProps): React.JSX.Element;
+export declare function Heading({ type: papelPedido, level, accessibilityRole, ...rest }: HeadingProps): React.JSX.Element;
 export interface ParagraphProps extends AureaTypographyBase {
     /** The size with the React Native name: body, body-sm and body-xs are base, sm and xs. It wins when both are given. */
     type?: "body" | "body-sm" | "body-xs";
+    /** Body text at 16, 14 or 12px, all with a 1.5 line height. */
+    size?: "base" | "sm" | "xs";
 }
 /** A paragraph of body text in one of three sizes. */
-export declare function Paragraph({ type, ...rest }: ParagraphProps): React.JSX.Element;
+export declare function Paragraph({ type, size, ...rest }: ParagraphProps): React.JSX.Element;
 export type CodeProps = AureaTypographyBase;
 /** A short piece of code inside a sentence. For a block of code use CodeBlock. */
 export declare function Code(props: CodeProps): React.JSX.Element;

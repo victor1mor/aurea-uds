@@ -105,7 +105,7 @@
       "name": "disabled / required",
       "type": "boolean",
       "default": "false",
-      "description": "Standard form states, forwarded to every box."
+      "description": "Standard form states, forwarded to every box. required is web only: on a phone nothing sends a form."
     },
     {
       "name": "aria-invalid",
@@ -129,13 +129,13 @@
       "name": "className",
       "type": "string",
       "default": "—",
-      "description": "Merged onto the outermost element, after the Aurea skin — your class wins on a tie."
+      "description": "Merged onto the outermost element, after the Aurea skin — your class wins on a tie. Web only."
     },
     {
       "name": "id",
       "type": "string",
       "default": "—",
-      "description": "Id of the focusable control, which is what a <label htmlFor> has to point at. Generated when you do not pass one."
+      "description": "Id of the focusable control, which is what a <label htmlFor> has to point at. Generated when you do not pass one. Web only."
     }
   ]
 }

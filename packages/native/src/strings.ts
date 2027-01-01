@@ -116,6 +116,11 @@ export interface AureaStrings {
   /** O nome do `ThemeToggle` quando ele leva ao tema escuro, e ao claro. Mesmos nomes da web. */
   themeToDark: string;
   themeToLight: string;
+  /** O nome da chave de tema de três posições e das opções dela. Mesmos nomes e frases da web. */
+  themeChoice: string;
+  themeLight: string;
+  themeDark: string;
+  themeSystem: string;
   /** O que o `Combobox` anuncia enquanto a busca remota não voltou. Mesmo nome da web. */
   comboboxLoading: string;
   /**
@@ -147,13 +152,38 @@ export interface AureaStrings {
   fileTooLarge: string;
   /** O aviso do arquivo de um tipo que o `accept` não aceita. Mesmo nome e frase da web. */
   fileWrongType: string;
-  /** A frase de cada estado universal. */
+  /** O que o `DatePicker` com `range` mostra quando não há datas escolhidas. Mesmo nome e frase da web. */
+  dateRangePlaceholder: string;
+  fileAdded: string;
+  fileRemoved: string;
+  fileConflict: string;
+  fileReplace: string;
+  fileKeepBoth: string;
+  fileSkip: string;
+  uploadSending: string;
+  uploadPause: string;
+  uploadResume: string;
+  uploadCancel: string;
+  uploadRetry: string;
+  uploadPaused: string;
+  uploadComplete: string;
+  uploadCanceled: string;
+  uploadError: string;
+  uploadReceipt: string;
+  uploadReceiptCopy: string;
+  uploadReceiptShare: string;
+  copied: string;
+  colorChannel: Record<"hue" | "saturation" | "brightness" | "lightness" | "red" | "green" | "blue" | "alpha", string>;
+  colorHue: Record<"red" | "orange" | "yellow" | "green" | "cyan" | "blue" | "purple" | "magenta" | "pink" | "brown" | "gray" | "white" | "black", string>;
+  colorTone: Record<"veryDark" | "dark" | "light" | "veryLight" | "vivid" | "pale" | "grayish", string>;
+  colorNameFormat: string;
   /** O nome dos links e do menu do `Header` de site. */
   headerNavLabel: string;
   /** O botão que abre o menu do `Header` no telefone. */
   headerMenuLabel: string;
   /** O nome da segunda linha (as áreas) do `Header`. */
   headerTabsLabel: string;
+  /** A frase de cada estado universal. */
   universalState: Record<AureaUniversalState, string>;
 }
 
@@ -193,6 +223,10 @@ export const defaultStrings: AureaStrings = {
   comboboxClear: "Clear selection",
   themeToDark: "Switch to dark theme",
   themeToLight: "Switch to light theme",
+  themeChoice: "Theme",
+  themeLight: "Light",
+  themeDark: "Dark",
+  themeSystem: "System",
   comboboxLoading: "Loading…",
   comboboxSearch: "Search",
   comboboxOpen: "Open list",
@@ -205,6 +239,30 @@ export const defaultStrings: AureaStrings = {
   headerNavLabel: "Main",
   headerMenuLabel: "Menu",
   headerTabsLabel: "Sections",
+  dateRangePlaceholder: "Pick a date range",
+  fileAdded: "File added",
+  fileRemoved: "File removed",
+  fileConflict: "A file with this name is already in the queue",
+  fileReplace: "Replace",
+  fileKeepBoth: "Keep both",
+  fileSkip: "Skip",
+  uploadSending: "Uploading",
+  uploadPause: "Pause upload",
+  uploadResume: "Resume upload",
+  uploadCancel: "Cancel upload",
+  uploadRetry: "Retry upload",
+  uploadPaused: "Paused",
+  uploadComplete: "Upload complete",
+  uploadCanceled: "Upload canceled",
+  uploadError: "Upload failed",
+  uploadReceipt: "Receipt",
+  uploadReceiptCopy: "Copy receipt",
+  uploadReceiptShare: "Share receipt",
+  copied: "Copied",
+  colorChannel: {hue: "Hue", saturation: "Saturation", brightness: "Brightness", lightness: "Lightness", red: "Red", green: "Green", blue: "Blue", alpha: "Alpha"},
+  colorHue: {red: "red", orange: "orange", yellow: "yellow", green: "green", cyan: "cyan", blue: "blue", purple: "purple", magenta: "magenta", pink: "pink", brown: "brown", gray: "gray", white: "white", black: "black"},
+  colorTone: {veryDark: "very dark", dark: "dark", light: "light", veryLight: "very light", vivid: "vivid", pale: "pale", grayish: "grayish"},
+  colorNameFormat: "{lightness} {chroma} {hue}",
   universalState: {
     waiting_user: "Waiting for someone to act.",
     waiting_approval: "Waiting for approval.",
@@ -252,6 +310,10 @@ export const ptBR: AureaStrings = {
   comboboxClear: "Limpar seleção",
   themeToDark: "Mudar para o tema escuro",
   themeToLight: "Mudar para o tema claro",
+  themeChoice: "Tema",
+  themeLight: "Claro",
+  themeDark: "Escuro",
+  themeSystem: "Sistema",
   comboboxLoading: "Carregando…",
   comboboxSearch: "Buscar",
   comboboxOpen: "Abrir lista",
@@ -264,6 +326,30 @@ export const ptBR: AureaStrings = {
   headerNavLabel: "Principal",
   headerMenuLabel: "Menu",
   headerTabsLabel: "Seções",
+  dateRangePlaceholder: "Escolher período",
+  fileAdded: "Arquivo adicionado",
+  fileRemoved: "Arquivo removido",
+  fileConflict: "Já existe um arquivo com este nome na fila",
+  fileReplace: "Substituir",
+  fileKeepBoth: "Manter os dois",
+  fileSkip: "Pular",
+  uploadSending: "Enviando",
+  uploadPause: "Pausar envio",
+  uploadResume: "Retomar envio",
+  uploadCancel: "Cancelar envio",
+  uploadRetry: "Tentar envio novamente",
+  uploadPaused: "Pausado",
+  uploadComplete: "Envio concluído",
+  uploadCanceled: "Envio cancelado",
+  uploadError: "Falha no envio",
+  uploadReceipt: "Recibo",
+  uploadReceiptCopy: "Copiar recibo",
+  uploadReceiptShare: "Compartilhar recibo",
+  copied: "Copiado",
+  colorChannel: {hue: "Matiz", saturation: "Saturação", brightness: "Brilho", lightness: "Luminosidade", red: "Vermelho", green: "Verde", blue: "Azul", alpha: "Alfa"},
+  colorHue: {red: "vermelho", orange: "laranja", yellow: "amarelo", green: "verde", cyan: "ciano", blue: "azul", purple: "roxo", magenta: "magenta", pink: "rosa", brown: "marrom", gray: "cinza", white: "branco", black: "preto"},
+  colorTone: {veryDark: "muito escuro", dark: "escuro", light: "claro", veryLight: "muito claro", vivid: "vivo", pale: "pálido", grayish: "acinzentado"},
+  colorNameFormat: "{hue} {chroma} {lightness}",
   universalState: {
     waiting_user: "Esperando alguém agir.",
     waiting_approval: "Esperando aprovação.",

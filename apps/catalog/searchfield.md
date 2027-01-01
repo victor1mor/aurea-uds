@@ -146,7 +146,7 @@ export function Example() {
 | `placeholder` | `string` | — | What can be searched, e.g. "Search components…". |
 | `value / defaultValue` | `string` | — | Controlled or uncontrolled. |
 | `size` | `Responsive<FieldSize>` | md | The system's size step. The glyph shrinks with it. |
-| `width` | `string` | — | The field width: "20rem" or "auto". Without it, 100% of the line as always. `size` changes height and type, never width. |
+| `width` | `string` | — | The field width: "20rem" or "auto". Without it, 100% of the line as always. `size` changes height and type, never width. On native: rem, % or px, and "auto" for the size of its content in a row. |
 | `onSearchChange` | `(query: string) => void` | — | Called with the text once the typing pauses for searchDelay — the place to run a search that costs something. Clearing (the X or Escape) calls it with "". onChange still runs on every key. The same name as the native SearchField. |
 | `searchDelay` | `number` | 250 | How long the typing must pause before onSearchChange, in ms; 0 calls on every key. The same default as the native SearchField and Combobox. |
 | `clearable` | `boolean` | true | The Aurea clear button, shown while there is text. false removes it; Escape still clears. The same name as the native SearchField. When it appears, it grows in from half its size with a spring and out of a slight blur (on native, it grows in); when the field empties, it shrinks out, faster. |

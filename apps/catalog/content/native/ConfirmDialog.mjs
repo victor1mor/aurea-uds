@@ -2,6 +2,7 @@
 // abre, e o toque abre a caixa de verdade. Tocar fora não fecha — é a diferença dele para o Dialog.
 import {createElement as h, useState} from "react";
 import {Button, ConfirmDialog, Text} from "../../../../packages/native/dist/index.js";
+import {cada} from "../_eixos.mjs";
 
 const coluna = {display: "grid", gap: "var(--space-3)", justifyItems: "start"};
 
@@ -77,14 +78,18 @@ export default {
           props: {icon: "check-circle", iconTone: "success", title: "Publish the report?",
             description: "Everyone in the workspace will see it.", confirmLabel: "Publish"}})),
     },
-    {
-      title: "At the bottom",
-      description: "placement=\"bottom\" opens it near the thumb.",
-      code: `<ConfirmDialog open={open} placement="bottom" title="Leave the form?"
+    cada({titulo: "Icon tones", descricao: "The color of the circle behind the icon.",
+      valores: ["neutral", "brand", "info", "success", "warning", "danger"],
+      codigo: v => `<ConfirmDialog open={open} icon="info" iconTone="${v}" title="Send the report?"
+  description="It goes to the whole team." onConfirm={send} onCancel={close} />`,
+      peca: v => h(ComPergunta, {rotulo: v, feito: "Sent.",
+        props: {icon: "info", iconTone: v, title: "Send the report?", description: "It goes to the whole team."}})}),
+    cada({titulo: "Placement", descricao: "bottom opens it near the thumb, top under the status bar. auto is the bottom on a phone and the center from 640 up. Without placement, the center.",
+      valores: ["center", "bottom", "top", "auto"],
+      codigo: v => `<ConfirmDialog open={open} placement="${v}" title="Leave the form?"
   description="What you typed is not saved." onConfirm={leave} onCancel={close} />`,
-      render: () => h(ComPergunta, {rotulo: "Leave the form", feito: "Left the form.",
-        props: {placement: "bottom", title: "Leave the form?", description: "What you typed is not saved."}}),
-    },
+      peca: v => h(ComPergunta, {rotulo: v, feito: "Left the form.",
+        props: {placement: v, title: "Leave the form?", description: "What you typed is not saved."}})}),
     {
       title: "Default labels",
       description: "Without labels the buttons say the strings phrases, \"Cancel\" and \"Continue\" — in Portuguese with ptBR.",

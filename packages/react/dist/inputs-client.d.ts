@@ -15,11 +15,11 @@ export interface FieldProps extends HTMLAttributes<HTMLDivElement>, RefAttribute
     error?: ReactNode;
     /** Help text that needs a sentence: it sits under the control and does not share the label's line. `hint` stays a short note beside the label. The same `description` the Checkbox already has. Joins aria-describedby in screen order: hint, description, error. It opens, closes and changes like error. */
     description?: ReactNode;
-    /** The field's key in the Form: its value arrives in onSubmit under this name (what each control delivers is listed on Form's onSubmit), and errors under this name show here. The control receives aria-invalid plus the message id (the ColorPicker's button gets the message only); in a date or time field each segment is marked invalid and the group of segments carries the message, and in a RadioGroup or CheckboxGroup the group is marked invalid and each option also reads the message. Changing the value clears that error. It takes exactly one control as the child (see children): with several controls, none, or a piece that is not a Field control, name wraps nothing, and the message stays until you change errors. One control inside a plain layout box is wired the same way. Without name, Field behaves exactly as before — the addition is deliberately additive, because this component's semantics were paid for with an audit (AUD-0001) and are not touched to add a feature. */
+    /** The field's key in the Form: its value arrives in onSubmit under this name (what each control delivers is listed on Form's onSubmit), and errors under this name show here. The control receives aria-invalid plus the message id (the ColorPicker's button gets the message only); in a date or time field each segment is marked invalid and the group of segments carries the message, and in a RadioGroup or CheckboxGroup the group is marked invalid and each option also reads the message. Changing the value clears that error. It takes exactly one control as the child (see children): with several controls, none, or a piece that is not a Field control, name wraps nothing, and the message stays until you change errors. One control inside a plain layout box is wired the same way. Without name, Field behaves exactly as before — the addition is deliberately additive, because this component's semantics were paid for with an audit (AUD-0001) and are not touched to add a feature. On native it is only the key for Form errors: nothing submits a form, so no value is delivered; a RadioGroup's marks turn invalid. */
     name?: string;
-    /** Label to the left of the control instead of above it — the settings-form row. It is a GRID and not a flex row on purpose: in a row the error message would become a third column beside the control, and it talks about the VALUE, so it has to fall under the control. */
+    /** Label to the left of the control instead of above it — the settings-form row. It is a GRID and not a flex row on purpose: in a row the error message would become a third column beside the control, and it talks about the VALUE, so it has to fall under the control. On native: "vertical" or "horizontal" (no responsive object). */
     orientation?: Responsive<FieldOrientation>;
-    /** Width of the label column when orientation is horizontal. "auto" sizes it to the label; any CSS length fixes it. Without it the column is the --field-label-width token (12rem), which on a 375px phone leaves a Combobox no room for its value. */
+    /** Width of the label column when orientation is horizontal. "auto" sizes it to the label; any CSS length fixes it. Without it the column is the --field-label-width token (12rem), which on a 375px phone leaves a Combobox no room for its value. On native it takes points, a percentage string or "auto", and without it the column is 192. */
     labelWidth?: FieldLabelWidth;
     /** The red asterisk after the label (hidden from screen readers) and required on the control — which is what announces it. On native the asterisk is drawn only: React Native has no required state for the screen reader. */
     required?: boolean;
@@ -32,9 +32,9 @@ export interface FieldProps extends HTMLAttributes<HTMLDivElement>, RefAttribute
 export declare function Field({ label, hint, description, error, children, className, id, name, orientation, labelWidth, style, required, disabled, size, ref, ...props }: FieldProps): React.JSX.Element;
 /** Shows the error and collects the values. It does not decide what an error is. */
 export declare function Form({ errors, onSubmit, children, className, ...props }: Omit<React.FormHTMLAttributes<HTMLFormElement>, "onSubmit"> & RefAttributes<HTMLFormElement> & {
-    /** Errors you already decided, keyed by the Field's name. AUREA VALIDATES NOTHING: no schema, no rules, no resolver, no field state. Validate wherever it suits you — a schema on the client, a server action, the API's answer — and hand the result over. That is why no form library is a dependency here: marrying one would force every project using Aurea to adopt it, including those that already validate another way. Aurea never compares texts to hide a message: what shows follows this object, and changing a field clears its message until you pass a new one. A message that answered a submit does not block the next one: onSubmit is called and the message, if still on screen, stays until you change errors. One that was already there when the form appeared, or that you show as the person types or picks, from your own check, blocks the submit as usual. A check that answers late, after a debounce or a server call, counts as such an answer: repeat it in onSubmit when it must block. When messages answer a submit, focus goes to the first field on screen that has one, groups, date, time, file and prefixed fields included. */
+    /** Errors you already decided, keyed by the Field's name. AUREA VALIDATES NOTHING: no schema, no rules, no resolver, no field state. Validate wherever it suits you — a schema on the client, a server action, the API's answer — and hand the result over. That is why no form library is a dependency here: marrying one would force every project using Aurea to adopt it, including those that already validate another way. Aurea never compares texts to hide a message: what shows follows this object, and changing a field clears its message until you pass a new one. A message that answered a submit does not block the next one: onSubmit is called and the message, if still on screen, stays until you change errors. One that was already there when the form appeared, or that you show as the person types or picks, from your own check, blocks the submit as usual. A check that answers late, after a debounce or a server call, counts as such an answer: repeat it in onSubmit when it must block. When messages answer a submit, focus goes to the first field on screen that has one, groups, date, time, file and prefixed fields included. Native too: each Field with that name shows its messages (one line each), the control turns invalid and the screen reader reads the message; changing the value clears it until you pass a new object. Nothing submits a form there, so focus does not move. */
     errors?: Record<string, string | string[]>;
-    /** Fires with the values, keyed by each Field's name. The native submit is prevented for you. What each control inside a named Field delivers: Input, Textarea, PasswordField, SearchField, OTPField, ColorField, InputGroup (the text of its input) and ColorPicker (the color as hex) — text; NumberField, Slider and Range — always a number, touched or not (null for an empty NumberField; a two-thumb Slider gives a list of both); Select and Combobox — the chosen item's value, "" with nothing chosen; MultiCombobox — a list; Checkbox and Switch, also a native checkbox — true or false, never the value attribute; a lone Radio and RadioGroup — the chosen value, or null; CheckboxGroup — a list of the checked values, in the order they were chosen (screen order when your own component wraps the group); DateField and DatePicker — "yyyy-mm-dd" (a range: "yyyy-mm-dd/yyyy-mm-dd"); TimeField and DatePicker mode="time" — "hh:mm"; an empty date or time — "". As in HTML, a disabled control is left out, whether by its disabled prop or by a disabled fieldset around it: use readOnly, or keep the value yourself, when you still need it. FileInput delivers nothing here: read its files from onFilesChange. You may call form.requestSubmit(), with no argument, from a change handler (a filter that submits on choice): the submit waits for the change, so the new value goes. */
+    /** Fires with the values, keyed by each Field's name. The native submit is prevented for you. What each control inside a named Field delivers: Input, Textarea, PasswordField, SearchField, OTPField, ColorField, InputGroup (the text of its input) and ColorPicker (the color as hex) — text; NumberField, Slider and Range — always a number, touched or not (null for an empty NumberField; a two-thumb Slider gives a list of both); Select and Combobox — the chosen item's value, "" with nothing chosen; MultiCombobox — a list; Checkbox and Switch, also a native checkbox — true or false, never the value attribute; a lone Radio and RadioGroup — the chosen value, or null; CheckboxGroup — a list of the checked values, in the order they were chosen (screen order when your own component wraps the group); DateField and DatePicker — "yyyy-mm-dd" (a range: "yyyy-mm-dd/yyyy-mm-dd"); TimeField and DatePicker mode="time" — "hh:mm"; an empty date or time — "". As in HTML, a disabled control is left out, whether by its disabled prop or by a disabled fieldset around it: use readOnly, or keep the value yourself, when you still need it. FileInput delivers nothing here: read its files from onFilesChange. You may call form.requestSubmit(), with no argument, from a change handler (a filter that submits on choice): the submit waits for the change, so the new value goes. Web only: on React Native nothing submits a form — the app's button calls the app's own function. */
     onSubmit?: (values: Record<string, unknown>) => void;
 }): React.JSX.Element;
 export interface InputProps extends Omit<InputHTMLAttributes<HTMLInputElement>, "size">, RefAttributes<HTMLInputElement> {
@@ -52,7 +52,7 @@ export interface SearchFieldProps extends Omit<InputHTMLAttributes<HTMLInputElem
     icon?: IconName;
     /** The system's size step. The glyph shrinks with it. */
     size?: Responsive<FieldSize>;
-    /** The field width: "20rem" or "auto". Without it, 100% of the line as always. `size` changes height and type, never width. */
+    /** The field width: "20rem" or "auto". Without it, 100% of the line as always. `size` changes height and type, never width. On native: rem, % or px, and "auto" for the size of its content in a row. */
     width?: string;
     /** Called with the text once the typing pauses for searchDelay — the place to run a search that costs something. Clearing (the X or Escape) calls it with "". onChange still runs on every key. The same name as the native SearchField. */
     onSearchChange?: (query: string) => void;
@@ -79,27 +79,27 @@ export declare function NumberField({ value, defaultValue, onValueChange, min, m
     max?: number;
     /** How much each press moves the value. */
     step?: number;
-    /** Standard form states, forwarded to the input and to both buttons. */
+    /** Standard form states, forwarded to the input and to both buttons. required is web only. */
     disabled?: boolean;
-    /** Standard form states, forwarded to the input and to both buttons. */
+    /** Standard form states, forwarded to the input and to both buttons. required is web only. */
     readOnly?: boolean;
-    /** Standard form states, forwarded to the input and to both buttons. */
+    /** Standard form states, forwarded to the input and to both buttons. required is web only. */
     required?: boolean;
     /** Accessible name of the field. Use with `Field` when there is a visible label. */
     label?: string;
-    /** Id of the focusable control, which is what a <label htmlFor> has to point at. Generated when you do not pass one. */
+    /** Id of the focusable control, which is what a <label htmlFor> has to point at. Generated when you do not pass one. Web only. */
     id?: string;
-    /** Form field name. It is also what makes the engine render the hidden input carrying the RAW number, so what a form submits is 1234.5 and never the formatted text. */
+    /** Form field name. It is also what makes the engine render the hidden input carrying the RAW number, so what a form submits is 1234.5 and never the formatted text. Web only: on a phone nothing sends a form. */
     name?: string;
     /** Currency, percent or unit, formatted by the platform's Intl — {style: "currency", currency: "BRL"} replaces the money-formatting library a consumer would otherwise install for this alone. The engine formats when focus LEAVES the field, which is what accessibility guidance recommends and the opposite of a live mask. */
     format?: Intl.NumberFormatOptions;
     /** Which locale formats the number. Pass it when the value's locale is a property of the data (a price in BRL) rather than of the reader. */
     locale?: string;
-    /** Merged onto the outermost element, after the Aurea skin — your class wins on a tie. */
+    /** Merged onto the outermost element, after the Aurea skin — your class wins on a tie. Web only. */
     className?: string;
-    /** Opt-in drag handle: pulling it changes the value, which beats forty clicks on + over a wide range. Purely additive — the two buttons, the arrow keys and Home/End are untouched, and the handle itself is aria-hidden because dragging is a pointer gesture with no keyboard equivalent to promise. The axis is a class, not a data attribute: the engine does not publish direction. */
+    /** Opt-in drag handle: pulling it changes the value, which beats forty clicks on + over a wide range. Purely additive — the two buttons, the arrow keys and Home/End are untouched, and the handle itself is aria-hidden because dragging is a pointer gesture with no keyboard equivalent to promise. The axis is a class, not a data attribute: the engine does not publish direction. On native the handle sits before the − button and is dragged by finger; readOnly hides it. */
     scrubbable?: boolean;
-    /** Opt-in drag handle: pulling it changes the value, which beats forty clicks on + over a wide range. Purely additive — the two buttons, the arrow keys and Home/End are untouched, and the handle itself is aria-hidden because dragging is a pointer gesture with no keyboard equivalent to promise. The axis is a class, not a data attribute: the engine does not publish direction. */
+    /** Opt-in drag handle: pulling it changes the value, which beats forty clicks on + over a wide range. Purely additive — the two buttons, the arrow keys and Home/End are untouched, and the handle itself is aria-hidden because dragging is a pointer gesture with no keyboard equivalent to promise. The axis is a class, not a data attribute: the engine does not publish direction. On native the handle sits before the − button and is dragged by finger; readOnly hides it. */
     scrubDirection?: "horizontal" | "vertical";
     /** The group turns red like the other fields, and a screen reader hears "invalid". Inside a Field with error it arrives on its own. Goes to the text field in the middle. Web only. */
     "aria-invalid"?: boolean | "true" | "false";
@@ -137,17 +137,17 @@ export interface RadioGroupProps extends Omit<HTMLAttributes<HTMLDivElement>, "d
     label: ReactNode;
     /** Keeps the group name in the DOM but out of sight, as the Checkbox does: the options start at the top, without the 16 that separated them from the name. */
     labelHidden?: boolean;
-    /** A line under the label, joined to the group by aria-describedby. */
+    /** A line under the label, joined to the group by aria-describedby. On React Native too, read as its own text. */
     description?: ReactNode;
-    /** The error at the end; marks every option invalid. */
+    /** The error at the end; marks every option invalid. On React Native the screen reader hears it on each option. */
     error?: ReactNode;
-    /** The chosen option's value: controlled, or where it starts. In the list, the selected option sits on a soft highlight (the text at 6%, reaching 8 above and below and 12 to the sides, with the card corner) that glides to the newly selected one with the firm spring; the old dot shrinks away. With reduced motion, it moves at once. */
+    /** The chosen option's value: controlled, or where it starts. In the list, the selected option sits on a soft highlight (the text at 6%, reaching 8 above and below and 12 to the sides, with the card corner) that glides to the newly selected one with the firm spring; the old dot shrinks away. With reduced motion, it moves at once. On React Native the group keeps the choice only when you pass defaultValue or value. */
     value?: string;
-    /** The chosen option's value: controlled, or where it starts. In the list, the selected option sits on a soft highlight (the text at 6%, reaching 8 above and below and 12 to the sides, with the card corner) that glides to the newly selected one with the firm spring; the old dot shrinks away. With reduced motion, it moves at once. */
+    /** The chosen option's value: controlled, or where it starts. In the list, the selected option sits on a soft highlight (the text at 6%, reaching 8 above and below and 12 to the sides, with the card corner) that glides to the newly selected one with the firm spring; the old dot shrinks away. With reduced motion, it moves at once. On React Native the group keeps the choice only when you pass defaultValue or value. */
     defaultValue?: string;
     /** Called with the value of the option chosen. */
     onValueChange?: (value: string) => void;
-    /** The name of every option, for a form. */
+    /** The name of every option, for a form. Web only: nothing submits a form on React Native. */
     name?: string;
     /** No option can be chosen. */
     disabled?: boolean;
@@ -155,7 +155,7 @@ export interface RadioGroupProps extends Omit<HTMLAttributes<HTMLDivElement>, "d
     invalid?: boolean;
     /** vertical stacks the options with 16 before each; horizontal puts them in a row with 16 between them. */
     orientation?: "vertical" | "horizontal";
-    /** The asterisk on the label, and required on the options. */
+    /** The asterisk on the label, and required on the options. On React Native it is the asterisk only. */
     required?: boolean;
     /** card makes each option a whole card (the card skin: radius 22, the card padding and fill), 12 apart; the chosen card rises 4 with a large shadow and the selected-tab fill. The same name as the native RadioGroup. Still for people who ask for less motion; the focus ring goes around the whole card. The selected card lifts with the firm spring, on the web and on native. */
     variant?: "list" | "card";
@@ -276,7 +276,7 @@ export interface SliderProps<V extends number | readonly number[] = number | rea
     max?: number;
     /** The scale. */
     step?: number;
-    /** The step for Page Up/Down and Shift + arrow. */
+    /** The step for Page Up/Down and Shift + arrow. Web only: a phone has no Page Up/Down or Shift + arrow keys, and the screen reader moves by step. */
     largeStep?: number;
     /** How the value is written (currency, percent…), by the platform's Intl. */
     format?: Intl.NumberFormatOptions;
@@ -286,7 +286,7 @@ export interface SliderProps<V extends number | readonly number[] = number | rea
     thumbLabels?: readonly string[];
     /** The elastic slider: pulling past either end stretches the track like rubber, and it springs back with the release speed; the thumb swells under the finger; a value tag rises over the thumb and sways with the speed. One value, horizontal. With reduced motion, nothing stretches or sways. */
     elastic?: boolean;
-    /** The color track, a variation of this Slider: hue, saturation, brightness, lightness, red, green, blue or alpha. The value becomes the COLOR (hex), so several tracks share one color; the track is painted with the channel, the thumb shows the color, alpha has the checkerboard, and the screen reader hears the channel and the color's name. */
+    /** The color track, a variation of this Slider: hue, saturation, brightness, lightness, red, green, blue or alpha. The value becomes the COLOR (hex), so several tracks share one color; the track is painted with the channel, the thumb shows the color, alpha has the checkerboard, and the screen reader hears the channel and the color's name. On native the track is drawn with react-native-svg and has no value bubble, as on the web. */
     channel?: undefined;
 }
 export interface SliderColorProps extends SliderBase {
@@ -419,15 +419,15 @@ export declare function OTPField({ length, value, defaultValue, onValueChange, m
     onValueChange?: (v: string) => void;
     /** Hides the characters, the way a password does. */
     mask?: boolean;
-    /** Standard form states, forwarded to every box. */
+    /** Standard form states, forwarded to every box. required is web only: on a phone nothing sends a form. */
     disabled?: boolean;
-    /** Standard form states, forwarded to every box. */
+    /** Standard form states, forwarded to every box. required is web only: on a phone nothing sends a form. */
     required?: boolean;
     /** Accessible name of the group — what the code is for. */
     label?: string;
-    /** Id of the focusable control, which is what a <label htmlFor> has to point at. Generated when you do not pass one. */
+    /** Id of the focusable control, which is what a <label htmlFor> has to point at. Generated when you do not pass one. Web only. */
     id?: string;
-    /** Merged onto the outermost element, after the Aurea skin — your class wins on a tie. */
+    /** Merged onto the outermost element, after the Aurea skin — your class wins on a tie. Web only. */
     className?: string;
     /** The dash between groups: one every groupSize boxes (3 for a 6-digit code). Drawing only — the screen reader goes box by box. */
     groupSize?: number;
@@ -498,7 +498,7 @@ export declare function Combobox({ items, value, defaultValue, onValueChange, na
     empty?: ReactNode;
     /** The selected option, or null. It is recognised by its value: an equal option built again (a reloaded list, a server answer, saved data, an object written inline) counts as the same one, and the field shows the label you pass here. Give each option its own value. */
     value?: ComboboxOption | null;
-    /** The option chosen at the start, without state in the app (uncontrolled). Use value + onValueChange to control it instead. */
+    /** The option chosen at the start, without state in the app (uncontrolled). Use value + onValueChange to control it instead. On native, the field keeps the choice only with defaultValue or value. */
     defaultValue?: ComboboxOption | null;
     /** Fires with the chosen option. */
     onValueChange?: (v: ComboboxOption | null) => void;
@@ -514,29 +514,29 @@ export declare function Combobox({ items, value, defaultValue, onValueChange, na
     searchPlaceholder?: string;
     /** The clear button (x) when something is chosen. false takes it away. */
     clearable?: boolean;
-    /** Identifies the field when a form is submitted: the chosen option goes out as its value, under this name. */
+    /** Identifies the field when a form is submitted: the chosen option goes out as its value, under this name. Web only: on a phone nothing sends a form. */
     name?: string;
-    /** The form cannot be submitted empty, and the field is announced as required. Inside a Field with required, it arrives on its own. */
+    /** The form cannot be submitted empty, and the field is announced as required. Inside a Field with required, it arrives on its own. Web only: on a phone nothing sends a form. */
     required?: boolean;
     /** Shown while nothing is selected. */
     placeholder?: string;
-    /** Accessible name of the field. */
+    /** Accessible name of the field. On native, a string label is written above the field and names the trigger; inside a Field, the Field's label wins. */
     label?: ReactNode;
     /** Turns off the field and both buttons at once. */
     disabled?: boolean;
     /** The system's size step, not the HTML character count — it paints the inner input with the same .input-sm/.input-lg skin as the rest of the field family. Responsive: it resolves in the CSS layer, so it costs no observer. */
     size?: Responsive<FieldSize>;
-    /** Id of the INPUT, not of the container — it is what a <label htmlFor> has to point at. Without it one is generated. */
+    /** Id of the INPUT, not of the container — it is what a <label htmlFor> has to point at. Without it one is generated. Web only. */
     id?: string;
-    /** Merged onto the field wrapper, not onto the input. */
+    /** Merged onto the field wrapper, not onto the input. Web only. */
     className?: string;
-    /** Goes to the input, which is the focusable node. It is spelled out because this component unpacks a fixed list of props and silently drops anything else — that is what kept Field from reaching the input (AUD-0001). */
+    /** Goes to the input, which is the focusable node. It is spelled out because this component unpacks a fixed list of props and silently drops anything else — that is what kept Field from reaching the input (AUD-0001). Web only: on native, Field does it. */
     "aria-describedby"?: string;
-    /** Same route and same reason as aria-describedby: the input carries it, the wrapper would not announce it. */
+    /** Same route and same reason as aria-describedby: the input carries it, the wrapper would not announce it. Web only. */
     "aria-invalid"?: boolean | "true" | "false";
-    /** Accessible name when there is no visible label — a filter in a grid without labels. With `label`, prefer `label`. */
+    /** Accessible name when there is no visible label — a filter in a grid without labels. With `label`, prefer `label`. Web only. */
     "aria-label"?: string;
-    /** Id of a name already written on screen. It wins over label and aria-label, and the field keeps that name while the list is open. Inside a Field it arrives on its own. */
+    /** Id of a name already written on screen. It wins over label and aria-label, and the field keeps that name while the list is open. Inside a Field it arrives on its own. Web only. */
     "aria-labelledby"?: string;
 }): React.JSX.Element;
 /** Combobox that accepts multiple selected values. */
@@ -600,9 +600,9 @@ type SelectChange = {
 export interface SelectProps extends Omit<ButtonHTMLAttributes<HTMLButtonElement>, "value" | "defaultValue" | "onChange" | "name">, RefAttributes<HTMLButtonElement> {
     /** The list as data: { value, label, disabled? } or groups { label, items }. Use it instead of <option> children when the list comes from data. */
     items?: SelectOption[] | SelectOptGroup[];
-    /** The chosen value, as a string. Without value, defaultValue or placeholder the first enabled option is chosen, which is what the native <select> did. */
+    /** The chosen value, as a string. Without value, defaultValue or placeholder the first enabled option is chosen, which is what the native <select> did. On React Native, without value or defaultValue the trigger shows the placeholder, and the control keeps the choice only when you pass defaultValue. */
     value?: string;
-    /** The chosen value, as a string. Without value, defaultValue or placeholder the first enabled option is chosen, which is what the native <select> did. */
+    /** The chosen value, as a string. Without value, defaultValue or placeholder the first enabled option is chosen, which is what the native <select> did. On React Native, without value or defaultValue the trigger shows the placeholder, and the control keeps the choice only when you pass defaultValue. */
     defaultValue?: string;
     /** Called with an event-shaped object, so handlers written for the native <select> (reading e.target.value) keep working. */
     onChange?: (e: SelectChange) => void;
@@ -610,9 +610,9 @@ export interface SelectProps extends Omit<ButtonHTMLAttributes<HTMLButtonElement
     onValueChange?: (value: string) => void;
     /** Shown in the trigger while nothing is chosen. Giving one also stops the first option from being chosen by default. */
     placeholder?: ReactNode;
-    /** Form field name. The value is submitted through a hidden input, as the native element did. */
+    /** Form field name. The value is submitted through a hidden input, as the native element did. Web only: nothing submits a form on React Native. */
     name?: string;
-    /** The form will not submit without a value. */
+    /** The form will not submit without a value. Web only. */
     required?: boolean;
     /** The system's size step, NOT the HTML size attribute — that one is how many options show at once, and it is deliberately shadowed here. */
     size?: Responsive<FieldSize>;

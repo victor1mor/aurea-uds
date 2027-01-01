@@ -2,7 +2,7 @@ import { Fragment as _Fragment, jsx as _jsx, jsxs as _jsxs } from "react/jsx-run
 import * as React from "react";
 import { Animated, Easing, KeyboardAvoidingView as KeyboardAvoidingViewRN, Modal, Platform, Pressable, ScrollView, TextInput, View, } from "react-native";
 import Svg, { Path } from "react-native-svg";
-import { juntarAvisos, canto, cantosDeCima, criarFolha, estadoAcessivel, peleDoCartao, peleDoCartaoEscolhido, preenchimento, fundoDeCampo, bordaDeFoco, dentroDaBorda, semAnelDaWeb, marcaDoControle, aroDoEstilo, peleDoSegmento, marcaDoEstilo, contornoDeErro, acentoDoTom } from "./estilos.js";
+import { larguraPedida, juntarAvisos, canto, cantosDeCima, criarFolha, estadoAcessivel, peleDoCartao, peleDoCartaoEscolhido, preenchimento, fundoDeCampo, bordaDeFoco, dentroDaBorda, semAnelDaWeb, marcaDoControle, aroDoEstilo, peleDoSegmento, marcaDoEstilo, contornoDeErro, acentoDoTom } from "./estilos.js";
 import { useFundoEmVolta, useNaSuperficie } from "./superficie.js";
 import { useMaisContraste } from "./contraste.js";
 import { marcaHC, useRegraDoAltoContraste } from "./altocontraste.js";
@@ -83,6 +83,27 @@ const folha = criarFolha((t) => ({
     indicador: { width: t.size.iconMd, height: t.size.iconMd, alignItems: "center", justifyContent: "center" },
 }));
 const CampoCtx = React.createContext(null);
+const ErrosDoFormCtx = React.createContext(null);
+const AvisoDoCampoCtx = React.createContext(null);
+const SEM_FRASE = [];
+export function useAvisoDeMudanca(value) {
+    const aviso = React.useContext(AvisoDoCampoCtx);
+    const chave = aviso && value !== undefined ? JSON.stringify(value) : undefined;
+    const antes = React.useRef({ chave, errors: aviso?.errors });
+    const atual = React.useRef({ solto: value === undefined, aviso });
+    React.useLayoutEffect(() => {
+        atual.current = { solto: value === undefined, aviso };
+        const a = antes.current;
+        antes.current = { chave, errors: aviso?.errors };
+        if (a.chave !== chave)
+            aviso?.limpar(a.errors);
+    });
+    return React.useCallback(() => {
+        const { solto, aviso: agora } = atual.current;
+        if (solto)
+            agora?.limpar(agora.errors);
+    }, []);
+}
 export function useField() {
     return React.useContext(CampoCtx);
 }
@@ -160,7 +181,7 @@ function FraseQueTroca({ children, tone, onLayout }) {
         }) }));
 }
 const TEM_NUMERO = /\d/;
-function LinhaDoCampo({ children, tone }) {
+function LinhaDoCampo({ children, tone, vao, recuo }) {
     const t = useAureaTokens();
     const tem = children != null && children !== false && children !== "";
     const ultimo = React.useRef(children);
@@ -171,27 +192,46 @@ function LinhaDoCampo({ children, tone }) {
         return null;
     const mostrar = tem ? children : ultimo.current;
     const f = a.conteudo ? Number(a.conteudo.opacity ?? 1) : 1;
+    const naColuna = (linha) => recuo != null ? _jsx(View, { style: { paddingStart: recuo }, children: linha }) : linha;
     if (!a.caixa && !a.conteudo && typeof mostrar === "string")
-        return _jsx(FraseQueTroca, { tone: tone, onLayout: a.aoMedir, children: mostrar });
-    return (_jsx(View, { style: [a.caixa, f < 1 && { marginTop: -t.size.space2 * (1 - f) }], accessibilityElementsHidden: !tem, importantForAccessibility: tem ? "auto" : "no-hide-descendants", children: _jsx(View, { onLayout: a.aoMedir, style: a.conteudo, children: typeof mostrar === "string" ? _jsx(FraseQueTroca, { tone: tone, children: mostrar }) : mostrar }) }));
+        return naColuna(_jsx(FraseQueTroca, { tone: tone, onLayout: a.aoMedir, children: mostrar }));
+    return naColuna(_jsx(View, { style: [a.caixa, f < 1 && { marginTop: -(vao ?? t.size.space2) * (1 - f) }], accessibilityElementsHidden: !tem, importantForAccessibility: tem ? "auto" : "no-hide-descendants", children: _jsx(View, { onLayout: a.aoMedir, style: a.conteudo, children: typeof mostrar === "string" ? _jsx(FraseQueTroca, { tone: tone, children: mostrar }) : mostrar }) }));
 }
-export function Field({ label, hint, error, disabled, size = "md", required, children, style, ...rest }) {
+export function Field({ label, hint, error, disabled, size = "md", required, name, description, orientation = "vertical", labelWidth, children, style, ...rest }) {
     const t = useAureaTokens();
     const s = folha(t);
-    const invalido = error != null && error !== false;
+    const form = React.useContext(ErrosDoFormCtx);
+    const doForm = name != null && form ? form.frases(name) : SEM_FRASE;
+    const erroDaProp = error != null && error !== false;
+    const invalido = erroDaProp || doForm.length > 0;
+    const fraseDoForm = doForm.join(". ");
+    const aviso = React.useMemo(() => name != null && form
+        ? { errors: form.errors, temFrase: fraseDoForm !== "", limpar: (de) => form.limpar(de, name) }
+        : null, [name, form, fraseDoForm]);
     const ctx = React.useMemo(() => ({
         label,
-        hint: [invalido && typeof error === "string" ? error : undefined, typeof hint === "string" ? hint : undefined]
-            .filter(Boolean).join(". ") || undefined,
+        hint: [erroDaProp && typeof error === "string" ? error : undefined, fraseDoForm, typeof hint === "string" ? hint : undefined,
+            typeof description === "string" ? description : undefined].filter(Boolean).join(". ") || undefined,
         invalid: invalido, invalido, disabled, size,
-    }), [label, hint, error, invalido, disabled, size]);
-    return (_jsx(CampoCtx.Provider, { value: ctx, children: _jsxs(View, { style: [s.campo, style], ...rest, children: [label != null && (() => {
-                    const nome = invalido && typeof label === "string" && !(React.isValidElement(children) && children.type === Switch)
-                        ? _jsx(Text, { size: "sm", weight: 500, tone: "danger", children: label }) : label;
-                    if (!required)
-                        return _jsx(Label, { children: nome });
-                    return (_jsx(Label, { children: _jsxs(View, { style: s.nomeObrigatorio, children: [typeof nome === "string" ? _jsx(Text, { size: "sm", weight: 500, style: s.nomeQueQuebra, children: nome }) : nome, _jsx(Text, { size: "sm", weight: 500, tone: "danger", accessibilityElementsHidden: true, importantForAccessibility: "no-hide-descendants", children: "*" })] }) }));
-                })(), children, _jsx(LinhaDoCampo, { tone: "muted", children: hint }), _jsx(LinhaDoCampo, { tone: "danger", children: invalido ? error : null })] }) }));
+    }), [label, hint, description, error, erroDaProp, fraseDoForm, invalido, disabled, size]);
+    const deitado = orientation === "horizontal";
+    const largura = labelWidth != null ? larguraPedida(t, labelWidth) : t.size.space24 * 2;
+    const [coluna, setColuna] = React.useState(typeof largura === "number" ? largura : 0);
+    const vao = deitado ? t.size.space1 : t.size.space2;
+    const rotulo = label != null && (() => {
+        const nome = invalido && typeof label === "string" && !(React.isValidElement(children) && children.type === Switch)
+            ? _jsx(Text, { size: "sm", weight: 500, tone: "danger", children: label }) : label;
+        const emColuna = deitado ? { flexDirection: "column" } : undefined;
+        if (!required)
+            return _jsx(Label, { style: emColuna, children: nome });
+        return (_jsx(Label, { style: emColuna, children: _jsxs(View, { style: s.nomeObrigatorio, children: [typeof nome === "string" ? _jsx(Text, { size: "sm", weight: 500, style: s.nomeQueQuebra, children: nome }) : nome, _jsx(Text, { size: "sm", weight: 500, tone: "danger", accessibilityElementsHidden: true, importantForAccessibility: "no-hide-descendants", children: "*" })] }) }));
+    })();
+    const recuo = deitado ? coluna + t.size.space4 : undefined;
+    const linhas = (_jsxs(_Fragment, { children: [!deitado && _jsx(LinhaDoCampo, { tone: "muted", children: hint }), _jsx(LinhaDoCampo, { tone: "muted", vao: vao, recuo: recuo, children: description }), _jsx(LinhaDoCampo, { tone: "danger", vao: vao, recuo: recuo, children: erroDaProp ? error : null }), aviso && (_jsx(LinhaDoCampo, { tone: "danger", vao: vao, recuo: recuo, children: doForm.length > 1
+                    ? _jsx(View, { children: doForm.map((f) => _jsx(Text, { size: "xs", tone: "danger", children: `• ${f}` }, f)) })
+                    : doForm[0] ?? null }))] }));
+    return (_jsx(CampoCtx.Provider, { value: ctx, children: _jsx(AvisoDoCampoCtx.Provider, { value: aviso, children: _jsxs(View, { style: [s.campo, deitado && { gap: t.size.space1 }, style], ...rest, children: [deitado ? (_jsxs(View, { style: { flexDirection: "row", alignItems: "center", gap: t.size.space4 }, children: [_jsxs(View, { onLayout: (e) => setColuna(e.nativeEvent.layout.width), style: [{ gap: t.size.space05, minWidth: 0, flexShrink: 1 }, largura !== "auto" && { width: largura }], children: [rotulo, hint != null && hint !== false && (typeof hint === "string"
+                                        ? _jsx(Text, { size: "xs", tone: "muted", children: hint }) : hint)] }), _jsx(View, { style: { flex: 1, minWidth: 0 }, children: children })] })) : _jsxs(_Fragment, { children: [rotulo, children] }), linhas] }) }) }));
 }
 export function Label({ children, trailing, style, ...rest }) {
     const s = folha(useAureaTokens());
@@ -211,8 +251,9 @@ export function Input({ value, defaultValue, onChangeText, placeholder, disabled
     const inativo = disabled ?? grupo?.disabled ?? campo?.disabled;
     const invalido = invalid ?? campo?.invalido;
     const [focado, setFocado] = React.useState(false);
+    const mexeu = useAvisoDeMudanca(value);
     return (_jsx(TextInput
-    , { ...rest, testID: testID, value: value, defaultValue: defaultValue, onChangeText: onChangeText, placeholder: placeholder, placeholderTextColor: peleDaMarca?.color ?? t.color.subtleForeground, editable: !inativo, keyboardType: keyboardType, secureTextEntry: secureTextEntry, autoCapitalize: autoCapitalize, multiline: multiline, onFocus: () => { setFocado(true); grupo?.aoFocar(true); onFocus?.(); }, onBlur: () => {
+    , { ...rest, testID: testID, value: value, defaultValue: defaultValue, onChangeText: (v) => { mexeu(); onChangeText?.(v); }, placeholder: placeholder, placeholderTextColor: peleDaMarca?.color ?? t.color.subtleForeground, editable: !inativo, keyboardType: keyboardType, secureTextEntry: secureTextEntry, autoCapitalize: autoCapitalize, multiline: multiline, onFocus: () => { setFocado(true); grupo?.aoFocar(true); onFocus?.(); }, onBlur: () => {
             setFocado(false);
             grupo?.aoFocar(false);
             if (formatOnBlur && value != null) {
@@ -255,7 +296,7 @@ export function Textarea({ rows, size, style, ...rest }) {
             style,
         ], multiline: true }));
 }
-export function InputGroup({ size, disabled, children, style, testID, ...rest }) {
+export function InputGroup({ size, width, disabled, children, style, testID, ...rest }) {
     const t = useAureaTokens();
     const naSuperficie = useNaSuperficie();
     const maisContraste = useMaisContraste();
@@ -266,7 +307,20 @@ export function InputGroup({ size, disabled, children, style, testID, ...rest })
     const inativo = disabled ?? campo?.disabled ?? false;
     const [focado, setFocado] = React.useState(false);
     const temBotaoRedondo = (no) => React.isValidElement(no) && (no.type === IconButton || temBotaoRedondo(no.props.children));
-    const pecas = React.Children.toArray(children);
+    const todas = React.Children.toArray(children);
+    const encaixe = (no) => React.isValidElement(no) && no.type === InputGroupAddon ? no.props : null;
+    const arruma = todas.some((no) => { const e = encaixe(no); return !!e && (e.side != null || e.layout === "block"); });
+    const meio = todas.findIndex((no) => !encaixe(no));
+    const lado = (no, i) => {
+        const e = encaixe(no);
+        return e ? e.side ?? (meio < 0 || i < meio ? "start" : "end") : null;
+    };
+    const emBloco = (no) => encaixe(no)?.layout === "block";
+    const linhaDe = (l) => todas.filter((no, i) => lado(no, i) === l && !emBloco(no));
+    const pecas = arruma ? [...linhaDe("start"), ...todas.filter((no) => !encaixe(no)), ...linhaDe("end")] : todas;
+    const emCima = todas.filter((no, i) => emBloco(no) && lado(no, i) === "start");
+    const embaixo = todas.filter((no, i) => emBloco(no) && lado(no, i) === "end");
+    const blocos = emCima.length + embaixo.length > 0;
     const botaoNoInicio = temBotaoRedondo(pecas[0]);
     const botaoNoFim = pecas.length > 1 && temBotaoRedondo(pecas[pecas.length - 1]);
     const borda = focado ? t.size.focusWidth : t.size.borderWidth;
@@ -275,7 +329,12 @@ export function InputGroup({ size, disabled, children, style, testID, ...rest })
     return (_jsx(View, { testID: testID, style: [
             s.grupo,
             fundoDeCampo(t, naSuperficie, maisContraste),
-            { height: alturaDoTamanho(t, tam), paddingHorizontal: dentroDaBorda(t, respiroDoTamanho(t, tam)) },
+            { paddingHorizontal: dentroDaBorda(t, respiroDoTamanho(t, tam)) },
+            !blocos && { height: alturaDoTamanho(t, tam) },
+            width != null && { width: larguraPedida(t, width), flexGrow: 0, flexShrink: 0, maxWidth: "100%" },
+            blocos && { flexDirection: "column", alignItems: "stretch", gap: 0,
+                ...canto(t.size.radiusCard), paddingTop: (emCima.length ? t.size.space2 : t.size.focusWidth) - borda,
+                paddingBottom: (embaixo.length ? t.size.space2 : t.size.focusWidth) - borda },
             campo?.invalido && s.invalido,
             focado && bordaDeFoco(t, maisContraste, respiroDoTamanho(t, tam)),
             focado && campo?.invalido && s.invalido,
@@ -285,12 +344,13 @@ export function InputGroup({ size, disabled, children, style, testID, ...rest })
                 && { paddingHorizontal: undefined, paddingStart: recheio(botaoNoInicio), paddingEnd: recheio(botaoNoFim) },
             inativo && s.desabilitado,
             style,
-        ], ...rest, children: _jsx(GrupoDeCampo.Provider, { value: ctx, children: children }) }));
+        ], ...rest, children: _jsx(GrupoDeCampo.Provider, { value: ctx, children: blocos ? (_jsxs(_Fragment, { children: [emCima, _jsx(View, { style: { flexDirection: "row", alignItems: "center", gap: t.size.space3,
+                            minHeight: alturaDoTamanho(t, tam) - 2 * t.size.focusWidth }, children: pecas.filter((no) => !emBloco(no)) }), embaixo] })) : arruma ? pecas : children }) }));
 }
-export function InputGroupAddon({ children, style, testID, ...rest }) {
+export function InputGroupAddon({ children, style, testID, side, layout, ...rest }) {
     const t = useAureaTokens();
     const s = folha(t);
-    return _jsx(View, { testID: testID, style: [s.encaixe, style], ...rest, children: children });
+    return _jsx(View, { testID: testID, style: [s.encaixe, layout === "block" && { alignSelf: "stretch" }, style], ...rest, children: children });
 }
 const RiscoDoOlho = React.createContext({ riscado: false });
 function OlhoComRisco({ size = 24, color }) {
@@ -353,7 +413,7 @@ export function PasswordField({ defaultVisible = false, visible, onVisibleChange
     return (_jsxs(InputGroup, { size: tam, disabled: inativo, testID: testID, children: [leading ? _jsx(InputGroupAddon, { children: leading }) : null, _jsx(Input, { ...rest, size: tam, disabled: inativo, autoCapitalize: autoCapitalize, secureTextEntry: !visivel, style: opacidade < 1 ? [style, { opacity: opacidade }] : style, testID: testID ? `${testID}-campo` : undefined }), _jsx(InputGroupAddon, { children: _jsx(RiscoDoOlho.Provider, { value: { riscado: visivel, icons }, children: _jsx(IconButton, { name: OlhoComRisco, label: visivel ? strings.passwordHide : strings.passwordShow, appearance: "ghost", size: tam === "lg" ? "md" : "sm", disabled: inativo, icons: icons, onPress: trocar, testID: testID ? `${testID}-olho` : undefined }) }) })] }));
 }
 const FOLGA_DO_TOQUE = (t) => t.size.space1 + t.size.space05;
-function ControleMarcado({ papel, label, description, checked, onChange, disabled, size, style, testID, accessibilityLabel, align = "start", variant, tone, }) {
+function ControleMarcado({ papel, label, description, checked, onChange, disabled, size, style, testID, accessibilityLabel, align = "start", variant, tone, indeterminate, onCheckedChange, labelHidden, }) {
     const t = useAureaTokens();
     useRegraDoAltoContraste();
     const maisContraste = useMaisContraste();
@@ -362,25 +422,29 @@ function ControleMarcado({ papel, label, description, checked, onChange, disable
     const tam = size ?? campo?.size ?? "md";
     const inativo = disabled ?? campo?.disabled;
     const erro = !!campo?.invalido;
-    const temTexto = label != null || description != null;
+    const mexeu = useAvisoDeMudanca(checked);
+    const temTexto = !labelHidden && (label != null || description != null);
+    const misto = papel === "checkbox" && !!indeterminate;
+    const marcada = !!checked || misto;
     const capsula = papel === "checkbox" && variant === "pill";
     const alturaDaCapsula = size === "sm" || size === "md" ? t.size.controlHMd : t.size.targetMin;
     const lado = capsula ? (size === "sm" || size === "md" ? t.size.space5 : t.size.space6) : alturaDoTamanho(t, tam) / 2;
     const vaoDaCapsula = (alturaDaCapsula - lado) / 2;
     const feito = capsula && tone === "success" && !!checked;
+    const caixaVerde = capsula && tone === "success" && marcada;
     const verde = t.color.success400 ?? t.color.success;
     const linha = t.size.textBase * t.size.leadingNormal;
     const noAlto = align === "start" && !capsula;
     const noTopo = noAlto ? { marginTop: Math.max(0, (linha - lado) / 2) } : null;
     const textoNoTopo = noAlto && lado > linha ? { marginTop: (lado - linha) / 2 } : null;
-    const entra = useMarcaQueEntra(!!checked, { nativo: papel === "radio" });
+    const entra = useMarcaQueEntra(marcada, { nativo: papel === "radio" });
     const dentro = lado - 2 * t.size.borderWidth;
-    const fundo = useFundoQueEntra(papel === "checkbox" && !!checked);
-    const corDoFundo = erro && papel === "checkbox" ? t.color.destructive : feito ? verde : t.color.controlSelected;
+    const fundo = useFundoQueEntra(papel === "checkbox" && marcada);
+    const corDoFundo = erro && papel === "checkbox" ? t.color.destructive : caixaVerde ? verde : t.color.controlSelected;
     const sai = useMarcaQueSai(papel === "radio" && !!checked);
     return (_jsxs(Pressable, { testID: testID, 
         onPress: inativo ? undefined : () => { if (papel === "radio" && checked)
-            return; onChange?.(!checked); }, disabled: inativo, accessibilityRole: papel, ...estadoAcessivel({ checked: !!checked, disabled: !!inativo }), 
+            return; mexeu(); onCheckedChange?.(!checked); onChange?.(!checked); }, disabled: inativo, accessibilityRole: papel, ...estadoAcessivel({ checked: misto ? "mixed" : !!checked, disabled: !!inativo }), 
         accessibilityLabel: accessibilityLabel ?? (typeof label === "string" ? label : campo?.label), accessibilityHint: typeof description === "string" ? description : campo?.hint, 
         hitSlop: capsula ? undefined : FOLGA_DO_TOQUE(t), style: [s.linhaDeControle, noAlto && s.linhaNoTopo,
             capsula && { alignItems: "center", gap: vaoDaCapsula, minHeight: alturaDaCapsula, paddingLeft: vaoDaCapsula,
@@ -390,21 +454,21 @@ function ControleMarcado({ papel, label, description, checked, onChange, disable
                     s.marcaBase, noTopo,
                     { width: lado, height: lado,
                         ...canto(papel === "radio" ? t.size.radiusFull : t.size.radiusSm) },
-                    checked && { backgroundColor: feito ? verde : t.color.controlSelected, borderColor: "transparent" },
-                    erro && (checked && papel === "checkbox"
+                    marcada && { backgroundColor: caixaVerde ? verde : t.color.controlSelected, borderColor: "transparent" },
+                    erro && (marcada && papel === "checkbox"
                         ? { backgroundColor: t.color.destructive, borderColor: "transparent" } : contornoDeErro(t)),
-                    fundo.entrando && checked && { backgroundColor: "transparent" },
-                ], children: [fundo.entrando && checked && (_jsx(Animated.View, { pointerEvents: "none", style: { position: "absolute", top: -t.size.borderWidth, left: -t.size.borderWidth,
+                    fundo.entrando && marcada && { backgroundColor: "transparent" },
+                ], children: [fundo.entrando && marcada && (_jsx(Animated.View, { pointerEvents: "none", style: { position: "absolute", top: -t.size.borderWidth, left: -t.size.borderWidth,
                             width: lado, height: lado, ...canto(t.size.radiusSm), backgroundColor: corDoFundo,
                             opacity: fundo.v.interpolate({ inputRange: [0, 0.4], outputRange: [0, 1], extrapolate: "clamp" }),
                             transform: [{ scale: fundo.v.interpolate({ inputRange: [0, 1], outputRange: [0.6, 1] }) }] } })), !checked && sai.saindo && papel === "radio" && (_jsx(Animated.View, { pointerEvents: "none", style: { width: dentro, height: dentro, ...canto(t.size.radiusFull),
-                            backgroundColor: t.color.controlSelected, transform: [{ scale: sai.v }] } })), checked && (papel === "radio"
+                            backgroundColor: t.color.controlSelected, transform: [{ scale: sai.v }] } })), marcada && (papel === "radio"
                         ? _jsx(Animated.View, { ...marcaHC("miolo"), style: { width: t.size.space2 + t.size.space05, height: t.size.space2 + t.size.space05,
                                 ...canto(t.size.radiusFull), backgroundColor: marcaDoControle(t, t.color.controlSelectedDot, maisContraste),
                                 transform: [{ scale: entra }] } })
                         : _jsx(Animated.View, { style: { alignSelf: "flex-start", width: entra.interpolate({ inputRange: [0, 1], outputRange: [0, dentro] }),
                                 height: dentro, overflow: "hidden" }, children: _jsx(Animated.View, { style: { width: dentro, height: dentro,
-                                    transform: [{ scale: entra.interpolate({ inputRange: [0, 1], outputRange: [0.6, 1] }) }] }, children: _jsx(Svg, { width: "100%", height: "100%", viewBox: "0 0 16 16", children: _jsx(Path, { d: "M3.5 8.5l3 3 6-7", fill: "none", stroke: erro ? t.color.destructiveForeground : feito ? t.color.background : marcaDoControle(t, t.color.controlSelectedForeground, maisContraste), strokeWidth: 2, strokeLinecap: "round", strokeLinejoin: "round" }) }) }) }))] }), temTexto && (capsula
+                                    transform: [{ scale: entra.interpolate({ inputRange: [0, 1], outputRange: [0.6, 1] }) }] }, children: _jsx(Svg, { width: "100%", height: "100%", viewBox: "0 0 16 16", children: _jsx(Path, { d: misto ? "M4 8h8" : "M3.5 8.5l3 3 6-7", fill: "none", stroke: erro ? t.color.destructiveForeground : caixaVerde ? t.color.background : marcaDoControle(t, t.color.controlSelectedForeground, maisContraste), strokeWidth: 2, strokeLinecap: "round", strokeLinejoin: "round" }) }) }) }))] }), temTexto && (capsula
                 ? (typeof label === "string"
                     ? _jsx(Text, { size: "sm", weight: 600, numberOfLines: 1, style: feito ? { color: verde } : undefined, children: label }) : label)
                 : _jsxs(View, { style: [{ flex: 1 }, textoNoTopo], children: [typeof label === "string" ? _jsx(Text, { size: "sm", children: label }) : label, description != null && (typeof description === "string"
@@ -441,7 +505,7 @@ const juntarMarcas = (a, b) => {
     return da || db ? { dataSet: { ...da, ...db } } : {};
 };
 const GrupoDeRadio = React.createContext(null);
-function RaizDoGrupoDeRadio({ value, onValueChange, disabled, invalid, label, labelHidden, orientation = "vertical", indicatorPlacement, variant = "list", style, children, ...rest }) {
+function RaizDoGrupoDeRadio({ value, defaultValue, onValueChange, description, error, required, disabled, invalid, label, labelHidden, orientation = "vertical", indicatorPlacement, variant = "list", style, children, ...rest }) {
     const t = useAureaTokens();
     const lista = variant === "list";
     const grupo = React.useRef(null);
@@ -453,15 +517,40 @@ function RaizDoGrupoDeRadio({ value, onValueChange, disabled, invalid, label, la
         });
     }, []);
     const [, setPronto] = React.useState(false);
-    const caixa = lista && value != null ? caixas[value] : undefined;
+    const [guarda] = React.useState(defaultValue !== undefined);
+    const [proprio, setProprio] = React.useState(defaultValue);
+    const escolhido = value ?? proprio;
+    const caixa = lista && escolhido != null ? caixas[escolhido] : undefined;
     const alvo = caixa ? { x: caixa.x - t.size.space3, y: caixa.y - t.size.space2, width: caixa.width + 2 * t.size.space3,
         height: caixa.height + 2 * t.size.space2 } : null;
-    const contexto = React.useMemo(() => ({ value, onValueChange, disabled, invalid, indicatorPlacement, variant, medir: lista ? medir : undefined, grupo }), [value, onValueChange, disabled, invalid, indicatorPlacement, variant, lista, medir]);
+    const mexeu = useAvisoDeMudanca(value);
+    const escolher = (v) => { mexeu(); if (value === undefined && guarda)
+        setProprio(v); onValueChange?.(v); };
+    const comFraseDoForm = !!React.useContext(AvisoDoCampoCtx)?.temFrase;
+    const comErro = error != null && error !== false && error !== "";
+    const invalido = invalid || comErro || comFraseDoForm;
+    const frase = typeof error === "string" && error !== "" ? error : undefined;
+    const contexto = React.useMemo(() => ({ value: escolhido, onValueChange: escolher, disabled, invalid: invalido, erro: frase,
+        indicatorPlacement, variant, medir: lista ? medir : undefined, grupo }), [escolhido, value, onValueChange, disabled, invalido, frase, indicatorPlacement, variant, lista, medir, mexeu]);
     const nomeNaTela = !labelHidden && !!label;
     const deitado = orientation === "horizontal";
+    const vao = lista ? t.size.space4 : t.size.space3;
+    const comDescricao = description != null && description !== false && description !== "";
+    const s = folha(t);
+    const nome = nomeNaTela && (() => {
+        const texto = invalido ? _jsx(Text, { size: "sm", weight: 500, tone: "danger", children: label }) : label;
+        if (!required)
+            return texto;
+        return (_jsxs(View, { style: s.nomeObrigatorio, children: [typeof texto === "string" ? _jsx(Text, { size: "sm", weight: 500, style: s.nomeQueQuebra, children: texto }) : texto, _jsx(Text, { size: "sm", weight: 500, tone: "danger", accessibilityElementsHidden: true, importantForAccessibility: "no-hide-descendants", children: "*" })] }));
+    })();
     return (_jsx(GrupoDeRadio.Provider, { value: contexto, children: _jsxs(View, { ref: grupo, accessibilityRole: "radiogroup", accessibilityLabel: label, ...estadoAcessivel({ disabled: !!disabled }), 
-            style: [{ gap: lista ? t.size.space4 : t.size.space3, flexDirection: deitado ? "row" : "column" },
-                nomeNaTela && deitado && { flexWrap: "wrap" }, style], ...rest, children: [lista && _jsx(IndicadorQueDesliza, { alvo: alvo, aoFicarPronto: setPronto, style: { backgroundColor: preenchimento(t, 1), ...canto(t.size.radiusCard) } }), nomeNaTela && (_jsx(Label, { style: [deitado && { width: "100%" }, !lista && { marginBottom: t.size.space1 }], children: invalid ? _jsx(Text, { size: "sm", weight: 500, tone: "danger", children: label }) : label })), children] }) }));
+            style: [{ gap: vao, flexDirection: deitado ? "row" : "column" },
+                (nomeNaTela || comDescricao || comErro) && deitado && { flexWrap: "wrap" }, style], ...rest, children: [lista && _jsx(IndicadorQueDesliza, { alvo: alvo, aoFicarPronto: setPronto, style: { backgroundColor: preenchimento(t, 1), ...canto(t.size.radiusCard) } }), (nomeNaTela || comDescricao) && (() => {
+                    const solto = [deitado && { width: "100%" }, !lista && { marginBottom: t.size.space1 }];
+                    if (!comDescricao)
+                        return _jsx(Label, { style: solto, children: nome });
+                    return (_jsxs(View, { style: solto, children: [nomeNaTela && _jsx(Label, { children: nome }), typeof description === "string" ? _jsx(Text, { size: "xs", tone: "muted", children: description }) : description] }));
+                })(), children, comErro && (_jsx(View, { style: [{ marginTop: t.size.space2 - vao }, deitado && { width: "100%" }], children: typeof error === "string" ? _jsx(Text, { size: "xs", tone: "danger", children: error }) : error }))] }) }));
 }
 function ItemDoGrupoDeRadio({ value, label, description, disabled, invalid, indicatorPlacement, icon, style, accessibilityLabel, children, ...rest }) {
     const t = useAureaTokens();
@@ -503,7 +592,7 @@ function ItemDoGrupoDeRadio({ value, label, description, disabled, invalid, indi
                     backgroundColor: marcaDoControle(t, t.color.controlSelectedDot, maisContraste),
                     transform: [{ scale: entra }] } })] }, "marca"));
     const glifo = icon != null && (_jsx(Icon, { name: icon, size: "lg", weight: escolhido ? "fill" : "regular", color: t.color.foreground }, "icone"));
-    return (_jsx(PressavelQueSobe, { ref: proprio, onLayout: aoMedir, onPress: inativo || escolhido ? undefined : () => grupo?.onValueChange?.(value), disabled: inativo, accessibilityRole: "radio", ...estadoAcessivel({ checked: escolhido, disabled: !!inativo }), accessibilityLabel: accessibilityLabel ?? (typeof label === "string" ? label : undefined), accessibilityHint: typeof description === "string" ? description : undefined, style: [
+    return (_jsx(PressavelQueSobe, { ref: proprio, onLayout: aoMedir, onPress: inativo || escolhido ? undefined : () => grupo?.onValueChange?.(value), disabled: inativo, accessibilityRole: "radio", ...estadoAcessivel({ checked: escolhido, disabled: !!inativo }), accessibilityLabel: accessibilityLabel ?? (typeof label === "string" ? label : undefined), accessibilityHint: [grupo?.erro, typeof description === "string" ? description : undefined].filter(Boolean).join(". ") || undefined, style: [
             { flexDirection: "row", alignItems: "center", justifyContent: "space-between",
                 gap: t.size.space3, minHeight: t.size.targetMin },
             cartao && s.itemCartao,
@@ -515,7 +604,7 @@ function ItemDoGrupoDeRadio({ value, label, description, disabled, invalid, indi
 }
 const PressavelQueSobe = Animated.createAnimatedComponent(Pressable);
 export const RadioGroup = Object.assign(RaizDoGrupoDeRadio, { Item: ItemDoGrupoDeRadio });
-export function Switch({ label, description, checked, onChange, onCheckedChange, disabled, size, style, testID, accessibilityLabel, align = "start", }) {
+export function Switch({ label, description, checked, onChange, onCheckedChange, disabled, size, style, testID, accessibilityLabel, align = "start", labelHidden, indicatorPlacement = "start", }) {
     const t = useAureaTokens();
     useRegraDoAltoContraste();
     const maisContraste = useMaisContraste();
@@ -524,7 +613,9 @@ export function Switch({ label, description, checked, onChange, onCheckedChange,
     const tam = size ?? campo?.size ?? "md";
     const inativo = disabled ?? campo?.disabled;
     const reduzir = useReduceMotion();
-    const temTexto = label != null || description != null;
+    const temTexto = !labelHidden && (label != null || description != null);
+    const mexeu = useAvisoDeMudanca(checked);
+    const noFim = indicatorPlacement === "end";
     const h = alturaDoTamanho(t, tam);
     const larguraDoTrilho = h;
     const alturaDoTrilho = h / 2;
@@ -547,24 +638,25 @@ export function Switch({ label, description, checked, onChange, onCheckedChange,
         a.start();
         return () => a.stop();
     }, [checked, pos, reduzir, t.spring.springFirm]);
-    return (_jsxs(Pressable, { testID: testID, onPress: inativo ? undefined : () => { onCheckedChange?.(!checked); onChange?.(!checked); }, disabled: inativo, accessibilityRole: "switch", ...estadoAcessivel({ checked: !!checked, disabled: !!inativo }), 
+    const trilho = (_jsx(View, { ...marcaHC(checked ? "ligada" : "desligada"), style: [
+            s.trilho, noTopo,
+            { width: larguraDoTrilho, height: alturaDoTrilho },
+            checked && { backgroundColor: t.color.controlSelected, borderColor: "transparent" },
+        ], children: _jsx(Animated.View, { ...marcaHC("miolo"), style: [
+                s.polegar,
+                { width: larguraDoPolegar, height: alturaDoPolegar,
+                    backgroundColor: checked ? marcaDoControle(t, t.color.controlThumb, maisContraste) : t.color.mutedForeground,
+                    transform: [{ translateX: pos.interpolate({ inputRange: [0, 1], outputRange: [0, curso] }) }] },
+            ] }) }));
+    return (_jsxs(Pressable, { testID: testID, onPress: inativo ? undefined : () => { mexeu(); onCheckedChange?.(!checked); onChange?.(!checked); }, disabled: inativo, accessibilityRole: "switch", ...estadoAcessivel({ checked: !!checked, disabled: !!inativo }), 
         accessibilityLabel: accessibilityLabel ?? (typeof label === "string" ? label : campo?.label), 
         accessibilityHint: typeof description === "string" ? description : campo?.hint, 
         style: [
             { flexDirection: "row", alignItems: align === "start" ? "flex-start" : "center" },
             temTexto && { gap: t.size.space3 },
             inativo && s.desabilitado, style,
-        ], children: [_jsx(View, { ...marcaHC(checked ? "ligada" : "desligada"), style: [
-                    s.trilho, noTopo,
-                    { width: larguraDoTrilho, height: alturaDoTrilho },
-                    checked && { backgroundColor: t.color.controlSelected, borderColor: "transparent" },
-                ], children: _jsx(Animated.View, { ...marcaHC("miolo"), style: [
-                        s.polegar,
-                        { width: larguraDoPolegar, height: alturaDoPolegar,
-                            backgroundColor: checked ? marcaDoControle(t, t.color.controlThumb, maisContraste) : t.color.mutedForeground,
-                            transform: [{ translateX: pos.interpolate({ inputRange: [0, 1], outputRange: [0, curso] }) }] },
-                    ] }) }), temTexto && (_jsxs(View, { style: [{ flex: 1 }, textoNoTopo], children: [typeof label === "string" ? _jsx(Text, { size: "sm", children: label }) : label, description != null && (typeof description === "string"
-                        ? _jsx(Text, { size: "xs", tone: "muted", children: description }) : description)] }))] }));
+        ], children: [noFim ? null : trilho, temTexto && (_jsxs(View, { style: [{ flex: 1 }, textoNoTopo], children: [typeof label === "string" ? _jsx(Text, { size: "sm", children: label }) : label, description != null && (typeof description === "string"
+                        ? _jsx(Text, { size: "xs", tone: "muted", children: description }) : description)] })), noFim ? trilho : null] }));
 }
 export function SegmentedControl({ items, value, onValueChange, onChange: onChangeAntigo, label, disabled, justify, fullWidth, selectedStyle, size = "md", wrap, orientation = "horizontal", style, ...rest }) {
     const onChange = juntarAvisos(onValueChange, onChangeAntigo);
@@ -611,7 +703,7 @@ export function SegmentedControl({ items, value, onValueChange, onChange: onChan
 }
 import { useValorQueChega as useNomeQueChega, useEntradaQueAssenta as useEntradaDaFolha, estiloDaCascata as cascataDaOpcao } from "./vida.js";
 export const indicadorDaEscolhida = (t) => (_jsx(View, { style: folha(t).indicador, children: _jsx(Icon, { name: "check", size: "sm", color: t.color.mutedForeground }) }));
-export function Select({ items, value, onValueChange, onChange: onChangeAntigo, placeholder, disabled, size, chevron = "caret-down", style, testID, }) {
+export function Select({ items, value, defaultValue, onValueChange, onChange: onChangeAntigo, placeholder, disabled, size, chevron = "caret-down", style, testID, }) {
     const onChange = juntarAvisos(onValueChange, onChangeAntigo);
     const t = useAureaTokens();
     const naSuperficie = useNaSuperficie();
@@ -624,8 +716,12 @@ export function Select({ items, value, onValueChange, onChange: onChangeAntigo, 
     const tam = size ?? campo?.size ?? "md";
     const inativo = disabled ?? campo?.disabled;
     const [aberto, setAberto] = React.useState(false);
-    const escolhido = items.find((i) => i.value === value);
-    const chega = useNomeQueChega(value, items.map((i) => i.value));
+    const mexeu = useAvisoDeMudanca(value);
+    const [guarda] = React.useState(defaultValue !== undefined);
+    const [proprio, setProprio] = React.useState(defaultValue);
+    const escolhida = value ?? proprio;
+    const escolhido = items.find((i) => i.value === escolhida);
+    const chega = useNomeQueChega(escolhida, items.map((i) => i.value));
     const entrada = useEntradaDaFolha(aberto);
     return (_jsxs(_Fragment, { children: [_jsxs(Pressable, { testID: testID, onPress: inativo ? undefined : () => setAberto(true), disabled: inativo, accessibilityRole: "button", accessibilityLabel: campo?.label, accessibilityHint: campo?.hint, accessibilityValue: { text: escolhido?.label }, ...estadoAcessivel({ disabled: !!inativo, expanded: aberto }), style: [
                     s.caixa,
@@ -637,11 +733,28 @@ export function Select({ items, value, onValueChange, onChange: onChangeAntigo, 
                     peleDaMarca,
                     inativo && s.desabilitado,
                     style,
-                ], children: [_jsx(Animated.View, { style: [{ flexShrink: 1, minWidth: 0 }, chega], children: _jsx(Text, { size: tam === "sm" ? "xs" : tam === "lg" ? "lg" : "md", tone: escolhido ? "default" : "subtle", numberOfLines: 1, children: escolhido?.label ?? placeholder ?? "" }) }), chevron && _jsx(Icon, { name: chevron, size: "sm", color: peleDaMarca?.color ?? t.color.subtleForeground })] }), _jsx(ForaDaMarca, { children: _jsx(Modal, { visible: aberto, transparent: true, animationType: "slide", statusBarTranslucent: true, navigationBarTranslucent: true, onRequestClose: () => setAberto(false), children: _jsxs(View, { style: sf.fundoDaLista, children: [_jsx(Pressable, { style: sf.fundoDeToque, onPress: () => setAberto(false), accessible: false }), _jsxs(View, { style: sf.lista, onAccessibilityEscape: () => setAberto(false), children: [_jsx(ScrollView, { keyboardShouldPersistTaps: "handled", children: items.map((it, i) => (_jsx(Animated.View, { style: cascataDaOpcao(entrada, i, tf.size.space1), children: _jsxs(Pressable, { disabled: it.disabled, onPress: () => { onChange?.(it.value); setAberto(false); }, accessibilityRole: "menuitem", ...estadoAcessivel({ selected: it.value === value, disabled: !!it.disabled }), style: [sf.opcao, it.disabled && sf.desabilitado], children: [_jsx(Text, { size: "md", weight: 500, style: { flex: 1, minWidth: 0 }, children: it.label }), it.value === value && indicadorDaEscolhida(tf)] }) }, it.value))) }), _jsx(RecuoDaFolha, {})] })] }) }) })] }));
+                ], children: [_jsx(Animated.View, { style: [{ flexShrink: 1, minWidth: 0 }, chega], children: _jsx(Text, { size: tam === "sm" ? "xs" : tam === "lg" ? "lg" : "md", tone: escolhido ? "default" : "subtle", numberOfLines: 1, children: escolhido?.label ?? placeholder ?? "" }) }), chevron && _jsx(Icon, { name: chevron, size: "sm", color: peleDaMarca?.color ?? t.color.subtleForeground })] }), _jsx(ForaDaMarca, { children: _jsx(Modal, { visible: aberto, transparent: true, animationType: "slide", statusBarTranslucent: true, navigationBarTranslucent: true, onRequestClose: () => setAberto(false), children: _jsxs(View, { style: sf.fundoDaLista, children: [_jsx(Pressable, { style: sf.fundoDeToque, onPress: () => setAberto(false), accessible: false }), _jsxs(View, { style: sf.lista, onAccessibilityEscape: () => setAberto(false), children: [_jsx(ScrollView, { keyboardShouldPersistTaps: "handled", children: items.map((it, i) => (_jsx(Animated.View, { style: cascataDaOpcao(entrada, i, tf.size.space1), children: _jsxs(Pressable, { disabled: it.disabled, onPress: () => { mexeu(); if (value === undefined && guarda)
+                                                    setProprio(it.value); onChange?.(it.value); setAberto(false); }, accessibilityRole: "menuitem", ...estadoAcessivel({ selected: it.value === escolhida, disabled: !!it.disabled }), style: [sf.opcao, it.disabled && sf.desabilitado], children: [_jsx(Text, { size: "md", weight: 500, style: { flex: 1, minWidth: 0 }, children: it.label }), it.value === escolhida && indicadorDaEscolhida(tf)] }) }, it.value))) }), _jsx(RecuoDaFolha, {})] })] }) }) })] }));
 }
-export function Form({ children, style, ...rest }) {
+export function Form({ errors, children, style, ...rest }) {
     const s = folha(useAureaTokens());
-    return _jsx(View, { style: [s.formulario, style], ...rest, children: children });
+    const [respondidas, setRespondidas] = React.useState(null);
+    const limpar = React.useCallback((de, nome) => {
+        if (!de || !Object.prototype.hasOwnProperty.call(de, nome))
+            return;
+        setRespondidas((r) => r?.de !== de ? { de, nomes: [nome] } : r.nomes.includes(nome) ? r : { de, nomes: [...r.nomes, nome] });
+    }, []);
+    const valor = React.useMemo(() => ({
+        errors, limpar,
+        frases: (nome) => {
+            if (!errors || !Object.prototype.hasOwnProperty.call(errors, nome))
+                return SEM_FRASE;
+            if (respondidas?.de === errors && respondidas.nomes.includes(nome))
+                return SEM_FRASE;
+            return [errors[nome]].flat().filter(Boolean);
+        },
+    }), [errors, limpar, respondidas]);
+    return (_jsx(ErrosDoFormCtx.Provider, { value: valor, children: _jsx(View, { style: [s.formulario, style], ...rest, children: children }) }));
 }
 export function KeyboardAvoiding({ children, offset, style, ...rest }) {
     return (_jsx(KeyboardAvoidingViewRN, { behavior: Platform.OS === "ios" ? "padding" : "height", keyboardVerticalOffset: offset, style: [{ flex: 1 }, style], ...rest, children: children }));

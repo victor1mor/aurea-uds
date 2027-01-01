@@ -133,13 +133,13 @@ export function Example() {
 | Prop | Type | Default | Description |
 |---|---|---|---|
 | `children` | `ReactNode` | — | <option> and <optgroup> elements, read the way the browser reads them: an option without value uses its text. Kept so code written for the native <select> keeps working; the list itself is drawn by the Aurea. |
-| `value / defaultValue` | `string` | — | The chosen value, as a string. Without value, defaultValue or placeholder the first enabled option is chosen, which is what the native <select> did. |
+| `value / defaultValue` | `string` | — | The chosen value, as a string. Without value, defaultValue or placeholder the first enabled option is chosen, which is what the native <select> did. On React Native, without value or defaultValue the trigger shows the placeholder, and the control keeps the choice only when you pass defaultValue. |
 | `items` | `SelectOption[] \| SelectOptGroup[]` | — | The list as data: { value, label, disabled? } or groups { label, items }. Use it instead of <option> children when the list comes from data. |
 | `onChange` | `(e: { target: { value, name } }) => void` | — | Called with an event-shaped object, so handlers written for the native <select> (reading e.target.value) keep working. |
 | `onValueChange` | `(value: string) => void` | — | Called with the chosen value directly. |
 | `placeholder` | `ReactNode` | — | Shown in the trigger while nothing is chosen. Giving one also stops the first option from being chosen by default. |
-| `name` | `string` | — | Form field name. The value is submitted through a hidden input, as the native element did. |
-| `required` | `boolean` | false | The form will not submit without a value. |
+| `name` | `string` | — | Form field name. The value is submitted through a hidden input, as the native element did. Web only: nothing submits a form on React Native. |
+| `required` | `boolean` | false | The form will not submit without a value. Web only. |
 | `disabled` | `boolean` | false | Native disabled. |
 | `className` | `string` | — | Extra classes. Choosing a VALUE is Select; executing an ACTION is a Menu. |
 | `size` | `Responsive<FieldSize>` | md | The system's size step, NOT the HTML size attribute — that one is how many options show at once, and it is deliberately shadowed here. |
