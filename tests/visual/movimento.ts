@@ -10,19 +10,24 @@
 //   4. no WebKit, enquanto se amostra, o que anda no relógio anda em CÂMERA LENTA (31/12/2026: na rodada dos três navegadores
 //      ainda reprovavam 11, com 2 a 4 posições vistas onde se pedem mais de 4). A peça tem de andar do mesmo jeito; o que
 //      muda é haver quadros para vê-la;
-//   5. a mola que anda por CÓDIGO (`animarMola`) não está no relógio das animações: quem a mede chama `relogioLento` antes
-//      de abrir a página, e no WebKit o tempo que cada quadro recebe anda a um oitavo (a rodada de 31/12/2026, à noite: o
-//      botão que se transforma e a lista da busca, 2 e 3 larguras vistas onde se pedem mais de 4).
+//   5. a mola que anda por CÓDIGO (`animarMola`) não está no relógio das animações: quem a mede chama `relogioPorQuadro`
+//      antes de abrir a página, e no WebKit cada quadro vale 50 ms, demore o que demorar (a rodada de 31/12/2026, à noite: o
+//      botão que se transforma e a lista da busca, 2 e 3 larguras vistas onde se pedem mais de 4; os quadros chegam tão
+//      desiguais que só andar mais devagar não bastou: de 103 a 117 num quadro só).
 import {expect, type Page} from "@playwright/test";
 
 export const TELA_1X = {deviceScaleFactor: 1} as const;
 
-/** No WebKit, o tempo entregue a cada `requestAnimationFrame` anda a um oitavo. Chamar antes de abrir a página. */
-export async function relogioLento(page: Page) {
+/** No WebKit, o tempo entregue a cada quadro do `requestAnimationFrame` anda 50 ms por quadro. Chamar antes de abrir a página. */
+export async function relogioPorQuadro(page: Page) {
   if (page.context().browser()?.browserType().name() !== "webkit") return;
   await page.addInitScript(() => {
     const original = window.requestAnimationFrame.bind(window);
-    window.requestAnimationFrame = (f) => original((t) => f(t / 8));
+    let deVerdade = -1, daProva = 0;
+    window.requestAnimationFrame = (f) => original((t) => {
+      if (t !== deVerdade) { deVerdade = t; daProva += 50; }   // os pedidos do mesmo quadro recebem o mesmo tempo
+      f(daProva);
+    });
   });
 }
 

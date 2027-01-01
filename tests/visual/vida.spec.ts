@@ -4,7 +4,7 @@
 // 29/11/2026: a classe do ícone que sai (`btn-ghost`) era a do botão fantasma, e todo botão fantasma ficava solto e sem
 // clique — o `click()` por código não via; o clique do mouse no meio do botão vê.
 import {expect, test, type Page} from "@playwright/test";
-import {porQuadro, relogioLento, TELA_1X} from "./movimento";
+import {porQuadro, relogioPorQuadro, TELA_1X} from "./movimento";
 
 test.use(TELA_1X);
 
@@ -25,7 +25,7 @@ for (const [nome, q] of [["Gold, claro", "?tema=light"], ["Ember, escuro", "?tem
     });
 
     test("o botão que se transforma: a largura anda com a mola, só as letras que mudam sobem, o ícone sai", async ({page}) => {
-      await relogioLento(page);
+      await relogioPorQuadro(page);
       await abrir(page, q);
       const b = page.locator('[data-teste="publicar"]');
       expect(await b.evaluate((el) => el.querySelector(".text-swap-letter"))).toBeNull();   // parado: o texto inteiro
@@ -36,8 +36,7 @@ for (const [nome, q] of [["Gold, claro", "?tema=light"], ["Ember, escuro", "?tem
       expect(new Set(quadros.map((x) => x.w)).size, JSON.stringify(quadros.map((x) => x.w))).toBeGreaterThan(4);
       expect(Math.max(...quadros.map((x) => x.letras))).toBe("Publishing".length);
       expect(Math.max(...quadros.map((x) => x.fantasma))).toBeGreaterThan(0);
-      await page.waitForTimeout(900);
-      expect(await b.evaluate((el) => [el.style.width, el.querySelectorAll(".text-swap-letter").length])).toEqual(["", 0]);
+      await expect.poll(() => b.evaluate((el) => [el.style.width, el.querySelectorAll(".text-swap-letter").length]), {timeout: 15_000}).toEqual(["", 0]);
       expect(await b.evaluate((el) => getComputedStyle(el).transition)).toContain("linear(");
     });
 

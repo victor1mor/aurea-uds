@@ -4,7 +4,7 @@
 // busca pulava de altura e a lateral pulava de largura. E a do primeiro quadro reprova com o defeito que a bancada achou:
 // o motor das abas mostra o painel velho junto do novo por um instante, e a altura ia a 364 e voltava a 266.
 import {expect, test, type Page} from "@playwright/test";
-import {porQuadro, relogioLento, TELA_1X, gravarAnimacoes, anda} from "./movimento";
+import {porQuadro, relogioPorQuadro, TELA_1X, gravarAnimacoes, anda} from "./movimento";
 
 test.use(TELA_1X);
 
@@ -64,7 +64,7 @@ for (const [nome, q] of [["Gold, claro", "?tema=light"], ["Ember, escuro", "?tem
     });
 
     test("busca: a altura da lista acompanha o que se digita", async ({page}) => {
-      await relogioLento(page);
+      await relogioPorQuadro(page);
       await abrir(page, q);
       await page.locator('[data-teste="busca"]').click();
       await page.waitForTimeout(500);
