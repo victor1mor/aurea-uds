@@ -261,7 +261,10 @@ export function FileInput({ value: doApp, onValueChange, onChange: onChangeAntig
     const resolver = (n, escolha) => {
         const c = conflitos[n];
         setConflitos((l) => l.filter((_, i) => i !== n));
-        juntar([c.file], escolha === "replace" ? [c.existente] : []);
+        const fora = escolha === "replace" ? [c.existente] : [];
+        if (ultimo.current.lista.filter((e) => !fora.includes(e.id)).length >= max)
+            return;
+        juntar([c.file], fora);
     };
     const tirar = (e) => {
         envios.current.get(e.id)?.abort();

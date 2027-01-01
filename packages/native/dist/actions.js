@@ -29,7 +29,7 @@ const LADO_DO_ICONE = {
 function pintar(t, tone) {
     const m = {
         neutral: { solido: t.color.secondary, texto: t.color.secondaryForeground, sobre: t.color.foreground },
-        brand: { solido: t.color.primary, texto: t.color.primaryForeground, sobre: t.color.link },
+        brand: { solido: t.color.primary, texto: t.color.primaryForeground, sobre: t.color.primaryEmphasis },
         danger: { solido: t.color.destructive, texto: t.color.destructiveForeground, sobre: t.color.danger400 ?? t.color.destructive },
         success: { solido: t.color.success, texto: t.color.successForeground, sobre: t.color.success400 ?? t.color.success },
         warning: { solido: t.color.warning, texto: t.color.warningForeground, sobre: t.color.warning400 ?? t.color.warning },

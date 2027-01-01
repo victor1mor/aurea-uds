@@ -76,7 +76,7 @@ export function Text({ type, size, weight: pesoPedido, font: fontePedida, tone: 
             } : null),
         };
     }, [t, type, papel, size, weight, font, leading, italic, align, tracking, numeric, fundoEmVolta]);
-    if (tone === "link" && !sobreAMarca) {
+    if (tone === "link" && !sobreAMarca && t.brand !== "ember") {
         const { children, ...resto } = rest;
         if (t.theme === "light") {
             return (_jsx(TextRN, { style: [s[tone], proprio, sublinhadoDoAlto, style], ...resto, children: _jsx(TextRN, { style: { backgroundColor: t.color.linkMark }, children: children }) }));
