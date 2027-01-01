@@ -858,6 +858,16 @@ interface ControleProps {
    * Ele vence o `label` quando os dois vêm.
    */
   accessibilityLabel?: string;
+  /**
+   * O mesmo aviso do `onChange` (verdadeiro/falso), com o nome que a web também tem (no `Switch` desde a 0.81.0, DOC-11; na
+   * caixa e no rádio desde a leva 9). Com os dois, os dois rodam, o `onCheckedChange` primeiro.
+   */
+  onCheckedChange?: (checked: boolean) => void;
+  /**
+   * O nome sai da tela e continua para o leitor de tela (o mesmo nome da web): a fileira de controles sem texto. A
+   * `description` some junto e é lida como dica. Com `label` que não é texto, passe o `accessibilityLabel`.
+   */
+  labelHidden?: boolean;
 }
 
 export interface InputGroupProps extends ViewProps {
@@ -1111,6 +1121,9 @@ export type CheckboxProps = ControleProps & {
   variant?: "default" | "pill";
   /** `success` (só com `pill`, como na web): a marcada é "feito" — a cápsula no fundo do selo de sucesso (`successBg`), a letra e a caixa no verde. */
   tone?: "success";
+  /** O meio-marcado (o mesmo nome da web): o "selecionar todos" com só parte escolhida. Desenha o tracinho e o leitor de tela
+   *  diz "misto". O app controla: o toque chama o `onChange`, e o app decide se ele continua meio-marcado. */
+  indeterminate?: boolean;
 };
 
 // O `hitSlop` padrão da caixa e do rádio do nativo da referência: 6, a soma de dois tokens (4 + 2).
@@ -1119,8 +1132,8 @@ export type RadioProps = ControleProps;
 
 function ControleMarcado({
   papel, label, description, checked, onChange, disabled, size, style, testID, accessibilityLabel,
-  align = "start", variant, tone,
-}: ControleProps & {papel: "checkbox" | "radio"; variant?: "default" | "pill"; tone?: "success"}) {
+  align = "start", variant, tone, indeterminate, onCheckedChange, labelHidden,
+}: ControleProps & {papel: "checkbox" | "radio"; variant?: "default" | "pill"; tone?: "success"; indeterminate?: boolean}) {
   const t = useAureaTokens();
   useRegraDoAltoContraste();
   const maisContraste = useMaisContraste();
@@ -1134,7 +1147,10 @@ function ControleMarcado({
   const mexeu = useAvisoDeMudanca(checked);
   // Mesma conta do `Switch`, pela mesma razão: sem texto, a coluna vazia com `flex: 1` tomaria a
   // largura que sobra dentro de uma fileira e apagaria o que estivesse ao lado.
-  const temTexto = label != null || description != null;
+  const temTexto = !labelHidden && (label != null || description != null);
+  // O meio-marcado é da caixa; ele manda no desenho, por cima do marcado, como o `:indeterminate` da web.
+  const misto = papel === "checkbox" && !!indeterminate;
+  const marcada = !!checked || misto;
   // A marca é METADE da altura do controle — `aurea.css:871`, e é o que faz ela crescer junto
   // com a densidade sem token próprio. 0.32.0: da altura de TOQUE, então o `md` dá os 24 da caixa
   // da referência (era 18).
@@ -1145,6 +1161,8 @@ function ControleMarcado({
   const lado = capsula ? (size === "sm" || size === "md" ? t.size.space5 : t.size.space6) : alturaDoTamanho(t, tam) / 2;
   const vaoDaCapsula = (alturaDaCapsula - lado) / 2;
   const feito = capsula && tone === "success" && !!checked;
+  // A caixa fica verde também meio-marcada; a cápsula e o nome, só marcada — como na web.
+  const caixaVerde = capsula && tone === "success" && marcada;
   const verde = t.color.success400 ?? t.color.success;
   // `start`: o meio da marca no meio da PRIMEIRA linha do rótulo. A linha é a do `Text size="sm"`
   // do rótulo (entrelinha normal), então a conta sai dos mesmos tokens que desenham o texto.
@@ -1157,13 +1175,13 @@ function ControleMarcado({
   // O lote 139 (o 1.0-G, ADR-0096): ao marcar, o ponto do rádio entra com a mola firme, e o visto da caixa se DESENHA da
   // esquerda para a direita (o recorte que abre) e cresce de 0,6 — o mesmo da web. Desmarcar some de uma vez. O recorte é
   // largura, que o motor do aparelho não move: a caixa anda pelo relógio da tela; o rádio, pelo motor.
-  const entra = useMarcaQueEntra(!!checked, {nativo: papel === "radio"});
+  const entra = useMarcaQueEntra(marcada, {nativo: papel === "radio"});
   const dentro = lado - 2 * t.size.borderWidth;
   // O lote 147 (o que o 139 previa): ao marcar a CAIXA, o fundo cresce de 0,6 com a mola firme, por trás do visto que se
   // desenha. Só durante a entrada o fundo mora numa camada que cresce (a caixa fica transparente); parada, a caixa é a de
   // sempre, pintada.
-  const fundo = useFundoQueEntra(papel === "checkbox" && !!checked);
-  const corDoFundo = erro && papel === "checkbox" ? t.color.destructive : feito ? verde : t.color.controlSelected;
+  const fundo = useFundoQueEntra(papel === "checkbox" && marcada);
+  const corDoFundo = erro && papel === "checkbox" ? t.color.destructive : caixaVerde ? verde : t.color.controlSelected;
   // O lote 148: o rádio que DEIXA de ser o escolhido não apaga de uma vez — a marca cheia encolhe até sumir, no tempo curto.
   const sai = useMarcaQueSai(papel === "radio" && !!checked);
 
@@ -1171,10 +1189,10 @@ function ControleMarcado({
     <Pressable
       testID={testID}
       // Item 66: tocar no rádio JÁ escolhido não o desmarca, como o `<input type="radio">` da web.
-      onPress={inativo ? undefined : () => { if (papel === "radio" && checked) return; mexeu(); onChange?.(!checked); }}
+      onPress={inativo ? undefined : () => { if (papel === "radio" && checked) return; mexeu(); onCheckedChange?.(!checked); onChange?.(!checked); }}
       disabled={inativo}
       accessibilityRole={papel}
-      {...estadoAcessivel({checked: !!checked, disabled: !!inativo})}
+      {...estadoAcessivel({checked: misto ? "mixed" : !!checked, disabled: !!inativo})}
       // ⚠ O `accessibilityLabel` de fora vence o `label` escrito, e existe para o caso em que o
       // nome JÁ está na tela ao lado — uma linha de `NavList`, por exemplo. Sem ele, ou o nome
       // aparece escrito duas vezes, ou o controle sobe MUDO para quem usa leitor de tela.
@@ -1199,12 +1217,12 @@ function ControleMarcado({
         // referência").
         {width: lado, height: lado,
          ...canto(papel === "radio" ? t.size.radiusFull : t.size.radiusSm)},
-        checked && {backgroundColor: feito ? verde : t.color.controlSelected, borderColor: "transparent"},
-        erro && (checked && papel === "checkbox"
+        marcada && {backgroundColor: caixaVerde ? verde : t.color.controlSelected, borderColor: "transparent"},
+        erro && (marcada && papel === "checkbox"
           ? {backgroundColor: t.color.destructive, borderColor: "transparent"} : contornoDeErro(t)),
-        fundo.entrando && checked && {backgroundColor: "transparent"},
+        fundo.entrando && marcada && {backgroundColor: "transparent"},
       ]}>
-        {fundo.entrando && checked && (
+        {fundo.entrando && marcada && (
           <Animated.View pointerEvents="none" style={{position: "absolute", top: -t.size.borderWidth, left: -t.size.borderWidth,
             width: lado, height: lado, ...canto(t.size.radiusSm), backgroundColor: corDoFundo,
             opacity: fundo.v.interpolate({inputRange: [0, 0.4], outputRange: [0, 1], extrapolate: "clamp"}),
@@ -1214,7 +1232,7 @@ function ControleMarcado({
           <Animated.View pointerEvents="none" style={{width: dentro, height: dentro, ...canto(t.size.radiusFull),
             backgroundColor: t.color.controlSelected, transform: [{scale: sai.v}]}} />
         )}
-        {checked && (papel === "radio"
+        {marcada && (papel === "radio"
           // O ponto do rádio é branco, sobre a marca já pintada (decisão do Victor, 17/10/2026).
           // 0.32.0: 10, o ponto da referência e o do `RadioGroup` (`space2 + space05`); era 8.
           ? <Animated.View {...marcaHC("miolo")} style={{width: t.size.space2 + t.size.space05, height: t.size.space2 + t.size.space05,
@@ -1228,7 +1246,8 @@ function ControleMarcado({
               <Animated.View style={{width: dentro, height: dentro,
                                      transform: [{scale: entra.interpolate({inputRange: [0, 1], outputRange: [0.6, 1]})}]}}>
                 <Svg width="100%" height="100%" viewBox="0 0 16 16">
-                  <Path d="M3.5 8.5l3 3 6-7" fill="none" stroke={erro ? t.color.destructiveForeground : feito ? t.color.background : marcaDoControle(t, t.color.controlSelectedForeground, maisContraste)}
+                  {/* Meio-marcada, o tracinho da web no lugar do visto. */}
+                  <Path d={misto ? "M4 8h8" : "M3.5 8.5l3 3 6-7"} fill="none" stroke={erro ? t.color.destructiveForeground : caixaVerde ? t.color.background : marcaDoControle(t, t.color.controlSelectedForeground, maisContraste)}
                         strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" />
                 </Svg>
               </Animated.View>
@@ -1581,11 +1600,8 @@ export const RadioGroup = Object.assign(RaizDoGrupoDeRadio, {Item: ItemDoGrupoDe
  * mexer nela deve fechar a diferença em vez de reabrir esta.
  */
 export interface SwitchProps extends ControleProps {
-  /**
-   * O mesmo aviso do `onChange` (verdadeiro/falso), com o nome que o `Switch` da web também tem desde a 0.81.0 (DOC-11)
-   * — o do item de marcar do menu, nos dois alvos. Com os dois, os dois rodam, o `onCheckedChange` primeiro.
-   */
-  onCheckedChange?: (checked: boolean) => void;
+  /** `end` (o mesmo nome da web): o nome e a descrição na frente, a chave no fim da linha. Padrão: `start`. */
+  indicatorPlacement?: "start" | "end";
 }
 
 /**
@@ -1601,7 +1617,7 @@ export interface SwitchProps extends ControleProps {
  */
 export function Switch({
   label, description, checked, onChange, onCheckedChange, disabled, size, style, testID, accessibilityLabel,
-  align = "start",
+  align = "start", labelHidden, indicatorPlacement = "start",
 }: SwitchProps) {
   const t = useAureaTokens();
   useRegraDoAltoContraste();
@@ -1611,8 +1627,9 @@ export function Switch({
   const tam = size ?? campo?.size ?? "md";
   const inativo = disabled ?? campo?.disabled;
   const reduzir = useReduceMotion();
-  const temTexto = label != null || description != null;
+  const temTexto = !labelHidden && (label != null || description != null);
   const mexeu = useAvisoDeMudanca(checked);
+  const noFim = indicatorPlacement === "end";
 
   // 0.32.0: o interruptor da referência — trilho 48 × 24 e bolinha em CÁPSULA de 28 × 20, a 2 da
   // borda de fora (era trilho 42 × 24 e bolinha redonda de 18). Na altura de toque: o trilho é a
@@ -1645,6 +1662,22 @@ export function Switch({
     return () => a.stop();
   }, [checked, pos, reduzir, t.spring.springFirm]);
 
+  // Em variável para a ordem trocar com `indicatorPlacement="end"`.
+  const trilho = (
+    <View {...marcaHC(checked ? "ligada" : "desligada")} style={[
+      s.trilho, noTopo,
+      {width: larguraDoTrilho, height: alturaDoTrilho},
+      checked && {backgroundColor: t.color.controlSelected, borderColor: "transparent"},
+    ]}>
+      <Animated.View {...marcaHC("miolo")} style={[
+        s.polegar,
+        {width: larguraDoPolegar, height: alturaDoPolegar,
+         backgroundColor: checked ? marcaDoControle(t, t.color.controlThumb, maisContraste) : t.color.mutedForeground,
+         transform: [{translateX: pos.interpolate({inputRange: [0, 1], outputRange: [0, curso]})}]},
+      ]} />
+    </View>
+  );
+
   return (
     <Pressable
       testID={testID}
@@ -1675,18 +1708,7 @@ export function Switch({
         temTexto && {gap: t.size.space3},
         inativo && s.desabilitado, style,
       ]}>
-      <View {...marcaHC(checked ? "ligada" : "desligada")} style={[
-        s.trilho, noTopo,
-        {width: larguraDoTrilho, height: alturaDoTrilho},
-        checked && {backgroundColor: t.color.controlSelected, borderColor: "transparent"},
-      ]}>
-        <Animated.View {...marcaHC("miolo")} style={[
-          s.polegar,
-          {width: larguraDoPolegar, height: alturaDoPolegar,
-           backgroundColor: checked ? marcaDoControle(t, t.color.controlThumb, maisContraste) : t.color.mutedForeground,
-           transform: [{translateX: pos.interpolate({inputRange: [0, 1], outputRange: [0, curso]})}]},
-        ]} />
-      </View>
+      {noFim ? null : trilho}
       {/* O MESMO desenho do `ControleMarcado` acima — coluna com rótulo e, embaixo, a linha
           esmaecida. Copiar a forma e não inventar outra é o que faz os três controles lerem
           igual; `flex: 1` para o texto usar o que sobra da largura.
@@ -1698,6 +1720,7 @@ export function Switch({
             ? <Text size="xs" tone="muted">{description}</Text> : description)}
         </View>
       )}
+      {noFim ? trilho : null}
     </Pressable>
   );
 }
