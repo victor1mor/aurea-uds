@@ -221,10 +221,9 @@ export const corDoEscolhido = (t: AureaTokens): string =>
  * escuro, o amarelo da marca, que já se lê (ADR-0083, 26/10/2026). Era, no claro, o amarelo misturado com o texto do
  * jeito da referência (80/150, decisão de 24/10/2026), que dava um marrom.
  */
-// A Ember lê o destaque nos dois temas, como a `.typography-tone-primary` da web: no escuro, `--primary-emphasis` é o
-// laranja claro, e não o do botão (auditoria da leva 9, 01/01/2027). As outras marcas ficam como estavam.
-export const letraDoAmarelo = (t: AureaTokens): string =>
-  t.theme === "light" || t.brand === "ember" ? t.color.primaryEmphasis : t.color.primary;
+// Nos dois temas, como a `.typography-tone-primary` da web (`--primary-emphasis`): no escuro das marcas coloridas é o tom
+// claro, e não o do botão (leva 9, 01/01/2027). Na Gold, na sun e na honey os dois são o mesmo.
+export const letraDoAmarelo = (t: AureaTokens): string => t.color.primaryEmphasis;
 
 // ── AS CORES, passo B — os estilos novos (ADR-0084, 27/10/2026) ──────────────────────────────────────────────────────
 // Os mesmos estilos da web (`aurea.css`, a seção do passo B), escritos com os tokens: as cores saem do tema, e não de hex

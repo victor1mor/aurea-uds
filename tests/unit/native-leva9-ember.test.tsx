@@ -39,7 +39,7 @@ describe("Ember, como a web", () => {
   });
 });
 
-describe("as outras 12 marcas ficam como estavam", () => {
+describe("as outras 12 marcas: o link continua marcado, e o tom brand lê o destaque, como a web", () => {
   it.each(OUTRAS)("%s", (marca) => {
     const claro = desenhar(marca, "light", "link");
     expect(claro.textos.some((s) => s?.backgroundColor === claro.t.color.linkMark)).toBe(true);
@@ -47,7 +47,7 @@ describe("as outras 12 marcas ficam como estavam", () => {
     expect(escuro.fora.textDecorationLine).toBe("underline");
     for (const tema of TEMAS) {
       const {t, fora} = desenhar(marca, tema, "brand");
-      expect(fora.color).toBe(tema === "light" ? t.color.primaryEmphasis : t.color.primary);
+      expect(fora.color).toBe(t.color.primaryEmphasis);
     }
   });
 });
@@ -75,10 +75,10 @@ describe("a letra dos botões de marca", () => {
       const {t, letras} = botoes("ember", tema, appearance);
       expect(letras).toEqual([t.color.primaryEmphasis, t.color.primaryEmphasis, t.color.primaryEmphasis]);
     });
-    it(`as outras 12 ficam com a cor de link, como estavam (${tema}, ${appearance})`, () => {
+    it(`as outras 12 também, como o .btn-tone-brand da web (${tema}, ${appearance})`, () => {
       for (const marca of OUTRAS) {
         const {t, letras} = botoes(marca, tema, appearance);
-        expect(letras, marca ?? "gold").toEqual([t.color.link, t.color.link, t.color.link]);
+        expect(letras, marca ?? "gold").toEqual([t.color.primaryEmphasis, t.color.primaryEmphasis, t.color.primaryEmphasis]);
       }
     });
   }
