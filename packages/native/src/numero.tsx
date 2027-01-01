@@ -45,14 +45,14 @@
 // locale), nunca um `R$` inventado à mão: uma moeda formatada errado é pior que uma não
 // formatada, porque parece certa.
 import * as React from "react";
-import {Animated, Platform, Text as TextoRN, TextInput, View, type LayoutRectangle, type StyleProp, type ViewStyle} from "react-native";
+import {Animated, PanResponder, Platform, Text as TextoRN, TextInput, View, type LayoutRectangle, type StyleProp, type ViewStyle} from "react-native";
 import {IconButton} from "./actions.js";
 // Só o TIPO (some na compilação): a lista gerada do A-04, a mesma que o `Icon` confere.
-import type {AureaIcon} from "./icon.js";
-import {canto, criarFolha, estadoAcessivel, fundoDeCampo, bordaDeFoco, semAnelDaWeb, contornoDeErro} from "./estilos.js";
+import {Icon, type AureaIcon} from "./icon.js";
+import {canto, criarFolha, estadoAcessivel, fundoDeCampo, bordaDeFoco, semAnelDaWeb, contornoDeErro, preenchimento} from "./estilos.js";
 import {useNaSuperficie} from "./superficie.js";
 import {useMaisContraste} from "./contraste.js";
-import {useCampo, type AureaFieldSize, recuoDoBotaoNaPonta} from "./inputs.js";
+import {useAvisoDeMudanca, useCampo, type AureaFieldSize, recuoDoBotaoNaPonta} from "./inputs.js";
 import {useReduceMotion, driverNativo} from "./movimento.js";
 import {NumeroQueRola} from "./vida.js";
 import {useAureaStrings, useAureaTokens, usePeleSobreAMarca} from "./theme.js";
@@ -116,6 +116,10 @@ const folha = criarFolha((t: AureaTokens) => ({
   // (`.number-field-group`). A ordem na árvore continua − , número, + (é a do leitor de tela); o `zIndex` os põe por cima
   // do campo para o toque chegar neles.
   noCampo: {position: "absolute", top: 0, bottom: 0, justifyContent: "center", zIndex: 1},
+  // A alça (`.number-field-scrub` da web): um controle pequeno, cápsula, com o realce de quem está arrastando.
+  alca: {width: t.size.controlHSm, height: t.size.controlHSm, ...canto(t.size.radiusControl),
+         alignItems: "center", justifyContent: "center"},
+  alcaArrastando: {backgroundColor: preenchimento(t, 2)},
 }));
 
 // ─────────────────────────────────────────────────────────────────────────────────────────────
@@ -309,6 +313,13 @@ export interface NumberFieldProps {
    * aceita −5 e não deixa digitá-lo é um campo quebrado.
    */
   keyboardType?: "numeric" | "decimal-pad" | "number-pad" | "numbers-and-punctuation";
+  /**
+   * Uma alça que muda o número arrastando, como na web — um atalho do dedo; os botões e a digitação continuam. Ela não é
+   * para o leitor de tela. Registre o `dots-six-vertical`.
+   */
+  scrubbable?: boolean;
+  /** A direção do arrasto: para a direita soma (`horizontal`, o padrão), ou para cima (`vertical`). */
+  scrubDirection?: "horizontal" | "vertical";
   /** Os glifos dos botões. Registre-os, ou passe `false` para tirar os dois. */
   icons?: {increment: AureaIcon; decrement: AureaIcon} | false;
   style?: StyleProp<ViewStyle>;
@@ -366,7 +377,7 @@ function picoDaMola({stiffness: k, damping: c, mass: m}: {stiffness: number; dam
 export function NumberField({
   value, defaultValue, onValueChange, min, max, step = 1, format, locale,
   disabled, readOnly, size, fullWidth = false, label, placeholder, keyboardType,
-  icons = {increment: "plus", decrement: "minus"}, style, testID,
+  icons = {increment: "plus", decrement: "minus"}, scrubbable, scrubDirection = "horizontal", style, testID,
 }: NumberFieldProps) {
   const t = useAureaTokens();
   // ADR-0078: dentro de uma superfície branca o campo volta ao cinza.
@@ -401,10 +412,13 @@ export function NumberField({
     return resto as Intl.NumberFormatOptions;
   }, [format]);
 
+  // Com `Form errors`, mudar o valor limpa a frase do campo (o `Field name`).
+  const mexeu = useAvisoDeMudanca(value);
   const emitir = React.useCallback((n: number | null) => {
     if (value === undefined) setInterno(n);
+    if (n !== numero) mexeu();
     onValueChange?.(n);
-  }, [value, onValueChange]);
+  }, [value, numero, mexeu, onValueChange]);
 
   const mostrar = emEdicao != null
     ? emEdicao
@@ -526,12 +540,48 @@ export function NumberField({
   };
   const tocar = (lado: 1 | -1) => { if (segurar.current.repetiu) { segurar.current.repetiu = false; return; } empurrar(lado); };
 
+  // A ALÇA DE ARRASTO (leva 9, a da web): o mesmo passo do motor da web — a cada 2 de dedo, o número anda o tanto que o
+  // dedo andou. O número de AGORA mora numa referência: dois movimentos podem chegar antes de a tela se redesenhar.
+  const comAlca = !!scrubbable && !readOnly;
+  const [arrastando, setArrastando] = React.useState(false);
+  const arraste = React.useRef({valor: 0, antes: 0, soma: 0});
+  const doArraste = React.useRef({base: 0, emitir, step, min, max, inativo, vertical: false});
+  doArraste.current = {base: emEdicao != null ? (lerNumero(emEdicao, locale) ?? 0) : (numero ?? 0), emitir, step, min, max,
+    inativo: !!inativo, vertical: scrubDirection === "vertical"};
+  const gesto = React.useMemo(() => PanResponder.create({
+    onStartShouldSetPanResponder: () => !doArraste.current.inativo,
+    onPanResponderTerminationRequest: () => false,
+    onPanResponderGrant: () => {
+      arraste.current = {valor: doArraste.current.base, antes: 0, soma: 0};
+      setEmEdicao(null);
+      setArrastando(true);
+    },
+    onPanResponderMove: (_, g) => {
+      const d = doArraste.current, a = arraste.current;
+      const ate = d.vertical ? -g.dy : g.dx;
+      const andou = ate - a.antes;
+      a.antes = ate; a.soma += andou;
+      if (Math.abs(a.soma) < 2) return;
+      const passos = Math.round(andou) || Math.sign(a.soma);
+      a.soma = 0;
+      const n = prender(a.valor + passos * d.step, d.min, d.max);
+      if (n === a.valor) return;
+      a.valor = n;
+      d.emitir(n);
+    },
+    onPanResponderRelease: () => setArrastando(false),
+    onPanResponderTerminate: () => setArrastando(false),
+  }), []);
+
   const mostrarBotoes = icons !== false && !readOnly;
   // Item 70: quanto cada ponta ocupa — o botão (a área de toque dele, pelo menos 44) mais a folga da ponta. Item 71: a
   // folga é a que põe o ícone do − e do + a 16 da borda, como o ícone da ponta nos outros campos.
   const ladoDoBotao = Math.max(alturaDoTamanho(t, tamDoBotao), t.size.targetMin);
   const folgaDaPonta = recuoDoBotaoNaPonta(t, 0);
   const ponta = ladoDoBotao + folgaDaPonta;
+  // A alça fica antes do −, como na web. O desenho é o do controle pequeno; o toque passa dele até o mínimo.
+  const ladoDaAlca = comAlca ? t.size.controlHSm : 0;
+  const alemDaAlca = Math.max(0, (t.size.targetMin - t.size.controlHSm) / 2);
 
   // 🔴 ACHADO PELA REFERÊNCIA, e não por mim — 12/09/2026. O inventário da referência que já
   // morava no repositório (medido em 22/08 sobre o pacote dela) lista os estados
@@ -551,8 +601,18 @@ export function NumberField({
   return (
     <View testID={testID}
           style={[s.grupo, fullWidth && s.grupoLargo, inativo && s.desabilitado, style]}>
+      {comAlca && (
+        <View style={[s.noCampo, {start: folgaDaPonta}]} pointerEvents="box-none">
+          <View {...gesto.panHandlers} hitSlop={alemDaAlca}
+                testID={testID ? `${testID}-alca` : undefined}
+                accessibilityElementsHidden importantForAccessibility="no-hide-descendants"
+                style={[s.alca, arrastando && s.alcaArrastando, inativo && s.desabilitado]}>
+            <Icon name="dots-six-vertical" size="sm" color={peleDaMarca?.color ?? t.color.mutedForeground} />
+          </View>
+        </View>
+      )}
       {mostrarBotoes && (
-        <View style={[s.noCampo, {start: folgaDaPonta}]}>
+        <View style={[s.noCampo, {start: folgaDaPonta + ladoDaAlca}]}>
           <IconButton
             name={icons.decrement} label={strings.decrement} appearance="ghost" size={tamDoBotao}
             disabled={inativo || noLimite(-1)}
@@ -586,6 +646,7 @@ export function NumberField({
           // Item 70: o número fica entre os dois botões; o mínimo de sempre continua valendo para o NÚMERO.
           mostrarBotoes && {paddingHorizontal: ponta,
             minWidth: (tam === "display" ? t.size.space24 : t.size.space16) + 2 * ponta},
+          comAlca && {paddingStart: (mostrarBotoes ? ponta : folgaDaPonta) + ladoDaAlca},
           {height: alturaDoTamanho(t, tam), fontSize: fonteDoTamanho(t, tam),
            fontFamily: t.font.ui[tam === "display" ? 600 : 400], color: t.color.foreground},
           campo?.invalido && s.invalido,

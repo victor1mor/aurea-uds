@@ -27,6 +27,8 @@ export default {
     placeholder: "What the empty field shows.",
     keyboardType: "The keyboard. Without it, decimal-pad — or the one with a minus sign when min is negative, because the iPhone's decimal-pad has no minus key.",
     icons: "The glyphs of the two buttons, {increment, decrement} (plus and minus by default), or false to remove both.",
+    scrubbable: "A handle that changes the number by dragging, as on the web: a shortcut for the finger, next to the buttons and the typing. Register dots-six-vertical.",
+    scrubDirection: "horizontal (the default) adds to the right; vertical adds upward.",
     style: "Added after the Aurea skin.",
     testID: "The id for tests.",
   },
@@ -69,6 +71,15 @@ export default {
         h(Field, {label: "Stock"}, h(NumberField, {label: "Stock", value: 12, readOnly: true})),
         h(Field, {label: "Seats"}, h(NumberField, {label: "Seats", value: 3, disabled: true})),
         h(Field, {label: "Year"}, h(Campo, {inicio: 2026, props: {label: "Year", format: {useGrouping: false}, icons: false}}))),
+    },
+    {
+      title: "Scrub handle",
+      description: "Drag the handle to move the number. With vertical, dragging up adds.",
+      code: `<NumberField label="Opacity" value={opacity} onValueChange={setOpacity} min={0} max={100} scrubbable />
+<NumberField label="Height" value={height} onValueChange={setHeight} min={0} scrubbable scrubDirection="vertical" />`,
+      render: () => h("div", {style: coluna},
+        h(Campo, {inicio: 50, props: {label: "Opacity", min: 0, max: 100, scrubbable: true}}),
+        h(Campo, {inicio: 180, props: {label: "Height", min: 0, scrubbable: true, scrubDirection: "vertical"}})),
     },
   ],
 };
