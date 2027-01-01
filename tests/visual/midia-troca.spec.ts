@@ -482,8 +482,17 @@ test.describe("MediaPlayer: o `autoPlay` e o `muted` na troca de tipo", () => {
     await expect(botaoDe(page, "troca")).toHaveAccessibleName("Pause");
   });
 
-  test("`<track default>`: o botão diz \"Hide captions\", e desliga a legenda", async ({page}) => {
+  // O Safari de teste do Linux não liga a `default` sozinho (medido na rodada de 31/12/2026: o botão diz "Show captions", e a
+  // prova seguinte mostra que ele segue a faixa). Nele, cobra-se que o botão diga o que a faixa diz, e liga-se pelo botão.
+  test("`<track default>`: o botão diz \"Hide captions\", e desliga a legenda", async ({page, browserName}) => {
     await abrir(page);
+    const modo = () => midiaDe(page, "legendas").evaluate((v: HTMLMediaElement) => v.textTracks[0].mode);
+    if (browserName === "webkit") {
+      await expect.poll(() => midiaDe(page, "legendas").evaluate((v: HTMLMediaElement) => v.readyState)).toBeGreaterThan(0);
+      await page.waitForTimeout(500);
+      if (await modo() !== "showing") await de(page, "legendas").getByRole("button", {name: "Show captions"}).click();
+      await expect.poll(modo).toBe("showing");
+    }
     const b = de(page, "legendas").getByRole("button", {name: "Hide captions"});
     await expect(b).toHaveAttribute("aria-pressed", "true");
     await b.click();

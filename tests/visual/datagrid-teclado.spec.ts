@@ -329,8 +329,13 @@ test("a seta que diminui para no mínimo da coluna, o mesmo do arrasto, e nunca 
   const c = (await alca.boundingBox())!;
   await p.mouse.move(c.x + c.width / 2, c.y + c.height / 2);
   await p.mouse.down();
-  await p.mouse.move(c.x - 400, c.y + c.height / 2, {steps: 4});
+  // até a beira da janela, e não fora dela: o Firefox de teste não entrega à página o "soltar" de fora da janela, o arrasto
+  // continuava e escrevia por cima da seta. A coluna tem 20, e a beira já passa do mínimo dela.
+  await p.mouse.move(1, c.y + c.height / 2, {steps: 4});
+  await p.evaluate(() => { document.addEventListener("mouseup", () => { document.body.dataset.soltou = "1"; }, {once: true}); });
   await p.mouse.up();
+  await expect(p.locator("body")).toHaveAttribute("data-soltou", "1");
+  expect(await doApp(), "o arrasto passou do mínimo").toBeLessThanOrEqual(20);
   expect(await nome()).toBe("20px");
   await alca.focus();
   await p.keyboard.press("ArrowLeft");

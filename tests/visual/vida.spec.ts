@@ -4,7 +4,7 @@
 // 29/11/2026: a classe do ícone que sai (`btn-ghost`) era a do botão fantasma, e todo botão fantasma ficava solto e sem
 // clique — o `click()` por código não via; o clique do mouse no meio do botão vê.
 import {expect, test, type Page} from "@playwright/test";
-import {porQuadro, TELA_1X} from "./movimento";
+import {porQuadro, relogioLento, TELA_1X} from "./movimento";
 
 test.use(TELA_1X);
 
@@ -25,12 +25,14 @@ for (const [nome, q] of [["Gold, claro", "?tema=light"], ["Ember, escuro", "?tem
     });
 
     test("o botão que se transforma: a largura anda com a mola, só as letras que mudam sobem, o ícone sai", async ({page}) => {
+      await relogioLento(page);
       await abrir(page, q);
       const b = page.locator('[data-teste="publicar"]');
       expect(await b.evaluate((el) => el.querySelector(".text-swap-letter"))).toBeNull();   // parado: o texto inteiro
-      await b.click();
-      const quadros = await porQuadro<{w: number; letras: number; fantasma: number}>(page, 700,
+      const gravando = porQuadro<{w: number; letras: number; fantasma: number}>(page, 700,
         `(() => { const b = document.querySelector('[data-teste="publicar"]'); return {w: Math.round(b.getBoundingClientRect().width), letras: b.querySelectorAll(".text-swap-letter").length, fantasma: b.querySelectorAll(".btn-leaving-icon").length}; })()`);
+      await b.click();
+      const quadros = await gravando;
       expect(new Set(quadros.map((x) => x.w)).size).toBeGreaterThan(4);
       expect(Math.max(...quadros.map((x) => x.letras))).toBe("Publishing".length);
       expect(Math.max(...quadros.map((x) => x.fantasma))).toBeGreaterThan(0);

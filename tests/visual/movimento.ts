@@ -9,10 +9,22 @@
 //      a animação DECLARADA (`gravarAnimacoes`). O que anda por código (a mola quadro a quadro) se mede pela amostra;
 //   4. no WebKit, enquanto se amostra, o que anda no relógio anda em CÂMERA LENTA (31/12/2026: na rodada dos três navegadores
 //      ainda reprovavam 11, com 2 a 4 posições vistas onde se pedem mais de 4). A peça tem de andar do mesmo jeito; o que
-//      muda é haver quadros para vê-la.
+//      muda é haver quadros para vê-la;
+//   5. a mola que anda por CÓDIGO (`animarMola`) não está no relógio das animações: quem a mede chama `relogioLento` antes
+//      de abrir a página, e no WebKit o tempo que cada quadro recebe anda a um quarto (a rodada de 31/12/2026, à noite: o
+//      botão que se transforma e a lista da busca, 2 e 3 larguras vistas onde se pedem mais de 4).
 import {expect, type Page} from "@playwright/test";
 
 export const TELA_1X = {deviceScaleFactor: 1} as const;
+
+/** No WebKit, o tempo entregue a cada `requestAnimationFrame` anda a um quarto. Chamar antes de abrir a página. */
+export async function relogioLento(page: Page) {
+  if (page.context().browser()?.browserType().name() !== "webkit") return;
+  await page.addInitScript(() => {
+    const original = window.requestAnimationFrame.bind(window);
+    window.requestAnimationFrame = (f) => original((t) => f(t / 4));
+  });
+}
 
 /** Amostra a leitura `ler` a cada quadro: por `ms`, e depois até a peça parar. */
 export function porQuadro<T>(page: Page, ms: number, ler: string): Promise<T[]> {
