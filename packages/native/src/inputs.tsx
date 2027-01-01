@@ -232,6 +232,45 @@ type ContextoDeCampo = {
 };
 const CampoCtx = React.createContext<ContextoDeCampo | null>(null);
 
+// ─────────────────────────────────────────────────────────────────────────────────────────────
+// OS ERROS DO `Form` (a leva 9, 01/01/2027) — o `errors` e o `name` da web, sem o envio dela.
+//
+// O `Form errors` guarda a frase de cada `name`; o `Field name` a mostra. Como na web, a frase SOME quando a pessoa muda o
+// valor daquele campo, e volta quando o app manda um objeto `errors` novo — o motor da web também compara o objeto.
+// Nada envia o formulário no telefone: `onSubmit` ficou de fora, e o `name` dos controles também (não há envio para ele).
+// ─────────────────────────────────────────────────────────────────────────────────────────────
+type ErrosDoForm = Record<string, string | string[]>;
+const ErrosDoFormCtx = React.createContext<{frases: (nome: string) => string[]; errors?: ErrosDoForm;
+  limpar: (de: ErrosDoForm | undefined, nome: string) => void} | null>(null);
+/** O que o `Field name` entrega aos controles de dentro. Fora do tipo público do `useField`, de propósito. */
+const AvisoDoCampoCtx = React.createContext<{errors?: ErrosDoForm; temFrase: boolean;
+  limpar: (de: ErrosDoForm | undefined) => void} | null>(null);
+const SEM_FRASE: string[] = [];
+
+/**
+ * INTERNO (não sai no `index.ts`): o controle avisa o `Field name` de que o valor mudou, para a frase que veio do
+ * `Form errors` sumir. Com `value` (controlado), basta chamar o hook: a mudança se vê pelo conteúdo. Sem ele, chame o
+ * retorno onde a PESSOA muda o valor. Se `errors` mudou no mesmo desenho que o valor, a frase nova fica (é o app que
+ * conferiu o valor novo).
+ */
+export function useAvisoDeMudanca(value: unknown): () => void {
+  const aviso = React.useContext(AvisoDoCampoCtx);
+  const chave = aviso && value !== undefined ? JSON.stringify(value) : undefined;
+  const antes = React.useRef({chave, errors: aviso?.errors});
+  // o retorno é sempre a MESMA função (entra no contexto do grupo sem redesenhar os itens)
+  const atual = React.useRef({solto: value === undefined, aviso});
+  React.useLayoutEffect(() => {
+    atual.current = {solto: value === undefined, aviso};
+    const a = antes.current;
+    antes.current = {chave, errors: aviso?.errors};
+    if (a.chave !== chave) aviso?.limpar(a.errors);
+  });
+  return React.useCallback(() => {
+    const {solto, aviso: agora} = atual.current;
+    if (solto) agora?.limpar(agora.errors);
+  }, []);
+}
+
 /** O que os controles leem do `Field` acima deles. Público porque um controle novo vai precisar. */
 export function useField(): ContextoDeCampo | null {
   return React.useContext(CampoCtx);
@@ -284,6 +323,11 @@ export interface FieldProps extends ViewProps {
    * React Native não tem o `aria-required` nem um `accessibilityState` para isso), como na referência do celular.
    */
   required?: boolean;
+  /**
+   * A chave deste campo no `Form errors` (o mesmo nome da web): a frase que o app puser nela aparece embaixo do controle,
+   * o marca como inválido e é lida pelo leitor de tela; some quando a pessoa muda o valor.
+   */
+  name?: string;
   children?: React.ReactNode;
 }
 
@@ -399,23 +443,31 @@ function LinhaDoCampo({children, tone}: {children: React.ReactNode; tone: "muted
  * Volta quando houver alvo de tela larga — tablet é outro lote.
  */
 export function Field({
-  label, hint, error, disabled, size = "md", required, children, style, ...rest
+  label, hint, error, disabled, size = "md", required, name, children, style, ...rest
 }: FieldProps) {
   const t = useAureaTokens();
   const s = folha(t);
-  const invalido = error != null && error !== false;
+  const form = React.useContext(ErrosDoFormCtx);
+  const doForm = name != null && form ? form.frases(name) : SEM_FRASE;
+  const erroDaProp = error != null && error !== false;
+  const invalido = erroDaProp || doForm.length > 0;
+  const fraseDoForm = doForm.join(". ");
+  const aviso = React.useMemo(() => name != null && form
+    ? {errors: form.errors, temFrase: fraseDoForm !== "", limpar: (de: ErrosDoForm | undefined) => form.limpar(de, name)}
+    : null, [name, form, fraseDoForm]);
   const ctx = React.useMemo<ContextoDeCampo>(() => ({
     label,
     // A dica que o leitor anuncia é o ERRO quando há erro — é a informação que importa naquele
     // momento, e é o que o `aria-describedby` da web acaba fazendo na prática.
     // Lote 131: a dica continua na tela com o erro, e o leitor ouve as duas, o erro primeiro (a web lê as duas também).
-    hint: [invalido && typeof error === "string" ? error : undefined, typeof hint === "string" ? hint : undefined]
+    hint: [erroDaProp && typeof error === "string" ? error : undefined, fraseDoForm, typeof hint === "string" ? hint : undefined]
       .filter(Boolean).join(". ") || undefined,
     invalid: invalido, invalido, disabled, size,
-  }), [label, hint, error, invalido, disabled, size]);
+  }), [label, hint, error, erroDaProp, fraseDoForm, invalido, disabled, size]);
 
   return (
     <CampoCtx.Provider value={ctx}>
+      <AvisoDoCampoCtx.Provider value={aviso}>
       <View style={[s.campo, style]} {...rest}>
         {/* ADR-0094: com erro, o rótulo do campo fica vermelho (o `danger400` da frase de erro), como na web. */}
         {/* Com a CHAVE dentro, não: ela não tem inválido, e o rótulo dela também não muda (o desenho B aprovado). */}
@@ -440,8 +492,17 @@ export function Field({
             e na referência do celular. */}
         {/* Lote 135: as duas linhas abrem e fecham a altura, e a frase que muda troca só as palavras novas. */}
         <LinhaDoCampo tone="muted">{hint}</LinhaDoCampo>
-        <LinhaDoCampo tone="danger">{invalido ? error : null}</LinhaDoCampo>
+        <LinhaDoCampo tone="danger">{erroDaProp ? error : null}</LinhaDoCampo>
+        {/* A frase do `Form errors`, depois da do `error`, como na web; várias são uma lista, uma por linha. */}
+        {aviso && (
+          <LinhaDoCampo tone="danger">
+            {doForm.length > 1
+              ? <View>{doForm.map((f) => <Text key={f} size="xs" tone="danger">{`• ${f}`}</Text>)}</View>
+              : doForm[0] ?? null}
+          </LinhaDoCampo>
+        )}
       </View>
+      </AvisoDoCampoCtx.Provider>
     </CampoCtx.Provider>
   );
 }
@@ -599,6 +660,7 @@ export function Input({
   const inativo = disabled ?? grupo?.disabled ?? campo?.disabled;
   const invalido = invalid ?? campo?.invalido;
   const [focado, setFocado] = React.useState(false);
+  const mexeu = useAvisoDeMudanca(value);
 
   return (
     <TextInput
@@ -609,7 +671,7 @@ export function Input({
       testID={testID}
       value={value}
       defaultValue={defaultValue}
-      onChangeText={onChangeText}
+      onChangeText={(v) => { mexeu(); onChangeText?.(v); }}
       placeholder={placeholder}
       placeholderTextColor={peleDaMarca?.color ?? t.color.subtleForeground}
       editable={!inativo}
@@ -1023,6 +1085,7 @@ function ControleMarcado({
   // ADR-0094: o erro do `Field` chega à caixa e ao rádio. Vazios, o contorno vermelho; a caixa MARCADA fica vermelha cheia
   // com o visto branco, e o rádio marcado guarda o amarelo com o contorno — o desenho da referência.
   const erro = !!campo?.invalido;
+  const mexeu = useAvisoDeMudanca(checked);
   // Mesma conta do `Switch`, pela mesma razão: sem texto, a coluna vazia com `flex: 1` tomaria a
   // largura que sobra dentro de uma fileira e apagaria o que estivesse ao lado.
   const temTexto = label != null || description != null;
@@ -1062,7 +1125,7 @@ function ControleMarcado({
     <Pressable
       testID={testID}
       // Item 66: tocar no rádio JÁ escolhido não o desmarca, como o `<input type="radio">` da web.
-      onPress={inativo ? undefined : () => { if (papel === "radio" && checked) return; onChange?.(!checked); }}
+      onPress={inativo ? undefined : () => { if (papel === "radio" && checked) return; mexeu(); onChange?.(!checked); }}
       disabled={inativo}
       accessibilityRole={papel}
       {...estadoAcessivel({checked: !!checked, disabled: !!inativo})}
@@ -1301,8 +1364,13 @@ function RaizDoGrupoDeRadio({
   // Item 63: o destaque sai 8 em cima e embaixo, como o da web (`inset: -space2 -space3`); o texto não encosta na borda.
   const alvo = caixa ? {x: caixa.x - t.size.space3, y: caixa.y - t.size.space2, width: caixa.width + 2 * t.size.space3,
     height: caixa.height + 2 * t.size.space2} : null;
-  const contexto = React.useMemo(() => ({value, onValueChange, disabled, invalid, indicatorPlacement, variant, medir: lista ? medir : undefined, grupo}),
-    [value, onValueChange, disabled, invalid, indicatorPlacement, variant, lista, medir]);
+  const mexeu = useAvisoDeMudanca(value);
+  const escolher = (v: string) => { mexeu(); onValueChange?.(v); };
+  // A frase do `Form errors` no `Field name` em volta pinta as marcas de erro, como na web (o `error` do `Field`, não).
+  const comFraseDoForm = !!React.useContext(AvisoDoCampoCtx)?.temFrase;
+  const invalido = invalid || comFraseDoForm;
+  const contexto = React.useMemo(() => ({value, onValueChange: escolher, disabled, invalid: invalido, indicatorPlacement, variant, medir: lista ? medir : undefined, grupo}),
+    [value, onValueChange, disabled, invalido, indicatorPlacement, variant, lista, medir, mexeu]);
   // O nome na tela (item 70), como na web: em cima, a 16 das opções; com erro, vermelho (ADR-0094).
   const nomeNaTela = !labelHidden && !!label;
   const deitado = orientation === "horizontal";
@@ -1322,7 +1390,7 @@ function RaizDoGrupoDeRadio({
         {nomeNaTela && (
           // Deitado, o nome toma a linha inteira e as opções vão para a de baixo. No cartão, o vão do grupo é 12: mais 4.
           <Label style={[deitado && {width: "100%"}, !lista && {marginBottom: t.size.space1}]}>
-            {invalid ? <Text size="sm" weight={500} tone="danger">{label}</Text> : label}
+            {invalido ? <Text size="sm" weight={500} tone="danger">{label}</Text> : label}
           </Label>
         )}
         {children}
@@ -1498,6 +1566,7 @@ export function Switch({
   const inativo = disabled ?? campo?.disabled;
   const reduzir = useReduceMotion();
   const temTexto = label != null || description != null;
+  const mexeu = useAvisoDeMudanca(checked);
 
   // 0.32.0: o interruptor da referência — trilho 48 × 24 e bolinha em CÁPSULA de 28 × 20, a 2 da
   // borda de fora (era trilho 42 × 24 e bolinha redonda de 18). Na altura de toque: o trilho é a
@@ -1533,7 +1602,7 @@ export function Switch({
   return (
     <Pressable
       testID={testID}
-      onPress={inativo ? undefined : () => { onCheckedChange?.(!checked); onChange?.(!checked); }}
+      onPress={inativo ? undefined : () => { mexeu(); onCheckedChange?.(!checked); onChange?.(!checked); }}
       disabled={inativo}
       accessibilityRole="switch"
       {...estadoAcessivel({checked: !!checked, disabled: !!inativo})}
@@ -1858,6 +1927,7 @@ export function Select({
   const tam = size ?? campo?.size ?? "md";
   const inativo = disabled ?? campo?.disabled;
   const [aberto, setAberto] = React.useState(false);
+  const mexeu = useAvisoDeMudanca(value);
   const escolhido = items.find((i) => i.value === value);
   // O lote 140: o nome novo chega de baixo (a opção vem depois da de antes) ou de cima; as opções entram uma depois da
   // outra quando a folha abre. Com menos movimento, nada se move.
@@ -1923,7 +1993,7 @@ export function Select({
                 <Animated.View key={it.value} style={cascataDaOpcao(entrada, i, tf.size.space1)}>
                 <Pressable
                   disabled={it.disabled}
-                  onPress={() => { onChange?.(it.value); setAberto(false); }}
+                  onPress={() => { mexeu(); onChange?.(it.value); setAberto(false); }}
                   accessibilityRole="menuitem"
                   {...estadoAcessivel({selected: it.value === value, disabled: !!it.disabled})}
                   style={[sf.opcao, it.disabled && sf.desabilitado]}>
@@ -1949,22 +2019,42 @@ export function Select({
 // ─────────────────────────────────────────────────────────────────────────────────────────────
 
 export interface FormProps extends ViewProps {
+  /**
+   * As frases de erro por `name`, como na web: as que o servidor devolveu, ou as do esquema de validação do app. Cada
+   * `Field name` mostra a sua. Guarde o objeto no estado: a frase que a pessoa já respondeu (mudando o valor) volta quando
+   * chega um objeto novo.
+   */
+  errors?: Record<string, string | string[]>;
   children?: React.ReactNode;
 }
 
 /**
- * A pilha de campos, com o respiro do `--space-5`.
+ * A pilha de campos, com o respiro do `--space-5`, e os erros por nome (`errors`).
  *
- * ⚠ **Ele é MUITO menos do que o `Form` da web, e de propósito.** Lá ele é `@base-ui/react`: mapa
- * de erros por nome de campo, submissão nativa do `<form>`, validação do navegador. **Nada disso
- * existe no React Native** — não há `<form>`, não há `submit`, não há validação de plataforma. O
- * que sobra é o espaçamento, e o `Field` já leva o erro de cada campo pelo `error`.
- *
- * Fingir a API da web aqui criaria um `onSubmit` que nada dispara e um `errors` que ninguém lê.
+ * ⚠ **Não há `onSubmit`, e é de propósito.** Na web ele é o envio do `<form>`; **no React Native não há `<form>`, não há
+ * `submit` nem validação de plataforma** — o botão do app chama a função do app, que já tem os valores.
  */
-export function Form({children, style, ...rest}: FormProps) {
+export function Form({errors, children, style, ...rest}: FormProps) {
   const s = folha(useAureaTokens());
-  return <View style={[s.formulario, style]} {...rest}>{children}</View>;
+  // O que a pessoa já respondeu, preso ao objeto `errors` em que aconteceu: um objeto novo traz as frases de volta.
+  const [respondidas, setRespondidas] = React.useState<{de: ErrosDoForm; nomes: string[]} | null>(null);
+  const limpar = React.useCallback((de: ErrosDoForm | undefined, nome: string) => {
+    if (!de || !Object.prototype.hasOwnProperty.call(de, nome)) return;
+    setRespondidas((r) => r?.de !== de ? {de, nomes: [nome]} : r.nomes.includes(nome) ? r : {de, nomes: [...r.nomes, nome]});
+  }, []);
+  const valor = React.useMemo(() => ({
+    errors, limpar,
+    frases: (nome: string) => {
+      if (!errors || !Object.prototype.hasOwnProperty.call(errors, nome)) return SEM_FRASE;
+      if (respondidas?.de === errors && respondidas.nomes.includes(nome)) return SEM_FRASE;
+      return [errors[nome]].flat().filter(Boolean);
+    },
+  }), [errors, limpar, respondidas]);
+  return (
+    <ErrosDoFormCtx.Provider value={valor}>
+      <View style={[s.formulario, style]} {...rest}>{children}</View>
+    </ErrosDoFormCtx.Provider>
+  );
 }
 
 // ─────────────────────────────────────────────────────────────────────────────────────────────
