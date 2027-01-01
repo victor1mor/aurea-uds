@@ -1878,6 +1878,9 @@ sessão não chega à outra; este arquivo chega. O que já estava nas seções a
   escolha tem MUITAS opções, elas saem primeiro como esboço no FigCraft (o programa de desenho da máquina dele, que se
   roteiriza pela linha de comando — uma tela em segundos); ele escolhe as finalistas, e só elas viram bancada funcional,
   com a peça real. A aprovação continua sendo SÓ na bancada. Com uma ou duas opções, direto na bancada.
+- **A `1.0` SÓ SE CRIA QUANDO O VICTOR MANDAR** (ordem dele, 01/01/2027: *"a 1.0 so crie quando eu disse quando for pra criar apenas avise que esta pronta no momento, pois depois de tudo ainda avera minha revisão"*). Com tudo pronto, a sessão só AVISA e espera a
+  revisão dele. Nenhuma sessão sobe o número para `1.0.0`, abre o pedido dela nem a manda para a área de espera do npm antes dessa ordem; a
+  autorização geral de juntar e um "pode" dado a outro passo não servem. A versão candidata também se pergunta antes.
 - **O caminho até a `1.0`** (08 e 09/10/2026): terminar a fila do documento de achados → auditar a
   referência principal peça a peça, com as variações, e adotar o jeito dela → a `1.0` só quando a
   sessão disser que está pronta, com aprovação visual dele, e com mais duas marcas além de `aurea` e
