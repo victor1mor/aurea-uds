@@ -149,6 +149,25 @@ export interface AureaStrings {
   fileWrongType: string;
   /** O que o `DatePicker` com `range` mostra quando não há datas escolhidas. Mesmo nome e frase da web. */
   dateRangePlaceholder: string;
+  fileAdded: string;
+  fileRemoved: string;
+  fileConflict: string;
+  fileReplace: string;
+  fileKeepBoth: string;
+  fileSkip: string;
+  uploadSending: string;
+  uploadPause: string;
+  uploadResume: string;
+  uploadCancel: string;
+  uploadRetry: string;
+  uploadPaused: string;
+  uploadComplete: string;
+  uploadCanceled: string;
+  uploadError: string;
+  uploadReceipt: string;
+  uploadReceiptCopy: string;
+  uploadReceiptShare: string;
+  copied: string;
   /** A frase de cada estado universal. */
   universalState: Record<AureaUniversalState, string>;
 }
@@ -199,6 +218,25 @@ export const defaultStrings: AureaStrings = {
   fileTooLarge: "File exceeds the size limit",
   fileWrongType: "File type not allowed",
   dateRangePlaceholder: "Pick a date range",
+  fileAdded: "File added",
+  fileRemoved: "File removed",
+  fileConflict: "A file with this name is already in the queue",
+  fileReplace: "Replace",
+  fileKeepBoth: "Keep both",
+  fileSkip: "Skip",
+  uploadSending: "Uploading",
+  uploadPause: "Pause upload",
+  uploadResume: "Resume upload",
+  uploadCancel: "Cancel upload",
+  uploadRetry: "Retry upload",
+  uploadPaused: "Paused",
+  uploadComplete: "Upload complete",
+  uploadCanceled: "Upload canceled",
+  uploadError: "Upload failed",
+  uploadReceipt: "Receipt",
+  uploadReceiptCopy: "Copy receipt",
+  uploadReceiptShare: "Share receipt",
+  copied: "Copied",
   universalState: {
     waiting_user: "Waiting for someone to act.",
     waiting_approval: "Waiting for approval.",
@@ -256,6 +294,25 @@ export const ptBR: AureaStrings = {
   fileTooLarge: "Arquivo maior que o limite",
   fileWrongType: "Tipo de arquivo não aceito",
   dateRangePlaceholder: "Escolher período",
+  fileAdded: "Arquivo adicionado",
+  fileRemoved: "Arquivo removido",
+  fileConflict: "Já existe um arquivo com este nome na fila",
+  fileReplace: "Substituir",
+  fileKeepBoth: "Manter os dois",
+  fileSkip: "Pular",
+  uploadSending: "Enviando",
+  uploadPause: "Pausar envio",
+  uploadResume: "Retomar envio",
+  uploadCancel: "Cancelar envio",
+  uploadRetry: "Tentar envio novamente",
+  uploadPaused: "Pausado",
+  uploadComplete: "Envio concluído",
+  uploadCanceled: "Envio cancelado",
+  uploadError: "Falha no envio",
+  uploadReceipt: "Recibo",
+  uploadReceiptCopy: "Copiar recibo",
+  uploadReceiptShare: "Compartilhar recibo",
+  copied: "Copiado",
   universalState: {
     waiting_user: "Esperando alguém agir.",
     waiting_approval: "Esperando aprovação.",

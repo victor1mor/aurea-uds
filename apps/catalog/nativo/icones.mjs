@@ -68,6 +68,10 @@ import IcX from "../../../packages/native/icons/x.js";
 import IcXBold from "../../../packages/native/icons/x-bold.js";
 import IcXCircle from "../../../packages/native/icons/x-circle.js";
 import IcXCircleFill from "../../../packages/native/icons/x-circle-fill.js";
+import IcArrowCounterClockwise from "../../../packages/native/icons/arrow-counter-clockwise.js";
+import IcPause from "../../../packages/native/icons/pause.js";
+import IcPlay from "../../../packages/native/icons/play.js";
+import IcDotsSixVertical from "../../../packages/native/icons/dots-six-vertical.js";
 
 export const ICONES_DO_SITE = {
   "arrow-down-right": IcArrowDownRight,
@@ -114,7 +118,11 @@ export const ICONES_DO_SITE = {
   "minus": IcMinus,
   "moon": IcMoon,
   "moon-fill": IcMoonFill,
+  "dots-six-vertical": IcDotsSixVertical,
   "paperclip": IcPaperclip,
+  "arrow-counter-clockwise": IcArrowCounterClockwise,
+  "pause": IcPause,
+  "play": IcPlay,
   "pencil-simple": IcPencilSimple,
   "plus": IcPlus,
   "share-network": IcShareNetwork,
