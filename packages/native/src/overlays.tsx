@@ -64,8 +64,11 @@ import {
   Animated, Modal, PanResponder, Pressable, ScrollView, View, useWindowDimensions,
   type StyleProp, type ViewStyle,
 } from "react-native";
+import {breakpoints} from "@aurea-uds/tokens/native";
+import {SafeAreaInsetsContext, initialWindowMetrics} from "react-native-safe-area-context";
 import {Button} from "./actions.js";
-import {canto, cantosDeCima, criarFolha, dentroDaBorda} from "./estilos.js";
+import {canto, cantosDaBarra, cantosDeCima, criarFolha, dentroDaBorda, misturaOpaca} from "./estilos.js";
+import {Icon, type AureaIcon} from "./icon.js";
 import {FundoEmVolta, NaSuperficie} from "./superficie.js";
 import {CloseButton, IconButton} from "./actions.js";
 import {RecuoDaFolha} from "./screen.js";
@@ -159,6 +162,30 @@ const folha = criarFolha((t: AureaTokens) => ({
     borderTopWidth: t.size.borderWidth, borderTopColor: "transparent",
     ...(t.shadowLayers.shadowLg ? {boxShadow: [...t.shadowLayers.shadowLg]} : null),
   },
+  // A gaveta de cima e a de baixo (a 1.0: os lados que só a web tinha). A largura inteira, no máximo 85% da altura, como na
+  // web (`.drawer-top`, `.drawer-bottom`), com o canto da folha no lado de dentro e o recheio do `Dialog` (20, ADR-0066).
+  gavetaVertical: {
+    position: "absolute", left: 0, right: 0, maxHeight: "85%", paddingHorizontal: t.size.space5,
+    backgroundColor: t.color.popover,
+    ...(t.shadowLayers.shadowLg ? {boxShadow: [...t.shadowLayers.shadowLg]} : null),
+  },
+  gavetaBaixo: {
+    bottom: 0, paddingTop: t.size.space2, paddingBottom: t.size.space5,
+    ...cantosDeCima(t.size.radiusSheet), borderTopWidth: t.size.borderWidth, borderTopColor: "transparent",
+  },
+  gavetaCima: {
+    top: 0, paddingBottom: t.size.space2,
+    ...cantosDaBarra(0, t.size.radiusSheet), borderBottomWidth: t.size.borderWidth, borderBottomColor: "transparent",
+  },
+  // O ícone no alto da janela (`icon`), o círculo de 40 da web (`.dialog-icon`), à esquerda, a 12 do título.
+  selo: {
+    alignSelf: "flex-start", alignItems: "center", justifyContent: "center",
+    width: t.size.space10, height: t.size.space10, ...canto(t.size.radiusFull), marginBottom: t.size.space3,
+  },
+  // `placement` na parte de cima ou de baixo, e `size="full"`: o respiro da borda é o do meio (20), somado à área do sistema.
+  emCima: {justifyContent: "flex-start"},
+  embaixo: {justifyContent: "flex-end"},
+  inteira: {maxWidth: "100%", flex: 1, alignSelf: "stretch"},
   folhaSemPuxador: {paddingTop: t.size.space5},
   puxadorArea: {alignItems: "center", paddingVertical: t.size.space2},
   puxador: {width: t.size.space10, height: t.size.space1, ...canto(t.size.radiusFull), backgroundColor: t.color.borderStrong},
@@ -206,6 +233,47 @@ const naoAtravessa = {onStartShouldSetResponder: () => true} as const;
 // Dialog
 // ─────────────────────────────────────────────────────────────────────────────────────────────
 
+/** A largura da janela, os mesmos nomes e valores da web: xs 320 · sm 384 · md 448 · lg 512 · xl 1024 · full a tela. */
+export type AureaDialogSize = "xs" | "sm" | "md" | "lg" | "xl" | "full";
+/** Onde a janela fica na tela, como na web: `auto` é embaixo no telefone e no meio a partir de 640. */
+export type AureaDialogPlacement = "auto" | "center" | "top" | "bottom";
+/** A cor do círculo do ícone da janela, como na web. */
+export type AureaDialogIconTone = "neutral" | "brand" | "info" | "success" | "warning" | "danger";
+
+// Os `rem` da web (`--dialog-w`), a 16 por rem. O `xl` é o ponto de quebra `lg`, como lá.
+const LARGURAS: Record<Exclude<AureaDialogSize, "full">, number> =
+  {xs: 320, sm: 384, md: 448, lg: 512, xl: breakpoints.breakpointLg};
+
+const SEM_RECUO = {top: 0, right: 0, bottom: 0, left: 0};
+/** A área do sistema (entalhe, barra de botões): o mesmo caminho do menu, que não quebra sem `SafeAreaProvider`. */
+const useAreaDoSistema = () => React.useContext(SafeAreaInsetsContext) ?? initialWindowMetrics?.insets ?? SEM_RECUO;
+
+/** Onde a caixa do meio põe a janela. Sem `placement` (e em `center`), nada muda. */
+function useLugarDaJanela(t: AureaTokens, s: ReturnType<typeof folha>, placement: AureaDialogPlacement | undefined, inteira: boolean) {
+  const {width} = useWindowDimensions();
+  const area = useAreaDoSistema();
+  const lugar = placement === "auto" ? (width < breakpoints.breakpointSm ? "bottom" : "center") : placement ?? "center";
+  if (inteira) return {paddingTop: t.size.space5 + area.top, paddingBottom: t.size.space5 + area.bottom};
+  if (lugar === "top") return [s.emCima, {paddingTop: t.size.space5 + area.top}];
+  if (lugar === "bottom") return [s.embaixo, {paddingBottom: t.size.space5 + area.bottom}];
+  return null;
+}
+
+/** O ícone no alto da janela. É enfeite: quem nomeia a janela é o título. */
+function SeloDaJanela({t, s, icon, tom}: {t: AureaTokens; s: ReturnType<typeof folha>; icon: AureaIcon; tom: AureaDialogIconTone}) {
+  const [fundo, tinta] = tom === "neutral" ? [t.color.secondary, t.color.foreground]
+    : tom === "brand" ? [misturaOpaca(t.color.primary, t.color.secondary, 0.1), t.color.primaryEmphasis]
+    : [t.color[`${tom}Bg`], t.color[`${tom}400`]];
+  return (
+    <View collapsable={false} style={[s.selo, {backgroundColor: fundo}]} accessible={false}
+      importantForAccessibility="no-hide-descendants" accessibilityElementsHidden>
+      <Icon name={icon} size="md" color={tinta} />
+    </View>
+  );
+}
+
+const nada = () => {};
+
 export interface DialogProps {
   /**
    * Controlado, SEMPRE — mesmo contrato da web. A caixa nunca se fecha sozinha: ela pede, por
@@ -227,6 +295,19 @@ export interface DialogProps {
    * movimento, abre como sempre.
    */
   origin?: React.RefObject<React.ComponentRef<typeof View> | null>;
+  /** A largura, o mesmo nome e os mesmos valores da web. Sem ele, a de sempre no celular (até 560). */
+  size?: AureaDialogSize;
+  /**
+   * `false`: a janela não sai sozinha — o VOLTAR, o toque fora e o gesto do VoiceOver não fazem nada, e o X fica
+   * desligado. Quem fecha é o app (um botão no rodapé). É o mesmo nome da web.
+   */
+  dismissible?: boolean;
+  /** Um ícone no alto, num círculo — o mesmo nome da web. */
+  icon?: AureaIcon;
+  /** A cor do círculo do ícone. Sem ele, `neutral`. */
+  iconTone?: AureaDialogIconTone;
+  /** Onde a janela fica. Sem ele, no meio, como sempre (na web o padrão é `auto`). */
+  placement?: AureaDialogPlacement;
   style?: StyleProp<ViewStyle>;
   testID?: string;
 }
@@ -244,18 +325,24 @@ export interface DialogProps {
  * fica presa — o equivalente exato de um diálogo web que ignora `Escape`.
  */
 export function Dialog({
-  open, title, children, footer, onClose, scroll = true, origin, style, testID,
+  open, title, children, footer, onClose, scroll = true, origin, size, dismissible = true, icon, iconTone = "neutral",
+  placement, style, testID,
 }: DialogProps) {
   const t = useTokensDoApp();
   const s = folha(t);
   const Corpo = scroll ? ScrollView : View;
+  const inteira = size === "full";
+  const lugar = useLugarDaJanela(t, s, placement, inteira);
+  const fechar = dismissible ? onClose : undefined;
+  const oX = <CloseButton onPress={onClose} disabled={!dismissible} />;
   // O lote 153: com `origin`, a janela nasce do elemento e volta para ele (`useJanelaQueNasce`); a entrada de sempre fica
   // de fora, e o véu aparece junto com ela (o `Modal` sem o `fade` dele, que seria um segundo relógio).
   const nasce = useJanelaQueNasce(origin, open);
   const corpo = (
     <Corpo {...(scroll ? {style: s.rolagemComAnel, contentContainerStyle: [s.corpo, s.anelDaRolagem], keyboardShouldPersistTaps: "handled" as const}
       // Sem rolagem, o corpo também encolhe com a janela: é o que deixa uma `FlatList` de dentro rolar.
-      : {style: [s.corpo, s.corpoQueAparece]})}>
+      // `size="full"` sem rolagem: o corpo toma o resto da altura, e o rodapé fica embaixo.
+      : {style: [s.corpo, s.corpoQueAparece, inteira && {flexGrow: 1}]})}>
       {/* ADR-0078: a janela é superfície branca; o campo de dentro fica cinza. */}
       <NaSuperficie.Provider value><FundoEmVolta.Provider value="cartao">{children}</FundoEmVolta.Provider></NaSuperficie.Provider>
     </Corpo>
@@ -267,27 +354,30 @@ export function Dialog({
   return (
     <ForaDaMarca>
     <Modal visible={nasce.visivel} transparent animationType={nasce.ativa ? "none" : "fade"} statusBarTranslucent
-           navigationBarTranslucent onRequestClose={onClose} testID={testID}>
+           navigationBarTranslucent onRequestClose={dismissible ? onClose : nada} testID={testID}>
       {/* A janela sobe com o teclado (item 66), como a folha: o fundo cobre tudo, e o painel fica acima dele. */}
       <KeyboardAvoiding style={nasce.ativa ? undefined : s.fundo} pointerEvents={nasce.saindo ? "none" : "auto"}>
         {nasce.ativa ? <Animated.View style={[s.fundoDeToque, s.veu, nasce.estiloDoVeu]} pointerEvents="none" /> : null}
-        <Pressable style={s.fundoDeToque} onPress={onClose} accessible={false}
+        <Pressable style={s.fundoDeToque} onPress={fechar} accessible={false}
                    testID={testID ? `${testID}-fundo` : undefined} />
-        <View style={s.centro} pointerEvents="box-none">
-        <Animated.View ref={nasce.superficie} onLayout={nasce.aoMedir} onAccessibilityEscape={onClose}
-          style={[s.superficie, nasce.estiloDaJanela ?? estiloQueAssenta(entrada, {sobe: t.size.space2, escala: 0.96}), style]}>
+        <View style={[s.centro, lugar]} pointerEvents="box-none">
+        <Animated.View ref={nasce.superficie} onLayout={nasce.aoMedir} onAccessibilityEscape={fechar}
+          style={[s.superficie, size && size !== "full" && {maxWidth: LARGURAS[size]}, inteira && s.inteira,
+            nasce.estiloDaJanela ?? estiloQueAssenta(entrada, {sobe: t.size.space2, escala: 0.96}), style]}>
           {/* 0.32.0: o título 18 em peso médio (era 600), e o X no canto, fora do fluxo — o
               `CloseButton` (era um `IconButton` fantasma em linha com o título). Na árvore ele vem
               logo depois do título, como antes: o leitor de tela lê o nome da janela e a saída. */}
+          {icon ? (origin ? <Animated.View style={nasce.estiloDoConteudo}><SeloDaJanela t={t} s={s} icon={icon} tom={iconTone} /></Animated.View>
+            : <SeloDaJanela t={t} s={s} icon={icon} tom={iconTone} />) : null}
           <Animated.View style={[sobe, nasce.estiloDoConteudo]}>
             <Text size="lg" weight={500} font="heading" accessibilityRole="header"
                   style={[s.tituloDaJanela, s.tituloComFechar]}>{title}</Text>
           </Animated.View>
-          {origin ? <Animated.View style={[s.fechar, nasce.estiloDoConteudo]}><CloseButton onPress={onClose} /></Animated.View>
-            : <View style={s.fechar}><CloseButton onPress={onClose} /></View>}
+          {origin ? <Animated.View style={[s.fechar, nasce.estiloDoConteudo]}>{oX}</Animated.View>
+            : <View style={s.fechar}>{oX}</View>}
           {/* Com `origin`, o corpo aparece junto com o resto do conteúdo, numa caixa que encolhe com ele (só aí: sem
               `origin`, a árvore é a de sempre). */}
-          {origin ? <Animated.View style={[s.corpoQueAparece, nasce.estiloDoConteudo]}>{corpo}</Animated.View> : corpo}
+          {origin ? <Animated.View style={[s.corpoQueAparece, inteira && {flexGrow: 1}, nasce.estiloDoConteudo]}>{corpo}</Animated.View> : corpo}
           {footer ? (origin ? <Animated.View style={[s.rodape, nasce.estiloDoConteudo]}>{footer}</Animated.View>
             : <View style={s.rodape}>{footer}</View>) : null}
         </Animated.View>
@@ -315,6 +405,12 @@ export interface ConfirmDialogProps {
   onConfirm: () => void;
   /** Dispara no botão de cancelar e no botão VOLTAR. O toque fora **não** chega aqui. */
   onCancel: () => void;
+  /** Um ícone no alto, num círculo, como na web. */
+  icon?: AureaIcon;
+  /** A cor do círculo. Sem ele: `danger` quando `destructive`, senão `neutral` (como na web). */
+  iconTone?: AureaDialogIconTone;
+  /** Onde a janela fica. Sem ele, no meio, como sempre (na web o padrão é `auto`). */
+  placement?: AureaDialogPlacement;
   testID?: string;
 }
 
@@ -341,10 +437,11 @@ export interface ConfirmDialogProps {
  * separa esta caixa de um `Dialog` para quem não vê é o texto, não um atributo.
  */
 export function ConfirmDialog({
-  open, title, description, confirmLabel, cancelLabel, destructive, onConfirm, onCancel, testID,
+  open, title, description, confirmLabel, cancelLabel, destructive, onConfirm, onCancel, icon, iconTone, placement, testID,
 }: ConfirmDialogProps) {
   const t = useTokensDoApp();
   const s = folha(t);
+  const lugar = useLugarDaJanela(t, s, placement, false);
   const strings = useAureaStrings();
   const entrada = useEntradaQueAssenta(open);
   const sobe = useSobeQuandoMuda(typeof title === "string" || typeof title === "number" ? title : null);
@@ -355,12 +452,13 @@ export function ConfirmDialog({
       {/* Um `View`, não um `Pressable`: é aqui, e em uma palavra, que mora a diferença de
           comportamento em relação ao `Dialog`. */}
       <KeyboardAvoiding style={s.fundo}>
-        <View style={s.centro}>
+        <View style={[s.centro, lugar]}>
         {/* Item 65: o gesto de sair do VoiceOver cancela, como o VOLTAR do Android. */}
         <Animated.View {...naoAtravessa} onAccessibilityEscape={onCancel}
                        style={[s.superficie, s.confirmar, estiloQueAssenta(entrada, {sobe: t.size.space2, escala: 0.96})]}>
           {/* O título do `Dialog` (0.32.0: 18 em peso médio, 8 até a frase), sem o X: a saída
               daqui é o Cancelar. A frase continua 16 (o `md` do telefone), a descrição da referência. */}
+          {icon ? <SeloDaJanela t={t} s={s} icon={icon} tom={iconTone ?? (destructive ? "danger" : "neutral")} /> : null}
           <Animated.View style={sobe}>
             <Text size="lg" weight={500} font="heading" accessibilityRole="header" style={s.tituloDaJanela}>{title}</Text>
           </Animated.View>

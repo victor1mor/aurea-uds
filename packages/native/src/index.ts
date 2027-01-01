@@ -146,6 +146,7 @@ export type {InputGroupProps, InputGroupAddonProps, PasswordFieldProps} from "./
 export {Dialog, ConfirmDialog, Drawer, BottomSheet} from "./overlays.js";
 export type {
   DialogProps, ConfirmDialogProps, DrawerProps, BottomSheetProps, AureaDrawerSide,
+  AureaDialogSize, AureaDialogPlacement, AureaDialogIconTone,
 } from "./overlays.js";
 
 // ⚠ A pilha de avisos precisa de um `<ToastHost>` EXPLÍCITO, e isso é decisão, não esquecimento:
