@@ -198,6 +198,8 @@ export interface GridProps extends ViewProps {
    * **240**.
    */
   minColumnWidth?: number | AureaGridMin;
+  /** Quantas colunas, sempre iguais, como na web. Com `columns`, o `minColumnWidth` não vale. */
+  columns?: number;
   /** O vão entre as colunas e entre as linhas, com os nomes do `gap` da `Stack`. */
   gap?: Gap;
   children?: React.ReactNode;
@@ -223,7 +225,7 @@ export interface GridProps extends ViewProps {
  * O `min(…, 100%)` da web tem par aqui: `maxWidth: "100%"` no filho, para a coluna não estourar o
  * contêiner quando o texto cresce — a mesma lição que a Fase 11 registrou no CSS.
  */
-export function Grid({minColumnWidth: pedido = 240, gap, style, children, onLayout, ...rest}: GridProps) {
+export function Grid({minColumnWidth: pedido = 240, columns, gap, style, children, onLayout, ...rest}: GridProps) {
   const t = useAureaTokens();
   const s = folha(t);
   const minColumnWidth = typeof pedido === "number" ? pedido : REM_DA_COLUNA[pedido] * t.remInDp;
@@ -237,11 +239,14 @@ export function Grid({minColumnWidth: pedido = 240, gap, style, children, onLayo
     + (numero(plano.borderLeftWidth) ?? numero(plano.borderWidth) ?? 0)
     + (numero(plano.borderRightWidth) ?? numero(plano.borderWidth) ?? 0);
   const celula = React.useMemo(() => {
+    const fixas = columns != null && columns > 0 ? Math.max(1, Math.floor(columns)) : null;
     if (largura == null || largura <= 0) {
+      // Antes da medida, as colunas fixas já saem lado a lado, em porcentagem (a folga é para o vão).
+      if (fixas) return {flexGrow: 1, flexShrink: 1, flexBasis: `${Math.floor(90 / fixas)}%` as const, maxWidth: `${100 / fixas}%` as const, minWidth: 0};
       return {flexGrow: 0, flexShrink: 1, flexBasis: minColumnWidth, minWidth: minColumnWidth, maxWidth: "100%" as const};
     }
     // `repeat(auto-fill, minmax(min(mínimo, 100%), 1fr))` da web, em conta.
-    const colunas = Math.max(1, Math.floor((largura + vao) / (minColumnWidth + vao)));
+    const colunas = fixas ?? Math.max(1, Math.floor((largura + vao) / (minColumnWidth + vao)));
     const coluna = (largura - vao * (colunas - 1)) / colunas;
     // ⚠ A base vai ARREDONDADA PARA BAIXO e o teto é o número exato: o motor arredonda cada
     // largura ao pixel do aparelho, e duas colunas exatas podiam somar um fio a mais que a linha
@@ -249,7 +254,7 @@ export function Grid({minColumnWidth: pedido = 240, gap, style, children, onLayo
     // leva até o teto — a linha cheia fecha certo, e a célula sozinha da última linha para no
     // tamanho de uma coluna.
     return {flexGrow: 1, flexShrink: 1, flexBasis: Math.floor(coluna), maxWidth: coluna, minWidth: 0};
-  }, [largura, minColumnWidth, vao]);
+  }, [largura, minColumnWidth, columns, vao]);
   return (
     <View style={[s.grid, vaoPedido, style]} {...rest}
       onLayout={(e) => { setLargura(e.nativeEvent.layout.width - recuo); onLayout?.(e); }}>
@@ -296,7 +301,16 @@ export interface SeparatorProps extends ViewProps {
    * orientação é sempre horizontal** — texto no meio de uma linha vertical não é a mesma peça.
    */
   label?: React.ReactNode;
+  /** O respiro em volta, como na web: em cima e embaixo (na vertical, dos lados). `tight` 8, `normal` 16, `loose` 24. */
+  spacing?: "none" | "tight" | "normal" | "loose";
 }
+
+/** O respiro do `spacing`, nos passos da web (`space2`, `space4`, `space6`). */
+const respiroDoSeparador = (t: AureaTokens, spacing: SeparatorProps["spacing"], vertical: boolean) => {
+  if (!spacing || spacing === "none") return null;
+  const v = spacing === "tight" ? t.size.space2 : spacing === "loose" ? t.size.space6 : t.size.space4;
+  return vertical ? {marginHorizontal: v} : {marginVertical: v};
+};
 
 /**
  * A linha de divisão do sistema. Mesma cor e mesma espessura do `.separator` da web.
@@ -307,13 +321,13 @@ export interface SeparatorProps extends ViewProps {
  * a armadilha que o Lote 5 e a `Table` do Lote 6 já pagaram. Uma linha decorativa calada é o
  * comportamento certo.
  */
-export function Separator({orientation = "horizontal", label, style, ...rest}: SeparatorProps) {
+export function Separator({orientation = "horizontal", label, spacing = "none", style, ...rest}: SeparatorProps) {
   const t = useAureaTokens();
   const s = folha(t);
 
   if (label != null) {
     return (
-      <View style={[s.separadorRotulado, style]} {...rest}>
+      <View style={[s.separadorRotulado, respiroDoSeparador(t, spacing, false), style]} {...rest}>
         <View style={s.separadorPedaco} />
         {typeof label === "string"
           ? <Text size="sm" tone="muted">{label}</Text>
@@ -325,7 +339,7 @@ export function Separator({orientation = "horizontal", label, style, ...rest}: S
 
   return (
     <View
-      style={[s.separador, orientation === "vertical" ? s.separadorV : s.separadorH, style]}
+      style={[s.separador, orientation === "vertical" ? s.separadorV : s.separadorH, respiroDoSeparador(t, spacing, orientation === "vertical"), style]}
       {...rest}
     />
   );

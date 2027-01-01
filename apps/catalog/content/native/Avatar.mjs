@@ -15,6 +15,7 @@ const linha = {display: "flex", flexWrap: "wrap", alignItems: "center", gap: "va
 export default {
   install: 'import {Avatar} from "@aurea-uds/native";',
   api: {
+    src: "The photo address, the web name. With source too, source wins.",
     source: "The picture: a URL or a require() of a local asset, the two forms of the React Native Image. If it fails to load, the fallback shows, and a different source is tried: another address, or the same one with other headers. To try the very same source again, give the avatar a new key. An empty address shows the fallback.",
     alt: "What the screen reader says. Empty by default, which makes the avatar decorative — right when the name is already beside it.",
     size: "sm is 40, md 48 and lg 64 — the touch scale of the native package.",
@@ -49,6 +50,12 @@ export default {
 <Avatar fallback={<Icon name="user" />} alt="Guest" />`,
       render: () => h("div", {style: linha},
         h(Avatar, {fallback: "AS", alt: "Ana Souza"}), h(Avatar, {fallback: h(Icon, {name: "user"}), alt: "Guest"})),
+    },
+    {
+      title: "The web name",
+      description: "src takes an address, as on the web. With source too, source wins.",
+      code: `<Avatar src={photoUrl} alt="Ana Souza" />`,
+      render: () => h(Avatar, {src: FOTO, alt: "Ana Souza"}),
     },
   ],
 };

@@ -59,7 +59,11 @@ export interface TextProps extends TextPropsRN {
   leading?: AureaTextLeading;
   /** Só o papel `ui` tem itálico no pacote de fontes; nos outros isto não tem efeito. */
   italic?: boolean;
-  align?: "auto" | "left" | "right" | "center";
+  align?: "auto" | "left" | "right" | "center" | "start" | "end" | "justify";
+  /** `muted` apaga a letra, como na web; com `tone` junto, vale o `tone`. */
+  color?: "default" | "muted";
+  /** Uma linha só, cortada com reticências. */
+  truncate?: boolean;
   /** Aplica o `tracking` do token. É RAZÃO de `em`: multiplicado pelo `fontSize` aqui dentro. */
   tracking?: "tight" | "normal" | "wide" | "wider" | "widest";
   /**
@@ -180,11 +184,16 @@ const folha = criarFolha((t: AureaTokens) => {
  * Quem escolhe a fonte aqui é o `fontFamily`, com o nome PostScript que o provider já resolveu.
  */
 export function Text({
-  type, size, weight: pesoPedido, font: fontePedida, tone: tomPedido = "default", leading,
-  italic = false, align, tracking: trackingPedido, numeric = false, shimmer = false, style, ...rest
+  type, size, weight: pesoPedido, font: fontePedida, tone: tomPedido, color, leading,
+  italic = false, align: alinhamentoPedido, tracking: trackingPedido, numeric = false, shimmer = false, truncate, style, ...resto
 }: TextProps) {
-  // `brand` é o amarelo, com o nome do `Button`; `primary` continua valendo, como apelido.
-  const tone = tomPedido === "brand" ? "primary" : tomPedido;
+  // `brand` é o amarelo, com o nome do `Button`; `primary` continua valendo, como apelido. O `tone` vence o `color`.
+  const pedido = tomPedido ?? color ?? "default";
+  const tone = pedido === "brand" ? "primary" : pedido;
+  // `start`/`end` (os nomes da web) viram `left`/`right`, que o React Native já espelha da direita para a esquerda.
+  const align = alinhamentoPedido === "start" ? "left" : alinhamentoPedido === "end" ? "right" : alinhamentoPedido;
+  // `truncate`, o da web: uma linha só, cortada com reticências.
+  const rest = truncate ? {...resto, numberOfLines: 1} : resto;
   const t = useAureaTokens();
   const s = folha(t);
   const sobreAMarca = useSobreAMarca();
@@ -280,10 +289,14 @@ export function Text({
 // segue a referência do seu lado. As opções são as mesmas quatro dela — cor, peso, alinhamento, corte —, todas
 // listas fechadas.
 export type AureaTypographyColor = "default" | "muted";
-export type AureaTypographyWeight = "normal" | "medium" | "semibold" | "bold";
+export type AureaTypographyWeight = "normal" | "medium" | "semibold" | "bold" | "extrabold";
 export type AureaTypographyAlign = "start" | "center" | "end" | "justify";
 interface AureaTypographyBase extends Omit<TextPropsRN, "children"> {
   color?: AureaTypographyColor;
+  /** A cor com significado, como na web; com `color` junto, vale o `tone`. */
+  tone?: AureaTextTone;
+  /** Algarismos da mesma largura, na fonte de código, para número que alinha em coluna ou muda na tela. */
+  numeric?: boolean;
   weight?: AureaTypographyWeight;
   /** `start`/`end` viram `left`/`right`, que o React Native já espelha em RTL (nota da referência). */
   align?: AureaTypographyAlign;
@@ -291,30 +304,39 @@ interface AureaTypographyBase extends Omit<TextPropsRN, "children"> {
   truncate?: boolean;
   children?: React.ReactNode;
 }
-const PESO: Record<AureaTypographyWeight, AureaTextWeight> = {normal: 400, medium: 500, semibold: 600, bold: 700};
+const PESO: Record<AureaTypographyWeight, AureaTextWeight> = {normal: 400, medium: 500, semibold: 600, bold: 700, extrabold: 800};
 const ALINHA = {start: "left", center: "center", end: "right", justify: "justify"} as const;
-function papelDe(type: AureaTextType, {color, weight, align, truncate, style, ...rest}: AureaTypographyBase) {
+function papelDe(type: AureaTextType, {color, tone, weight, align, truncate, style, ...rest}: AureaTypographyBase) {
   return (
-    <Text {...rest} type={type} tone={color === "muted" ? "muted" : "default"}
+    <Text {...rest} type={type} tone={tone ?? (color === "muted" ? "muted" : "default")}
           weight={weight ? PESO[weight] : undefined}
           numberOfLines={truncate ? 1 : rest.numberOfLines}
           style={[align ? {textAlign: ALINHA[align]} : null, style]} />
   );
 }
 
-export interface HeadingProps extends AureaTypographyBase { type?: "h1" | "h2" | "h3" | "h4" | "h5" | "h6" }
+export interface HeadingProps extends AureaTypographyBase {
+  type?: "h1" | "h2" | "h3" | "h4" | "h5" | "h6";
+  /** O nível, o jeito da web: o mesmo que `type="h2"`. Com os dois, vale o `type`. */
+  level?: 1 | 2 | 3 | 4 | 5 | 6;
+}
 /** Título. Marca `accessibilityRole="header"` sozinho, como a referência. */
-export function Heading({type = "h1", accessibilityRole = "header", ...rest}: HeadingProps) {
+export function Heading({type: papelPedido, level = 1, accessibilityRole = "header", ...rest}: HeadingProps) {
+  const type = papelPedido ?? (`h${level}` as "h1");
   // O nível vai junto: no aparelho o leitor de tela não usa nível, e a prop é ignorada; no navegador (`react-native-web`)
   // o título sem `aria-level` vira sempre `<h1>` — medido no site: 28 `h1` na página do Heading (bloco 1, 23/10/2026).
   const nivel = {"aria-level": Number(type.slice(1))} as unknown as AureaTypographyBase;
   return papelDe(type, {accessibilityRole, ...nivel, ...rest});
 }
 
-export interface ParagraphProps extends AureaTypographyBase { type?: "body" | "body-sm" | "body-xs" }
+export interface ParagraphProps extends AureaTypographyBase {
+  type?: "body" | "body-sm" | "body-xs";
+  /** O tamanho, o jeito da web: `base` (16), `sm` (14), `xs` (12). Com `type` junto, vale o `type`. */
+  size?: "base" | "sm" | "xs";
+}
 /** Parágrafo de texto corrido, em três tamanhos: 16, 14 e 12. */
-export function Paragraph({type = "body", ...rest}: ParagraphProps) {
-  return papelDe(type, rest);
+export function Paragraph({type, size = "base", ...rest}: ParagraphProps) {
+  return papelDe(type ?? (size === "base" ? "body" : `body-${size}`), rest);
 }
 
 export type CodeProps = AureaTypographyBase;

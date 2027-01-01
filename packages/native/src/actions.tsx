@@ -6,20 +6,18 @@
 // (appearance, tone). Os treze nomes continuam valendo e pintam exatamente o mesmo; a API de dois
 // eixos é appearance + tone"* — a ADR-0044.
 //
-// O `variant` existe lá porque a Aurea **está publicada** e aqueles treze nomes são contrato com
-// quem instalou. **Aqui não há nada publicado**, e nascer com o atalho seria nascer com a dívida:
-// dois caminhos para a mesma pintura, e a próxima sessão perguntando qual é o certo. Então o
-// nativo tem `appearance` + `tone`, e só.
+// ~~O nativo nasceu sem o atalho.~~ → Desde a leva 9 (01/01/2027, o Victor: tudo o que só a web tem vai ao celular antes da
+// 1.0) o `variant` existe aqui também, com os mesmos nomes e o mesmo par da web: quem troca de alvo não troca de escrita.
 //
 // ── O que ficou de fora, com o motivo (passo 5: escopo menor que a referência) ───────────────
-//   `href`      — não há navegação por documento no RN; link é `Linking.openURL`, do app;
+//   ~~`href`~~  — entrou na leva 9: abre pelo `Linking` do React Native;
 //   `type`      — `submit`/`reset` são de `<form>`, que não existe;
 //   `kbd`       — atalho de teclado impresso no botão não faz sentido no toque;
 //   ~~`loading`~~ — entrou na 0.80.0 (o Victor, 24/11/2026: *"Igual à web"*), com o anel do `Spinner` (`giro.tsx`);
-//   `appearance:"nav"` — é a pele do item de navegação, e quem a consome é o `BottomNav`/`NavList`
-//                 do Lote 3. Aparência sem consumidor é a ADR-0034 ("ter a variante não é usar").
+//   ~~`appearance:"nav"`~~ — entrou na leva 9, com `link` e `soft`. ⚠ A marca do item ATUAL (o `aria-current` da web) não
+//                 tem par aqui: o celular não tem essa propriedade.
 import * as React from "react";
-import {AccessibilityInfo, Animated, Platform, Pressable, Share, View, type GestureResponderEvent, type LayoutChangeEvent, type PressableProps} from "react-native";
+import {AccessibilityInfo, Animated, Linking, Platform, Pressable, Share, View, useWindowDimensions, type GestureResponderEvent, type LayoutChangeEvent, type PressableProps} from "react-native";
 import {aroDoEstilo, brilhoDoBotao, canto, comOpacidade, criarFolha, fioDoAcabamento, misturaOpaca, preenchimento, REACAO_AO_TOQUE, estadoAcessivel, dentroDaBorda} from "./estilos.js";
 import {AnelQueGira} from "./giro.js";
 import {driverNativo, useReduceMotion} from "./movimento.js";
@@ -31,8 +29,13 @@ import type {AureaStrings} from "./strings.js";
 import type {AureaToastManager} from "./toast.js";
 import type {AureaTokens} from "./tokens.js";
 
-/** Quanto peso a caixa tem. */
-export type AureaButtonAppearance = "solid" | "outline" | "ghost";
+/** Quanto peso a caixa tem. Os mesmos da web: `link` é o botão que se lê como link, `nav` o item de navegação (a letra
+ *  apagada) e `soft` o fundo claro do tom com a letra do tom. */
+export type AureaButtonAppearance = "solid" | "outline" | "ghost" | "link" | "nav" | "soft";
+/** O atalho da web para o par (`appearance`, `tone`). `appearance` e `tone`, quando vêm, vencem. */
+export type AureaButtonVariant =
+  "primary" | "secondary" | "tertiary" | "outline" | "ghost" | "primary-outline" | "primary-ghost" | "danger"
+  | "danger-outline" | "danger-ghost" | "link" | "link-primary" | "link-danger" | "nav" | "danger-soft";
 /** O que a cor significa. Mesmos nomes da web (ADR-0044). */
 export type AureaButtonTone = "neutral" | "brand" | "danger" | "success" | "warning" | "info";
 /** As cinco alturas de controle, todas de token de densidade. */
@@ -99,6 +102,76 @@ function pintar(t: AureaTokens, tone: AureaButtonTone) {
     info: {solido: t.color.info, texto: t.color.infoForeground, sobre: t.color.info400 ?? t.color.info},
   };
   return m[tone];
+}
+
+// O par de cada atalho, o mesmo mapa da web. O `secondary` não tem célula própria (a letra de destaque no fundo neutro não é
+// nenhum par): o par dele vale quando quem chama troca a aparência ou o tom, como lá.
+const EIXOS: Record<AureaButtonVariant, readonly [AureaButtonAppearance, AureaButtonTone]> = {
+  primary: ["solid", "brand"], secondary: ["solid", "neutral"], tertiary: ["solid", "neutral"],
+  outline: ["outline", "neutral"], ghost: ["ghost", "neutral"],
+  "primary-outline": ["outline", "brand"], "primary-ghost": ["ghost", "brand"],
+  danger: ["solid", "danger"], "danger-outline": ["outline", "danger"], "danger-ghost": ["ghost", "danger"],
+  link: ["link", "neutral"], "link-primary": ["link", "brand"], "link-danger": ["link", "danger"],
+  nav: ["nav", "neutral"], "danger-soft": ["soft", "danger"],
+};
+
+/**
+ * O fundo e a letra de cada aparência, num lugar só para o `Button` e o `IconButton` não divergirem. `cor` já veio
+ * corrigida para o cartão da marca; ali, o que não é cheio escreve na tinta do cartão.
+ */
+function peleDoBotao(
+  t: AureaTokens, appearance: AureaButtonAppearance, tone: AureaButtonTone, marca: SobreAMarcaValor | null,
+  cor: {solido: string; texto: string; sobre: string}, secundario: boolean,
+): {fundo: string; letra: string} {
+  if (secundario && !marca) return {fundo: t.color.secondary, letra: t.color.primaryEmphasis};
+  if (appearance === "solid") return {fundo: cor.solido, letra: cor.texto};
+  // Dentro do cartão da marca, a mesma tinta escura do campo (a 14%): o branco a 10% clareava o amarelo e sumia.
+  const naMarca = marca ? comOpacidade(marca.tinta, 0.14) : null;
+  // A letra do tom nas aparências novas, como na web: a marca no amarelo de letra, os estados no par `-400`.
+  const doTom = marca ? cor.sobre
+    : tone === "neutral" ? t.color.foreground
+    : tone === "brand" ? t.color.primaryEmphasis
+    : cor.sobre;
+  if (appearance === "link") return {fundo: "transparent", letra: doTom};
+  if (appearance === "nav") return {fundo: "transparent", letra: marca ? cor.sobre : t.color.mutedForeground};
+  if (appearance === "soft") {
+    const fundo = naMarca ?? (tone === "neutral" ? t.color.muted
+      : tone === "brand" ? comOpacidade(t.color.primary, 0.14)
+      : tone === "danger" ? t.color.dangerBg
+      : tone === "success" ? t.color.successBg
+      : tone === "warning" ? t.color.warningBg : t.color.infoBg);
+    return {fundo, letra: doTom};
+  }
+  const letra = corDaLetra(t, tone, appearance, marca, cor.sobre);
+  // Sem linha (16/10/2026): o de CONTORNO, sem a linha, ganha o fundo — o tom a 16%, o neutro a 10%.
+  if (appearance === "outline") return {fundo: naMarca ?? (tone !== "neutral" ? comOpacidade(cor.solido, 0.16) : preenchimento(t, 2)), letra};
+  return {fundo: "transparent", letra};
+}
+
+/** Abre o endereço do `href` pelo `Linking`. Sem app que o abra, o sistema recusa: avisa só quem desenvolve. */
+function abrirEndereco(href: string) {
+  void Linking.openURL(href).catch((e) => { if (__DEV__) console.warn(`Aurea: não abriu o endereço ${href}`, e); });
+}
+
+/**
+ * No navegador, o `disabled` do `react-native-web` põe `disabled` no `<button>`, e o foco do teclado cai no corpo da
+ * página. Ocupado, o botão fica no foco e não age, como na web: `aria-disabled` escrito no elemento (as props do
+ * `react-native-web` não deixam um sem o outro). No aparelho, nada muda. O `ref` do app continua chegando ao botão.
+ */
+function useOcupadoNoNavegador(ocupado: boolean, refDoApp: React.Ref<React.ComponentRef<typeof View>> | undefined) {
+  const botao = React.useRef<React.ComponentRef<typeof View> | null>(null);
+  const guardar = React.useCallback((no: React.ComponentRef<typeof View> | null) => {
+    botao.current = no;
+    if (typeof refDoApp === "function") refDoApp(no);
+    else if (refDoApp) (refDoApp as React.RefObject<unknown>).current = no;
+  }, [refDoApp]);
+  React.useLayoutEffect(() => {
+    if (!ocupado) return;
+    const elemento = botao.current as unknown as {setAttribute: (nome: string, valor: string) => void; removeAttribute: (nome: string) => void} | null;
+    elemento?.setAttribute("aria-disabled", "true");
+    return () => elemento?.removeAttribute("aria-disabled");
+  }, [ocupado]);
+  return guardar;
 }
 
 /**
@@ -187,10 +260,14 @@ const folha = criarFolha((t: AureaTokens) => ({
   // `.btn:active` e `.btn:disabled` do core — os números moram no `estilos.ts` desde que o
   // `Card` com `onPress` passou a reagir igual (R-04, 24/09/2026).
   ...REACAO_AO_TOQUE,
+  cresce: {flexGrow: 1, flexShrink: 1, flexBasis: 0, minWidth: 0},
+  sublinhado: {textDecorationLine: "underline"},
 }));
 
 export interface ButtonProps extends Omit<PressableProps, "children" | "style"> {
   children?: React.ReactNode;
+  /** O atalho da web para a aparência e o tom de uma vez (`"secondary"`, `"danger-soft"`, `"link-primary"`…). */
+  variant?: AureaButtonVariant;
   appearance?: AureaButtonAppearance;
   tone?: AureaButtonTone;
   size?: AureaButtonSize;
@@ -219,6 +296,17 @@ export interface ButtonProps extends Omit<PressableProps, "children" | "style"> 
   /** Registro de ícones, quando não há um em contexto. Ver `criarRegistroDeIcones`. */
   icons?: AureaIconRegistry;
   fullWidth?: boolean;
+  /**
+   * O botão é um LINK (o `href` da web): o toque abre o endereço pelo `Linking` do React Native, depois do `onPress`, e o
+   * leitor de tela anuncia "link". Desativado ou ocupado, não abre.
+   */
+  href?: string;
+  /** Menos peso, como na web: a letra apagada e um degrau menor. Para o botão de ferramenta de um topo. */
+  quiet?: boolean;
+  /** Numa fila (`Cluster`), divide o espaço em partes iguais com os outros botões que também têm `grow`. */
+  grow?: boolean;
+  /** O botão nunca fica mais estreito do que já foi: o texto troca (Assinar → Assinado) e a largura fica. */
+  keepWidth?: boolean;
   /**
    * OCUPADO (0.80.0, o mesmo da web — o Victor, 24/11/2026: *"Igual à web"*): a rodinha do `Spinner` toma o lugar do
    * ícone da frente, o texto FICA, o toque é travado e o leitor de tela ouve "ocupado" (`busy`). A rodinha tem a cor e o
@@ -255,8 +343,8 @@ export interface ButtonProps extends Omit<PressableProps, "children" | "style"> 
    */
   glow?: boolean;
   /**
-   * O fio (ADR-0086), o mesmo da web: em volta do botão de fundo suave (`outline`, que no "sem linha" é o tom a 16%), o
-   * tom a 30%, por dentro — a sombra por dentro do `aroDoEstilo`, que não muda a medida. Nos outros, não desenha nada.
+   * O fio (ADR-0086), o mesmo da web: em volta do botão de fundo suave (`outline`, que no "sem linha" é o tom a 16%, e
+   * `soft`), o tom a 30%, por dentro — a sombra por dentro do `aroDoEstilo`, que não muda a medida. Nos outros, não desenha nada.
    */
   ring?: boolean;
 }
@@ -332,7 +420,7 @@ function acabamentoDoBotao(t: AureaTokens, glow: boolean | undefined, ring: bool
   appearance: AureaButtonAppearance, tone: AureaButtonTone, disabled: boolean | null | undefined, corDoTexto: string,
   alto = false) {
   const comBrilho = !!glow && appearance === "solid" && tone === "brand" && !disabled;
-  const comFio = !!ring && appearance === "outline";
+  const comFio = !!ring && (appearance === "outline" || appearance === "soft");
   // O ALTO CONTRASTE do app (0-D, ADR-0090, a forma "C"): o contorno do botão POR DENTRO (o aro, nunca borda) — o
   // `primaryForeground` no principal, o `inputStrong` nos outros, como a web (`[data-contrast="high"] .btn`).
   const anel = alto ? aroDoEstilo(t, appearance === "solid" && tone === "brand" ? t.color.primaryForeground : t.color.inputStrong, 1) : null;
@@ -349,44 +437,37 @@ function acabamentoDoBotao(t: AureaTokens, glow: boolean | undefined, ring: bool
 
 /** O corpo do `Button`. `semRecuo` é só do `LinkButton`: sem recuo, sem borda e sem altura. */
 function CorpoDoBotao({
-  children, appearance: aparenciaPedida, tone: tomPedido, size = "md",
+  children, variant, appearance: aparenciaPedida, tone: tomPedido, size = "md",
+  href, quiet = false, grow = false, keepWidth = false,
   leadingIcon, trailingIcon, leading, trailing, icons, fullWidth = false, pressed,
   disabled: desativadoPedido, loading = false, loadingText, accessibilityLabel, semRecuo = false, share, glow, ring, onPress,
   onHoldConfirm, holdDuration = 1200, holdConfirmed, ...rest
 }: ButtonProps & {semRecuo?: boolean}) {
   // Ocupado trava o toque como desativado, igual à web (`off = disabled || loading`), e o leitor ouve os dois.
   const disabled = !!desativadoPedido || loading;
-  // No navegador, o `disabled` do `react-native-web` põe `disabled` no `<button>`, e o foco do teclado cai no corpo da
-  // página. Ocupado, o botão fica no foco e não age, como na web: `aria-disabled` escrito no elemento (as props do
-  // `react-native-web` não deixam um sem o outro) e os toques sem efeito. No aparelho, nada muda.
+  // Ocupado no navegador: o botão fica no foco e não age (ver `useOcupadoNoNavegador`).
   const ocupadoNoNavegador = Platform.OS === "web" && loading && !desativadoPedido;
-  const botao = React.useRef<React.ComponentRef<typeof View> | null>(null);
-  // O `ref` do app, se ele passar um, continua chegando ao botão.
-  const refDoApp = (rest as {ref?: React.Ref<React.ComponentRef<typeof View>>}).ref;
-  const guardar = React.useCallback((no: React.ComponentRef<typeof View> | null) => {
-    botao.current = no;
-    if (typeof refDoApp === "function") refDoApp(no);
-    else if (refDoApp) (refDoApp as React.RefObject<unknown>).current = no;
-  }, [refDoApp]);
-  React.useLayoutEffect(() => {
-    if (!ocupadoNoNavegador) return;
-    const elemento = botao.current as unknown as {setAttribute: (nome: string, valor: string) => void; removeAttribute: (nome: string) => void} | null;
-    elemento?.setAttribute("aria-disabled", "true");
-    return () => elemento?.removeAttribute("aria-disabled");
-  }, [ocupadoNoNavegador]);
+  const guardar = useOcupadoNoNavegador(ocupadoNoNavegador, (rest as {ref?: React.Ref<React.ComponentRef<typeof View>>}).ref);
   // 0.71.0 (o D3, como a web e a referência): sem `appearance` nem `tone`, o botão é o principal (cheio, na marca). Quem
   // pede um dos eixos continua com o outro no de antes (cheio, neutro) — `appearance="ghost"` sozinho não vira amarelo.
-  const appearance: AureaButtonAppearance = aparenciaPedida ?? "solid";
+  const par = variant ? EIXOS[variant] : undefined;
+  const appearance: AureaButtonAppearance = aparenciaPedida ?? par?.[0] ?? "solid";
   // O botão de ligar (`pressed`) sem tom continua neutro, como na web: o estado não pinta o botão aqui, e o principal
   // ligado e desligado seriam iguais.
-  const tone: AureaButtonTone = tomPedido ?? (aparenciaPedida === undefined && pressed === undefined ? "brand" : "neutral");
+  const tone: AureaButtonTone = tomPedido ?? par?.[1] ?? (aparenciaPedida === undefined && pressed === undefined ? "brand" : "neutral");
+  const secundario = variant === "secondary" && aparenciaPedida === undefined && tomPedido === undefined;
+  const link = appearance === "link" && !semRecuo;
   const t = useAureaTokens();
   const strings = useAureaStrings();
-  const aoTocar = useToqueComShare(share, onPress);
+  const comShare = useToqueComShare(share, onPress);
+  // O `href` vem DEPOIS do `onPress` (e do compartilhar), pelo mesmo toque: o `LinkButton` usa este mesmo caminho.
+  const aoTocar = href && !disabled
+    ? (e: GestureResponderEvent) => { comShare?.(e); abrirEndereco(href); }
+    : comShare;
   const s = folha(t);
   const marca = useSobreAMarca();
   const cor = pintarSobreAMarca(pintar(t, tone), marca, tone, appearance);
-  const corDaBorda = marca?.tinta ?? t.color.border;
+  const pele = peleDoBotao(t, appearance, tone, marca, cor, secundario);
 
   const medida = MEDIDA[size](t.size);
   const caixa = React.useMemo(() => ({
@@ -394,13 +475,9 @@ function CorpoDoBotao({
     // Lote 145: o recheio desconta a borda transparente (a borda não empurra o texto, como o campo da 0.91.0).
     paddingHorizontal: dentroDaBorda(t, medida.recheio),
     gap: medida.vao,
-    // Sem linha (16/10/2026): o de CONTORNO, sem a linha, ganha o fundo — o tom a 16%, o neutro a 10%. A letra do tom de
-    // estado, no claro, vai 20% para a cor do texto (`corDaLetra`): a "C" da bancada.
-    backgroundColor: appearance === "solid" ? cor.solido
-      // Dentro do cartão da marca, a mesma tinta escura do campo (a 14%): o branco a 10% clareava o amarelo e sumia.
-      : appearance === "outline" ? (marca ? comOpacidade(marca.tinta, 0.14)
-        : tone && tone !== "neutral" ? comOpacidade(cor.solido, 0.16) : preenchimento(t, 2))
-      : "transparent",
+    // O fundo de cada aparência (`peleDoBotao`). A letra do tom de estado no de contorno, no claro, vai 20% para a cor do
+    // texto (`corDaLetra`): a "C" da bancada.
+    backgroundColor: pele.fundo,
     borderColor: "transparent",
     // E18 (29/10/2026): o de largura inteira NÃO leva `flex: 1`. Dentro do alvo (uma coluna com o mínimo de 44), ele zerava
     // a base e a caixa ficava com a altura do alvo — 44 em todo tamanho. Como na referência, a altura é a do tamanho, e quem
@@ -408,14 +485,26 @@ function CorpoDoBotao({
     // A regra do botão-link da referência: `height: auto; padding: 0`, e a do botão dela já
     // tem `border-width: 0`. A borda transparente de 1 empurraria o texto 1 para dentro.
     ...(semRecuo ? {height: undefined, paddingHorizontal: 0, borderWidth: 0} : null),
-  }), [medida.altura, medida.recheio, medida.vao, appearance, cor.solido, cor.contorno, corDaBorda, semRecuo, marca, tone, t]);
+    // O de aparência `link`, como o da web: a altura do texto (no mínimo 24), sem recuo e com o canto pequeno. O toque
+    // continua nos 44 do alvo.
+    ...(link ? {height: undefined, minHeight: t.size.space6, paddingHorizontal: 0, borderWidth: 0,
+      gap: t.size.space1 + t.size.space05, ...canto(t.size.radiusSm)} : null),
+  }), [medida.altura, medida.recheio, medida.vao, pele.fundo, semRecuo, link, t]);
 
-  const corDoTexto = appearance === "solid" ? cor.texto : corDaLetra(t, tone, appearance, marca, cor.sobre);
+  // O `quiet` apaga a letra, menos no cheio de sucesso, aviso e informação, que guardam a deles (como na web).
+  const corDoTexto = quiet && !marca && !(appearance === "solid" && (tone === "success" || tone === "warning" || tone === "info"))
+    ? t.color.mutedForeground : pele.letra;
   // Ocupado com `loadingText`: o texto troca pelo dele; com `false`, sai, e o botão vira círculo (só sem largura inteira).
   const vaiTrocar = loading && loadingText !== undefined;
   const conteudo: React.ReactNode = vaiTrocar ? (loadingText === false ? null : loadingText) : children;
   const circulo = vaiTrocar && loadingText === false && !fullWidth && !semRecuo;
   const formaDoCirculo = circulo ? {width: medida.altura, paddingHorizontal: 0} : null;
+  // A LARGURA QUE FICA (`keepWidth`): o mínimo é a maior que o botão já teve. Esticado pelo pai não precisa, e numa
+  // janela que muda de largura (girar o telefone) a conta recomeça.
+  const janela = useWindowDimensions().width;
+  const [maior, setMaior] = React.useState({janela, largura: 0});
+  const guardaLargura = keepWidth && !fullWidth && !grow;
+  const larguraMinima = guardaLargura && maior.janela === janela && maior.largura > 0 ? {minWidth: maior.largura} : null;
   const nomeDoCirculo = circulo && accessibilityLabel == null && typeof children === "string" ? children : accessibilityLabel;
   const alto = useAltoContraste();
   const {acabamento, marcaDoAcabamento} = acabamentoDoBotao(t, glow, ring, appearance, tone, disabled, corDoTexto, alto && !semRecuo);
@@ -450,8 +539,11 @@ function CorpoDoBotao({
         {desenhoDoIcone(troca.fantasma.nome as AureaIcon, corDoTexto)}
       </Animated.View>
     : null);
+  // `quiet`: um degrau menor na escala do telefone (o `xs` fica, como na web).
+  const escrita = !quiet || size === "xs" ? {size: FONTE[size]}
+    : size === "sm" ? {type: "body-xs" as const} : {size: size === "md" ? "xs" as const : "base" as const};
   const textoDoBotao = (cor: string, letra: React.ReactNode) =>
-    <Text size={FONTE[size]} weight={500} leading="normal" style={{color: cor}}>{letra}</Text>;
+    <Text {...escrita} weight={500} leading="normal" style={[{color: cor}, link && s.sublinhado]}>{letra}</Text>;
   const linha = (cor: string, vivo: boolean) => <>
     {/* Ocupado, a rodinha toma o lugar do que vem na frente (o ícone, ou o desenho do app) — troca, não acrescenta,
         como a web. Ela é decorativa: quem diz "ocupado" é o botão. */}
@@ -471,7 +563,7 @@ function CorpoDoBotao({
     {trailingIcon && !circulo ? encaixe(vivo ? trocaDeTras : null, trailingIcon, cor) : null}
     {circulo ? null : trailing ?? null}
   </>;
-  const chaveDaForma = `${typeof conteudo === "string" ? conteudo : ""}|${loading ? 1 : 0}|${circulo ? 1 : 0}|${String(leadingIcon ?? "")}|${String(trailingIcon ?? "")}`;
+  const chaveDaForma = `${quiet ? 1 : 0}|${typeof conteudo === "string" ? conteudo : ""}|${loading ? 1 : 0}|${circulo ? 1 : 0}|${String(leadingIcon ?? "")}|${String(trailingIcon ?? "")}`;
   const largura = useLarguraQueAcompanha(chaveDaForma, !fullWidth && !semRecuo, linha(corDoTexto, false));
   const [larguraDaCaixa, setLarguraDaCaixa] = React.useState(0);
   // SEGURAR PARA CONFIRMAR: o cheio é uma cópia do conteúdo, na cor cheia do tom (o vermelho, no perigo; o principal,
@@ -490,11 +582,13 @@ function CorpoDoBotao({
       onPressIn={segurar?.onPressIn}
       onPressOut={segurar?.onPressOut}
       delayLongPress={segurar ? holdDuration * 4 : undefined}
-      accessibilityRole="button"
+      accessibilityRole={href ? "link" : "button"}
       accessibilityLabel={nomeDoCirculo}
       {...estadoAcessivel({disabled: ocupadoNoNavegador ? undefined : !!disabled, pressed, ...(loading ? {busy: true} : null)})}
       style={({pressed: tocando}) => [
         s.alvo, fullWidth && s.alvoLargura,
+        // Numa coluna, a base zero do `grow` não pode achatar o alvo abaixo da altura do botão.
+        grow && [s.cresce, {minHeight: Math.max(t.size.targetMin, medida.altura)}],
         tocando && !disabled && s.pressionado, disabled && s.inerte,
       ]}
       {...rest}
@@ -504,8 +598,12 @@ function CorpoDoBotao({
       {...(segurar ? {accessibilityHint: [rest.accessibilityHint?.replace(/\.$/, ""), strings.holdToConfirm].filter(Boolean).join(". ")} : null)}>
       {/* A caixa é a `View` de sempre; só o botão de segurar, que balança, usa a caixa animada. */}
       <CaixaDoBotao
-        onLayout={(e: LayoutChangeEvent) => { largura.aoMedir(e); setLarguraDaCaixa(e.nativeEvent.layout.width); }}
-        style={[s.caixa, caixa, fundoQueMuda !== caixa.backgroundColor ? {backgroundColor: fundoQueMuda} : null, formaDoCirculo, acabamento, largura.estilo, segurar && {overflow: "hidden", transform: [{translateX: segurar.balanco}]}]}
+        onLayout={(e: LayoutChangeEvent) => {
+          const medido = e.nativeEvent.layout.width;
+          largura.aoMedir(e); setLarguraDaCaixa(medido);
+          if (guardaLargura) setMaior((m) => (m.janela === janela && m.largura >= medido ? m : {janela, largura: medido}));
+        }}
+        style={[s.caixa, caixa, fundoQueMuda !== caixa.backgroundColor ? {backgroundColor: fundoQueMuda} : null, formaDoCirculo, larguraMinima, acabamento, largura.estilo, segurar && {overflow: "hidden", transform: [{translateX: segurar.balanco}]}]}
         {...marcaDoAcabamento}>
         {linha(corDoTexto, true)}
         {fantasmas}
@@ -542,7 +640,7 @@ function CorpoDoBotao({
 // perde o recuo. ⚠ Como todo `Button`, ele obedece o pai (E2): numa coluna que estica, o texto vai
 // para o meio; encostado na margem é `Stack align="start"`.
 
-export interface LinkButtonProps extends Omit<ButtonProps, "appearance" | "fullWidth" | "glow" | "ring" | "loading" | "loadingText"> {}
+export interface LinkButtonProps extends Omit<ButtonProps, "variant" | "appearance" | "fullWidth" | "glow" | "ring" | "loading" | "loadingText" | "keepWidth"> {}
 
 /** Botão-texto sem recuo nem caixa, alinhado com o texto em volta. O `LinkButton` da referência. */
 export function LinkButton(props: LinkButtonProps) {
@@ -552,12 +650,11 @@ export function LinkButton(props: LinkButtonProps) {
 // Sem `leading` e `trailing` (bloco 1, 24/10/2026): o botão só de ícone não tem onde pôr peça antes ou depois do glifo, e as
 // duas props chegavam pelo `ButtonProps`, apareciam na ficha e não desenhavam nada. O desenho próprio do app vai no `name`
 // (R-11: toda prop de ícone aceita o `AureaIcon`). O `ThemeToggle` herda daqui.
-// Sem `loading` (0.80.0): ele entrou só no `Button`; o botão só de ícone não desenha a rodinha, e a prop não aparece onde
-// não desenha nada.
+// `loading` (leva 9): o anel do `Spinner` no lugar do glifo, como na web.
 // Sem o SEGURAR PARA CONFIRMAR (auditoria Codex, lote C — o Victor, 11/12/2026: "Tirar do tipo"): o `onHoldConfirm`, o
 // `holdDuration` e o `holdConfirmed` chegavam pelo `ButtonProps` e o botão redondo não os usava — segurar não enchia, e o
 // toque agia na hora. Como na web (`IconButtonProps` já os omite). O `ThemeToggle` herda daqui.
-export interface IconButtonBase extends Omit<ButtonProps, "children" | "leadingIcon" | "trailingIcon" | "leading" | "trailing" | "fullWidth" | "loading" | "loadingText" | "onHoldConfirm" | "holdDuration" | "holdConfirmed"> {
+export interface IconButtonBase extends Omit<ButtonProps, "children" | "leadingIcon" | "trailingIcon" | "leading" | "trailing" | "loadingText" | "onHoldConfirm" | "holdDuration" | "holdConfirmed" | "keepWidth"> {
   /** **Obrigatório**: um botão que só tem glifo não tem texto para o leitor de tela anunciar. */
   label: string;
 }
@@ -595,20 +692,34 @@ export function folgaDoToque(t: AureaTokens, size: AureaButtonSize = "md"): numb
 /** O corpo do `IconButton`. A cor própria do ícone (`corDoIcone`) é só do `ThemeToggle`: o
  *  `IconButton` público não tem cor solta, e dentro do cartão da marca ela não vale (a tinta vence). */
 function BotaoDeIcone({
-  name, label, appearance = "ghost", tone = "neutral", size = "md",
-  icons, pressed, disabled, corDoIcone, pesoDoIcone, giroDoIcone, empurraoDoIcone = 0, share, glow, ring, onPress, ...comSobras
+  name, label, variant, appearance: aparenciaPedida, tone: tomPedido, size = "md",
+  fullWidth = false, loading = false, href, quiet = false, grow = false,
+  icons, pressed, disabled: desativadoPedido, corDoIcone, pesoDoIcone, giroDoIcone, empurraoDoIcone = 0, share, glow, ring, onPress, ...comSobras
 }: IconButtonBase & {name: AureaIcon; corDoIcone?: string; pesoDoIcone?: IconWeight; giroDoIcone?: boolean; empurraoDoIcone?: number}) {
   // Quem chama de JavaScript, sem o tipo, ainda pode mandar `leading`/`trailing`: elas não descem ao `Pressable`.
   const {leading: _antes, trailing: _depois, ...rest} = comSobras as typeof comSobras & {leading?: unknown; trailing?: unknown};
   const t = useAureaTokens();
-  const aoTocar = useToqueComShare(share, onPress);
+  const par = variant ? EIXOS[variant] : undefined;
+  const appearance: AureaButtonAppearance = aparenciaPedida ?? par?.[0] ?? "ghost";
+  const tone: AureaButtonTone = tomPedido ?? par?.[1] ?? "neutral";
+  const disabled = !!desativadoPedido || loading;
+  const ocupadoNoNavegador = Platform.OS === "web" && loading && !desativadoPedido;
+  const guardar = useOcupadoNoNavegador(ocupadoNoNavegador, (rest as {ref?: React.Ref<React.ComponentRef<typeof View>>}).ref);
+  const comShare = useToqueComShare(share, onPress);
+  const aoTocar = href && !disabled
+    ? (e: GestureResponderEvent) => { comShare?.(e); abrirEndereco(href); }
+    : comShare;
   const s = folha(t);
   const marca = useSobreAMarca();
   const cor = pintarSobreAMarca(pintar(t, tone), marca, tone, appearance);
-  const corDaBorda = marca?.tinta ?? t.color.border;
+  const pele = peleDoBotao(t, appearance, tone, marca, cor, variant === "secondary" && aparenciaPedida === undefined && tomPedido === undefined);
   // O círculo tem a altura do botão do mesmo tamanho (o só-ícone da referência: `aspect-ratio: 1`).
   const lado = MEDIDA[size](t.size).altura;
-  const corDaLetraDoIcone = corDoIcone && !marca ? corDoIcone : appearance === "solid" ? cor.texto : corDaLetra(t, tone, appearance, marca, cor.sobre);
+  // Esticado (`fullWidth` ou `grow`, como na web), o círculo vira a cápsula da largura que sobrar.
+  const estica = fullWidth || grow;
+  const corDaLetraDoIcone = corDoIcone && !marca ? corDoIcone
+    : quiet && !marca && !(appearance === "solid" && (tone === "success" || tone === "warning" || tone === "info")) ? t.color.mutedForeground
+    : pele.letra;
   const alto = useAltoContraste();
   const {acabamento, marcaDoAcabamento} = acabamentoDoBotao(t, glow, ring, appearance, tone, disabled, corDaLetraDoIcone, alto);
   // O SOL E A LUA TROCAM GIRANDO (o lote 124, só o `ThemeToggle`): o glifo novo entra de um quarto de volta, pequeno, com
@@ -627,32 +738,33 @@ function BotaoDeIcone({
   }, [name, giroDoIcone, reduzir, giro, t.spring.springFirm]);
 
   const caixa = React.useMemo(() => ({
-    height: lado, width: lado, paddingHorizontal: 0,
+    height: lado, width: estica ? "100%" as const : lado, paddingHorizontal: 0,
     ...canto(t.size.radiusControl),
-    // Sem linha (16/10/2026): o de contorno ganha o fundo, como o `Button` — a tinta do cartão da marca, o tom, ou o neutro.
-    backgroundColor: appearance === "solid" ? cor.solido
-      : appearance === "outline" ? (marca ? comOpacidade(marca.tinta, 0.14)
-        : tone && tone !== "neutral" ? comOpacidade(cor.solido, 0.16) : preenchimento(t, 2))
-      : "transparent",
+    backgroundColor: pele.fundo,
     borderColor: "transparent",
-  }), [t, lado, appearance, cor.solido, cor.contorno, corDaBorda, marca, tone]);
+  }), [t, lado, estica, pele.fundo]);
 
   return (
     <Pressable
-      disabled={disabled}
+      disabled={disabled && !ocupadoNoNavegador}
       onPress={aoTocar}
-      accessibilityRole="button"
+      accessibilityRole={href ? "link" : "button"}
       accessibilityLabel={label}
-      {...estadoAcessivel({disabled: !!disabled, pressed})}
+      {...estadoAcessivel({disabled: ocupadoNoNavegador ? undefined : disabled, pressed, ...(loading ? {busy: true} : null)})}
       style={({pressed: tocando}) => [
-        // Largura FIXA, como o só-ícone da referência: ele nunca estica,
-        // nem numa coluna sem alinhamento. O alvo é o maior entre o desenho e o `targetMin`.
-        s.alvo, {width: Math.max(lado, t.size.targetMin), alignItems: "center"},
-        tocando && s.pressionado, disabled && s.inerte,
+        // Sem `fullWidth` nem `grow`, a largura é FIXA, como o só-ícone da referência: não estica numa coluna sem
+        // alinhamento. O alvo é o maior entre o desenho e o `targetMin`.
+        s.alvo, estica ? null : {width: Math.max(lado, t.size.targetMin), alignItems: "center"},
+        fullWidth && s.alvoLargura, grow && [s.cresce, {minHeight: Math.max(t.size.targetMin, lado)}],
+        tocando && !disabled && s.pressionado, disabled && s.inerte,
       ]}
-      {...rest}>
+      {...rest}
+      {...(ocupadoNoNavegador ? {onPress: undefined, onPressIn: undefined, onPressOut: undefined, onLongPress: undefined} : null)}
+      ref={guardar}>
       <View style={[s.caixa, caixa, acabamento]} {...marcaDoAcabamento}>
-        <Animated.View style={giroDoIcone ? {opacity: giro, transform: [
+        {loading ? <AnelQueGira lado={LADO_DO_ICONE[ICONE[size]](t)} cor={corDaLetraDoIcone}
+          acessibilidade={{accessibilityElementsHidden: true, importantForAccessibility: "no-hide-descendants"}} />
+        : <Animated.View style={giroDoIcone ? {opacity: giro, transform: [
           // o ícone EMPURRA PARA O LADO ESCOLHIDO (o lote 149): chega andando `space1` no sentido do tema escolhido
           {translateX: giro.interpolate({inputRange: [0, 1], outputRange: [-empurraoDoIcone * (rtl ? -1 : 1) * t.size.space1, 0]})},
           {rotate: giro.interpolate({inputRange: [0, 1], outputRange: ["-90deg", "0deg"]})},
@@ -662,7 +774,7 @@ function BotaoDeIcone({
             <Icon name={name} size={ICONE[size]} icons={icons} weight={pesoDoIcone}
                   color={corDaLetraDoIcone} />
           </GlifoParado.Provider>
-        </Animated.View>
+        </Animated.View>}
       </View>
     </Pressable>
   );
@@ -674,7 +786,7 @@ function BotaoDeIcone({
 // do texto; no escuro o SOL, no amarelo da marca. ⚠ Os glifos `moon` e `sun` (na forma cheia, `moon-fill` e `sun-fill`) saem do registro do
 // app, como os do `Alert`: sem eles o ícone não desenha, e o `Icon` avisa no desenvolvimento.
 /** Fechado: sem `appearance` e sem `tone`, porque a cor é a do glifo. */
-export interface ThemeToggleProps extends Omit<IconButtonBase, "label" | "onPress" | "appearance" | "tone" | "share" | "glow" | "ring"> {}
+export interface ThemeToggleProps extends Omit<IconButtonBase, "label" | "onPress" | "variant" | "appearance" | "tone" | "share" | "glow" | "ring" | "href" | "loading" | "quiet" | "grow" | "fullWidth"> {}
 export function ThemeToggle(props: ThemeToggleProps) {
   const {theme, toggleTheme} = useAureaTheme();
   const t = useAureaTokens();

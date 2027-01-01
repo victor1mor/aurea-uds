@@ -11,6 +11,9 @@ const curta = {...coluna, width: "fit-content", maxWidth: "min(32rem, 100%)"};
 export default {
   install: 'import {Paragraph} from "@aurea-uds/native";',
   api: {
+    tone: "The color with meaning; with color too, tone wins.",
+    numeric: "Digits of one width, in the code font.",
+    size: "base (16), sm (14) or xs (12), the web way to say type.",
     type: "The role: body (16), body-sm (14) or body-xs (12).",
     weight: "Overrides the weight of the role: normal, medium, semibold or bold (400 to 700).",
     align: "Text alignment. start and end become left and right, which React Native mirrors in a right-to-left layout.",
@@ -48,5 +51,19 @@ export default {
       // Em grade, como numa coluna do nativo: o texto do `react-native-web` solto num bloco fica em linha e não corta.
       render: () => h("div", {style: {display: "grid", width: "min(16rem, 100%)"}}, h(Paragraph, {truncate: true}, TEXTO)),
     },
+    cada({titulo: "Tones", descricao: "The color with meaning, the same as on the web.", coluna: true,
+      valores: ["default", "muted", "subtle", "brand", "primary", "link", "danger", "success", "warning", "info"],
+      codigo: v => `<Paragraph tone="${v}">tone ${v}</Paragraph>`, peca: v => h(Paragraph, {tone: v}, `tone ${v}`)}),
+    {
+      title: "Numeric and extra bold",
+      description: "numeric sets digits of one width in the code font, for numbers that line up.",
+      code: `<Paragraph numeric>1,111.00</Paragraph>
+<Paragraph weight="extrabold">Extra bold</Paragraph>`,
+      render: () => h("div", {style: {display: "grid", gap: "var(--space-3)", justifyItems: "start"}},
+        h(Paragraph, {numeric: true}, "1,111.00"), h(Paragraph, {weight: "extrabold"}, "Extra bold")),
+    },
+    cada({titulo: "Size", descricao: "The web way to say type: base 16, sm 14, xs 12. With both, type wins.", coluna: true,
+      valores: ["base", "sm", "xs"],
+      codigo: v => `<Paragraph size="${v}">size ${v}</Paragraph>`, peca: v => h(Paragraph, {size: v}, `size ${v}`)}),
   ],
 };
