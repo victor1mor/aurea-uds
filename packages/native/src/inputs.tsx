@@ -288,10 +288,9 @@ export const useCampo = useField;
 // `.input-wrap` para o glifo da busca e o `.input-wrap-end` para o botão da senha, duas soluções
 // locais, e o `InputGroup` é a terceira virando uma (`inputs-client.tsx:206-210`).
 //
-// ⚠ **E há uma diferença de API para a web, declarada e não escondida:** lá o `InputGroupAddon`
-// tem `side="start"|"end"`, porque o CSS precisa saber de que lado aplicar o respiro. Aqui a
-// ordem é a do JSX dentro de uma linha do Yoga, e um `side` que não mudasse nada seria uma prop
-// que mente. **Quem põe o encaixe antes do campo, põe na frente; depois, atrás.**
+// A ordem é a do JSX numa linha do Yoga: quem põe o encaixe antes do campo, põe na frente; depois, atrás. `side` e
+// `layout` (os nomes da web, a leva 9) mandam quando escritos: `side` leva o encaixe para a ponta pedida, e `layout="block"`
+// dá a ele uma linha inteira, em cima (`start`) ou embaixo (`end`) do campo.
 interface ContextoDeGrupo {
   size: AureaFieldSize;
   disabled: boolean;
@@ -873,6 +872,8 @@ interface ControleProps {
 export interface InputGroupProps extends ViewProps {
   /** O degrau do sistema. Cai no `Field` em volta quando não vem, como no `Input`. */
   size?: AureaFieldSize;
+  /** A largura do grupo, em pontos ou porcentagem (o mesmo nome da web). Sem ela, ocupa a linha inteira. */
+  width?: number | `${number}%`;
   disabled?: boolean;
   testID?: string;
 }
@@ -888,7 +889,7 @@ export interface InputGroupProps extends ViewProps {
  * ⚠ **O `Input` lá dentro para de desenhar a própria caixa** — quem desenha borda, fundo, altura,
  * foco e inválido passa a ser o grupo. Isso é automático: o campo enxerga o grupo por contexto.
  */
-export function InputGroup({size, disabled, children, style, testID, ...rest}: InputGroupProps) {
+export function InputGroup({size, width, disabled, children, style, testID, ...rest}: InputGroupProps) {
   const t = useAureaTokens();
   // ADR-0078: dentro de uma superfície branca o campo volta ao cinza.
   const naSuperficie = useNaSuperficie();
@@ -903,7 +904,21 @@ export function InputGroup({size, disabled, children, style, testID, ...rest}: I
   // do botão. O embrulho é procurado porque o olho da senha mora dentro de um provedor.
   const temBotaoRedondo = (no: React.ReactNode): boolean =>
     React.isValidElement<{children?: React.ReactNode}>(no) && (no.type === IconButton || temBotaoRedondo(no.props.children));
-  const pecas = React.Children.toArray(children);
+  // `side` e `layout` dos encaixes: sem nenhum dos dois, os filhos saem como vieram, na ordem do JSX.
+  const todas = React.Children.toArray(children);
+  const encaixe = (no: React.ReactNode) => React.isValidElement<InputGroupAddonProps>(no) && no.type === InputGroupAddon ? no.props : null;
+  const arruma = todas.some((no) => { const e = encaixe(no); return !!e && (e.side != null || e.layout === "block"); });
+  const meio = todas.findIndex((no) => !encaixe(no));
+  const lado = (no: React.ReactNode, i: number): "start" | "end" | null => {
+    const e = encaixe(no);
+    return e ? e.side ?? (meio < 0 || i < meio ? "start" : "end") : null;
+  };
+  const emBloco = (no: React.ReactNode) => encaixe(no)?.layout === "block";
+  const linhaDe = (l: "start" | "end") => todas.filter((no, i) => lado(no, i) === l && !emBloco(no));
+  const pecas = arruma ? [...linhaDe("start"), ...todas.filter((no) => !encaixe(no)), ...linhaDe("end")] : todas;
+  const emCima = todas.filter((no, i) => emBloco(no) && lado(no, i) === "start");
+  const embaixo = todas.filter((no, i) => emBloco(no) && lado(no, i) === "end");
+  const blocos = emCima.length + embaixo.length > 0;
   const botaoNoInicio = temBotaoRedondo(pecas[0]);
   const botaoNoFim = pecas.length > 1 && temBotaoRedondo(pecas[pecas.length - 1]);
   const borda = focado ? t.size.focusWidth : t.size.borderWidth;
@@ -923,6 +938,12 @@ export function InputGroup({size, disabled, children, style, testID, ...rest}: I
         s.grupo,
         fundoDeCampo(t, naSuperficie, maisContraste),
         {height: alturaDoTamanho(t, tam), paddingHorizontal: dentroDaBorda(t, respiroDoTamanho(t, tam))},
+        width != null && {width, flexGrow: 0, flexShrink: 0, maxWidth: "100%" as const},
+        // Com encaixe em bloco, o grupo vira coluna e cresce com ele, no canto do cartão, como na web. O recheio de cima e de
+        // baixo desconta a borda, que engrossa no foco: a altura não muda ao focar.
+        blocos && {flexDirection: "column" as const, alignItems: "stretch" as const, height: undefined, gap: 0,
+          ...canto(t.size.radiusCard), paddingTop: (emCima.length ? t.size.space2 : t.size.focusWidth) - borda,
+          paddingBottom: (embaixo.length ? t.size.space2 : t.size.focusWidth) - borda},
         campo?.invalido && s.invalido,
         // O foco vem do campo lá dentro, por contexto: no React Native não existe `:focus-within`,
         // e sem isto a única pista de qual campo o teclado alimenta sumiria ao entrar num grupo.
@@ -937,23 +958,38 @@ export function InputGroup({size, disabled, children, style, testID, ...rest}: I
         style,
       ]}
       {...rest}>
-      <GrupoDeCampo.Provider value={ctx}>{children}</GrupoDeCampo.Provider>
+      <GrupoDeCampo.Provider value={ctx}>
+        {blocos ? (
+          <>
+            {emCima}
+            <View style={{flexDirection: "row", alignItems: "center", gap: t.size.space3,
+              minHeight: alturaDoTamanho(t, tam) - 2 * t.size.focusWidth}}>
+              {pecas.filter((no) => !emBloco(no))}
+            </View>
+            {embaixo}
+          </>
+        ) : arruma ? pecas : children}
+      </GrupoDeCampo.Provider>
     </View>
   );
 }
 
 export interface InputGroupAddonProps extends ViewProps {
   testID?: string;
+  /** A ponta do campo (o mesmo nome da web). Sem ele, vale a ordem do JSX. */
+  side?: "start" | "end";
+  /** `block` dá ao encaixe uma linha inteira, em cima do campo (`start`) ou embaixo (`end`); o mesmo nome da web. */
+  layout?: "inline" | "block";
 }
 
 /**
- * Um encaixe dentro do `InputGroup`. **A posição é a do JSX** — antes do campo fica na frente,
- * depois fica atrás. Não há prop de lado, e o porquê está no bloco do grupo lá em cima.
+ * Um encaixe dentro do `InputGroup`. Sem `side`, **a posição é a do JSX** — antes do campo fica na frente, depois fica
+ * atrás. `side` e `layout` são lidos pelo grupo (o bloco lá em cima).
  */
-export function InputGroupAddon({children, style, testID, ...rest}: InputGroupAddonProps) {
+export function InputGroupAddon({children, style, testID, side, layout, ...rest}: InputGroupAddonProps) {
   const t = useAureaTokens();
   const s = folha(t);
-  return <View testID={testID} style={[s.encaixe, style]} {...rest}>{children}</View>;
+  return <View testID={testID} style={[s.encaixe, layout === "block" && {alignSelf: "stretch" as const}, style]} {...rest}>{children}</View>;
 }
 
 /**
