@@ -11,6 +11,10 @@ export default {
   install: 'import {Field} from "@aurea-uds/native";',
   api: {
     label: "The label above the control, and the control's name: React Native has no htmlFor, so the Field passes it to the control inside by context.",
+    description: "A sentence of help under the control. The hint stays a short note; the screen reader reads the error, the hint, then the description.",
+    orientation: "vertical (the default) puts the label above; horizontal puts the label and the hint in a column beside the control, with the description and the error under the control.",
+    labelWidth: "The width of the label column when horizontal: points, a percentage string or auto. 192 without it, which leaves little room on a narrow phone.",
+    name: "The key of this field in the Form's errors: its messages show here and turn the control invalid.",
     hint: "Help text under the control. As text it is the hint the screen reader reads, outside the name.",
     error: "Shown under the control when the value is rejected. Present means invalid: the control knows it by context, and the screen reader reads the error first, then the hint.",
     disabled: "Disables the control inside.",
@@ -62,6 +66,31 @@ export default {
   <Input placeholder="ana@example.com" />
 </Field>`,
       render: () => h("div", {style: largura}, h(Field, {label: "Email", required: true}, h(Input, {placeholder: "ana@example.com"}))),
+    },
+    {
+      title: "Description",
+      description: "A full sentence under the control, apart from the short hint.",
+      code: `<Field label="Username" description="Lowercase letters and numbers. You can change it once a month.">
+  <Input placeholder="ana.souza" autoCapitalize="none" />
+</Field>`,
+      render: () => h("div", {style: largura}, h(Field, {label: "Username",
+        description: "Lowercase letters and numbers. You can change it once a month."},
+        h(Input, {placeholder: "ana.souza", autoCapitalize: "none"}))),
+    },
+    {
+      title: "Label beside the control",
+      description: "orientation=\"horizontal\" with labelWidth: the settings row. The description stays under the control.",
+      code: `<Field label="City" orientation="horizontal" labelWidth={88}>
+  <Input defaultValue="Porto Alegre" />
+</Field>
+<Field label="Radius" hint="km" orientation="horizontal" labelWidth={88}
+  description="Deliveries are offered inside this distance.">
+  <Input defaultValue="12" keyboardType="numeric" />
+</Field>`,
+      render: () => h("div", {style: coluna},
+        h(Field, {label: "City", orientation: "horizontal", labelWidth: 88}, h(Input, {defaultValue: "Porto Alegre"})),
+        h(Field, {label: "Radius", hint: "km", orientation: "horizontal", labelWidth: 88,
+          description: "Deliveries are offered inside this distance."}, h(Input, {defaultValue: "12", keyboardType: "numeric"}))),
     },
   ],
 };
