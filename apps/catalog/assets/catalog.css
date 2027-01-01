@@ -7652,6 +7652,8 @@ button.tag-main { cursor:pointer; }
    tamanho são os de sempre. O que o botão traz do navegador e o <select> não tinha é o texto
    centralizado; e o valor longo termina em "…" em vez de passar por baixo da seta. */
 .select-trigger { display:flex; align-items:center; text-align:start; cursor:pointer; }
+/* Numa grade, o campo crescia com o texto longo do gatilho (o período do `DatePicker`) e saía cortado na tela estreita (leva 9). */
+.field:has(> .select-trigger) { min-inline-size:0; }
 .select-trigger:disabled,.select-trigger[data-disabled] { cursor:not-allowed; }
 /* O GATILHO DO `DatePicker` (0.32.0, ADR-0068) é o campo do `Select`, com o calendário no lugar da seta:
    sem a seta desenhada no fundo, o recheio do fim volta ao do lado de dentro, e o ícone vai no fim. */

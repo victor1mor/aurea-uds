@@ -5333,7 +5333,7 @@ export function Example() {
     <ButtonGroup label="Export" variant="tertiary">
       <Button leadingIcon="download">Download</Button>
       <Button leadingIcon="share">Share</Button>
-      <Button leadingIcon="link-simple">Copy link</Button>
+      <Button leadingIcon="link-simple">Copy</Button>
     </ButtonGroup>
   );
 }

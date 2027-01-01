@@ -1,4 +1,4 @@
-// LEVA 9, sessão M: três defeitos da WEB na tela estreita, nos exemplos do site.
+// LEVA 9: defeitos da WEB na tela estreita, nos exemplos do site.
 //   1. `NumberField` com `scrubbable`: o botão de somar saía cortado (até 485 de largura).
 //   2. `FileInput`: com um arquivo na lista, o campo crescia com o nome e passava da borda (até 435).
 //   3. `FileInput` com miniatura e soma: o nome do arquivo sumia, virava "p.." (até 445).
@@ -58,6 +58,36 @@ for (const largura of [320, 390]) {
     });
   });
 }
+
+// Achado na mostra da leva 9 (01/01/2027): numa grade, o campo crescia com o texto do gatilho e saía cortado, sem o ícone.
+test.describe("o período do DatePicker numa moldura de 260", () => {
+  test.use({viewport: {width: 260, height: 400}});
+  test("o campo cabe, com o ícone à vista", async ({page}) => {
+    await page.goto("/apps/catalog/embeds/datepicker-a-range.html");
+    const gatilho = page.locator(".date-picker-trigger");
+    await expect(gatilho).toBeVisible();
+    await expect.poll(() => gatilho.evaluate((el) => el.getBoundingClientRect().right - innerWidth)).toBeLessThanOrEqual(0);
+    expect(await gatilho.locator(":scope > .icon").evaluate((el) => el.getBoundingClientRect().right - innerWidth)).toBeLessThan(0);
+  });
+});
+
+// Os exemplos do site que saíam cortados dos dois lados no celular, com a primeira opção fora da caixa.
+test.describe("os exemplos cabem na caixa a 390", () => {
+  test.use({viewport: {width: 390, height: 800}});
+  for (const [pagina, peca] of [["containerscope", "button"], ["useresponsivevalue", "button"], ["native-button", "[role=button],button"],
+    ["native-otpfield", "input,[data-testid]"], ["buttongroup", ".btn-group"]] as const) {
+    test(pagina, async ({page}) => {
+      await page.goto(`/apps/catalog/${pagina}.html`);
+      await page.evaluate(() => document.querySelectorAll("details").forEach((d) => { d.open = true; }));
+      const fora = await page.evaluate((sel) => [...document.querySelectorAll('[data-panel="preview"]')].flatMap((q) => {
+        const c = q.getBoundingClientRect();
+        return [...q.querySelectorAll(sel)].map((x) => x.getBoundingClientRect())
+          .filter((b) => b.width > 1 && (b.left < c.left - .5 || b.right > c.right + .5)).map((b) => `${Math.round(b.left - c.left)} ${Math.round(b.right - c.right)}`);
+      }), peca);
+      expect(fora).toEqual([]);
+    });
+  }
+});
 
 test.describe("a 1280", () => {
   test.use({viewport: {width: 1280, height: 800}});

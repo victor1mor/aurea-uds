@@ -62,13 +62,13 @@ export default {
     {
       title: "Disabled",
       code: `<OTPField length={6} label="Code sent by SMS" disabled />`,
-      render: () => h("div", null, h(OTPField, {length: 6, label: "Code sent by SMS", disabled: true})),
+      render: () => h("div", {style: largura}, h(OTPField, {length: 6, label: "Code sent by SMS", disabled: true})),
     },
     {
       title: "Groups",
       description: "groupSize draws a dash between the groups.",
       code: `<OTPField length={6} groupSize={3} label="Code sent by SMS" />`,
-      render: () => h("div", null, h(OTPField, {length: 6, groupSize: 3, testID: "otp-groups", label: "Code sent by SMS"})),
+      render: () => h("div", {style: largura}, h(OTPField, {length: 6, groupSize: 3, testID: "otp-groups", label: "Code sent by SMS"})),
     },
     {
       title: "Primary and secondary",

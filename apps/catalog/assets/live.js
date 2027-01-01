@@ -1849,7 +1849,7 @@ const [step, setStep] = useState(0);
     <ToolbarButton variant="primary">Save</ToolbarButton>
     <ToolbarButton variant="tertiary">Discard</ToolbarButton>
   </Toolbar>
-</ContainerScope>`,render:()=>(0,f.createElement)(`div`,{style:{display:`flex`,flexWrap:`wrap`,gap:`var(--space-4)`,alignItems:`flex-start`,justifyContent:`center`}},...[220,520].map(e=>(0,f.createElement)(au,{key:e,style:{inlineSize:e,maxInlineSize:`100%`,padding:`var(--space-3)`,background:`var(--surface-2)`,borderRadius:`var(--radius-lg)`}},(0,f.createElement)(d0,{label:`Actions, ${e}`,orientation:{base:`vertical`,container:{xs:`horizontal`}}},(0,f.createElement)(m0,{variant:`primary`},`Save`),(0,f.createElement)(m0,{variant:`tertiary`},`Discard`)))))},useResponsiveValue:{code:`const anchor = useRef<HTMLDivElement>(null);
+</ContainerScope>`,render:()=>(0,f.createElement)(`div`,{style:{width:`100%`,display:`flex`,flexWrap:`wrap`,gap:`var(--space-4)`,alignItems:`flex-start`,justifyContent:`center`}},...[220,520].map(e=>(0,f.createElement)(au,{key:e,style:{inlineSize:e,maxInlineSize:`100%`,padding:`var(--space-3)`,background:`var(--surface-2)`,borderRadius:`var(--radius-lg)`}},(0,f.createElement)(d0,{label:`Actions, ${e}`,orientation:{base:`vertical`,container:{xs:`horizontal`}}},(0,f.createElement)(m0,{variant:`primary`},`Save`),(0,f.createElement)(m0,{variant:`tertiary`},`Discard`)))))},useResponsiveValue:{code:`const anchor = useRef<HTMLDivElement>(null);
 const orientation = useResponsiveValue<"vertical" | "horizontal">(
   {base: "vertical", container: {xs: "horizontal"}},
   "horizontal",
@@ -1861,7 +1861,7 @@ const orientation = useResponsiveValue<"vertical" | "horizontal">(
     <Toggle value="left">Left</Toggle>
     <Toggle value="center">Center</Toggle>
   </ToggleGroup>
-</div>`,render:()=>(0,f.createElement)(`div`,{style:{display:`flex`,flexWrap:`wrap`,gap:`var(--space-4)`,alignItems:`flex-start`,justifyContent:`center`}},...[220,520].map(e=>(0,f.createElement)(au,{key:e,style:{inlineSize:e,maxInlineSize:`100%`,padding:`var(--space-3)`,background:`var(--surface-2)`,borderRadius:`var(--radius-lg)`}},(0,f.createElement)(g0,{label:`Align, ${e}`,orientation:{base:`vertical`,container:{xs:`horizontal`}}},(0,f.createElement)(K1,{value:`e`},`Left`),(0,f.createElement)(K1,{value:`c`},`Center`)))))},useValorResponsivo:{description:`The old name of useResponsiveValue (renamed in 0.81.0, like the other public hooks). Same hook, still works the same; use useResponsiveValue.`,code:`const anchor = useRef<HTMLDivElement>(null);
+</div>`,render:()=>(0,f.createElement)(`div`,{style:{width:`100%`,display:`flex`,flexWrap:`wrap`,gap:`var(--space-4)`,alignItems:`flex-start`,justifyContent:`center`}},...[220,520].map(e=>(0,f.createElement)(au,{key:e,style:{inlineSize:e,maxInlineSize:`100%`,padding:`var(--space-3)`,background:`var(--surface-2)`,borderRadius:`var(--radius-lg)`}},(0,f.createElement)(g0,{label:`Align, ${e}`,orientation:{base:`vertical`,container:{xs:`horizontal`}}},(0,f.createElement)(K1,{value:`e`},`Left`),(0,f.createElement)(K1,{value:`c`},`Center`)))))},useValorResponsivo:{description:`The old name of useResponsiveValue (renamed in 0.81.0, like the other public hooks). Same hook, still works the same; use useResponsiveValue.`,code:`const anchor = useRef<HTMLDivElement>(null);
 const orientation = useValorResponsivo<"vertical" | "horizontal">(
   {base: "vertical", container: {xs: "horizontal"}},
   "horizontal",
@@ -1873,7 +1873,7 @@ const orientation = useValorResponsivo<"vertical" | "horizontal">(
     <Toggle value="left">Left</Toggle>
     <Toggle value="center">Center</Toggle>
   </ToggleGroup>
-</div>`,render:()=>(0,f.createElement)(`div`,{style:{display:`flex`,flexWrap:`wrap`,gap:`var(--space-4)`,alignItems:`flex-start`,justifyContent:`center`}},...[220,520].map(e=>(0,f.createElement)(au,{key:e,style:{inlineSize:e,maxInlineSize:`100%`,padding:`var(--space-3)`,background:`var(--surface-2)`,borderRadius:`var(--radius-lg)`}},(0,f.createElement)(g0,{label:`Align, ${e}`,orientation:{base:`vertical`,container:{xs:`horizontal`}}},(0,f.createElement)(K1,{value:`e`},`Left`),(0,f.createElement)(K1,{value:`c`},`Center`)))))},useAureaTheme:{code:`const {theme, toggleTheme} = useAureaTheme();   // and density, setTheme, setDensity
+</div>`,render:()=>(0,f.createElement)(`div`,{style:{width:`100%`,display:`flex`,flexWrap:`wrap`,gap:`var(--space-4)`,alignItems:`flex-start`,justifyContent:`center`}},...[220,520].map(e=>(0,f.createElement)(au,{key:e,style:{inlineSize:e,maxInlineSize:`100%`,padding:`var(--space-3)`,background:`var(--surface-2)`,borderRadius:`var(--radius-lg)`}},(0,f.createElement)(g0,{label:`Align, ${e}`,orientation:{base:`vertical`,container:{xs:`horizontal`}}},(0,f.createElement)(K1,{value:`e`},`Left`),(0,f.createElement)(K1,{value:`c`},`Center`)))))},useAureaTheme:{code:`const {theme, toggleTheme} = useAureaTheme();   // and density, setTheme, setDensity
 
 // Lê direto do <html> e acompanha quem mudar o atributo por fora.
 // Use este quando a APLICAÇÃO é dona do data-theme; use useTheme quando
@@ -2649,8 +2649,8 @@ const next = "?page=2";
 </ButtonGroup>`,render:()=>(0,f.createElement)($1,{label:`Range`,variant:`tertiary`},(0,f.createElement)(Q,null,`Day`),(0,f.createElement)(Q,null,`Week`),(0,f.createElement)(Q,null,`Month`))},{title:`With leading icons`,description:`The glyph repeats the verb of each button; the group still reads as one unit.`,code:`<ButtonGroup label="Export" variant="tertiary">
   <Button leadingIcon="download">Download</Button>
   <Button leadingIcon="share">Share</Button>
-  <Button leadingIcon="link-simple">Copy link</Button>
-</ButtonGroup>`,render:()=>(0,f.createElement)($1,{label:`Export`,variant:`tertiary`},(0,f.createElement)(Q,{leadingIcon:`download`},`Download`),(0,f.createElement)(Q,{leadingIcon:`share`},`Share`),(0,f.createElement)(Q,{leadingIcon:`link-simple`},`Copy link`))},{title:`Variant and size from the group`,description:`Set once on the group; every button follows. Here the outline look in the small size.`,code:`<ButtonGroup label="Zoom" variant="outline" size="sm">
+  <Button leadingIcon="link-simple">Copy</Button>
+</ButtonGroup>`,render:()=>(0,f.createElement)($1,{label:`Export`,variant:`tertiary`},(0,f.createElement)(Q,{leadingIcon:`download`},`Download`),(0,f.createElement)(Q,{leadingIcon:`share`},`Share`),(0,f.createElement)(Q,{leadingIcon:`link-simple`},`Copy`))},{title:`Variant and size from the group`,description:`Set once on the group; every button follows. Here the outline look in the small size.`,code:`<ButtonGroup label="Zoom" variant="outline" size="sm">
   <Button leadingIcon="minus">Out</Button>
   <Button>100%</Button>
   <Button leadingIcon="plus">In</Button>

@@ -5,7 +5,7 @@ import {View} from "react-native";
 import {Button, Text} from "../../../../packages/native/dist/index.js";
 import {cada} from "../_eixos.mjs";
 
-const linha = {flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: 12};
+const linha = {flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: 12, maxWidth: "100%"};
 const emLinha = (filhos) => h(View, {style: linha}, ...filhos);
 
 // O lote 124: o botão que se transforma e o segurar para confirmar, iguais aos da web.
