@@ -328,6 +328,18 @@ export interface FieldProps extends ViewProps {
    * o marca como inválido e é lida pelo leitor de tela; some quando a pessoa muda o valor.
    */
   name?: string;
+  /** Ajuda numa frase, embaixo do controle (o mesmo nome da web); o `hint` é a nota curta do rótulo. */
+  description?: React.ReactNode;
+  /**
+   * `horizontal` (o mesmo nome da web): o rótulo e o `hint` numa coluna à esquerda, o controle à direita; a descrição e o
+   * erro embaixo do controle. Num telefone estreito, dê um `labelWidth` curto. Padrão: `vertical`.
+   */
+  orientation?: "vertical" | "horizontal";
+  /**
+   * A largura da coluna do rótulo, com `orientation="horizontal"`: pontos, `"40%"` ou `"auto"` (do tamanho do rótulo). Sem
+   * ela, 192 (os 12rem da web), que num telefone deixa pouco ao controle.
+   */
+  labelWidth?: number | "auto" | `${number}%`;
   children?: React.ReactNode;
 }
 
@@ -404,7 +416,11 @@ const TEM_NUMERO = /\d/;
  * na primeira tela não "aparece"), FECHA com a firme quando some — o texto de antes fica desenhado durante o fechar,
  * escondido do leitor de tela —, e o vão do `Field` acima dela abre e fecha junto. Com menos movimento, na hora.
  */
-function LinhaDoCampo({children, tone}: {children: React.ReactNode; tone: "muted" | "danger"}) {
+function LinhaDoCampo({children, tone, vao, recuo}: {children: React.ReactNode; tone: "muted" | "danger";
+  /** O vão que o `Field` põe acima da linha, para fechar junto com ela. Sem ele, o do campo em pé. */
+  vao?: number;
+  /** No `Field` deitado, a linha começa na coluna do controle. A caixa só existe com a linha, sem sobrar vão. */
+  recuo?: number}) {
   const t = useAureaTokens();
   const tem = children != null && children !== false && children !== "";
   const ultimo = React.useRef<React.ReactNode>(children);
@@ -413,10 +429,11 @@ function LinhaDoCampo({children, tone}: {children: React.ReactNode; tone: "muted
   if (!a.montado) return null;
   const mostrar = tem ? children : ultimo.current;
   const f = a.conteudo ? Number(a.conteudo.opacity ?? 1) : 1;
+  const naColuna = (linha: React.ReactElement) => recuo != null ? <View style={{paddingStart: recuo}}>{linha}</View> : linha;
   // Parada, a linha é o texto de antes, sem caixa em volta (o desenho de antes do lote 135); a medida vem do próprio texto
-  if (!a.caixa && !a.conteudo && typeof mostrar === "string") return <FraseQueTroca tone={tone} onLayout={a.aoMedir}>{mostrar}</FraseQueTroca>;
-  return (
-    <View style={[a.caixa, f < 1 && {marginTop: -t.size.space2 * (1 - f)}]}
+  if (!a.caixa && !a.conteudo && typeof mostrar === "string") return naColuna(<FraseQueTroca tone={tone} onLayout={a.aoMedir}>{mostrar}</FraseQueTroca>);
+  return naColuna(
+    <View style={[a.caixa, f < 1 && {marginTop: -(vao ?? t.size.space2) * (1 - f)}]}
           accessibilityElementsHidden={!tem} importantForAccessibility={tem ? "auto" : "no-hide-descendants"}>
       <View onLayout={a.aoMedir} style={a.conteudo}>
         {typeof mostrar === "string" ? <FraseQueTroca tone={tone}>{mostrar}</FraseQueTroca> : mostrar}
@@ -438,12 +455,11 @@ function LinhaDoCampo({children, tone}: {children: React.ReactNode; tone: "muted
  * tela e vira a dica que ele anuncia. Um campo que fica vermelho e não diz nada é um campo que só
  * quem enxerga sabe que está errado.
  *
- * ⚠ **Não há `orientation="horizontal"`.** Na web ela põe rótulo e controle lado a lado numa
- * grade de `12rem`; num telefone de 360dp isso deixa o controle com menos de metade da largura.
- * Volta quando houver alvo de tela larga — tablet é outro lote.
+ * `orientation="horizontal"` (a leva 9) é a da web: a grade de rótulo e controle, com `labelWidth`.
  */
 export function Field({
-  label, hint, error, disabled, size = "md", required, name, children, style, ...rest
+  label, hint, error, disabled, size = "md", required, name, description, orientation = "vertical", labelWidth,
+  children, style, ...rest
 }: FieldProps) {
   const t = useAureaTokens();
   const s = folha(t);
@@ -460,47 +476,77 @@ export function Field({
     // A dica que o leitor anuncia é o ERRO quando há erro — é a informação que importa naquele
     // momento, e é o que o `aria-describedby` da web acaba fazendo na prática.
     // Lote 131: a dica continua na tela com o erro, e o leitor ouve as duas, o erro primeiro (a web lê as duas também).
-    hint: [erroDaProp && typeof error === "string" ? error : undefined, fraseDoForm, typeof hint === "string" ? hint : undefined]
-      .filter(Boolean).join(". ") || undefined,
+    // Na ordem da web: o erro primeiro (lote 131), a nota do rótulo e a descrição.
+    hint: [erroDaProp && typeof error === "string" ? error : undefined, fraseDoForm, typeof hint === "string" ? hint : undefined,
+      typeof description === "string" ? description : undefined].filter(Boolean).join(". ") || undefined,
     invalid: invalido, invalido, disabled, size,
-  }), [label, hint, error, erroDaProp, fraseDoForm, invalido, disabled, size]);
+  }), [label, hint, description, error, erroDaProp, fraseDoForm, invalido, disabled, size]);
+
+  const deitado = orientation === "horizontal";
+  // A coluna do rótulo: 12rem da web (192), um número, uma porcentagem ou o tamanho do rótulo; o recuo das linhas de baixo
+  // é o dela, medido.
+  const largura = labelWidth ?? t.size.space24 * 2;
+  const [coluna, setColuna] = React.useState(typeof largura === "number" ? largura : 0);
+  const vao = deitado ? t.size.space1 : t.size.space2;
+
+  // ADR-0094: com erro, o rótulo do campo fica vermelho (o `danger400` da frase de erro), como na web.
+  // Com a CHAVE dentro, não: ela não tem inválido, e o rótulo dela também não muda (o desenho B aprovado).
+  const rotulo = label != null && (() => {
+    const nome = invalido && typeof label === "string" && !(React.isValidElement(children) && children.type === Switch)
+      ? <Text size="sm" weight={500} tone="danger">{label}</Text> : label;
+    // Deitado, o `Label` vira coluna: numa linha, o texto longo não quebra.
+    const emColuna = deitado ? {flexDirection: "column" as const} : undefined;
+    if (!required) return <Label style={emColuna}>{nome}</Label>;
+    // o asterisco da web (`.label-required`): na cor da frase de erro, a `space05` do NOME (item 63: estava na outra
+    // ponta da linha), fora da leitura
+    return (
+      <Label style={emColuna}>
+        <View style={s.nomeObrigatorio}>
+          {typeof nome === "string" ? <Text size="sm" weight={500} style={s.nomeQueQuebra}>{nome}</Text> : nome}
+          <Text size="sm" weight={500} tone="danger"
+                accessibilityElementsHidden importantForAccessibility="no-hide-descendants">*</Text>
+        </View>
+      </Label>
+    );
+  })();
+
+  // Lote 131 (01/12/2026): com erro, a dica CONTINUA (era escondida) — como na web e em 6 de 10 referências, e na
+  // referência do celular. Lote 135: as linhas abrem e fecham a altura, e a frase que muda troca só as palavras novas.
+  const recuo = deitado ? coluna + t.size.space4 : undefined;
+  const linhas = (
+    <>
+      {!deitado && <LinhaDoCampo tone="muted">{hint}</LinhaDoCampo>}
+      <LinhaDoCampo tone="muted" vao={vao} recuo={recuo}>{description}</LinhaDoCampo>
+      <LinhaDoCampo tone="danger" vao={vao} recuo={recuo}>{erroDaProp ? error : null}</LinhaDoCampo>
+      {/* A frase do `Form errors`, depois da do `error`, como na web; várias são uma lista, uma por linha. */}
+      {aviso && (
+        <LinhaDoCampo tone="danger" vao={vao} recuo={recuo}>
+          {doForm.length > 1
+            ? <View>{doForm.map((f) => <Text key={f} size="xs" tone="danger">{`• ${f}`}</Text>)}</View>
+            : doForm[0] ?? null}
+        </LinhaDoCampo>
+      )}
+    </>
+  );
 
   return (
     <CampoCtx.Provider value={ctx}>
       <AvisoDoCampoCtx.Provider value={aviso}>
-      <View style={[s.campo, style]} {...rest}>
-        {/* ADR-0094: com erro, o rótulo do campo fica vermelho (o `danger400` da frase de erro), como na web. */}
-        {/* Com a CHAVE dentro, não: ela não tem inválido, e o rótulo dela também não muda (o desenho B aprovado). */}
-        {label != null && (() => {
-          const nome = invalido && typeof label === "string" && !(React.isValidElement(children) && children.type === Switch)
-            ? <Text size="sm" weight={500} tone="danger">{label}</Text> : label;
-          if (!required) return <Label>{nome}</Label>;
-          // o asterisco da web (`.label-required`): na cor da frase de erro, a `space05` do NOME (item 63: estava na outra
-          // ponta da linha), fora da leitura
-          return (
-            <Label>
-              <View style={s.nomeObrigatorio}>
-                {typeof nome === "string" ? <Text size="sm" weight={500} style={s.nomeQueQuebra}>{nome}</Text> : nome}
-                <Text size="sm" weight={500} tone="danger"
-                      accessibilityElementsHidden importantForAccessibility="no-hide-descendants">*</Text>
-              </View>
-            </Label>
-          );
-        })()}
-        {children}
-        {/* Lote 131 (01/12/2026): com erro, a dica CONTINUA (era escondida) — como na web e em 6 de 10 referências,
-            e na referência do celular. */}
-        {/* Lote 135: as duas linhas abrem e fecham a altura, e a frase que muda troca só as palavras novas. */}
-        <LinhaDoCampo tone="muted">{hint}</LinhaDoCampo>
-        <LinhaDoCampo tone="danger">{erroDaProp ? error : null}</LinhaDoCampo>
-        {/* A frase do `Form errors`, depois da do `error`, como na web; várias são uma lista, uma por linha. */}
-        {aviso && (
-          <LinhaDoCampo tone="danger">
-            {doForm.length > 1
-              ? <View>{doForm.map((f) => <Text key={f} size="xs" tone="danger">{`• ${f}`}</Text>)}</View>
-              : doForm[0] ?? null}
-          </LinhaDoCampo>
-        )}
+      <View style={[s.campo, deitado && {gap: t.size.space1}, style]} {...rest}>
+        {deitado ? (
+          // A grade da web: a primeira fileira é o rótulo (com o `hint`) e o controle, no meio um do outro; as outras
+          // ficam na coluna do controle.
+          <View style={{flexDirection: "row", alignItems: "center", gap: t.size.space4}}>
+            <View onLayout={(e: LayoutChangeEvent) => setColuna(e.nativeEvent.layout.width)}
+                  style={[{gap: t.size.space05, minWidth: 0, flexShrink: 1}, largura !== "auto" && {width: largura}]}>
+              {rotulo}
+              {hint != null && hint !== false && (typeof hint === "string"
+                ? <Text size="xs" tone="muted">{hint}</Text> : hint)}
+            </View>
+            <View style={{flex: 1, minWidth: 0}}>{children}</View>
+          </View>
+        ) : <>{rotulo}{children}</>}
+        {linhas}
       </View>
       </AvisoDoCampoCtx.Provider>
     </CampoCtx.Provider>

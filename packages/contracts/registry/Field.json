@@ -92,13 +92,13 @@
       "name": "orientation",
       "type": "Responsive<FieldOrientation>",
       "default": "vertical",
-      "description": "Label to the left of the control instead of above it — the settings-form row. It is a GRID and not a flex row on purpose: in a row the error message would become a third column beside the control, and it talks about the VALUE, so it has to fall under the control."
+      "description": "Label to the left of the control instead of above it — the settings-form row. It is a GRID and not a flex row on purpose: in a row the error message would become a third column beside the control, and it talks about the VALUE, so it has to fall under the control. On native: \"vertical\" or \"horizontal\" (no responsive object)."
     },
     {
       "name": "labelWidth",
       "type": "\"auto\" | string",
       "default": "—",
-      "description": "Width of the label column when orientation is horizontal. \"auto\" sizes it to the label; any CSS length fixes it. Without it the column is the --field-label-width token (12rem), which on a 375px phone leaves a Combobox no room for its value."
+      "description": "Width of the label column when orientation is horizontal. \"auto\" sizes it to the label; any CSS length fixes it. Without it the column is the --field-label-width token (12rem), which on a 375px phone leaves a Combobox no room for its value. On native it takes points, a percentage string or \"auto\", and without it the column is 192."
     },
     {
       "name": "description",
