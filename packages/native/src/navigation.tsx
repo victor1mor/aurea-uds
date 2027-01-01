@@ -338,6 +338,17 @@ const folha = criarFolha((t: AureaTokens) => ({
   fioDaAba: fioDoEscolhido(t),
   // O vão entre a fila e o painel é o da referência, 8 (o lote 109, aprovado pelo Victor em 26/11/2026), igual à web.
   painel: {marginTop: t.size.space2},
+  // EM PÉ (`orientation="vertical"`, o par de `.tabs-root[data-orientation="vertical"]`): a fila e o painel lado a lado, a
+  // `space2`; a fila é do tamanho do maior nome e o painel fica com o resto. Na cápsula, o trilho é um painel (canto 16) e
+  // o recheio de cima e de baixo é o do `toqueDaAba`, como deitada; na secundária, o fio do escolhido fica sob o nome.
+  raizEmPe: {flexDirection: "row", alignItems: "flex-start", gap: t.size.space2},
+  // Sem vão próprio: o recheio do toque (4 em cima e 4 embaixo) já separa as cápsulas em 8, com o toque de 44.
+  abasEmPe: {flexDirection: "column", alignItems: "stretch", gap: 0, ...canto(t.size.radiusLg)},
+  abasEmPeSecundarias: {flexDirection: "column", alignItems: "stretch", borderBottomWidth: 0},
+  abaEmPe: {alignItems: "flex-start"},
+  fioDaAbaEmPe: {left: t.size.space3, right: t.size.space3},
+  ladoDoPainel: {flex: 1, minWidth: 0},
+  painelEmPe: {marginTop: 0},
 
   // ── Stepper ────────────────────────────────────────────────────────────────────────────────
   trilha: {flexDirection: "row"},
@@ -1485,6 +1496,12 @@ export interface TabsProps extends ViewProps {
    *   painel-cartão, vira caixa dentro de caixa.
    */
   panel?: AureaTabsPanel;
+  /**
+   * A fila em pé, o mesmo nome e os mesmos valores da web (`horizontal` é o padrão): as abas numa coluna à esquerda, o
+   * painel ao lado. Num telefone estreito, deixe deitada — a coluna de abas come a largura do painel; para o tablet,
+   * escolha com o `useWindowDimensions`.
+   */
+  orientation?: "horizontal" | "vertical";
 }
 
 /** Os dois jeitos da fila de abas, com os nomes do `Tabs` da referência. */
@@ -1521,12 +1538,13 @@ export type AureaTabsPanel = "card" | "plain";
  * diferentes para duas coisas diferentes: escolher um valor é uma coisa, trocar de painel é
  * outra. **Não "harmonize" isto com o `SegmentedControl`** — a diferença foi escrita à mão lá.
  *
- * ⚠ **Sem orientação VERTICAL.** A web tem (`aurea.css:1122-1126`), e ela resolve um problema de
- * largura de tela grande. Não há tablet medido neste projeto, e no nativo vale demanda antes de
- * cobertura — a mesma decisão da `Table` do Lote 6.
+ * **`orientation="vertical"`** (01/01/2027, o Victor: *"Tudo antes da 1.0"*): o arranjo da web em pé — a fila é uma coluna
+ * (na cápsula, o trilho com o canto de 16), o painel fica ao lado a `space2`, e o painel novo entra de baixo ou de cima.
+ * ~~Sem orientação vertical: não havia tablet medido.~~
  */
 export function Tabs({
-  tabs, value, onValueChange, onChange: onChangeAntigo, label, justify, variant = "primary", panel = "card", style, ...rest
+  tabs, value, onValueChange, onChange: onChangeAntigo, label, justify, variant = "primary", panel = "card",
+  orientation = "horizontal", style, ...rest
 }: TabsProps) {
   const onChange = juntarAvisos(onValueChange, onChangeAntigo);
   const t = useAureaTokens();
@@ -1541,14 +1559,20 @@ export function Tabs({
   const indice = tabs.findIndex((it) => it.id === value);
   const indiceAntes = React.useRef(indice);
   const lado = React.useRef(0);
+  const emPe = orientation === "vertical";
   if (indiceAntes.current !== indice) {
-    lado.current = indiceAntes.current < 0 || indice < 0 ? 0 : (indice > indiceAntes.current ? 1 : -1) * (rtl ? -1 : 1);
+    // Em pé o painel entra de baixo (a aba de baixo) ou de cima; a escrita não vira o eixo de cima para baixo.
+    lado.current = indiceAntes.current < 0 || indice < 0 ? 0 : (indice > indiceAntes.current ? 1 : -1) * (rtl && !emPe ? -1 : 1);
     indiceAntes.current = indice;
   }
-  const entrada = useEntradaDeLado(value, lado.current);
+  const entradaDeLado = useEntradaDeLado(value, lado.current);
+  const entrada = emPe
+    ? {opacity: entradaDeLado.opacity, transform: [{translateY: entradaDeLado.transform[0]!.translateX}]}
+    : entradaDeLado;
   const altura = useAlturaQueSegue(value);
   const secundaria = variant === "secondary";
-  const comFio = secundaria;
+  // A linha de ponta a ponta é só da secundária DEITADA, como na web (a em pé não tem linha).
+  const comFio = secundaria && !emPe;
   // S-04 (05/11/2026): a aba escolhida DESLIZA (`deslize.tsx`) — a cápsula amarela, e na secundária o fio de baixo.
   // Na cápsula, o item que se toca tem o recheio do trilho em cima e embaixo; o indicador o desconta (o lote 121).
   const fila = useFilaQueDesliza(value, secundaria ? 0 : t.size.space1);
@@ -1556,28 +1580,20 @@ export function Tabs({
   // secundária, o próprio item, como antes.
   const embrulharNaCapsula = (conteudo: React.ReactElement<{children?: React.ReactNode}>, ativa: boolean) =>
     secundaria ? conteudo.props.children : (
-    <View {...marcaHC(ativa ? "escolhida" : "desligada")} style={[s.abaDeTab, ativa && !fila.pronto && s.abaDeTabAtiva]}>
+    <View {...marcaHC(ativa ? "escolhida" : "desligada")} style={[s.abaDeTab, emPe && {justifyContent: "flex-start"}, ativa && !fila.pronto && s.abaDeTabAtiva]}>
       {conteudo}
     </View>
   );
 
-  return (
-    <View style={style} {...rest}>
-      {/* O rolador é IRMÃO do painel, e a fila inteira é o `tablist`. Ele não recebe papel:
-          quem tem de ser a fila para o leitor de tela é o `View` de dentro, que contém as abas.
-          🔴 **AQUI MORAVA UM DEFEITO QUE EU PUBLIQUEI NA `0.8.5`.** Este rolador era um
-          `ScrollView` escrito à mão com `showsHorizontalScrollIndicator={false}` — ou seja, ele
-          rolava e **não dava sinal nenhum de que havia mais abas**. Quem não soubesse arrastar
-          não achava a terceira. **Quem nomeou foi o consumidor, pedindo outra coisa** (a fila de
-          opções do `SegmentedControl`), e a regra *"quem mais tem esse problema?"* trouxe até
-          aqui. A `FilaRolante` é a mesma peça nos dois. */}
-      <FilaRolante justify={justify} fill={secundaria || undefined} style={comFio ? s.filaSecundariaComFio : undefined}
-        marca={comFio ? {dataSet: {aureaLine: "tabs"}} : undefined}>
+  // A fila em si, a mesma deitada e em pé; deitada ela rola (`FilaRolante`), em pé é uma coluna.
+  const lista = (
         <View accessibilityRole="tablist" accessibilityLabel={label ?? strings.tabsLabel}
-              style={secundaria ? [s.abasSecundarias, {flexGrow: 1}, comFio && s.abasSecundariasSemBorda] : s.abas}>
+              style={secundaria
+                ? [s.abasSecundarias, emPe ? s.abasEmPeSecundarias : {flexGrow: 1}, comFio && s.abasSecundariasSemBorda]
+                : [s.abas, emPe && s.abasEmPe]}>
           <IndicadorQueDesliza alvo={fila.alvo} aoFicarPronto={fila.aoFicarPronto}
             style={secundaria ? undefined : [canto(t.size.radiusControl), s.abaDeTabAtiva]}>
-            {secundaria ? <View style={s.fioDaAba} /> : null}
+            {secundaria ? <View style={[s.fioDaAba, emPe && s.fioDaAbaEmPe]} /> : null}
           </IndicadorQueDesliza>
           {tabs.map((it) => {
             const ativa = it.id === value;
@@ -1594,6 +1610,7 @@ export function Tabs({
                 accessibilityLabel={typeof it.label === "string" ? it.label : undefined}
                 style={[
                   secundaria ? s.abaSecundaria : s.toqueDaAba,
+                  secundaria && emPe && s.abaEmPe,
                   it.disabled && {opacity: t.size.opacityDisabled},
                 ]}>
                 {embrulharNaCapsula(<>
@@ -1610,12 +1627,29 @@ export function Tabs({
                     </Text>
                   : it.label}
                 </>, ativa)}
-                {ativa && secundaria && !fila.pronto && <View style={s.fioDaAba} />}
+                {ativa && secundaria && !fila.pronto && <View style={[s.fioDaAba, emPe && s.fioDaAbaEmPe]} />}
               </Pressable>
             );
           })}
         </View>
+  );
+
+  return (
+    <View style={emPe ? [s.raizEmPe, style] : style} {...rest}>
+      {/* O rolador é IRMÃO do painel, e a fila inteira é o `tablist`. Ele não recebe papel:
+          quem tem de ser a fila para o leitor de tela é o `View` de dentro, que contém as abas.
+          🔴 **AQUI MORAVA UM DEFEITO QUE EU PUBLIQUEI NA `0.8.5`.** Este rolador era um
+          `ScrollView` escrito à mão com `showsHorizontalScrollIndicator={false}` — ou seja, ele
+          rolava e **não dava sinal nenhum de que havia mais abas**. Quem não soubesse arrastar
+          não achava a terceira. **Quem nomeou foi o consumidor, pedindo outra coisa** (a fila de
+          opções do `SegmentedControl`), e a regra *"quem mais tem esse problema?"* trouxe até
+          aqui. A `FilaRolante` é a mesma peça nos dois. */}
+      {emPe ? lista : (
+      <FilaRolante justify={justify} fill={secundaria || undefined} style={comFio ? s.filaSecundariaComFio : undefined}
+        marca={comFio ? {dataSet: {aureaLine: "tabs"}} : undefined}>
+        {lista}
       </FilaRolante>
+      )}
 
       {/* O painel é um cartão `inset`, como na web (`card card-inset`). **Ele NÃO recebe papel.**
           🔴 **E esta linha custou DOIS erros meus em dez minutos, em direções opostas — fica
@@ -1641,15 +1675,16 @@ export function Tabs({
       {/* O lote 136: a caixa de fora segura a altura durante a troca; a de dentro nasce de novo com a aba (`key`), entra de
           lado e diz a altura nova. Nenhuma das duas tem papel nem nome: o leitor de tela passa por elas. */}
       {aberta ? (
-        <View style={altura.estilo}>
+        <View style={[altura.estilo, emPe && s.ladoDoPainel]}>
           <Animated.View key={aberta.id} onLayout={altura.aoMedir} style={entrada}>
             {panel === "plain" ? (
-              <View accessibilityLabel={typeof aberta.label === "string" ? aberta.label : undefined} style={s.painel}>
+              <View accessibilityLabel={typeof aberta.label === "string" ? aberta.label : undefined}
+                style={[s.painel, emPe && s.painelEmPe]}>
                 {aberta.content}
               </View>
             ) : (
               <Card variant="inset" accessibilityLabel={typeof aberta.label === "string" ? aberta.label : undefined}
-                style={s.painel}>
+                style={[s.painel, emPe && s.painelEmPe]}>
                 {aberta.content}
               </Card>
             )}
