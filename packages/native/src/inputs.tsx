@@ -2027,6 +2027,8 @@ export const indicadorDaEscolhida = (t: AureaTokens) => (
 export interface SelectProps {
   items: Array<{value: string; label: string; disabled?: boolean}>;
   value?: string;
+  /** A opção que começa escolhida, quando quem guarda a escolha é o `Select` (o mesmo nome da web). */
+  defaultValue?: string;
   /** Chamado com o item escolhido. O mesmo nome das outras escolhas, e o da web. */
   onValueChange?: (v: string) => void;
   /** @deprecated Use `onValueChange`. Continua valendo; com os dois, rodam os dois. */
@@ -2060,7 +2062,7 @@ export interface SelectProps {
  * O `Combobox` usa `FlatList` e aceita busca remota.
  */
 export function Select({
-  items, value, onValueChange, onChange: onChangeAntigo, placeholder, disabled, size, chevron = "caret-down", style, testID,
+  items, value, defaultValue, onValueChange, onChange: onChangeAntigo, placeholder, disabled, size, chevron = "caret-down", style, testID,
 }: SelectProps) {
   const onChange = juntarAvisos(onValueChange, onChangeAntigo);
   const t = useAureaTokens();
@@ -2077,10 +2079,14 @@ export function Select({
   const inativo = disabled ?? campo?.disabled;
   const [aberto, setAberto] = React.useState(false);
   const mexeu = useAvisoDeMudanca(value);
-  const escolhido = items.find((i) => i.value === value);
+  // O `Select` só guarda a escolha quando o app deu o `defaultValue`: sem ele e sem `value`, tudo como antes.
+  const [guarda] = React.useState(defaultValue !== undefined);
+  const [proprio, setProprio] = React.useState(defaultValue);
+  const escolhida = value ?? proprio;
+  const escolhido = items.find((i) => i.value === escolhida);
   // O lote 140: o nome novo chega de baixo (a opção vem depois da de antes) ou de cima; as opções entram uma depois da
   // outra quando a folha abre. Com menos movimento, nada se move.
-  const chega = useNomeQueChega(value, items.map((i) => i.value));
+  const chega = useNomeQueChega(escolhida, items.map((i) => i.value));
   const entrada = useEntradaDaFolha(aberto);
 
   return (
@@ -2142,14 +2148,14 @@ export function Select({
                 <Animated.View key={it.value} style={cascataDaOpcao(entrada, i, tf.size.space1)}>
                 <Pressable
                   disabled={it.disabled}
-                  onPress={() => { mexeu(); onChange?.(it.value); setAberto(false); }}
+                  onPress={() => { mexeu(); if (value === undefined && guarda) setProprio(it.value); onChange?.(it.value); setAberto(false); }}
                   accessibilityRole="menuitem"
-                  {...estadoAcessivel({selected: it.value === value, disabled: !!it.disabled})}
+                  {...estadoAcessivel({selected: it.value === escolhida, disabled: !!it.disabled})}
                   style={[sf.opcao, it.disabled && sf.desabilitado]}>
                   {/* 0.32.0: o rótulo da opção da referência, 16 em peso médio em todas (a escolhida
                       era 600 e as outras 400); quem marca a escolhida é o indicador. */}
                   <Text size="md" weight={500} style={{flex: 1, minWidth: 0}}>{it.label}</Text>
-                  {it.value === value && indicadorDaEscolhida(tf)}
+                  {it.value === escolhida && indicadorDaEscolhida(tf)}
                 </Pressable>
                 </Animated.View>
               ))}
