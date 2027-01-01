@@ -168,6 +168,10 @@ export interface AureaStrings {
   uploadReceiptCopy: string;
   uploadReceiptShare: string;
   copied: string;
+  colorChannel: Record<"hue" | "saturation" | "brightness" | "lightness" | "red" | "green" | "blue" | "alpha", string>;
+  colorHue: Record<"red" | "orange" | "yellow" | "green" | "cyan" | "blue" | "purple" | "magenta" | "pink" | "brown" | "gray" | "white" | "black", string>;
+  colorTone: Record<"veryDark" | "dark" | "light" | "veryLight" | "vivid" | "pale" | "grayish", string>;
+  colorNameFormat: string;
   /** A frase de cada estado universal. */
   universalState: Record<AureaUniversalState, string>;
 }
@@ -237,6 +241,10 @@ export const defaultStrings: AureaStrings = {
   uploadReceiptCopy: "Copy receipt",
   uploadReceiptShare: "Share receipt",
   copied: "Copied",
+  colorChannel: {hue: "Hue", saturation: "Saturation", brightness: "Brightness", lightness: "Lightness", red: "Red", green: "Green", blue: "Blue", alpha: "Alpha"},
+  colorHue: {red: "red", orange: "orange", yellow: "yellow", green: "green", cyan: "cyan", blue: "blue", purple: "purple", magenta: "magenta", pink: "pink", brown: "brown", gray: "gray", white: "white", black: "black"},
+  colorTone: {veryDark: "very dark", dark: "dark", light: "light", veryLight: "very light", vivid: "vivid", pale: "pale", grayish: "grayish"},
+  colorNameFormat: "{lightness} {chroma} {hue}",
   universalState: {
     waiting_user: "Waiting for someone to act.",
     waiting_approval: "Waiting for approval.",
@@ -313,6 +321,10 @@ export const ptBR: AureaStrings = {
   uploadReceiptCopy: "Copiar recibo",
   uploadReceiptShare: "Compartilhar recibo",
   copied: "Copiado",
+  colorChannel: {hue: "Matiz", saturation: "Saturação", brightness: "Brilho", lightness: "Luminosidade", red: "Vermelho", green: "Verde", blue: "Azul", alpha: "Alfa"},
+  colorHue: {red: "vermelho", orange: "laranja", yellow: "amarelo", green: "verde", cyan: "ciano", blue: "azul", purple: "roxo", magenta: "magenta", pink: "rosa", brown: "marrom", gray: "cinza", white: "branco", black: "preto"},
+  colorTone: {veryDark: "muito escuro", dark: "escuro", light: "claro", veryLight: "muito claro", vivid: "vivo", pale: "pálido", grayish: "acinzentado"},
+  colorNameFormat: "{hue} {chroma} {lightness}",
   universalState: {
     waiting_user: "Esperando alguém agir.",
     waiting_approval: "Esperando aprovação.",

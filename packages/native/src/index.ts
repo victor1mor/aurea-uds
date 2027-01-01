@@ -231,6 +231,8 @@ export type {
 export type {AureaSkeletonAnimation} from "./feedback.js";
 
 export {Slider, OTPField, TagGroup} from "./escolha.js";
+export type {SliderColorProps} from "./escolha.js";
+export type {ColorChannel, ColorSpace} from "./cor.js";
 export type {
   SliderProps, AureaSliderOrientation, OTPFieldProps, TagGroupProps, AureaTagItem, AureaTagSize, AureaTagVariant,
   AureaTagGroupSelectionMode,

@@ -15,6 +15,16 @@ function Controlado() {
     h(Slider, {label: "Volume", value: volume, onValueChange: setVolume, onValueCommitted: setSalvo}),
     h(Text, {tone: "muted", size: "xs"}, `Saved: ${salvo}`));
 }
+// As três trilhas dividem a mesma cor.
+function Cores() {
+  const [cor, setCor] = useState("#f76500");
+  return h("div", {style: coluna},
+    h(Slider, {label: "Hue", channel: "hue", value: cor, onValueChange: setCor}),
+    h(Slider, {label: "Lightness", channel: "lightness", colorSpace: "hsl", value: cor, onValueChange: setCor}),
+    h(Slider, {label: "Alpha", channel: "alpha", value: cor, onValueChange: setCor}),
+    h(Text, {size: "sm", tone: "muted"}, cor));
+}
+
 function Faixa() {
   const [faixa, setFaixa] = useState([200, 800]);
   return h("div", {style: largo}, h(Slider, {label: "Price", value: faixa, onValueChange: setFaixa,
@@ -35,6 +45,8 @@ export default {
     locale: "The Intl locale. Without it, the device's.",
     style: "Style of the whole slider.",
     testID: "Test id of the slider.",
+    channel: "The color track, a variation of this Slider: hue, saturation, brightness, lightness, red, green, blue or alpha. The value becomes the color (hex), so several tracks can share one.",
+    colorSpace: "With channel: the space of hue and saturation, hsb (the default) or hsl.",
     elastic: "The elastic slider: pull past either end and the track stretches like rubber, then springs back with your release speed; the thumb swells and a value tag sways with the speed. One value, horizontal.",
   },
   examples: [
@@ -88,6 +100,16 @@ export default {
         h(Slider, {label: "Brightness", labelHidden: true, defaultValue: 70}),
         h(Slider, {label: "Contrast", showValue: false, defaultValue: 50}),
         h(Slider, {label: "Locked", disabled: true, defaultValue: 20})),
+    },
+    {
+      title: "Color track",
+      description: "With channel, the slider moves one channel of a color, and the value is the color. Three tracks share one color here; alpha shows the checkerboard through it.",
+      code: `const [color, setColor] = useState("#f76500");
+
+<Slider label="Hue" channel="hue" value={color} onValueChange={setColor} />
+<Slider label="Lightness" channel="lightness" colorSpace="hsl" value={color} onValueChange={setColor} />
+<Slider label="Alpha" channel="alpha" value={color} onValueChange={setColor} />`,
+      render: () => h(Cores),
     },
   ],
 };

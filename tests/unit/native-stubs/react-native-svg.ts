@@ -24,4 +24,8 @@ export const Polyline = criarPrimitivo("Polyline");
 // o recorte da linha que se desenha (o lote 138b)
 export const Defs = criarPrimitivo("Defs");
 export const ClipPath = criarPrimitivo("ClipPath");
+// a trilha de cor do `Slider` (leva 9)
+export const LinearGradient = criarPrimitivo("LinearGradient");
+export const Stop = criarPrimitivo("Stop");
+export const Pattern = criarPrimitivo("Pattern");
 export type SvgProps = Record<string, unknown>;
