@@ -27,5 +27,10 @@ export default {
     cada({titulo: "Universal states", descricao: "With no label, each state writes its sentence from the strings table, the same on every screen.",
       valores: ESTADOS, coluna: true,
       codigo: v => `<Status state="${v}" />`, peca: v => h(Status, {state: v})}),
+    {
+      title: "Running",
+      code: `<Status tone="running">Syncing</Status>`,
+      render: () => h(Status, {tone: "running"}, "Syncing"),
+    },
   ],
 };

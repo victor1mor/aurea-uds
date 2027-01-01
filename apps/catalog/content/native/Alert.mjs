@@ -67,5 +67,14 @@ export default {
       code: `<Alert tone="info" icon="bell" title="Reminder">The report is due on Friday.</Alert>`,
       render: () => h("div", {style: largura}, h(Alert, {tone: "info", icon: "bell", title: "Reminder"}, "The report is due on Friday.")),
     },
+    {
+      title: "Brand",
+      description: "The icon and the title in the link color, yellow in the dark theme.",
+      code: `<Alert tone="brand" title="New in this version">Reports can now be scheduled.</Alert>
+<Alert tone="brand" appearance="soft" title="New in this version">Reports can now be scheduled.</Alert>`,
+      render: () => h("div", {style: largura},
+        h(Alert, {tone: "brand", title: "New in this version"}, "Reports can now be scheduled."),
+        h(Alert, {tone: "brand", appearance: "soft", title: "New in this version"}, "Reports can now be scheduled.")),
+    },
   ],
 };

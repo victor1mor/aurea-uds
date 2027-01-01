@@ -47,8 +47,15 @@ function Carregando() {
     h(Button, {size: "sm", appearance: "outline", loading: carregando, onPress: atualizar}, carregando ? "Refreshing" : "Refresh"));
 }
 
+// A miniatura do exemplo: um retrato desenhado aqui mesmo, sem arquivo de fora.
+const MINIATURA = "data:image/svg+xml," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32"><rect width="32" height="32" fill="#7C5CC4"/><circle cx="16" cy="12" r="6" fill="#F4F1FB"/><rect x="6" y="21" width="20" height="11" rx="6" fill="#F4F1FB"/></svg>');
+
 export default {
   install: 'import {Badge} from "@aurea-uds/native";',
+  api: {
+    image: "A round 16 point picture before the label, an address or a require().",
+    imageAlt: "What the picture shows, for the screen reader. Empty means decorative.",
+  },
   examples: [
     {
       title: "Usage",
@@ -125,5 +132,16 @@ export default {
       valores: ["square", "circle"], estilo: {display: "flex", gap: "var(--space-10)", flexWrap: "wrap", padding: "var(--space-3)"},
       codigo: v => `<Badge anchor="bottom-end" anchorShape="${v}" tone="success" dot>\n  <Avatar fallback="AL" alt="Ana Lima, online" />\n</Badge>`,
       peca: v => h(Badge, {anchor: "bottom-end", anchorShape: v, tone: "success", dot: true}, h(Avatar, {fallback: "AL", alt: `Ana Lima, online (${v})`}))}),
+    cada({titulo: "Work states", descricao: "running is the information blue, paused the warning, review the violet and offline a dimmed grey.",
+      valores: ["running", "paused", "review", "offline"],
+      codigo: v => `<Badge tone="${v}" dot>${v}</Badge>`, peca: v => h(Badge, {tone: v, dot: true}, v)}),
+    cada({titulo: "Flat", descricao: "The same as soft: no component draws an outline.", valores: ["flat"],
+      codigo: v => `<Badge tone="success" emphasis="${v}">${v}</Badge>`, peca: v => h(Badge, {tone: "success", emphasis: v}, v)}),
+    {
+      title: "With an image",
+      description: "A 16 point round picture before the label.",
+      code: `<Badge image={photoUrl} imageAlt="Ana Souza">Ana Souza</Badge>`,
+      render: () => h(Badge, {image: MINIATURA, imageAlt: "Ana Souza"}, "Ana Souza"),
+    },
   ],
 };

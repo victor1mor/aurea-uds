@@ -12,6 +12,7 @@ const cartoes = (prefixo = "") => NOMES.map((n) => h(Card, {key: n}, h(Text, {we
 export default {
   install: 'import {Grid} from "@aurea-uds/native";',
   api: {
+    columns: "That many equal columns, at any width; minColumnWidth is ignored.",
     minColumnWidth: "The narrowest a column gets, in dp or by name: xs 8rem, sm 12rem, md 15rem, lg 20rem. Defaults to 240, the web's 15rem. As many columns as fit, and the spare width is shared.",
     gap: "The space between columns and between rows, with the same names as on Stack: tight (8), normal (16, the default), loose (24), or a step of the spacing scale from 05 to 24.",
     children: "The cells. Each one stretches to the tallest in its row; in the last row a cell keeps the width of one column.",
@@ -40,6 +41,12 @@ export default {
       description: "A number is the minimum in dp; the spare width is shared between the columns.",
       code: `<Grid minColumnWidth={150}>…</Grid>`,
       render: () => h("div", {style: largura}, h(Grid, {minColumnWidth: 150}, ...cartoes())),
+    },
+    {
+      title: "Fixed columns",
+      description: "columns keeps that many equal columns at any width.",
+      code: `<Grid columns={2}>…</Grid>`,
+      render: () => h("div", {style: largura}, h(Grid, {columns: 2}, ...cartoes())),
     },
   ],
 };

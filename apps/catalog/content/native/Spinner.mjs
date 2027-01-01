@@ -35,5 +35,10 @@ export default {
       render: () => h(View, {style: {flexDirection: "row", alignItems: "center", gap: 8}},
         h(Spinner, {size: "sm", decorative: true}), h(Text, null, "Syncing 3 files…")),
     },
+    {
+      title: "Extra large",
+      code: `<Spinner size="xl" label="Loading" />`,
+      render: () => h(Spinner, {size: "xl", label: "Loading"}),
+    },
   ],
 };

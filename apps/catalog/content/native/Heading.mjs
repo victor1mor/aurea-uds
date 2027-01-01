@@ -2,6 +2,7 @@
 // `react-native-web`. Todo valor das props do tipo em exemplo (`api-surface-native.json`).
 import {createElement as h} from "react";
 import {Heading} from "../../../../packages/native/dist/index.js";
+import {cada} from "../_eixos.mjs";
 
 // Uma coluna flexível, como o `View` da tela do app: o título ocupa a largura, e o alinhamento aparece.
 const coluna = (filhos) => h("div", {style: {display: "flex", flexDirection: "column", gap: "var(--space-3)", width: "fit-content", maxWidth: "min(30rem, 100%)"}}, ...filhos);
@@ -14,6 +15,9 @@ export default {
   install: 'import {Heading} from "@aurea-uds/native";',
   description: "A heading, h1 to h6. The type picks the size, and the heading is announced as a header to the screen reader.",
   api: {
+    tone: "The color with meaning; with color too, tone wins.",
+    numeric: "Digits of one width, in the code font.",
+    level: "1 to 6, the web way to say type. With both, type wins.",
     type: "The level, h1 to h6: it picks the size and the weight of the role. Defaults to h1.",
     weight: "Overrides the weight of the role: normal, medium, semibold or bold. Headings are semibold by default.",
     align: "Text alignment; start and end become left and right, which React Native mirrors in RTL.",
@@ -53,6 +57,23 @@ export default {
       description: "One line, cut with an ellipsis.",
       code: `<Heading type="h3" truncate>Quarterly results for every region, product line and sales channel</Heading>`,
       render: () => coluna([h(Heading, {"aria-level": 3, key: 1, type: "h3", truncate: true}, "Quarterly results for every region, product line and sales channel")]),
+    },
+    cada({titulo: "Tones", descricao: "The color with meaning, the same as on the web.", coluna: true,
+      valores: ["default", "muted", "subtle", "brand", "primary", "link", "danger", "success", "warning", "info"],
+      codigo: v => `<Heading type="h4" tone="${v}">tone ${v}</Heading>`, peca: v => h(Heading, {"aria-level": 3, type: "h4", tone: v}, `tone ${v}`)}),
+    {
+      title: "Numeric and extra bold",
+      description: "numeric sets digits of one width in the code font, for numbers that line up.",
+      code: `<Heading type="h4" numeric>1,111.00</Heading>
+<Heading type="h4" weight="extrabold">Extra bold</Heading>`,
+      render: () => h("div", {style: {display: "grid", gap: "var(--space-3)", justifyItems: "start"}},
+        h(Heading, {"aria-level": 3, type: "h4", numeric: true}, "1,111.00"), h(Heading, {"aria-level": 3, type: "h4", weight: "extrabold"}, "Extra bold")),
+    },
+    {
+      title: "Level",
+      description: "level is the web way to pick the heading; type wins when both are given.",
+      code: `<Heading level={4}>Level four</Heading>`,
+      render: () => h(Heading, {level: 4}, "Level four"),
     },
   ],
 };
