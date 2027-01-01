@@ -51,7 +51,10 @@ describe("InputGroupAddon layout block", () => {
     expect(container.textContent).toBe("em cimaantesembaixo");
     const g = grupo();
     expect(g.flexDirection).toBe("column");
-    expect(g.height).toBeUndefined();
+    // nenhuma camada do estilo pode trazer `height`: um `undefined` por cima não a apaga no `react-native-web`
+    const camadas = (__instancias("View").filter((p) => estilo(p).flexDirection === "column" && estilo(p).borderColor === "transparent").at(-1)!.style as unknown[])
+      .flat(3).filter(Boolean) as Array<Record<string, unknown>>;
+    expect(camadas.some((c) => "height" in c)).toBe(false);
     expect(g.borderRadius).toBe(t.size.radiusCard);
     expect(g.paddingTop).toBe(t.size.space2 - t.size.borderWidth);
     expect(campo().editable).not.toBe(false);

@@ -937,11 +937,14 @@ export function InputGroup({size, width, disabled, children, style, testID, ...r
       style={[
         s.grupo,
         fundoDeCampo(t, naSuperficie, maisContraste),
-        {height: alturaDoTamanho(t, tam), paddingHorizontal: dentroDaBorda(t, respiroDoTamanho(t, tam))},
+        {paddingHorizontal: dentroDaBorda(t, respiroDoTamanho(t, tam))},
+        // Com encaixe em bloco a altura NÃO entra: um `height: undefined` por cima não a apaga no `react-native-web`, e o
+        // bloco saía para fora da caixa (visto na foto).
+        !blocos && {height: alturaDoTamanho(t, tam)},
         width != null && {width, flexGrow: 0, flexShrink: 0, maxWidth: "100%" as const},
         // Com encaixe em bloco, o grupo vira coluna e cresce com ele, no canto do cartão, como na web. O recheio de cima e de
         // baixo desconta a borda, que engrossa no foco: a altura não muda ao focar.
-        blocos && {flexDirection: "column" as const, alignItems: "stretch" as const, height: undefined, gap: 0,
+        blocos && {flexDirection: "column" as const, alignItems: "stretch" as const, gap: 0,
           ...canto(t.size.radiusCard), paddingTop: (emCima.length ? t.size.space2 : t.size.focusWidth) - borda,
           paddingBottom: (embaixo.length ? t.size.space2 : t.size.focusWidth) - borda},
         campo?.invalido && s.invalido,
