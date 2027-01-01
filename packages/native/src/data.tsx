@@ -119,6 +119,12 @@ const folha = criarFolha((t: AureaTokens) => ({
   },
   linhaTocavel: {minHeight: t.size.targetMin ?? 44},
   celula: {flexDirection: "row", gap: t.size.space3, alignItems: "flex-start"},
+  // A coluna em destaque (`highlightColumn`): o amarelo a 10% sobre o cartão, como na web; a margem negativa devolve o
+  // recheio, e o texto não anda.
+  emDestaque: {
+    marginHorizontal: -t.size.space2, paddingHorizontal: t.size.space2, marginVertical: -t.size.space05,
+    paddingVertical: t.size.space05, ...canto(t.size.radiusMd), backgroundColor: misturaOpaca(t.color.primary, t.color.card, 0.1),
+  },
   // Item 63: o nome da coluna com a largura do mais comprido, e os valores numa coluna só entre os cartões.
   nomeDaColuna: {flexShrink: 0, maxWidth: "45%", alignItems: "flex-start"},
   // `dividers` (MNT-38, 05/11/2026, *"Pode, um cartão só"*): as fileiras juntas num cartão só, e entre elas a linha clara —
@@ -478,6 +484,16 @@ export interface TableProps<T> extends Virtualizavel {
    * cartão; no `rows`, o texto a 6%, com o canto de 16. É fundo, não linha.
    */
   striped?: boolean;
+  /**
+   * A coluna em destaque, contada de 0 na ordem de `columns` (o mesmo nome da web): a célula dela, em cada cartão, ganha o
+   * amarelo a 10%. É só a cor: diga também em texto qual é a escolhida, porque a cor sozinha não chega a quem não vê.
+   */
+  highlightColumn?: number;
+  /**
+   * O "Só diferenças" da web: esconde as linhas que o app marcou como iguais — `same: true` no objeto da linha, o par do
+   * `<tr data-same>`.
+   */
+  differencesOnly?: boolean;
   style?: StyleProp<ViewStyle>;
   testID?: string;
 }
@@ -502,10 +518,13 @@ export type AureaTableVariant = "default" | "rows";
  * ⚠ **O cabeçalho não some — ele se muda.** Cada `header` passa a nomear a sua célula dentro do
  * cartão. É o que impede o defeito da tabela virada em lista: quatro números soltos, um embaixo
  * do outro, sem dizer o que cada um é.
+ *
+ * ⚠ **`stickyHeader`, `stickyFirstColumn` e `fit`, da web, não existem aqui** (01/01/2027): não há linha de cabeçalho nem
+ * coluna para prender, e a pilha de cartões nunca rola de lado.
  */
 export function Table<T>({
   caption, columns, rows, keyExtractor, onRowPress, empty, dividers, variant = "default", striped,
-  virtualized = false, style, testID,
+  virtualized = false, highlightColumn, differencesOnly, style, testID,
 }: TableProps<T>) {
   const t = useAureaTokens();
   const s = folha(t);
@@ -519,6 +538,10 @@ export function Table<T>({
   const strings = useAureaStrings();
   const principal = columns.find((c) => c.primary);
   const secundarias = columns.filter((c) => c !== principal);
+  const destacada = highlightColumn == null ? undefined : columns[highlightColumn];
+  // A linha marcada `same` sai; cada uma leva o lugar de origem, para a chave sem `keyExtractor` não mudar de dono.
+  const visiveis = React.useMemo(() => rows.map((linha, n) => ({linha, n}))
+    .filter(({linha}) => !(differencesOnly && (linha as {same?: unknown}).same === true)), [rows, differencesOnly]);
 
   const conteudo = React.useCallback((coluna: AureaColumn<T>, linha: T): React.ReactNode => {
     if (coluna.cell) return coluna.cell(linha);
@@ -532,7 +555,7 @@ export function Table<T>({
     const corpo = (
       <>
         {principal ? (
-          <View accessible>
+          <View accessible collapsable={false} style={principal === destacada && s.emDestaque}>
             {(() => {
               const v = conteudo(principal, linha);
               // ADR-0077: o número da tabela fica na fonte do texto, com algarismos de mesma largura (como na web);
@@ -546,7 +569,8 @@ export function Table<T>({
           const nome = typeof coluna.header === "string" && typeof v === "string"
             ? `${coluna.header}: ${v}` : undefined;
           return (
-            <View key={coluna.key} accessible accessibilityLabel={nome} style={s.celula}>
+            <View key={coluna.key} accessible accessibilityLabel={nome} collapsable={false}
+              style={[s.celula, coluna === destacada && s.emDestaque]}>
               <View style={[s.nomeDaColuna, colunaDosNomes ? {minWidth: colunaDosNomes} : null]}>
                 <View onLayout={medirNome}>
                   {typeof coluna.header === "string" ? <Text size="sm" tone="muted">{coluna.header}</Text> : coluna.header}
@@ -567,7 +591,7 @@ export function Table<T>({
                    style={({pressed}) => [s.linha, s.linhaTocavel, agrupada && s.linhaNoGrupo, peleDaFileira(n),
                      soltas && pressed && s.listraSolta]}>{corpo}</Pressable></View>
       : <View role="listitem" style={[s.linha, agrupada && s.linhaNoGrupo, peleDaFileira(n)]}>{corpo}</View>;
-  }, [principal, secundarias, conteudo, onRowPress, s, agrupada, soltas, striped, t]);
+  }, [principal, secundarias, destacada, conteudo, onRowPress, s, agrupada, soltas, striped, t]);
 
   const chave = React.useCallback(
     (linha: T, n: number) => keyExtractor ? keyExtractor(linha, n) : String(n),
@@ -577,7 +601,7 @@ export function Table<T>({
   const nomeDaLista = typeof caption === "string" ? caption : strings.tableLabel;
   // AS LINHAS DESLIZAM (o lote 151): quando o app reordena (com `keyExtractor`), cada linha parte de onde estava e assenta
   // no lugar novo com a mola firme. Sem `keyExtractor` a chave é a posição, e nada se move.
-  const chaves = keyExtractor && !virtualized ? rows.map((linha, n) => keyExtractor(linha, n)) : [];
+  const chaves = keyExtractor && !virtualized ? visiveis.map(({linha, n}) => keyExtractor(linha, n)) : [];
   const deslize = useLinhasQueDeslizam(chaves);
 
   if (rows.length === 0) {
@@ -596,9 +620,9 @@ export function Table<T>({
         keyboardShouldPersistTaps="handled"
         accessibilityRole="list"
         accessibilityLabel={nomeDaLista}
-        data={rows as T[]}
-        keyExtractor={chave}
-        renderItem={({item, index}) => desenharLinha(item, index)}
+        data={visiveis}
+        keyExtractor={({linha, n}) => chave(linha, n)}
+        renderItem={({item, index}) => desenharLinha(item.linha, index)}
         ItemSeparatorComponent={() => <View aria-hidden style={agrupada ? s.divisoria : {height: soltas ? t.size.space1 : t.size.space2}} />}
         style={[agrupada && s.grupo, style]}
         testID={testID} />
@@ -608,8 +632,8 @@ export function Table<T>({
   return (
     <View accessibilityRole="list" accessibilityLabel={nomeDaLista}
           style={[agrupada ? s.grupo : s.tabela, soltas && s.tabelaSolta, style]} testID={testID}>
-      {rows.map((linha, n) => {
-        const k = chave(linha, n);
+      {visiveis.map(({linha, n: origem}, n) => {
+        const k = chave(linha, origem);
         const d = keyExtractor ? deslize.deslocamento(k) : null;
         return (
           <React.Fragment key={k}>
