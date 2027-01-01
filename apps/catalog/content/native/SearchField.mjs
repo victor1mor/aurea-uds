@@ -95,7 +95,7 @@ export default {
     },
     {
       title: "Width",
-      description: "width sets the field's width and leaves the height to size: 12rem, or auto next to a button.",
+      description: "width sets the field's width and leaves the height to size: 12rem, or auto beside a button. On a narrow screen the button goes to the next line.",
       code: `<SearchField width="12rem" placeholder="12rem" />
 <Cluster>
   <SearchField width="auto" placeholder="Auto" />
