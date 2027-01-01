@@ -152,6 +152,22 @@ describe("leva 9 · FileInput com vários", () => {
   });
 });
 
+describe("leva 9 · o limite no conflito de nome", () => {
+  it("Substituir um arquivo que já saiu, com a lista cheia, não passa do limite", async () => {
+    const mudar = vi.fn();
+    const r = render(<Envolve><FileInput multiple max={2} onValueChange={mudar} /></Envolve>);
+    sistema("a.pdf");
+    await escolher();
+    await escolher(); // a pergunta fica em espera
+    await apertar(botao(`${f.fileRemove} a.pdf`));
+    sistema("b.pdf", "c.pdf");
+    await escolher();
+    await apertar(comTexto(f.fileReplace));
+    expect(mudar.mock.calls.at(-1)![0].map((x: AureaFile) => x.name)).toEqual(["b.pdf", "c.pdf"]);
+    expect(tela(r)).not.toContain(f.fileConflict);
+  });
+});
+
 describe("leva 9 · a linha subindo numa tela estreita", () => {
   it("o nome guarda 80 e a barra cede; antes da subida e depois, a linha é a de sempre", async () => {
     const {upload, chamadas} = envio();
