@@ -103,7 +103,7 @@ idêntica em estrutura. A pele é sempre Aurea.
 > **Os números vivem em `STATE.md`, não aqui.** Ele é gerado do repositório por
 > `python scripts/validate.py --write-state` e o check 13 do validador falha se
 > divergir. Motivo: até 26/07/2026 esta seção carregava nove contagens escritas à mão,
-> todas erradas (achado I1 em `audit/2026-07-26-integral/`). Contagem nova entra lá;
+> todas erradas (achado I1 da auditoria de 26/07/2026). Contagem nova entra lá;
 > aqui fica só o que não é contável — o que ainda dói e por quê.
 
 **Sólido (Fases 0–5, no `origin`):**
@@ -156,7 +156,7 @@ idêntica em estrutura. A pele é sempre Aurea.
 - **Maturidade e matriz de plataforma são decorativas hoje:** quase tudo se declara
   `Stable`, inclusive componente sem exemplo, sem props e sem teste.
 - Conhecimento espalhado em vários docs (este arquivo centraliza a visão; `STATE.md`,
-  o estado; `audit/2026-07-26-integral/`, os achados abertos).
+  o estado).
 
 ---
 
@@ -272,7 +272,7 @@ biblioteca web estável.
 |---|---|---|
 | **`AUREA.md`** (este) | visão e arquitetura; o backlog e a ordem de agosto, como registro | **não carrega número de estado** — isso é do `STATE.md`; não detalha etapa nem substitui runtime |
 | `STATE.md` | **gerado e gateado**: os números do estado do projeto | não explica nem prioriza; não se edita à mão |
-| `audit/2026-07-26-integral/` | auditoria integral de 26/07/2026: mapa factual, 34 achados, plano | as fases do plano só valem com `PODE IMPLEMENTAR`, uma por vez |
+| `audit/2026-07-26-integral/04-PROTOCOLO-IA.md` | como trabalhar e o que registrar no fim | o resto da auditoria de 26/07/2026 saiu do repositório em 01/01/2027 |
 | `CLAUDE.md` | regras e identidade inegociável (aplicadas) | não sequencia trabalho |
 | `ROADMAP.md` | etapas técnicas detalhadas por fase | não muda visão nem prioridade |
 | `DIRECTION.md` | mapa-alvo da taxonomia universal (camadas, categorias, nomes, governança) — guarda-corpo do §4 | não é ordem de construir; nada se pré-constrói (pull/YAGNI) |

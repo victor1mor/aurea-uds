@@ -85,7 +85,7 @@ deste arquivo nomeia, cometido no lugar mais lido dele: o cabeçalho.** Corrigid
   ADR-0028** (Unistyles). Onde este documento discute Unistyles, é registro do que se mediu, não
   do que vale. **A camada de tema é nossa.**
 - **O que já estava decidido e este documento NÃO reabre:** a arquitetura do
-  [`ROADMAP.md`](historia/ROADMAP.md) Fase 7, decidida pelo Victor em 18/07/2026 — **só os tokens
+  `ROADMAP.md` antigo (fora do repositório desde 01/01/2027) Fase 7, decidida pelo Victor em 18/07/2026 — **só os tokens
   atravessam**.
 
 ---
@@ -113,7 +113,7 @@ limbo; o que ele **não** faz é começar.
 > (DTCG, já neutra). O resto não viaja: `@aurea-uds/react` roda sobre Base UI (DOM), o TanStack
 > renderiza para DOM, e `<video>`/`<input type=file>` são web.
 >
-> — [`ROADMAP.md`](historia/ROADMAP.md), Fase 7, 18/07/2026
+> — `ROADMAP.md` antigo (fora do repositório desde 01/01/2027), Fase 7, 18/07/2026
 
 Logo `@aurea-uds/native` é um pacote **irmão**, não um wrapper do React web: componentes próprios
 sobre `View`/`Text`/`Pressable`, consumindo `@aurea-uds/tokens`.

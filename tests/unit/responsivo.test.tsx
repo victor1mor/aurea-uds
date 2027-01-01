@@ -114,7 +114,7 @@ test("a camada não conhece o componente — o eixo é parâmetro", () => {
 
 // ── AS TRÊS FAMÍLIAS RESTANTES (22/08/2026) ────────────────────────────────────────────────────
 // Fechar `size` em 18 de 18 exigiu MEDIR cada família antes de generalizar, e a medição derrubou
-// a premissa de que havia uma escala só. Documento: `audit/activity-2/18-G-AXIS-04-FAMILIAS.md`.
+// a premissa de que havia uma escala só.
 
 test("cada família emite a PRÓPRIA classe no valor simples — a pele não é a do botão", () => {
   // Três bases diferentes, e a generalização preguiçosa (`btn-sm` para todo mundo) morre aqui.
@@ -186,7 +186,7 @@ test("toda variável de passo é registrada como NÃO-HERDÁVEL", () => {
 // ── O EIXO `orientation` (22/08/2026) ──────────────────────────────────────────────────────────
 // Mesmo mecanismo, outra natureza: um passo de `size` é um conjunto de MEDIDAS e cabe numa
 // variável; um de `orientation` é um conjunto de REGRAS, e por isso a camada emite regra por
-// ponto. Custo medido em `audit/activity-2/19-ORIENTACAO-CUSTO.md`.
+// ponto. Custo medido em 08/2026.
 
 test("orientação simples continua emitindo a classe do componente", () => {
   const {container} = wrap(<>

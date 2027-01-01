@@ -70,8 +70,8 @@
   },
   "peerDependencies": {
     "@react-native-community/datetimepicker": ">=8",
-    "expo-document-picker": ">=12",
-    "expo-image-picker": ">=16",
+    "expo-document-picker": ">=55",
+    "expo-image-picker": ">=55",
     "react": ">=19",
     "react-native": ">=0.82",
     "react-native-safe-area-context": ">=5",

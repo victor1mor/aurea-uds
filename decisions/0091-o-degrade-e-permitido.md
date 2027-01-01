@@ -20,7 +20,7 @@
    (`skills/aurea-uds/SKILL.md`), das páginas do site (a Introduction, a Styling, a Agent skills e a Design principles,
    que passou de dez a nove regras), dos comentários de código e dos testes. A trava que a cobrava (o check 4 do
    `validate.py`) saiu inteira; o número 4 fica vago para os outros não mudarem.
-4. **O histórico fica:** as notas de versão antigas, `docs/historia/` e as ADRs antigas contam o que valia na época.
+4. **O histórico fica:** as notas de versão antigas, os registros de julho e agosto (fora do repositório desde 01/01/2027) e as ADRs antigas contam o que valia na época.
 
 ## Quem cobra
 

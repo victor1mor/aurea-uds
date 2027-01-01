@@ -71,7 +71,7 @@ const VARIAVEIS = ["--step-h", "--step-fs", "--step-gap", "--step-px", "--step-f
 // diferença inteira entre os dois desenhos é de **838 bytes**: +1.020 B contra +182 B. Doze
 // cópias quase idênticas da mesma regra é o melhor caso que existe para o gzip. E 838 bytes na
 // rede não pagam 14 regras reescritas e ~20 variáveis novas, com a superfície de regressão que
-// vem junto. Medição inteira em `audit/activity-2/19-ORIENTACAO-CUSTO.md`.
+// vem junto. Medido em 08/2026.
 //
 // Consequência boa: **nenhuma regra existente muda**. Estes corpos são os que já estão no core,
 // palavra por palavra — o gerador só os re-emite sob seletor prefixado. Mudou aqui sem mudar lá,
