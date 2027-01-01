@@ -149,6 +149,10 @@ export function cabecalhoDoSite(html, arquivo) {
   return cabeca + html.slice(fim);
 }
 
+// Todo robô pode ler o site, os das IAs também (V27-100; o Victor, 01/01/2027: "Deixar entrar"). O `robots.txt` gerenciado da
+// Cloudflare entra POR CIMA deste enquanto estiver ligado no painel dela: desligá-lo é um clique do Victor.
+export const ROBOS = "User-agent: *\nAllow: /\n\nSitemap: https://aureauds.dev/sitemap.xml\n";
+
 /** O mapa do site: uma linha por página pública, com a data da versão. */
 export function mapaDoSite(arquivos, data) {
   const linhas = arquivos.filter((a) => a.endsWith(".html") && !a.startsWith("embeds/") && a !== "404.html").sort()
@@ -194,4 +198,5 @@ export function apresentar(destino, {logos, data}) {
     }
   }
   writeFileSync(join(destino, "sitemap.xml"), mapaDoSite(arquivos, data));
+  writeFileSync(join(destino, "robots.txt"), ROBOS);
 }

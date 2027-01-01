@@ -50,7 +50,7 @@ A breaking change needs a new **major** version. In Aurea, these are breaking:
 - changing a default, which is what happens when you pass nothing;
 - making a prop's type stricter, so that a value that used to work stops compiling;
 - removing a documented keyboard behavior or accessible name;
-- raising the oldest supported version of React, React Native or another peer dependency;
+- raising the oldest supported version of React, React Native, another peer dependency or a [browser](./docs-quick-start.html#requirements);
 - changing the overall size of a component, or lowering its contrast.
 
 ## What is not a breaking change

@@ -100,6 +100,8 @@ place and no second provider to install.
 
 React 19 or newer. In React 19 `ref` is a regular prop, and the types depend on that.
 
+The current versions of Chrome, Edge, Firefox and Safari. The oldest that have what the styles depend on are Chrome and Edge 114, Firefox 125, Safari 17.2 and Safari on iOS 18.3.
+
 ## License
 
 Apache-2.0.

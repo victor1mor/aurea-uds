@@ -93,6 +93,13 @@ describe("o site se apresenta (item 48)", () => {
     }
   });
 
+  it("todo robô pode ler o site, e o arquivo aponta o mapa (V27-100)", () => {
+    const robos = readFileSync(join(destino, "robots.txt"), "utf8");
+    expect(robos).toMatch(/^User-agent: \*\nAllow: \/\n/);
+    expect(robos).not.toMatch(/Disallow/);
+    expect(robos).toContain("Sitemap: https://aureauds.dev/sitemap.xml");
+  });
+
   it("o mapa do site lista exatamente as páginas públicas, com a data da versão", () => {
     const mapa = readFileSync(join(destino, "sitemap.xml"), "utf8");
     const locs = [...mapa.matchAll(/<loc>([^<]*)<\/loc>/g)].map((m) => m[1]!);

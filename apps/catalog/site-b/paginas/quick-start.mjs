@@ -69,9 +69,11 @@ export default function quickStart(site, doc) {
   // Um pedaço que só aparece num dos alvos.
   const so = (plataforma, ...filhos) => h("div", {className: "qs-so", "data-qs-plataforma": plataforma, hidden: plataforma === "native" ? true : undefined}, ...filhos);
 
-  const req = (titulo, frase, icone, cor) => h(A.Card, {key: titulo, className: "gs-cartao qs-req"}, site.blocoDeTile(icone, cor),
+  const req = (titulo, frase, icone, cor, classe) => h(A.Card, {key: titulo, className: `gs-cartao qs-req${classe ? ` ${classe}` : ""}`}, site.blocoDeTile(icone, cor),
     h("div", null, h("b", null, titulo), h("p", null, ...site.linhaMd(frase, titulo))));
 
+  const navegadores = /^- A current browser: (.+)$/m.exec(readFileSync(new URL("../../content/docs/quick-start.md", import.meta.url), "utf8"))?.[1];
+  if (!navegadores) throw new Error("quick-start: o .md não diz os navegadores aceitos (\"- A current browser: …\")");
   const instalar = s("Install").blocos, rn = s("React Native").blocos;
   const [pInstalarWeb] = instalar.filter(b => b.tipo === "p");
   const [pRn1, pRn2, pRn3] = rn.filter(b => b.tipo === "p");
@@ -89,7 +91,9 @@ export default function quickStart(site, doc) {
     g.secao(s("Requirements").id, "Before you start", "Requirements",
       so("web", h("div", {className: "gs-grade-2"},
         req(`React ${MINIMO.react} or newer`, `With \`react-dom\` ${MINIMO.reactDom} or newer. Components take \`ref\` as a plain prop, which is React 19 behavior.`, "atom", "blue"),
-        req("A bundler that reads exports", "One that reads the `exports` map of a package and imports CSS files, such as Vite or Next.js. The packages are ESM.", "package", "green"))),
+        req("A bundler that reads exports", "One that reads the `exports` map of a package and imports CSS files, such as Vite or Next.js. The packages are ESM.", "package", "green"),
+        // Os navegadores aceitos (V27-06, 01/01/2027): a frase é a do .md, na linha inteira.
+        req("A current browser", navegadores, "browser", "orange", "qs-req-larga"))),
       so("native", h("div", {className: "gs-grade-2"},
         req(`React ${MINIMO.reactNoNativo} or newer`, "The same React version as the web.", "atom", "blue"),
         req(`React Native ${MINIMO.reactNative} or newer`, "Do not install `@aurea-uds/react` or `@aurea-uds/core` in a React Native app.", "device-mobile", "orange")))),

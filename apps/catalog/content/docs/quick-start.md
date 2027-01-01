@@ -9,6 +9,7 @@ sources: ts:AureaProvider, pkg:react, pkg:core, pkg:fonts, pkg:native
 
 - React 19 or newer, with `react-dom` 19 or newer. Components take `ref` as a plain prop, which is React 19 behavior.
 - A bundler that reads the `exports` map of a package and imports CSS files, such as Vite or Next.js.
+- A current browser: Chrome, Edge, Firefox or Safari. The oldest versions that have what the styles depend on are Chrome and Edge 114, Firefox 125, Safari 17.2 and Safari on iOS 18.3.
 
 The packages are ESM. Using React Native? Skip to [React Native](#react-native): it is a different package.
 

@@ -12017,6 +12017,8 @@ button.graph-node-body { cursor:pointer; }
 .qs-feito { flex:none; }
 
 /* A ordem dos estilos: o número num círculo de 40 (--space-10), o caminho em código e a frase. */
+/* O requisito do navegador (01/01/2027) ocupa a linha inteira da grade. */
+.qs-req-larga { grid-column: 1 / -1; }
 .qs-ordem-item { display:flex; align-items:center; gap:calc(var(--space-3) + var(--space-05)); padding:var(--space-4) calc(var(--space-4) + var(--space-05)); }
 .qs-ordem-n { flex:none; display:grid; place-items:center; inline-size:var(--space-10); block-size:var(--space-10); border-radius:var(--radius-full);
   background:var(--fill-2); font-family:var(--font-code); font-size:var(--text-base); font-weight:var(--weight-semibold); }
