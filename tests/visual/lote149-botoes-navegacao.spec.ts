@@ -26,13 +26,10 @@ for (const [nome, q] of [["Gold, claro", "?tema=light"], ["Ember, escuro", "?tem
       await expect(ocupado).toHaveText("Saving…");
       const circulo = page.locator('[data-teste="circulo"]');
       const largura0 = (await circulo.boundingBox())!.width;
-      // o clique e a leitura no mesmo passo: a leitura começa no quadro do clique
-      const ws = await page.evaluate(() => new Promise<number[]>((ok) => {
-        const b = document.querySelector<HTMLElement>('[data-teste="circulo"]')!; const v: number[] = []; const t0 = performance.now();
-        b.click();
-        const passo = () => { v.push(Math.round(b.getBoundingClientRect().width)); performance.now() - t0 < 900 ? requestAnimationFrame(passo) : ok(v); };
-        requestAnimationFrame(passo);
-      }));
+      // a leitura começa antes do clique, e vai até a peça parar (o `porQuadro`, a mesma medida das outras provas)
+      const amostra = porQuadro<number>(page, 900, `Math.round(document.querySelector('[data-teste="circulo"]').getBoundingClientRect().width)`);
+      await circulo.evaluate((b: HTMLElement) => b.click());
+      const ws = await amostra;
       await page.waitForTimeout(900);
       const caixa = (await circulo.boundingBox())!;
       expect(Math.abs(caixa.width - caixa.height)).toBeLessThan(1);          // um círculo
