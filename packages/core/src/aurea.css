@@ -1892,7 +1892,7 @@ img,svg { display:block; }
    botões soltos subiam. */
 /* Lote 131 (01/12/2026): o número tinha 64 fixos. Nenhuma das referências fixa a largura (8 de 9: o campo ocupa a
    largura, como qualquer campo); com o − e o + dos dois lados, o número fica no centro (3 de 4). Os 64 viram o mínimo. */
-.number-field { display:flex; min-inline-size:0; }
+.number-field { display:flex; min-inline-size:0; max-inline-size:100%; }
 .number-field-group { display:flex; inline-size:100%; min-inline-size:0; align-items:stretch; block-size:var(--control-h-md); border:var(--border-width) solid transparent; border-radius:var(--radius-full); background:var(--field-bg); overflow:hidden; transition:border-color var(--duration-fast),box-shadow var(--duration-fast); }
 @media (hover:hover) { .number-field-group:hover { border-color:transparent; } }
 .number-field-group:focus-within { outline:var(--focus-width) solid var(--focus-strong); outline-offset:0; border-color:transparent; }
@@ -5220,6 +5220,15 @@ button.tag-main { cursor:pointer; }
 .file-item { display:flex; align-items:center; gap:var(--space-3); padding:calc(var(--space-2) - var(--border-width)) calc(var(--space-3) - var(--border-width)); background:var(--surface-2); border:var(--border-width) solid transparent; border-radius:var(--radius-control); }
 .file-progress { flex-basis:var(--space-20); flex-shrink:0; } /* largura fixa da barra de upload (auditoria 18/07, M14) */
 .file-name { flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+/* A LINHA NA TELA ESTREITA (leva 9): o nome guarda um mínimo legível, e o que não cabe desce para a linha de baixo, com o
+   botão na ponta. O campo não cresce com o nome do arquivo. Onde tudo cabe numa linha, nada muda. Só no `FileInput`: a linha
+   do anexo da conversa é outra. */
+.field:has(> .file-list) { min-inline-size:0; max-inline-size:100%; }
+.field > .file-list > .file-item { flex-wrap:wrap; row-gap:var(--space-1); }
+/* com duas linhas, a cápsula vira um oval e o conteúdo encosta na curva: na tela estreita, o canto é o do cartão */
+@media (width < 40em) { .field > .file-list > .file-item { border-radius:var(--radius-card); } }
+.field > .file-list > .file-item > .file-name { min-inline-size:var(--space-20); }
+.field > .file-list > .file-item > :not(button) + button { margin-inline-start:auto; }
 .file-size { flex:none; color:var(--muted-foreground); font-size:var(--text-xs); font-variant-numeric:tabular-nums; }
 /* O lote 147: o quanto já foi, ao lado da barra do envio, com a largura de "100%" guardada (o nome não pula quando o
    número ganha um algarismo); os algarismos rolam pelo `NumeroQueRola`. */
@@ -5494,7 +5503,7 @@ th[aria-sort] .datagrid-sort-icon { color:var(--primary); }
    blocos de decisão e de registro, não linhas da fila. */
 .file-conflict { display:flex; flex-wrap:wrap; align-items:center; gap:var(--space-2); padding:calc(var(--space-3) - var(--border-width)); border:var(--border-width) solid transparent; border-radius:var(--radius-card); background:var(--surface-2); }
 .file-receipt { padding:calc(var(--space-3) - var(--border-width)); border:var(--border-width) solid transparent; border-radius:var(--radius-card); background:var(--card); }
-.file-receipt-head { display:flex; align-items:center; justify-content:space-between; gap:var(--space-2); }
+.file-receipt-head { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:var(--space-2); }
 .file-receipt ul { margin:0; padding-inline-start:var(--space-5); color:var(--muted-foreground); font-size:var(--text-sm); }
 
 /* Parte H — a camada operacional. As três primeiras peças são COMPOSIÇÃO: `.card` já

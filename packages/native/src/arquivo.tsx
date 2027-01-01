@@ -409,7 +409,10 @@ export function FileInput({
   const resolver = (n: number, escolha: "replace" | "both") => {
     const c = conflitos[n];
     setConflitos((l) => l.filter((_, i) => i !== n));
-    juntar([c.file], escolha === "replace" ? [c.existente] : []);
+    const fora = escolha === "replace" ? [c.existente] : [];
+    // o arquivo a substituir pode já ter saído: com a lista cheia, nada passa do `max`
+    if (ultimo.current.lista.filter((e) => !fora.includes(e.id)).length >= max) return;
+    juntar([c.file], fora);
   };
   const tirar = (e: Entrada) => {
     envios.current.get(e.id)?.abort();

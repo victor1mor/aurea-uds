@@ -301,6 +301,9 @@ export function FileInput({accept,maxSize,max,value,onValueChange,onChange,multi
   // ainda está em `files` quando esta função roda — o React não re-renderizou — e ler
   // a closure deixava os DOIS na fila. Foi o teste que achou.
   const aceitarConflito=(file:File,base:FileEntry[]=files)=>{
+    // `max` vale também aqui: com a lista cheia, o "manter os dois" (que também some da tela) e o "substituir" de um arquivo
+    // que já saiu não passam do limite.
+    if(max!=null&&base.length>=max)return;
     const e:FileEntry={id:novoId(),file,name:file.name,bytes:file.size,status:"pending",progress:0};
     emit([...base,e]);
     if(preview&&ehImagem(file)){const u=URL.createObjectURL(file);previas.current.add(u);patch(e.id,{preview:u})}
@@ -418,7 +421,7 @@ export function FileInput({accept,maxSize,max,value,onValueChange,onChange,multi
     {conflitos.map((c,i)=><div key={`c${i}`} className="file-conflict" role="alert">
       <span>{s.fileConflict}: <strong>{c.file.name}</strong></span>
       <Button size="sm" variant="secondary" onClick={()=>resolverConflito(i,"replace")}>{s.fileReplace}</Button>
-      <Button size="sm" variant="secondary" onClick={()=>resolverConflito(i,"both")}>{s.fileKeepBoth}</Button>
+      {!(max!=null&&files.length>=max)&&<Button size="sm" variant="secondary" onClick={()=>resolverConflito(i,"both")}>{s.fileKeepBoth}</Button>}
       <Button size="sm" variant="ghost" onClick={()=>resolverConflito(i,"skip")}>{s.fileSkip}</Button>
     </div>)}
     {/* G6: o recibo só aparece quando NÃO HÁ MAIS NADA em voo — recibo de fila que
