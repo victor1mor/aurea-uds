@@ -17,6 +17,12 @@ em inglês e ficam como estão: são registro.
 
 ## [Unreleased]
 
+### O registro da 0.121.1 (01/01/2027)
+
+- **A 0.121.1 publicada** (a seção dela, abaixo); o `released-surface.json` regravado da junção do pedido #227: nenhum componente e
+  nenhuma frase novos.
+- Não muda nenhum pacote publicado.
+
 ### O registro da 0.121.0 (31/12/2026)
 
 - **A 0.121.0 publicada** (a seção dela, abaixo); o `released-surface.json` regravado da junção do pedido #226: nenhum componente novo e
@@ -579,6 +585,9 @@ como deveria funcionar"*.
 ---
 
 ## [0.121.1] — 2027-01-01
+
+✅ **Publicada em 01/01/2027, entre 18:20 e 18:21 (Brasília, medido no npm: `native` e `react` às 18:20; `core`, `contracts`, `fonts`, `icons` e
+`tokens` às 18:21), pela publicação em etapa, da junção do pedido #227** (`a275928c3`).
 
 **O que a rodada completa nos três navegadores achou** (o item 05 da verificação de prontidão da 1.0). Pela primeira vez, todas as provas de
 `tests/visual/` passaram no Chromium, no Firefox e no WebKit: 24 de 24 partes, na rodada 53096045781 (01/01/2027). Só correção: nenhuma prop,

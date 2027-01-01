@@ -284,6 +284,7 @@ Victor a versão mais nova no começo da sessão**: ela é atualizada pela sess�
 | `0.119.0` | A terceira parte dos consertos da verificação de prontidão da 1.0: `keywords` na `CommandPalette`, o botão de copiar opaco no `CodeBlock`, o foco que não some atrás do topo nem da `BottomNav`, o corpo das janelas que rola no Tab e o tipo do `onToggle` da `AutomationCard`; no site, o código que funciona colado, os exemplos parados, a busca por outras palavras, o celular, o texto público e as páginas menores — pedido #224. **Publicada em 30/12/2026** (entre 10:21 e 10:22, Brasília, medido no npm), pela publicação em etapa. |
 | `0.120.0` | A quarta parte dos consertos da verificação de prontidão da 1.0: na web, a letra de cada peça é dela, nada some no fundo, o espaço estreito, as peças em pé, o `Chart`, os nomes do nativo aceitos e o app que leva só o `Button` com 17 KB; no nativo, o `Stepper` deitado, o teclado, o VoiceOver e os detalhes que a web já tinha; os pacotes em inglês; no site, o que instalar, os guias, a página de Tokens e a de licenças — pedido #225. **Publicada em 31/12/2026** (entre 08:00 e 08:01, Brasília, medido no npm), pela publicação em etapa. |
 | `0.121.0` | As decisões de aparência e de nomes antes da 1.0: um nome para cada ideia, nos dois alvos, com o antigo valendo ([ADR-0098](decisions/0098-os-nomes-que-a-1-0-congela.md)); a tabela que cabe na caixa, os selos que se veem no claro, o gráfico da Ember no laranja dela, os 44 no toque, a alça de arrastar que abre "subir" e "descer", o desenho do celular igual à web; 19 cores sem uso saem; e o site no tema do computador — pedido #226. **Publicada em 31/12/2026** (entre 15:13 e 15:15, Brasília, medido no npm), pela publicação em etapa. |
+| `0.121.1` | O que a rodada completa nos três navegadores achou, na primeira vez em que passou inteira (24 de 24 partes): o foco que volta à linha da `DataGrid` no Firefox e no Safari, a página que não pula no Firefox com `stickyHeader="page"`, o botão de legenda do `MediaPlayer` que acompanha a mudança por fora e, no site, a lateral que não sobe no fim da página com menos movimento — pedido #227. **Publicada em 01/01/2027** (entre 18:20 e 18:21, Brasília, medido no npm), pela publicação em etapa. |
 O detalhe de cada versão está no [`CHANGELOG.md`](CHANGELOG.md).
 
 **A fila inteira, com a pesquisa de como as referências fazem cada item, está fora do
@@ -1355,6 +1356,13 @@ referências). Peça ao Victor o documento de achados mais novo para conferir se
    da página Introduction tem uma cópia em `scripts/build-catalog.mjs`: muda-se nos dois; (5) o `vitest` em três partes ao mesmo tempo estoura o
    tempo de vários testes nesta máquina, e o que esgotou o tempo roda de novo sozinho. **Publicada em 31/12/2026** (entre 15:13 e 15:15,
    Brasília, medido no npm), pela publicação em etapa, da junção do pedido #226.
+112. **`0.121.1`, feita de 31/12/2026 a 01/01/2027** (*"Pode fechar"*) — só o que a rodada completa nos três navegadores achou (o item 05 da
+   prontidão da 1.0), sem mudança na tela parada. ⚠ **As lições:** (1) com "menos movimento", a regra global deixa toda propriedade em
+   transição por um instante, e no Firefox a medida feita logo depois de tirar um estilo lê o valor antigo: script que mede desliga a transição
+   antes (`_lateral.js`); (2) prova de movimento mede por quadro (`tests/visual/movimento.ts`), porque o WebKit da CI desenha poucos; (3) prova que
+   clica no calendário espera ele terminar de abrir (`calendarioParado`): o clique aos 50 ms caía fora do dia, e parecia defeito da peça; (4) das
+   seis dispensas do WebKit de 17/12, cinco tinham o motivo errado: dispensa se prova contra a versão anterior do navegador. **Publicada em
+   01/01/2027** (entre 18:20 e 18:21, Brasília, medido no npm), pela publicação em etapa, da junção do pedido #227.
 
 **Juntar (06/10/2026):** o Victor autorizou a sessão a juntar os pedidos #45, #43 e #44 quando a CI
 de cada um ficasse verde, nessa ordem. Autorização daquela noite, para aqueles pedidos; publicar
