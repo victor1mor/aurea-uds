@@ -196,25 +196,35 @@ The native `AureaProvider` owns the theme. It is required: without it, the compo
 
 - With no `theme` and no `defaultTheme`, it follows the device's light or dark setting, until `setTheme` is called. From then on, the choice wins.
 - If the device does not report a setting, the theme is light, as on the web.
-- `theme` is controlled. `defaultTheme` is the first value. `onThemeChange` reports a change.
-- `useAureaTheme()` from `@aurea-uds/native` returns `theme`, `density`, `setTheme`, `setDensity` and `toggleTheme`. On the device the theme is never `null`.
-- The native theme accepts `"light"` and `"dark"`. There is no `"system"` value: leaving the theme unset is how it follows the device.
-- The native ThemeToggle is the round button that flips the theme. It draws the `moon` and `sun` icons from your icon registry, in their filled form. Register them, or the icon does not draw.
+- `theme` is controlled. `defaultTheme` is the first value. Both take `"light"`, `"dark"` or `"system"`, which follows the device and changes with it.
+- `onThemeChange` reports the theme on screen. `onThemePreferenceChange` reports what was chosen, which can be `"system"`.
+- `useAureaTheme()` from `@aurea-uds/native` returns `theme`, `preference`, `density`, `setTheme`, `setDensity` and `toggleTheme`. On the device the theme is never `null`.
+- The native ThemeToggle has the same two modes as the web. It draws the `moon` and `sun` icons from your icon registry, and the three-way switch also needs `monitor`. Register the regular and the filled form of each: the chosen option is filled.
 
 ```tsx
-import {AureaProvider, ThemeToggle, createIconRegistry} from "@aurea-uds/native";
+import {useState} from "react";
+import {AureaProvider, ThemeToggle, createIconRegistry, type AureaThemePreference} from "@aurea-uds/native";
+import Monitor from "@aurea-uds/native/icons/monitor";
+import MonitorFill from "@aurea-uds/native/icons/monitor-fill";
+import Moon from "@aurea-uds/native/icons/moon";
 import MoonFill from "@aurea-uds/native/icons/moon-fill";
+import Sun from "@aurea-uds/native/icons/sun";
 import SunFill from "@aurea-uds/native/icons/sun-fill";
 
-const icons = createIconRegistry({"moon-fill": MoonFill, "sun-fill": SunFill});
+const icons = createIconRegistry({
+  monitor: Monitor, "monitor-fill": MonitorFill,
+  moon: Moon, "moon-fill": MoonFill,
+  sun: Sun, "sun-fill": SunFill,
+});
 
 export function App() {
+  const [theme, setTheme] = useState<AureaThemePreference>("system");
   return (
-    <AureaProvider icons={icons}>
-      <ThemeToggle />
+    <AureaProvider theme={theme} onThemePreferenceChange={setTheme} icons={icons}>
+      <ThemeToggle mode="light-dark-system" />
     </AureaProvider>
   );
 }
 ```
 
-Like on the web, the native provider saves nothing. Store the choice yourself and pass it back as `defaultTheme`.
+Like on the web, the native provider saves nothing. Store the value from `onThemePreferenceChange` yourself, and pass it back on the next start.

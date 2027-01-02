@@ -39,9 +39,9 @@ as etapas; aqui ficam os números — e eles são medidos, não escritos.
 | Pattern | 246 |
 | Block | 15 |
 | Recipe | 23 |
-| Documentação | 168 |
+| Documentação | 169 |
 | Índice de área | 12 |
-| **Total** | **694** |
+| **Total** | **695** |
 
 ## Cobertura das fichas
 
@@ -78,13 +78,12 @@ starter têm o mínimo do modelo e ainda não têm `features` nem `examples`. O 
 
 | Métrica | Valor |
 |---|---|
-| Chamadas de `test()` nos testes unitários | 3698 |
+| Chamadas de `test()` nos testes unitários | 3882 |
 | Fichas citadas nos testes unitários | web 140 de 140 · só nativo 12 de 12 · hooks 11 de 11 |
-| Specs de navegador (Playwright) | 216 |
-| Baselines de screenshot no repositório | 48 |
+| Specs de navegador (Playwright) | 219 |
+| Baselines de screenshot no repositório | 24 |
 | Baselines `-linux.png` (o que a CI compara) | 24 |
 
 Com 24 baselines `-linux.png` no repositório, o **gate de pixel está ATIVO**: o
 passo de screenshot da CI compara e bloqueia. Fechou o follow-up A4 da auditoria de
-18/07/2026, aberto desde então. Os `-win32.png` servem à execução local nesta máquina e
-não são comparados pela CI.
+18/07/2026. As fotos do Windows saíram em 01/01/2027: só as do Linux valem.

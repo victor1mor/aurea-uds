@@ -79,7 +79,7 @@ A few rules in the stylesheet use the `:dir(rtl)` selector: the corner position 
 
 ## React Native
 
-On React Native, the right-to-left layout is switched on by the app, through React Native itself. `AureaProvider` takes the same `direction` prop as on the web. Unset, it follows the device setting (`I18nManager.isRTL`). It mirrors the `NavList` row chevron and the submenu arrow of `DropdownMenu`; a custom `chevron` you pass to `NavList` is left as it is.
+On React Native, the right-to-left layout is switched on by the app, through React Native itself. `AureaProvider` takes the same `direction` prop as on the web. Unset, it follows the device setting (`I18nManager.isRTL`). It mirrors the `NavList` row chevron, the submenu arrow of `DropdownMenu` and the month arrows of the `DatePicker` calendar; a custom `chevron` you pass to `NavList` is left as it is.
 
 `Heading`, `Paragraph` and `Code` take `align="start"` and `align="end"`, which follow the direction instead of a fixed side.
 
