@@ -79,6 +79,7 @@ Install the packages, load the fonts before the core, and wrap the app in the pr
 
 - React 19 or newer, with `react-dom` 19 or newer. Components take `ref` as a plain prop, which is React 19 behavior.
 - A bundler that reads the `exports` map of a package and imports CSS files, such as Vite or Next.js.
+- A current browser: Chrome, Edge, Firefox or Safari. The oldest versions that have what the styles depend on are Chrome and Edge 114, Firefox 125, Safari 17.2 and Safari on iOS 18.3.
 
 The packages are ESM. Using React Native? Skip to [React Native](#react-native): it is a different package.
 
@@ -670,7 +671,7 @@ A breaking change needs a new **major** version. In Aurea, these are breaking:
 - changing a default, which is what happens when you pass nothing;
 - making a prop's type stricter, so that a value that used to work stops compiling;
 - removing a documented keyboard behavior or accessible name;
-- raising the oldest supported version of React, React Native or another peer dependency;
+- raising the oldest supported version of React, React Native, another peer dependency or a [browser](./docs-quick-start.html#requirements);
 - changing the overall size of a component, or lowering its contrast.
 
 ## What is not a breaking change
@@ -1560,28 +1561,38 @@ The native `AureaProvider` owns the theme. It is required: without it, the compo
 
 - With no `theme` and no `defaultTheme`, it follows the device's light or dark setting, until `setTheme` is called. From then on, the choice wins.
 - If the device does not report a setting, the theme is light, as on the web.
-- `theme` is controlled. `defaultTheme` is the first value. `onThemeChange` reports a change.
-- `useAureaTheme()` from `@aurea-uds/native` returns `theme`, `density`, `setTheme`, `setDensity` and `toggleTheme`. On the device the theme is never `null`.
-- The native theme accepts `"light"` and `"dark"`. There is no `"system"` value: leaving the theme unset is how it follows the device.
-- The native ThemeToggle is the round button that flips the theme. It draws the `moon` and `sun` icons from your icon registry, in their filled form. Register them, or the icon does not draw.
+- `theme` is controlled. `defaultTheme` is the first value. Both take `"light"`, `"dark"` or `"system"`, which follows the device and changes with it.
+- `onThemeChange` reports the theme on screen. `onThemePreferenceChange` reports what was chosen, which can be `"system"`.
+- `useAureaTheme()` from `@aurea-uds/native` returns `theme`, `preference`, `density`, `setTheme`, `setDensity` and `toggleTheme`. On the device the theme is never `null`.
+- The native ThemeToggle has the same two modes as the web. It draws the `moon` and `sun` icons from your icon registry, and the three-way switch also needs `monitor`. Register the regular and the filled form of each: the chosen option is filled.
 
 ```tsx
-import {AureaProvider, ThemeToggle, createIconRegistry} from "@aurea-uds/native";
+import {useState} from "react";
+import {AureaProvider, ThemeToggle, createIconRegistry, type AureaThemePreference} from "@aurea-uds/native";
+import Monitor from "@aurea-uds/native/icons/monitor";
+import MonitorFill from "@aurea-uds/native/icons/monitor-fill";
+import Moon from "@aurea-uds/native/icons/moon";
 import MoonFill from "@aurea-uds/native/icons/moon-fill";
+import Sun from "@aurea-uds/native/icons/sun";
 import SunFill from "@aurea-uds/native/icons/sun-fill";
 
-const icons = createIconRegistry({"moon-fill": MoonFill, "sun-fill": SunFill});
+const icons = createIconRegistry({
+  monitor: Monitor, "monitor-fill": MonitorFill,
+  moon: Moon, "moon-fill": MoonFill,
+  sun: Sun, "sun-fill": SunFill,
+});
 
 export function App() {
+  const [theme, setTheme] = useState<AureaThemePreference>("system");
   return (
-    <AureaProvider icons={icons}>
-      <ThemeToggle />
+    <AureaProvider theme={theme} onThemePreferenceChange={setTheme} icons={icons}>
+      <ThemeToggle mode="light-dark-system" />
     </AureaProvider>
   );
 }
 ```
 
-Like on the web, the native provider saves nothing. Store the choice yourself and pass it back as `defaultTheme`.
+Like on the web, the native provider saves nothing. Store the value from `onThemePreferenceChange` yourself, and pass it back on the next start.
 </page>
 
 <page url="https://aureauds.dev/docs-styling.html">
@@ -2552,7 +2563,7 @@ A few rules in the stylesheet use the `:dir(rtl)` selector: the corner position 
 
 ## React Native
 
-On React Native, the right-to-left layout is switched on by the app, through React Native itself. `AureaProvider` takes the same `direction` prop as on the web. Unset, it follows the device setting (`I18nManager.isRTL`). It mirrors the `NavList` row chevron and the submenu arrow of `DropdownMenu`; a custom `chevron` you pass to `NavList` is left as it is.
+On React Native, the right-to-left layout is switched on by the app, through React Native itself. `AureaProvider` takes the same `direction` prop as on the web. Unset, it follows the device setting (`I18nManager.isRTL`). It mirrors the `NavList` row chevron, the submenu arrow of `DropdownMenu` and the month arrows of the `DatePicker` calendar; a custom `chevron` you pass to `NavList` is left as it is.
 
 `Heading`, `Paragraph` and `Code` take `align="start"` and `align="end"`, which follow the direction instead of a fixed side.
 
@@ -3756,11 +3767,11 @@ export function Example() {
 |---|---|---|---|
 | `children` | `ReactNode` | — | Your application. Put the provider once, at the root — everything below it reads the context. A second provider inside it keeps whatever it does not say from the one above: the sentences, the direction and the icons, on the web also where windows open, and on native also theme, density, brand, fonts and the reading modes. On the web, theme, density and brand live on the html element, so they are the page's. |
 | `strings` | `Partial<AureaStrings>` | English defaults | Overrides for the built-in accessible names and labels. Merged over the defaults, so you translate only what you need. `ptBR` ships as a ready locale. |
-| `spriteUrl` | `string` | "/aurea-icons.svg" | Where the icon sprite lives. Application configuration, so it belongs here and not on every Icon — an app served from a sub-path used to lose every glyph and had to be fixed component by component. |
+| `spriteUrl` | `string` | "/aurea-icons.svg" | Where the icon sprite lives. Application configuration, so it belongs here and not on every Icon — an app served from a sub-path used to lose every glyph and had to be fixed component by component. Web only. |
 | `direction` | `ltr \| rtl` | ltr | Tells the engine which way the inline axis runs, so popup sides and arrow keys mirror, and the arrows that point one way (breadcrumb, pagination, carousel, the row and submenu chevrons) point the way the text reads. On the web the CSS mirrors on its own through logical properties — but you still have to put dir="rtl" on your <html>; the provider does not touch the DOM. On native, unset means the device setting (I18nManager.isRTL); the system already mirrors the layout, and the provider mirrors the NavList and submenu chevrons. |
 | `highContrast` | `boolean` | false | Native only (on the web it is the AppShell's highContrast). The high-contrast reading mode for the whole app: everything the system's increase-contrast setting does, plus darker supporting text, an outline on cards and buttons, and links always underlined. A provider inside another without it keeps the outer one. |
 | `textSize` | `"md" \| "lg"` | "md" | Native only (on the web it is the AppShell's textSize). lg is the large-text reading mode: every type step from xs to 2xl goes up 2. Control heights stay, because the native medium control already has the touch target. A provider inside another without it keeps the outer one. |
-| `portalContainer` | `HTMLElement \| null` | — | Where every popup mounts: dialog, drawer, tooltip, popover, hover card, both menus, notification panel, combobox list and toasts. Unset, they mount on document.body — which is what lets them stack and position without inheriting overflow or transform from anything. Point it at a node inside one of your landmarks when you need popup content to satisfy the "all content in a landmark" check. |
+| `portalContainer` | `HTMLElement \| null` | — | Where every popup mounts: dialog, drawer, tooltip, popover, hover card, both menus, notification panel, combobox list and toasts. Unset, they mount on document.body — which is what lets them stack and position without inheriting overflow or transform from anything. Point it at a node inside one of your landmarks when you need popup content to satisfy the "all content in a landmark" check. Web only. |
 | `theme` | `AureaThemePreference` | — | Controlled theme. Pass it to command; the provider then never writes it on its own. "system" follows the computer's light/dark (prefers-color-scheme) and changes with it. |
 | `defaultTheme` | `AureaThemePreference` | — | Seeds the theme without controlling it. With NEITHER of the two, the provider adopts whatever the document already carries on <html> — the data-theme in the markup exists so the page does not flash, and a provider that overwrote it on first paint would bring the flash back. With no data-theme on <html> either, the page follows the computer's light/dark through the CSS, and is light when the computer says nothing. On native, unset follows the device, and is light when the device says nothing. "system" follows the computer's light/dark (prefers-color-scheme) and changes with it. |
 | `onThemeChange` | `(theme: AureaTheme) => void` | — | Fires with the new theme, whether it changed from here or from useTheme. |
@@ -3768,7 +3779,7 @@ export function Example() {
 | `density` | `AureaDensity` | — | Controlled density. Same convention as theme. |
 | `defaultDensity` | `AureaDensity` | — | Seeds the density without controlling it. |
 | `onDensityChange` | `(density: AureaDensity) => void` | — | Fires with the new density. |
-| `toastPlacement` | `"top" \| "top-start" \| "top-end" \| "bottom" \| "bottom-start" \| "bottom-end"` | "bottom" | Where the toasts of useToast() appear. bottom (the middle of the bottom edge) is the default. 460 wide from 640 up; the screen minus 16 on each side on a phone. A provider inside another one has no toast region of its own: its toasts go to the outer provider's stack, at the outer placement. |
+| `toastPlacement` | `"top" \| "top-start" \| "top-end" \| "bottom" \| "bottom-start" \| "bottom-end"` | "bottom" | Where the toasts of useToast() appear. bottom (the middle of the bottom edge) is the default. 460 wide from 640 up; the screen minus 16 on each side on a phone. A provider inside another one has no toast region of its own: its toasts go to the outer provider's stack, at the outer placement. On native, each ToastHost reads the nearest provider that says it; without it, the toasts stay at the bottom, at the end, as before. |
 | `brand` | `"ember" \| "sun" \| "honey" \| "orange" \| "magenta" \| "violet" \| "indigo" \| "cobalt" \| "cyan" \| "turquoise" \| "emerald" \| "lime"` | — | The brand palette — the same names as the native provider's brand and as data-brand. The provider writes data-brand on <html>, and puts back what was there when it leaves; without brand it leaves the document alone, so a data-brand written by hand still works. A brand changes color only. |
 </page>
 
@@ -5332,7 +5343,7 @@ export function Example() {
     <ButtonGroup label="Export" variant="tertiary">
       <Button leadingIcon="download">Download</Button>
       <Button leadingIcon="share">Share</Button>
-      <Button leadingIcon="link-simple">Copy link</Button>
+      <Button leadingIcon="link-simple">Copy</Button>
     </ButtonGroup>
   );
 }
@@ -6201,15 +6212,36 @@ export function Example() {
 }
 ```
 
+### The value, not the event
+
+onCheckedChange receives true or false — the same name as Switch and React Native. onChange still receives the input event.
+
+```tsx
+import {useState} from "react";
+import {Checkbox} from "@aurea-uds/react";
+
+export function Example() {
+  const [digest, setDigest] = useState(true);
+
+  return (
+    <>
+      <Checkbox label="Weekly digest" checked={digest} onCheckedChange={setDigest} />
+      <p className="muted">{digest ? "We send it on Mondays." : "No digest."}</p>
+    </>
+  );
+}
+```
+
 ## API Reference
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
 | `label` | `ReactNode` | — | REQUIRED, and inside the <label>: the whole row is the target, not just the 16px box. |
-| `labelHidden` | `boolean` | false | Keeps the label in the DOM but out of sight — for a table selection column. |
+| `labelHidden` | `boolean` | false | Keeps the label in the DOM but out of sight — for a table selection column. On native the text is not drawn and stays as the accessibility name and hint; a non-text label needs accessibilityLabel. |
 | `description` | `ReactNode` | — | Second line under the label, for the consequence of ticking it. |
 | `checked / defaultChecked` | `boolean` | — | Controlled or uncontrolled. For the third state, the one between, use indeterminate. On native, when it becomes checked, the fill grows in from 60% of its size with a spring while the check draws itself. |
-| `indeterminate` | `boolean` | false | Some, not all — the "select all" of a list with part of it selected. The box shows a dash in the checked color, and a screen reader hears "mixed" (the input's indeterminate property, set by the component). The app controls it: a click checks or clears the box, and the app says whether it stays indeterminate. Web only. |
+| `indeterminate` | `boolean` | false | Some, not all — the "select all" of a list with part of it selected. The box shows a dash in the checked color, and a screen reader hears "mixed" (the input's indeterminate property, set by the component). The app controls it: a click checks or clears the box, and the app says whether it stays indeterminate. On React Native too: the same dash, and the screen reader hears "mixed"; a press calls onChange with the opposite of checked. |
+| `onCheckedChange` | `(checked: boolean) => void` | — | Called with the new value, true or false — the same name as on Switch, on web and on React Native. onChange still works; with both, both run, onCheckedChange first. |
 | `size` | `Responsive<FieldSize>` | md | The system's size step. It is not the HTML size attribute, which does not exist on a checkbox anyway. |
 | `variant` | `"default" \| "pill"` | "default" | pill puts a capsule around the box and the label (the --fill-2 fill, weight 600): the whole capsule is the target, 44 tall (--target-min, box 24), or 36 with size="sm" or "md" (--control-h-md, box 20). The focus ring goes around the capsule. Native too. |
 | `tone` | `"success"` | — | With variant="pill", a checked capsule turns to done: the capsule on --success-bg (the soft success badge fill), the label and the box in --success-400. Native too. |
@@ -6883,12 +6915,12 @@ export function Example() {
 | Prop | Type | Default | Description |
 |---|---|---|---|
 | `color` | `"default" \| "muted"` | "default" | Two colors only: the text color or the muted one. A closed list protects contrast — both pass AA on every Aurea surface. |
-| `tone` | `"default" \| "muted" \| "subtle" \| "primary" \| "link" \| "danger" \| "success" \| "warning" \| "info"` | — | The text color, with the names of the native Text. The native Code takes color instead (default or muted). link is for a real link only: the text color with the yellow highlighter behind it on the light theme, the yellow underlined on the dark one — both say "tap here". For emphasis that is not a link, use primary: the text color on the light theme, where the yellow is never text, and the yellow on the dark one, with nothing under it. The state colors are the -400 pair. It wins over color when both are given. `brand` is the name of the yellow, as in `Button`; `primary` still works, as an alias. |
+| `tone` | `"default" \| "muted" \| "subtle" \| "primary" \| "link" \| "danger" \| "success" \| "warning" \| "info"` | — | The text color, with the names of the native Text. The same on React Native. link is for a real link only: the text color with the yellow highlighter behind it on the light theme, the yellow underlined on the dark one — both say "tap here". For emphasis that is not a link, use primary: the text color on the light theme, where the yellow is never text, and the yellow on the dark one, with nothing under it. The state colors are the -400 pair. It wins over color when both are given. `brand` is the name of the yellow, as in `Button`; `primary` still works, as an alias. |
 | `weight` | `"normal" \| "medium" \| "semibold" \| "bold" \| "extrabold"` | — (the role's own) | Overrides the weight of the role. Headings are semibold and body text is regular by default. "extrabold" (800, --weight-extrabold) is for a cover title; the default title weight is still semibold. |
 | `align` | `"start" \| "center" \| "end" \| "justify"` | — (inherited) | Text alignment. start and end follow the writing direction, so the same value mirrors in RTL. |
 | `truncate` | `boolean` | false | One line, cut with an ellipsis. Turns the element into a block so the cut has a width to measure against. |
 | `children` | `ReactNode` | — | The text. |
-| `numeric` | `boolean` | false | Value figures: on the web, the code font (IBM Plex Mono) with tabular figures (font-variant-numeric: tabular-nums) — for values and identifiers that line up in a column (price, year, contract number) or change on screen. Off by default: in running text the narrow "1" is right. Native: the same prop sets fontVariant ["tabular-nums"]; the native font change comes with the native typeface files. |
+| `numeric` | `boolean` | false | Value figures: on the web, the code font (IBM Plex Mono) with tabular figures (font-variant-numeric: tabular-nums) — for values and identifiers that line up in a column (price, year, contract number) or change on screen. Off by default: in running text the narrow "1" is right. On React Native the same: tabular figures in the code font. |
 </page>
 
 <page url="https://aureauds.dev/codeblock.html">
@@ -8202,11 +8234,11 @@ export function Example() {
 | `items` | `ComboboxOption[] \| ComboboxOptGroup[]` | — | The options, as data: {value, label, description?, disabled?} (description is a second, quieter line under the label, read as the option's description; disabled shows an option that cannot be picked) — or groups of them, {label, items}. Grouping is the engine's own shape: the same `items` prop takes either, and the kind is read from the first element. Do not mix flat with grouped. On native, the sheet follows the filtered list's height with the smooth spring instead of jumping. |
 | `value` | `ComboboxOption \| null` | — | The selected option, or null. It is recognised by its value: an equal option built again (a reloaded list, a server answer, saved data, an object written inline) counts as the same one, and the field shows the label you pass here. Give each option its own value. |
 | `onValueChange` | `(v) => void` | — | Fires with the chosen option. |
-| `defaultValue` | `ComboboxOption \| null` | — | The option chosen at the start, without state in the app (uncontrolled). Use value + onValueChange to control it instead. |
-| `name` | `string` | — | Identifies the field when a form is submitted: the chosen option goes out as its value, under this name. |
-| `required` | `boolean` | false | The form cannot be submitted empty, and the field is announced as required. Inside a Field with required, it arrives on its own. |
+| `defaultValue` | `ComboboxOption \| null` | — | The option chosen at the start, without state in the app (uncontrolled). Use value + onValueChange to control it instead. On native, the field keeps the choice only with defaultValue or value. |
+| `name` | `string` | — | Identifies the field when a form is submitted: the chosen option goes out as its value, under this name. Web only: on a phone nothing sends a form. |
+| `required` | `boolean` | false | The form cannot be submitted empty, and the field is announced as required. Inside a Field with required, it arrives on its own. Web only: on a phone nothing sends a form. |
 | `placeholder` | `string` | — | Shown while nothing is selected. |
-| `label` | `string` | — | Accessible name of the field. |
+| `label` | `string` | — | Accessible name of the field. On native, a string label is written above the field and names the trigger; inside a Field, the Field's label wins. |
 | `disabled` | `boolean` | false | Turns off the field and both buttons at once. |
 | `empty` | `ReactNode` | "No results" | What the list shows when nothing matches. A fixed string cannot say 'no fruit by that name', and the engine always allowed the content to be written. |
 | `onSearchChange` | `(query: string) => void` | — | What the person typed, after searchDelay, with the native name. With it, Aurea does not filter: items is the list the app already searched (a remote catalogue), and Aurea draws what comes back. |
@@ -8216,12 +8248,12 @@ export function Example() {
 | `searchPlaceholder` | `string` | — | The hint in the empty field while the list is open (the field becomes the search); closed, placeholder applies. |
 | `clearable` | `boolean` | true | The clear button (x) when something is chosen. false takes it away. |
 | `size` | `Responsive<'sm' \| 'md' \| 'lg'>` | md | The system's size step, not the HTML character count — it paints the inner input with the same .input-sm/.input-lg skin as the rest of the field family. Responsive: it resolves in the CSS layer, so it costs no observer. |
-| `id` | `string` | — | Id of the INPUT, not of the container — it is what a <label htmlFor> has to point at. Without it one is generated. |
-| `className` | `string` | — | Merged onto the field wrapper, not onto the input. |
-| `aria-describedby` | `string` | — | Goes to the input, which is the focusable node. It is spelled out because this component unpacks a fixed list of props and silently drops anything else — that is what kept Field from reaching the input (AUD-0001). |
-| `aria-invalid` | `boolean \| "true" \| "false"` | — | Same route and same reason as aria-describedby: the input carries it, the wrapper would not announce it. |
-| `aria-labelledby` | `string` | — | Id of a name already written on screen. It wins over label and aria-label, and the field keeps that name while the list is open. Inside a Field it arrives on its own. |
-| `aria-label` | `string` | — | Accessible name when there is no visible label — a filter in a grid without labels. With `label`, prefer `label`. |
+| `id` | `string` | — | Id of the INPUT, not of the container — it is what a <label htmlFor> has to point at. Without it one is generated. Web only. |
+| `className` | `string` | — | Merged onto the field wrapper, not onto the input. Web only. |
+| `aria-describedby` | `string` | — | Goes to the input, which is the focusable node. It is spelled out because this component unpacks a fixed list of props and silently drops anything else — that is what kept Field from reaching the input (AUD-0001). Web only: on native, Field does it. |
+| `aria-invalid` | `boolean \| "true" \| "false"` | — | Same route and same reason as aria-describedby: the input carries it, the wrapper would not announce it. Web only. |
+| `aria-labelledby` | `string` | — | Id of a name already written on screen. It wins over label and aria-label, and the field keeps that name while the list is open. Inside a Field it arrives on its own. Web only. |
+| `aria-label` | `string` | — | Accessible name when there is no visible label — a filter in a grid without labels. With `label`, prefer `label`. Web only. |
 </page>
 
 <page url="https://aureauds.dev/commandpalette.html">
@@ -8533,7 +8565,7 @@ export function Example() {
 | `onCancel` | `() => void` | — | REQUIRED. Fires on the cancel button. Neither Escape nor a click outside closes this dialog — that is the difference from Dialog, and it is why an accidental click cannot answer for the user. |
 | `icon` | `IconName` | — | An icon in a 40 circle above the title. |
 | `iconTone` | `"neutral" \| "brand" \| "info" \| "success" \| "warning" \| "danger"` | destructive ? "danger" : "neutral" | The circle's color. Left out, it follows destructive. |
-| `placement` | `"auto" \| "center" \| "top" \| "bottom"` | "auto" | Where it sits; auto is at the bottom on a phone and in the middle from 640 up. |
+| `placement` | `"auto" \| "center" \| "top" \| "bottom"` | "auto" | Where it sits; auto is at the bottom on a phone and in the middle from 640 up. On native the default is center. |
 </page>
 
 <page url="https://aureauds.dev/container.html">
@@ -9365,23 +9397,23 @@ export function Example() {
 | `defaultValue` | `Date \| DateRange \| null` | — | The starting date when you do not control it. |
 | `onValueChange` | `(value) => void` | — | Called on every pick. A single date closes the calendar; a range closes on the second pick. |
 | `onChange` | `(value) => void` | — | Deprecated: use `onValueChange`. Still works, as an alias; with both, both run. |
-| `range` | `boolean` | false | Pick a range instead of one date. Every time the calendar opens, the first pick is one end and the second is the other, in any order — it does not stretch the range that was there. The panel grows out of the trigger; before the second click the band follows the pointer, and the ends glide between days. |
+| `range` | `boolean` | false | Pick a range instead of one date. Every time the calendar opens, the first pick is one end and the second is the other, in any order — it does not stretch the range that was there. The panel grows out of the trigger; before the second click the band follows the pointer, and the ends glide between days. On native it opens Aurea's calendar on a phone too, because the system's dialog picks one day. |
 | `mode` | `"date" \| "time"` | "date" | time asks for the time instead of the date: the hour and minute typed in parts (the TimeField), with no calendar, and the value a Date as in the native package. |
 | `minimumDate` | `Date` | — | Days before it are disabled, and the calendar does not go back past its month. |
 | `maximumDate` | `Date` | — | Days after it are disabled, and the calendar does not go past its month. |
-| `format` | `(d: Date) => string` | the locale's language | How a date is written on the trigger. The default is day, short month and year in the language of locale — English without it, the same on the server and in the browser. |
-| `locale` | `DayPickerLocale` | English | The language of the trigger AND the calendar, together: the object from react-day-picker/locale (import {ptBR} from "react-day-picker/locale"), the same one Calendar takes. It never comes from the environment, so the server and the browser write the same text. |
+| `format` | `(d: Date) => string` | the locale's language | How a date is written on the trigger. The default is day, short month and year in the language of locale — English without it, the same on the server and in the browser. On native without locale, the device's format. |
+| `locale` | `DayPickerLocale \| string (native)` | English (web), the device's language (native) | The language of the trigger AND the calendar, together: the object from react-day-picker/locale (import {ptBR} from "react-day-picker/locale"), the same one Calendar takes. It never comes from the environment, so the server and the browser write the same text. On native, which has no react-day-picker, it also takes a code such as "pt-BR"; the object's code and weekStartsOn are read. |
 | `placeholder` | `string` | strings.datePlaceholder | The text of the empty trigger. With range, strings.dateRangePlaceholder. |
 | `icon` | `IconName \| false` | "calendar" | The icon at the end of the trigger; false removes it. |
-| `name` | `string` | — | Sends the value with a form: yyyy-mm-dd, from the LOCAL date; a range goes as yyyy-mm-dd/yyyy-mm-dd, the ISO 8601 interval. A disabled picker is not sent. |
+| `name` | `string` | — | Sends the value with a form: yyyy-mm-dd, from the LOCAL date; a range goes as yyyy-mm-dd/yyyy-mm-dd, the ISO 8601 interval. A disabled picker is not sent. Web only: on a phone nothing sends a form. |
 | `size` | `Responsive<sm \| md \| lg>` | md | The field height, the same scale as Select and Input. |
 | `disabled` | `boolean` | false | The trigger does not open. |
-| `id` | `string` | — | Id of the TRIGGER, which is the focusable node — it is what a <label htmlFor> points at. Inside a Field, the Field gives it one. |
-| `aria-label` | `string` | — | Names the trigger when there is no visible label, and the calendar window too. With a Field, prefer the Field's label. |
-| `aria-labelledby` | `string` | — | Names the trigger and the calendar window by another element's id. |
-| `aria-describedby` | `string` | — | Goes to the trigger. It is spelled out because this component unpacks a fixed list of props and drops anything else. |
+| `id` | `string` | — | Id of the TRIGGER, which is the focusable node — it is what a <label htmlFor> points at. Inside a Field, the Field gives it one. Web only. |
+| `aria-label` | `string` | — | Names the trigger when there is no visible label, and the calendar window too. With a Field, prefer the Field's label. Web only: on native use label or the Field's label. |
+| `aria-labelledby` | `string` | — | Names the trigger and the calendar window by another element's id. Web only. |
+| `aria-describedby` | `string` | — | Goes to the trigger. It is spelled out because this component unpacks a fixed list of props and drops anything else. Web only. |
 | `aria-invalid` | `boolean \| "true" \| "false"` | — | The trigger turns red like the other fields, and a screen reader hears "invalid". Inside a Field with error it arrives on its own. Web only. |
-| `className` | `string` | — | Merged onto the trigger, after the Aurea skin. |
+| `className` | `string` | — | Merged onto the trigger, after the Aurea skin. Web only. |
 </page>
 
 <page url="https://aureauds.dev/dependencygraph.html">
@@ -9845,11 +9877,11 @@ export function Example() {
 | `children` | `ReactNode` | — | The body. It is the part that scrolls; the header and footer stay put. |
 | `footer` | `ReactNode` | — | The actions row. Leave it out and the footer is not rendered at all, rather than rendered empty. |
 | `onClose` | `() => void` | — | Called by Escape, by the backdrop, and by the close button — one exit for the three, so a dialog cannot be dismissable one way and not another. |
-| `size` | `"xs" \| "sm" \| "md" \| "lg" \| "xl" \| "full"` | "md" | The width: xs 320, sm 384, md 448 (the default), lg 512, xl (1024, the --breakpoint-lg token) for a wide detail view, and full: the screen minus the usual margin, keeping the 22 radius. |
+| `size` | `"xs" \| "sm" \| "md" \| "lg" \| "xl" \| "full"` | "md" | The width: xs 320, sm 384, md 448 (the default), lg 512, xl (1024, the --breakpoint-lg token) for a wide detail view, and full: the screen minus the usual margin, keeping the 22 radius. On native, without size the dialog is up to 560 wide; xs to lg only show on a wide screen, because a phone is narrower than they are. |
 | `dismissible` | `boolean` | true | false keeps the dialog open during an operation: no Escape, no click outside, and the close button is DISABLED rather than hidden, so the header does not move mid-operation. |
 | `icon` | `IconName` | — | An icon in a 40 circle above the title. Decorative: the title says what the dialog is. |
 | `iconTone` | `"neutral" \| "brand" \| "info" \| "success" \| "warning" \| "danger"` | "neutral" | The circle's color: the state colors (the *-bg fill and the -400 glyph), or brand — the light yellow wash with the yellow-as-text glyph. |
-| `placement` | `"auto" \| "center" \| "top" \| "bottom"` | "auto" | Where the dialog sits. auto, the default: at the BOTTOM on a phone (below 640, where the thumb reaches) and in the middle from 640 up. |
+| `placement` | `"auto" \| "center" \| "top" \| "bottom"` | "auto" | Where the dialog sits. auto, the default: at the BOTTOM on a phone (below 640, where the thumb reaches) and in the middle from 640 up. On native the default is center. |
 | `scroll` | `boolean` | true | The body scrolls, with the title and the footer held in place. Turn it off when the content already scrolls on its own (a long list, a conversation): the body stops scrolling and hands the remaining height to the content. The same prop as the native package. |
 | `origin` | `RefObject<HTMLElement>` | none | Where the dialog is born (a quick look): the ref of an element, such as a Card. On open, the dialog leaves that element's box and grows to its place on the smooth spring, and the content shows once it is almost there; on close it goes back into the element, faster. With reduced motion it opens as usual. On native, pass the ref of a View that wraps the Card. |
 </page>
@@ -9950,10 +9982,10 @@ export function Example() {
 | `children` | `ReactNode` | — | The panel body. |
 | `footer` | `ReactNode` | — | The actions row, at the end, with 8 between the buttons. Left out, there is no footer. |
 | `onClose` | `() => void` | — | Escape, backdrop and close button all route here. |
-| `side` | `"left" \| "right" \| "top" \| "bottom"` | bottom | The edge it slides from — all four; bottom is the panel that rises on a phone. left/right are PHYSICAL sides. The side ones are 320 wide on a phone and 384 from 640 up (never more than 85% of the screen), with the 22 corner on the inner side; top and bottom take the full width and up to 85% of the height, with the 32 sheet corner and the 36 × 4 handle. A swipe toward its edge closes it. The default is bottom. On native the default stays right: the native drawer only slides sideways, and the panel that rises from the bottom is BottomSheet. |
+| `side` | `"left" \| "right" \| "top" \| "bottom"` | bottom | The edge it slides from — all four; bottom is the panel that rises on a phone. left/right are PHYSICAL sides. The side ones are 320 wide on a phone and 384 from 640 up (never more than 85% of the screen), with the 22 corner on the inner side; top and bottom take the full width and up to 85% of the height, with the 32 sheet corner and the 36 × 4 handle. A swipe toward its edge closes it. The default is bottom. On native the default stays right; top and bottom have the same grabber as the web, and BottomSheet stays. |
 | `scroll` | `boolean` | true | The body scrolls, with the title and the footer held in place. Turn it off when the content already scrolls on its own: the body stops scrolling and hands the remaining height to the content. The same prop as the native package. |
-| `snapPoints` | `Array<number \| string>` | — | Web only (on native, BottomSheet has the same prop). The heights the top or bottom drawer stops at: a fraction of the screen from 0 to 1, pixels above 1, or a CSS length such as "20rem". Dragging and releasing picks the height by distance and by the speed of the hand; below the smallest, it closes. Dragging past the tallest resists. Ignored on the left and right drawers. |
-| `defaultSnapPoint` | `number \| string` | the first of snapPoints | Web only. The height it opens at. |
+| `snapPoints` | `Array<number \| string>` | — | The heights the top or bottom drawer stops at: a fraction of the screen from 0 to 1, pixels above 1, or a CSS length such as "20rem". Dragging and releasing picks the height by distance and by the speed of the hand; below the smallest, it closes. Dragging past the tallest resists. Ignored on the left and right drawers. On native, fractions or points (no CSS length). |
+| `defaultSnapPoint` | `number \| string` | the first of snapPoints | The height it opens at. Without it, the first of snapPoints. |
 </page>
 
 <page url="https://aureauds.dev/dropdownmenu.html">
@@ -10101,7 +10133,7 @@ export function Example() {
 | `trigger` | `ReactElement` | — | The element that opens the menu. Usually a Button or an IconButton. |
 | `items` | `Array<MenuItemDef \| "separator">` | — | The menu, as data: {label, onPress?, onClick?, disabled?, leadingIcon?, description?, trailingIcon?, destructive?}. The literal string "separator" draws a rule — a separator is not an item, so it never takes focus. description is a line under the label, in the small muted text; trailingIcon sits at the end of the item (for example, arrow-square-out on a link that opens another site). On native, a link item opens only https:, mailto: and tel: addresses; any other scheme is ignored. destructive marks an item that deletes or destroys something: the label and its icons turn the red of an error message, and the highlighted item takes the soft danger background, as on native. Picking an option of a radiogroup closes the menu (a single choice is done); a checkbox item keeps it open. |
 | `side` | `top \| right \| bottom \| left` | bottom | Preferred side; it flips when there is no room. |
-| `align` | `start \| center \| end` | center | How the menu lines up with the trigger along that side. end puts the menu's edge on the trigger's edge, as on a split button. |
+| `align` | `start \| center \| end` | center | How the menu lines up with the trigger along that side. end puts the menu's edge on the trigger's edge, as on a split button. On native the default is center too; the bottom sheet of mobileSheet ignores it. |
 | `label` | `string` | — | Accessible name of the menu itself. Worth setting when a page has more than one — otherwise a screen reader lists several menus with nothing to tell them apart. |
 | `mobileSheet` | `boolean` | false | On a phone, the bottom sheet: on a narrow screen (below 48em, the md breakpoint), the menu rises from the bottom edge at the full width of the screen, with the sheet corner on top and a scrim behind; the handle follows a downward drag, and pulling past a third of its height, or a quick flick, closes it. The menu itself is the same (arrows, Esc, the gliding highlight). On a wide screen, the menu anchored to the trigger, as always. With reduced motion, it does not drag. On native the same, with label as the sheet title. |
 </page>
@@ -10487,9 +10519,9 @@ export function Example() {
 | `error` | `ReactNode` | — | Shown below the control when the value is rejected, and joined to hint in the description. Also sets aria-invalid on the control: a red border alone says nothing to a color-blind or blind user. When it appears or goes away, its line opens or closes its height with a spring (an error already there on load does not move); when the message changes, only the new words rise in. With reduced motion, nothing moves. A word with a number in it ("8 characters" → "12 characters") rolls digit by digit instead of rising. |
 | `id` | `string` | auto | The id of the CONTROL, not of the wrapper — it is what htmlFor points at. Omit it and Field generates one. An id already declared on the child wins over this. |
 | `children` | `ReactNode` | — | The control. Field owns the name for a single child that does not name itself; a child that carries its own label, aria-label or aria-labelledby (including Switch, Checkbox and Radio), or several children, turns Field into a named group instead — see a11y.apg. The Field controls, whose value and server error work with name: Input, Textarea, PasswordField, SearchField, NumberField, OTPField, Range, Slider, ColorField, ColorPicker, Combobox, MultiCombobox, Select, InputGroup, Checkbox, Switch, Radio, RadioGroup, CheckboxGroup, DateField, TimeField, DatePicker, or a native input, textarea or select. FileInput shows the server error too but delivers no value: read its files from onFilesChange. Combobox and MultiCombobox also receive the label's id, so their name stays while the list is open. Your own component may wrap one of them if it passes the props it receives on to it; a client component of yours is wired once the page loads. One control inside plain layout boxes (a <div> with no role, Stack, Cluster, Grid, Container or Card) is wired too. All of this also works when the page is a server component. SegmentedControl, Toggle, ListBox, TagGroup and ColorArea are not Field controls. |
-| `name` | `string` | — | The field's key in the Form: its value arrives in onSubmit under this name (what each control delivers is listed on Form's onSubmit), and errors under this name show here. The control receives aria-invalid plus the message id (the ColorPicker's button gets the message only); in a date or time field each segment is marked invalid and the group of segments carries the message, and in a RadioGroup or CheckboxGroup the group is marked invalid and each option also reads the message. Changing the value clears that error. It takes exactly one control as the child (see children): with several controls, none, or a piece that is not a Field control, name wraps nothing, and the message stays until you change errors. One control inside a plain layout box is wired the same way. Without name, Field behaves exactly as before — the addition is deliberately additive, because this component's semantics were paid for with an audit (AUD-0001) and are not touched to add a feature. |
-| `orientation` | `Responsive<FieldOrientation>` | vertical | Label to the left of the control instead of above it — the settings-form row. It is a GRID and not a flex row on purpose: in a row the error message would become a third column beside the control, and it talks about the VALUE, so it has to fall under the control. |
-| `labelWidth` | `"auto" \| string` | — | Width of the label column when orientation is horizontal. "auto" sizes it to the label; any CSS length fixes it. Without it the column is the --field-label-width token (12rem), which on a 375px phone leaves a Combobox no room for its value. |
+| `name` | `string` | — | The field's key in the Form: its value arrives in onSubmit under this name (what each control delivers is listed on Form's onSubmit), and errors under this name show here. The control receives aria-invalid plus the message id (the ColorPicker's button gets the message only); in a date or time field each segment is marked invalid and the group of segments carries the message, and in a RadioGroup or CheckboxGroup the group is marked invalid and each option also reads the message. Changing the value clears that error. It takes exactly one control as the child (see children): with several controls, none, or a piece that is not a Field control, name wraps nothing, and the message stays until you change errors. One control inside a plain layout box is wired the same way. Without name, Field behaves exactly as before — the addition is deliberately additive, because this component's semantics were paid for with an audit (AUD-0001) and are not touched to add a feature. On native it is only the key for Form errors: nothing submits a form, so no value is delivered; a RadioGroup's marks turn invalid. |
+| `orientation` | `Responsive<FieldOrientation>` | vertical | Label to the left of the control instead of above it — the settings-form row. It is a GRID and not a flex row on purpose: in a row the error message would become a third column beside the control, and it talks about the VALUE, so it has to fall under the control. On native: "vertical" or "horizontal" (no responsive object). |
+| `labelWidth` | `"auto" \| string` | — | Width of the label column when orientation is horizontal. "auto" sizes it to the label; any CSS length fixes it. Without it the column is the --field-label-width token (12rem), which on a 375px phone leaves a Combobox no room for its value. On native it takes points, a percentage string or "auto", and without it the column is 192. |
 | `description` | `ReactNode` | — | Help text that needs a sentence: it sits under the control and does not share the label's line. `hint` stays a short note beside the label. The same `description` the Checkbox already has. Joins aria-describedby in screen order: hint, description, error. It opens, closes and changes like error. |
 | `required` | `boolean` | false | The red asterisk after the label (hidden from screen readers) and required on the control — which is what announces it. On native the asterisk is drawn only: React Native has no required state for the screen reader. |
 | `disabled` | `boolean` | false | Disables the control inside, as on native: it reaches the one control the Field names, also inside plain layout boxes, and your own component has to pass it on. With several controls it reaches none of them. The control's own disabled wins. |
@@ -10648,25 +10680,25 @@ export function Example() {
 |---|---|---|---|
 | `accept` | `string` | — | MIME types or extensions, checked on drop too — not only in the picker dialog. |
 | `maxSize` | `number` | — | Limit in bytes. Over it the file is refused with a readable message, not silently. |
-| `multiple` | `boolean` | false | More than one file per pick. |
+| `multiple` | `boolean` | false | More than one file per pick. On native, names already in the list ask first (replace, keep both or skip), as on the web; without max there is no limit. |
 | `max` | `number` | — | The most files the field holds. Extra files are cut, and when it is full the drop area hides; removing a file brings it back. |
 | `value` | `readonly File[]` | — | The chosen files (controlled): the field shows these, and onChange gets the new list. |
 | `onValueChange` | `(files: File[]) => void` | — | Called with the whole list whenever a file is added or removed. A new row opens with the firm spring. On native, a removed row closes its height before it leaves, and onChange fires at the end of that close (at once with reduced motion). |
 | `onChange` | `(files: File[]) => void` | — | Deprecated: use `onValueChange`. Still works, as an alias; with both, both run. |
-| `onFilesChange` | `(files: File[]) => void` | — | Fires with the accepted list, after filtering by type and size. While files are dragged over the zone, its prompt says "Drop to add" (the fileDropActive string). |
-| `upload` | `(ctx: UploadContext) => Promise<void>` | — | Real upload with progress, cancel and retry. Without it the component only collects files. While a file uploads, its percentage sits beside the bar and its digits roll; when the upload finishes, the check draws itself. |
-| `label` | `string` | — | Names the drop zone. |
-| `hint` | `ReactNode` | — | What is accepted, in words, beside the zone. |
-| `initialQueue` | `FileQueueItem[]` | — | Restores a queue you persisted earlier — id, name, bytes, status and progress, all plain data. It is INITIAL and not controlled, and the word is literal: a `File` does not come back from storage, so a restored item has the record and not the bytes. It can be shown and removed, never re-sent, and the Retry button is hidden on it rather than offered and broken. An item restored with an ACTIVE status (pending, uploading, paused) is normalised to `canceled`, because without the bytes it is neither uploading nor able to: before 2026-08-12 it showed inert Pause/Resume/Cancel buttons and counted as in-flight, which held the receipt back forever (AUD-0006). Ids you pass are respected and new ids skip them, so `f0` from a restored queue no longer collides with the first file added (AUD-0002). |
-| `onQueueChange` | `(queue: FileQueueItem[]) => void` | — | Fires once per change to the queue, in serialisable form, and it is safe to store the queue in your component state from it. It is not called for the uploads the component cancels when it leaves the page, so what you stored is the queue as it was; if the component was only hidden (React Activity), it reports once when it shows again. Where you persist it — local storage, a server, nowhere — is yours, the same boundary the grid draws for its URL state. |
-| `preview` | `boolean` | false | Shows a thumbnail for image files, in the same slot the document icon occupies — the row does not change height because of it. Only images: generating an object URL for a 40 MB PDF shows nothing. The URL is revoked whenever the item LEAVES the queue — removed, replaced in single mode, or replaced by a name conflict — and any survivor is revoked on unmount. The browser holds the bytes until someone says otherwise, and until 2026-08-12 only the remove path revoked (AUD-0009). |
-| `checksum` | `boolean` | false | Computes SHA-256 of each file with the Web Crypto API — no dependency — shows the first eight digits and puts the whole value in the queue. Opt-in and not the default for two measured reasons: `crypto.subtle` only exists in a secure context (https or localhost), and the digest needs the WHOLE file in memory, because Web Crypto has no streaming hash. If your `upload` resolves with `{checksum}`, the two are compared and a mismatch fails the item: bytes that differ are not a detail. |
+| `onFilesChange` | `(files: File[]) => void` | — | Fires with the accepted list, after filtering by type and size. While files are dragged over the zone, its prompt says "Drop to add" (the fileDropActive string). Web only: on native use onValueChange. |
+| `upload` | `(ctx: UploadContext) => Promise<void>` | — | Real upload with progress, cancel and retry. Without it the component only collects files. While a file uploads, its percentage sits beside the bar and its digits roll; when the upload finishes, the check draws itself. On native it receives {uri, name, size?, mimeType?} instead of a File, and a file uploads once it is in the list, so with value an app that refuses it sends nothing. |
+| `label` | `string` | — | Names the drop zone. On native it sits above the field and names the add button. |
+| `hint` | `ReactNode` | — | What is accepted, in words, beside the zone. On native it sits under the add button. |
+| `initialQueue` | `FileQueueItem[]` | — | Restores a queue you persisted earlier — id, name, bytes, status and progress, all plain data. It is INITIAL and not controlled, and the word is literal: a `File` does not come back from storage, so a restored item has the record and not the bytes. It can be shown and removed, never re-sent, and the Retry button is hidden on it rather than offered and broken. An item restored with an ACTIVE status (pending, uploading, paused) is normalised to `canceled`, because without the bytes it is neither uploading nor able to: before 2026-08-12 it showed inert Pause/Resume/Cancel buttons and counted as in-flight, which held the receipt back forever (AUD-0006). Ids you pass are respected and new ids skip them, so `f0` from a restored queue no longer collides with the first file added (AUD-0002). Same shape on native. |
+| `onQueueChange` | `(queue: FileQueueItem[]) => void` | — | Fires once per change to the queue, in serialisable form, and it is safe to store the queue in your component state from it. It is not called for the uploads the component cancels when it leaves the page, so what you stored is the queue as it was; if the component was only hidden (React Activity), it reports once when it shows again. Where you persist it — local storage, a server, nowhere — is yours, the same boundary the grid draws for its URL state. Same shape on native. |
+| `preview` | `boolean` | false | Shows a thumbnail for image files, in the same slot the document icon occupies — the row does not change height because of it. Only images: generating an object URL for a 40 MB PDF shows nothing. The URL is revoked whenever the item LEAVES the queue — removed, replaced in single mode, or replaced by a name conflict — and any survivor is revoked on unmount. The browser holds the bytes until someone says otherwise, and until 2026-08-12 only the remove path revoked (AUD-0009). On native it draws the image from its uri. |
+| `checksum` | `boolean` | false | Computes SHA-256 of each file with the Web Crypto API — no dependency — shows the first eight digits and puts the whole value in the queue. Opt-in and not the default for two measured reasons: `crypto.subtle` only exists in a secure context (https or localhost), and the digest needs the WHOLE file in memory, because Web Crypto has no streaming hash. If your `upload` resolves with `{checksum}`, the two are compared and a mismatch fails the item: bytes that differ are not a detail. Web only: a phone has no Web Crypto, and hashing there would need a dependency. A checksum already in a restored item still shows. |
 | `disabled` | `boolean` | false | The drop area is half faded, does not open the file picker and refuses a dropped file. The file input carries the HTML disabled, so a screen reader hears it as unavailable. On native, the add button and the remove buttons turn off as well. |
 | `aria-invalid` | `boolean \| "true" \| "false"` | — | The drop area turns red like the other fields, and a screen reader hears "invalid". Inside a Field with error it arrives on its own. A refused file turns it red with or without it. Web only. |
 | `aria-labelledby` | `string` | — | The label it points to comes before the text of the drop area ("Proof of address Drag files here or click to select"). Inside a Field it arrives on its own, pointing at the Field label. Web only. |
 | `aria-describedby` | `string` | — | Goes to the file input, together with the reason of a refused file. Inside a Field it arrives on its own, pointing at the hint and the error message. Web only. |
-| `className` | `string` | — | Merged onto the outermost element, after the Aurea skin — your class wins on a tie. |
-| `id` | `string` | — | Id of the focusable control, which is what a <label htmlFor> has to point at. Generated when you do not pass one. |
+| `className` | `string` | — | Merged onto the outermost element, after the Aurea skin — your class wins on a tie. Web only. |
+| `id` | `string` | — | Id of the focusable control, which is what a <label htmlFor> has to point at. Generated when you do not pass one. Web only. |
 </page>
 
 <page url="https://aureauds.dev/form.html">
@@ -10701,8 +10733,8 @@ export function Example() {
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
-| `errors` | `Record<string, string \| string[]>` | — | Errors you already decided, keyed by the Field's name. AUREA VALIDATES NOTHING: no schema, no rules, no resolver, no field state. Validate wherever it suits you — a schema on the client, a server action, the API's answer — and hand the result over. That is why no form library is a dependency here: marrying one would force every project using Aurea to adopt it, including those that already validate another way. Aurea never compares texts to hide a message: what shows follows this object, and changing a field clears its message until you pass a new one. A message that answered a submit does not block the next one: onSubmit is called and the message, if still on screen, stays until you change errors. One that was already there when the form appeared, or that you show as the person types or picks, from your own check, blocks the submit as usual. A check that answers late, after a debounce or a server call, counts as such an answer: repeat it in onSubmit when it must block. When messages answer a submit, focus goes to the first field on screen that has one, groups, date, time, file and prefixed fields included. |
-| `onSubmit` | `(values) => void` | — | Fires with the values, keyed by each Field's name. The native submit is prevented for you. What each control inside a named Field delivers: Input, Textarea, PasswordField, SearchField, OTPField, ColorField, InputGroup (the text of its input) and ColorPicker (the color as hex) — text; NumberField, Slider and Range — always a number, touched or not (null for an empty NumberField; a two-thumb Slider gives a list of both); Select and Combobox — the chosen item's value, "" with nothing chosen; MultiCombobox — a list; Checkbox and Switch, also a native checkbox — true or false, never the value attribute; a lone Radio and RadioGroup — the chosen value, or null; CheckboxGroup — a list of the checked values, in the order they were chosen (screen order when your own component wraps the group); DateField and DatePicker — "yyyy-mm-dd" (a range: "yyyy-mm-dd/yyyy-mm-dd"); TimeField and DatePicker mode="time" — "hh:mm"; an empty date or time — "". As in HTML, a disabled control is left out, whether by its disabled prop or by a disabled fieldset around it: use readOnly, or keep the value yourself, when you still need it. FileInput delivers nothing here: read its files from onFilesChange. You may call form.requestSubmit(), with no argument, from a change handler (a filter that submits on choice): the submit waits for the change, so the new value goes. |
+| `errors` | `Record<string, string \| string[]>` | — | Errors you already decided, keyed by the Field's name. AUREA VALIDATES NOTHING: no schema, no rules, no resolver, no field state. Validate wherever it suits you — a schema on the client, a server action, the API's answer — and hand the result over. That is why no form library is a dependency here: marrying one would force every project using Aurea to adopt it, including those that already validate another way. Aurea never compares texts to hide a message: what shows follows this object, and changing a field clears its message until you pass a new one. A message that answered a submit does not block the next one: onSubmit is called and the message, if still on screen, stays until you change errors. One that was already there when the form appeared, or that you show as the person types or picks, from your own check, blocks the submit as usual. A check that answers late, after a debounce or a server call, counts as such an answer: repeat it in onSubmit when it must block. When messages answer a submit, focus goes to the first field on screen that has one, groups, date, time, file and prefixed fields included. Native too: each Field with that name shows its messages (one line each), the control turns invalid and the screen reader reads the message; changing the value clears it until you pass a new object. Nothing submits a form there, so focus does not move. |
+| `onSubmit` | `(values) => void` | — | Fires with the values, keyed by each Field's name. The native submit is prevented for you. What each control inside a named Field delivers: Input, Textarea, PasswordField, SearchField, OTPField, ColorField, InputGroup (the text of its input) and ColorPicker (the color as hex) — text; NumberField, Slider and Range — always a number, touched or not (null for an empty NumberField; a two-thumb Slider gives a list of both); Select and Combobox — the chosen item's value, "" with nothing chosen; MultiCombobox — a list; Checkbox and Switch, also a native checkbox — true or false, never the value attribute; a lone Radio and RadioGroup — the chosen value, or null; CheckboxGroup — a list of the checked values, in the order they were chosen (screen order when your own component wraps the group); DateField and DatePicker — "yyyy-mm-dd" (a range: "yyyy-mm-dd/yyyy-mm-dd"); TimeField and DatePicker mode="time" — "hh:mm"; an empty date or time — "". As in HTML, a disabled control is left out, whether by its disabled prop or by a disabled fieldset around it: use readOnly, or keep the value yourself, when you still need it. FileInput delivers nothing here: read its files from onFilesChange. You may call form.requestSubmit(), with no argument, from a change handler (a filter that submits on choice): the submit waits for the change, so the new value goes. Web only: on React Native nothing submits a form — the app's button calls the app's own function. |
 | `children` | `ReactNode` | — | Fields and the submit button. The form only stacks them with breathing room — arranging beyond that is Stack and Grid's job, not a third way of doing layout. |
 | `className` | `string` | — | Added to the <form>. Every other form attribute passes through. |
 </page>
@@ -10816,7 +10848,7 @@ export function Example() {
 | `onSelectionChange` | `(ids: string[]) => void` | — | The new list after a tile is toggled, in the order they were chosen. The same name as DataGrid. |
 | `hasMore` | `boolean` | false | There is more after the last tile. A row after the grid is watched, and calls onReachEnd when it enters the screen. |
 | `loading` | `boolean` | false | A part is on its way: the row shows the Spinner, the list is aria-busy, and onReachEnd is not called again until it ends. |
-| `onEndReached` | `() => void` | — | Called when the end row is on screen and nothing is loading. If the new part does not fill the screen, it is called again. |
+| `onEndReached` | `() => void` | — | Called when the end row is on screen and nothing is loading. If the new part does not fill the screen, it is called again. On native the grid does not scroll by itself, so the end is measured a few times a second while there is more. |
 | `onReachEnd` | `() => void` | — | Deprecated: use `onEndReached`. Still works, as an alias; with both, both run. |
 | `zoom` | `boolean` | false | Clicking also enlarges the picture in the Dialog this library already has — focus trap, Escape and backdrop included. No second floating surface is born for this. |
 | `ratio` | `string` | 1/1 | Aspect ratio of every tile, passed straight to Image. Square by default because a grid of mixed ratios is a ragged grid. |
@@ -11199,18 +11231,18 @@ export function Example() {
 | `brand` | `ReactNode` | — | The lockup. It lives here and not in the sidebar: the top crosses the full width and the side panel starts below it. Inside a shell this is also where the drawer toggle sits, injected before what you pass. |
 | `children` | `ReactNode` | — | Everything beside the brand: sections, search, actions, account. Presentational — the bar never decides what collapses. It wraps by content, so text at 200% breaks it to a second line instead of overflowing; hide what is secondary with hide-below-md/lg. |
 | `divider` | `boolean` | false | Only on `flush`: a hairline under the bar. flush has the page's background and sticks to the top, so without a line the content scrolls under it with nothing saying where the bar ends. |
-| `items` | `SidebarItem[]` | — | The website's links — the same list the Sidebar and the BottomNav take, so the app keeps one menu. Uses id, label, href, render (the router link) and onPress (onClick still works, as an alias), as the Sidebar does; sub-items and icon are ignored: the bar is flat. Below 768px they leave the bar and drop into the menu panel. |
+| `items` | `SidebarItem[]` | — | The website's links — the same list the Sidebar and the BottomNav take, so the app keeps one menu. Uses id, label, href, render (the router link) and onPress (onClick still works, as an alias), as the Sidebar does; sub-items and icon are ignored: the bar is flat. Below 768px they leave the bar and drop into the menu panel. On native there is no render, href opens only https:, mailto: and tel: addresses, and the menu button needs the list and x icons in the registry. |
 | `current` | `string` | — | The id of the current page's item: it gets aria-current="page", the highlight color and the medium weight, in the bar and in the menu panel. |
 | `actions` | `ReactNode` | — | What sits on the right: search, a call to action, the account. It stays in the bar on a phone too. |
-| `maxWidth` | `"sm" \| "md" \| "lg" \| "xl" \| "2xl" \| "docs" \| "full"` | — | How far the bar's content grows, on the Container's scale, so the bar lines up with the page below it. Without it, the bar keeps its own padding. docs is the documentation block, 1400 (--docs-width), with 24 of padding from 768 up. On pill, the capsule itself takes that width, instead of hugging its content. |
+| `maxWidth` | `"sm" \| "md" \| "lg" \| "xl" \| "2xl" \| "docs" \| "full"` | — | How far the bar's content grows, on the Container's scale, so the bar lines up with the page below it. Without it, the bar keeps its own padding. docs is the documentation block, 1400 (--docs-width), with 24 of padding from 768 up. On pill, the capsule itself takes that width, instead of hugging its content. Native has no docs width. |
 | `itemsJustify` | `"start" \| "end"` | "end" | Where the links sit: end (just before the actions, at the other end from the brand) or start (right after the brand, with the actions at the other end, as on a home page). |
 | `size` | `"md" \| "sm"` | "md" | The bar's height: md is 64, sm is 56, with 6 between the actions instead of 8. |
-| `blurred` | `boolean` | false | On flush and pill: a transparent background that blurs what scrolls under it. With reduced transparency asked by the system, or a browser without backdrop blur, the background is solid. |
+| `blurred` | `boolean` | false | On flush and pill: a transparent background that blurs what scrolls under it. With reduced transparency asked by the system, or a browser without backdrop blur, the background is solid. Web only. |
 | `menuActions` | `ReactNode` | — | What only the phone menu carries, under the links (the GitHub link, the account). Not shown in the wide bar. |
 | `navLabel` | `string` | "Main" | The navigation's name for screen readers. Pass it in the page's language. |
 | `menuLabel` | `string` | "Menu" | The phone menu button's name for screen readers. Pass it in the page's language. In an app with client-side routing the panel does not close by itself on a page change: give the Header a key that changes with the route. |
-| `menuId` | `string` | "aurea-header-menu" | The id of the phone menu panel, which the button points at with popovertarget. Change it only when a page has two website headers: each one needs its own. |
-| `tabs` | `HeaderTab[]` | — | A second row: the site's areas, each with an optional icon. The row is 40 tall, the areas sit at its bottom, 12 apart (4 on a phone), and it scrolls sideways when they do not fit. The current one gets aria-current="page" and a 2px bar in the accent color. It comes last in the Tab order, after the actions. With tabs the bar is exactly its height and the divider line hangs just below it. |
+| `menuId` | `string` | "aurea-header-menu" | The id of the phone menu panel, which the button points at with popovertarget. Change it only when a page has two website headers: each one needs its own. Web only. |
+| `tabs` | `HeaderTab[]` | — | A second row: the site's areas, each with an optional icon. The row is 40 tall, the areas sit at its bottom, 12 apart (4 on a phone), and it scrolls sideways when they do not fit. The current one gets aria-current="page" and a 2px bar in the accent color. It comes last in the Tab order, after the actions. With tabs the bar is exactly its height and the divider line hangs just below it. On native each area also takes onPress. |
 | `currentTab` | `string` | — | The id of the current area in the second row. |
 | `tabsLabel` | `string` | "Sections" | The accessible name of the second row. |
 | `tabsEnd` | `ReactNode` | — | What sits at the END of the second row, opposite the areas: the Web \| Native switch of a documentation site, for example. Hidden below 768. Shown only with tabs. |
@@ -11361,12 +11393,12 @@ export function Example() {
 | `level` | `1 \| 2 \| 3 \| 4 \| 5 \| 6` | 1 | The heading level: it renders h1…h6 and takes that role's size (4xl down to base, semibold, tight leading). There is no separate size prop — the level is the design. |
 | `type` | `"h1" … "h6"` | — | The level with the React Native name: type="h2" is the same as level={2}. It wins when both are given. |
 | `color` | `"default" \| "muted"` | "default" | Two colors only: the text color or the muted one. A closed list protects contrast — both pass AA on every Aurea surface. |
-| `tone` | `"default" \| "muted" \| "subtle" \| "primary" \| "link" \| "danger" \| "success" \| "warning" \| "info"` | — | The text color, with the names of the native Text. The native Heading takes color instead (default or muted). link is for a real link only: the text color with the yellow highlighter behind it on the light theme, the yellow underlined on the dark one — both say "tap here". For emphasis that is not a link, use primary: the text color on the light theme, where the yellow is never text, and the yellow on the dark one, with nothing under it. The state colors are the -400 pair. It wins over color when both are given. `brand` is the name of the yellow, as in `Button`; `primary` still works, as an alias. |
+| `tone` | `"default" \| "muted" \| "subtle" \| "primary" \| "link" \| "danger" \| "success" \| "warning" \| "info"` | — | The text color, with the names of the native Text. The same on React Native. link is for a real link only: the text color with the yellow highlighter behind it on the light theme, the yellow underlined on the dark one — both say "tap here". For emphasis that is not a link, use primary: the text color on the light theme, where the yellow is never text, and the yellow on the dark one, with nothing under it. The state colors are the -400 pair. It wins over color when both are given. `brand` is the name of the yellow, as in `Button`; `primary` still works, as an alias. |
 | `weight` | `"normal" \| "medium" \| "semibold" \| "bold" \| "extrabold"` | — (the role's own) | Overrides the weight of the role. Headings are semibold and body text is regular by default. "extrabold" (800, --weight-extrabold) is for a cover title; the default title weight is still semibold. |
 | `align` | `"start" \| "center" \| "end" \| "justify"` | — (inherited) | Text alignment. start and end follow the writing direction, so the same value mirrors in RTL. |
 | `truncate` | `boolean` | false | One line, cut with an ellipsis. Turns the element into a block so the cut has a width to measure against. |
 | `children` | `ReactNode` | — | The text. |
-| `numeric` | `boolean` | false | Value figures: on the web, the code font (IBM Plex Mono) with tabular figures (font-variant-numeric: tabular-nums) — for values and identifiers that line up in a column (price, year, contract number) or change on screen. Off by default: in running text the narrow "1" is right. Native: the same prop sets fontVariant ["tabular-nums"]; the native font change comes with the native typeface files. |
+| `numeric` | `boolean` | false | Value figures: on the web, the code font (IBM Plex Mono) with tabular figures (font-variant-numeric: tabular-nums) — for values and identifiers that line up in a column (price, year, contract number) or change on screen. Off by default: in running text the narrow "1" is right. On React Native the same: tabular figures in the code font. |
 </page>
 
 <page url="https://aureauds.dev/healthmatrix.html">
@@ -12309,7 +12341,7 @@ export function Example() {
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
-| `width` | `string` | — | Takes the group out of 100%: "20rem" for a measure, "auto" for the content size. With it the group also stops growing in a row. |
+| `width` | `string` | — | Takes the group out of 100%: "20rem" for a measure, "auto" for the content size. With it the group also stops growing in a row. On React Native it takes points or a percentage string ("50%"). |
 | `aria-invalid` | `boolean \| "true" \| "false"` | — | Goes to the field in the middle (not to the box): the group turns red like the other fields, and a screen reader hears "invalid". Inside a Field with error it arrives on its own; a field that says its own aria-invalid keeps it. Web only. |
 | `aria-labelledby` | `string` | — | Goes to the field in the middle (not to the box). Inside a Field it arrives on its own, pointing at the Field label; a field that sets its own aria-label or aria-labelledby keeps it. Web only. |
 | `aria-describedby` | `string` | — | Goes to the field in the middle (not to the box), added to the one it already has. Inside a Field it arrives on its own, pointing at the hint and the error message. Web only. |
@@ -12364,8 +12396,8 @@ export function Example() {
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
-| `side` | `AddonSide` | start | Which end of the group the addon is glued to. It is LOGICAL, not physical: in RTL "start" is the right-hand side. |
-| `layout` | `Responsive<AddonLayout>` | inline | "block" puts the addon on its own line above or below the control instead of beside it — the shape a filter bar takes when it runs out of width. Responsive, so it can be inline on a wide screen and block on a narrow one. |
+| `side` | `AddonSide` | start | Which end of the group the addon is glued to. It is LOGICAL, not physical: in RTL "start" is the right-hand side. On React Native, without it the addon stays where it is written. |
+| `layout` | `Responsive<AddonLayout>` | inline | "block" puts the addon on its own line above or below the control instead of beside it — the shape a filter bar takes when it runs out of width. Responsive, so it can be inline on a wide screen and block on a narrow one. On React Native too: "inline" or "block" (no responsive object). |
 </page>
 
 <page url="https://aureauds.dev/interagentmessage.html">
@@ -13933,16 +13965,16 @@ export function Example() {
 | `step` | `number` | 1 | How much each press moves the value. |
 | `format` | `Intl.NumberFormatOptions` | — | Currency, percent or unit, formatted by the platform's Intl — {style: "currency", currency: "BRL"} replaces the money-formatting library a consumer would otherwise install for this alone. The engine formats when focus LEAVES the field, which is what accessibility guidance recommends and the opposite of a live mask. |
 | `locale` | `string` | the browser's | Which locale formats the number. Pass it when the value's locale is a property of the data (a price in BRL) rather than of the reader. |
-| `name` | `string` | — | Form field name. It is also what makes the engine render the hidden input carrying the RAW number, so what a form submits is 1234.5 and never the formatted text. |
+| `name` | `string` | — | Form field name. It is also what makes the engine render the hidden input carrying the RAW number, so what a form submits is 1234.5 and never the formatted text. Web only: on a phone nothing sends a form. |
 | `label` | `string` | none | Accessible name of the field. Use with `Field` when there is a visible label. |
-| `disabled / readOnly / required` | `boolean` | false | Standard form states, forwarded to the input and to both buttons. |
-| `scrubbable / scrubDirection` | `boolean / 'horizontal' \| 'vertical'` | false / horizontal | Opt-in drag handle: pulling it changes the value, which beats forty clicks on + over a wide range. Purely additive — the two buttons, the arrow keys and Home/End are untouched, and the handle itself is aria-hidden because dragging is a pointer gesture with no keyboard equivalent to promise. The axis is a class, not a data attribute: the engine does not publish direction. |
+| `disabled / readOnly / required` | `boolean` | false | Standard form states, forwarded to the input and to both buttons. required is web only. |
+| `scrubbable / scrubDirection` | `boolean / 'horizontal' \| 'vertical'` | false / horizontal | Opt-in drag handle: pulling it changes the value, which beats forty clicks on + over a wide range. Purely additive — the two buttons, the arrow keys and Home/End are untouched, and the handle itself is aria-hidden because dragging is a pointer gesture with no keyboard equivalent to promise. The axis is a class, not a data attribute: the engine does not publish direction. On native the handle sits before the − button and is dragged by finger; readOnly hides it. |
 | `aria-invalid` | `boolean \| "true" \| "false"` | — | The group turns red like the other fields, and a screen reader hears "invalid". Inside a Field with error it arrives on its own. Goes to the text field in the middle. Web only. |
 | `aria-labelledby` | `string` | — | Goes to the text field in the middle. Inside a Field it arrives on its own, pointing at the Field label, so the field is named by it. Web only. |
 | `aria-describedby` | `string` | — | Goes to the text field in the middle. Inside a Field it arrives on its own, pointing at the hint and the error message. Web only. |
 | `size` | `Responsive<FieldSize>` | md | The field's step: the height and the letter of the field and of both buttons. The same name as on native; inside a Field with size, it arrives on its own. |
-| `className` | `string` | — | Merged onto the outermost element, after the Aurea skin — your class wins on a tie. |
-| `id` | `string` | — | Id of the focusable control, which is what a <label htmlFor> has to point at. Generated when you do not pass one. |
+| `className` | `string` | — | Merged onto the outermost element, after the Aurea skin — your class wins on a tie. Web only. |
+| `id` | `string` | — | Id of the focusable control, which is what a <label htmlFor> has to point at. Generated when you do not pass one. Web only. |
 </page>
 
 <page url="https://aureauds.dev/otpfield.html">
@@ -14044,12 +14076,12 @@ export function Example() {
 | `groupSize` | `number` | — | The dash between groups: one every groupSize boxes (3 for a 6-digit code). Drawing only — the screen reader goes box by box. |
 | `variant` | `"primary" \| "secondary"` | "primary" | secondary gives the boxes the neutral background of the secondary Input, for a field inside a card. |
 | `label` | `string` | — | Accessible name of the group — what the code is for. |
-| `disabled / required` | `boolean` | false | Standard form states, forwarded to every box. |
+| `disabled / required` | `boolean` | false | Standard form states, forwarded to every box. required is web only: on a phone nothing sends a form. |
 | `aria-invalid` | `boolean \| "true" \| "false"` | — | Every box turns red like the other fields, and a screen reader hears "invalid" on each one. Inside a Field with error it arrives on its own. Web only. When the error appears, the row shakes once (not with reduced motion). |
 | `aria-labelledby` | `string` | — | Every box adds the label it points to before its own name ("Verification code Digit 1"). Inside a Field it arrives on its own, pointing at the Field label. Web only. |
 | `aria-describedby` | `string` | — | Goes to every box. Inside a Field it arrives on its own, pointing at the hint and the error message. Web only. |
-| `className` | `string` | — | Merged onto the outermost element, after the Aurea skin — your class wins on a tie. |
-| `id` | `string` | — | Id of the focusable control, which is what a <label htmlFor> has to point at. Generated when you do not pass one. |
+| `className` | `string` | — | Merged onto the outermost element, after the Aurea skin — your class wins on a tie. Web only. |
+| `id` | `string` | — | Id of the focusable control, which is what a <label htmlFor> has to point at. Generated when you do not pass one. Web only. |
 </page>
 
 <page url="https://aureauds.dev/pagination.html">
@@ -14290,12 +14322,12 @@ export function Example() {
 | `size` | `"base" \| "sm" \| "xs"` | "base" | Body text at 16, 14 or 12px, all with a 1.5 line height. |
 | `type` | `"body" \| "body-sm" \| "body-xs"` | — | The size with the React Native name: body, body-sm and body-xs are base, sm and xs. It wins when both are given. |
 | `color` | `"default" \| "muted"` | "default" | Two colors only: the text color or the muted one. A closed list protects contrast — both pass AA on every Aurea surface. |
-| `tone` | `"default" \| "muted" \| "subtle" \| "primary" \| "link" \| "danger" \| "success" \| "warning" \| "info"` | — | The text color, with the names of the native Text. The native Paragraph takes color instead (default or muted). link is for a real link only: the text color with the yellow highlighter behind it on the light theme, the yellow underlined on the dark one — both say "tap here". For emphasis that is not a link, use primary: the text color on the light theme, where the yellow is never text, and the yellow on the dark one, with nothing under it. The state colors are the -400 pair. It wins over color when both are given. `brand` is the name of the yellow, as in `Button`; `primary` still works, as an alias. |
+| `tone` | `"default" \| "muted" \| "subtle" \| "primary" \| "link" \| "danger" \| "success" \| "warning" \| "info"` | — | The text color, with the names of the native Text. The same on React Native. link is for a real link only: the text color with the yellow highlighter behind it on the light theme, the yellow underlined on the dark one — both say "tap here". For emphasis that is not a link, use primary: the text color on the light theme, where the yellow is never text, and the yellow on the dark one, with nothing under it. The state colors are the -400 pair. It wins over color when both are given. `brand` is the name of the yellow, as in `Button`; `primary` still works, as an alias. |
 | `weight` | `"normal" \| "medium" \| "semibold" \| "bold" \| "extrabold"` | — (the role's own) | Overrides the weight of the role. Headings are semibold and body text is regular by default. "extrabold" (800, --weight-extrabold) is for a cover title; the default title weight is still semibold. |
 | `align` | `"start" \| "center" \| "end" \| "justify"` | — (inherited) | Text alignment. start and end follow the writing direction, so the same value mirrors in RTL. |
 | `truncate` | `boolean` | false | One line, cut with an ellipsis. Turns the element into a block so the cut has a width to measure against. |
 | `children` | `ReactNode` | — | The text. |
-| `numeric` | `boolean` | false | Value figures: on the web, the code font (IBM Plex Mono) with tabular figures (font-variant-numeric: tabular-nums) — for values and identifiers that line up in a column (price, year, contract number) or change on screen. Off by default: in running text the narrow "1" is right. Native: the same prop sets fontVariant ["tabular-nums"]; the native font change comes with the native typeface files. |
+| `numeric` | `boolean` | false | Value figures: on the web, the code font (IBM Plex Mono) with tabular figures (font-variant-numeric: tabular-nums) — for values and identifiers that line up in a column (price, year, contract number) or change on screen. Off by default: in running text the narrow "1" is right. On React Native the same: tabular figures in the code font. |
 </page>
 
 <page url="https://aureauds.dev/passwordfield.html">
@@ -14948,12 +14980,33 @@ export function Example() {
 }
 ```
 
+### Which one was chosen
+
+onCheckedChange is called with true when a radio becomes the chosen one — the same name as Switch and React Native.
+
+```tsx
+import {useState} from "react";
+import {Radio} from "@aurea-uds/react";
+
+export function Example() {
+  const [cup, setCup] = useState("small");
+
+  return (
+    <>
+      <Radio name="cup" label="Small" checked={cup === "small"} onCheckedChange={() => setCup("small")} />
+      <Radio name="cup" label="Large" checked={cup === "large"} onCheckedChange={() => setCup("large")} />
+    </>
+  );
+}
+```
+
 ## API Reference
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
 | `label` | `ReactNode` | — | REQUIRED. One radio per option, all sharing the same name. |
-| `labelHidden` | `boolean` | false | Keeps the label in the DOM but out of sight, as the Checkbox does — for a row of bare controls, where the group names them. |
+| `labelHidden` | `boolean` | false | Keeps the label in the DOM but out of sight, as the Checkbox does — for a row of bare controls, where the group names them. On native the text is not drawn and stays as the accessibility name and hint; a non-text label needs accessibilityLabel. |
+| `onCheckedChange` | `(checked: boolean) => void` | — | Called with true when this radio becomes the chosen one — the same name as on Switch, on web and on React Native. onChange still works; with both, both run, onCheckedChange first. |
 | `description` | `ReactNode` | — | A muted line under the label, as on the Checkbox — then the label is set in bold. |
 | `name` | `string` | — | What groups the set. Without it every radio is its own group and two can be on. |
 | `checked / defaultChecked` | `boolean` | — | Controlled or uncontrolled. |
@@ -15124,15 +15177,15 @@ export function Example() {
 |---|---|---|---|
 | `label` | `ReactNode` | — | REQUIRED. The group's visible name — what the screen reader announces for the group. |
 | `labelHidden` | `boolean` | false | Keeps the group name in the DOM but out of sight, as the Checkbox does: the options start at the top, without the 16 that separated them from the name. |
-| `description` | `ReactNode` | — | A line under the label, joined to the group by aria-describedby. |
-| `error` | `ReactNode` | — | The error at the end; marks every option invalid. |
-| `value / defaultValue` | `string` | — | The chosen option's value: controlled, or where it starts. In the list, the selected option sits on a soft highlight (the text at 6%, reaching 8 above and below and 12 to the sides, with the card corner) that glides to the newly selected one with the firm spring; the old dot shrinks away. With reduced motion, it moves at once. |
+| `description` | `ReactNode` | — | A line under the label, joined to the group by aria-describedby. On React Native too, read as its own text. |
+| `error` | `ReactNode` | — | The error at the end; marks every option invalid. On React Native the screen reader hears it on each option. |
+| `value / defaultValue` | `string` | — | The chosen option's value: controlled, or where it starts. In the list, the selected option sits on a soft highlight (the text at 6%, reaching 8 above and below and 12 to the sides, with the card corner) that glides to the newly selected one with the firm spring; the old dot shrinks away. With reduced motion, it moves at once. On React Native the group keeps the choice only when you pass defaultValue or value. |
 | `onValueChange` | `(value: string) => void` | — | Called with the value of the option chosen. |
-| `name` | `string` | the group's own | The name of every option, for a form. |
+| `name` | `string` | the group's own | The name of every option, for a form. Web only: nothing submits a form on React Native. |
 | `orientation` | `"vertical" \| "horizontal"` | "vertical" | vertical stacks the options with 16 before each; horizontal puts them in a row with 16 between them. |
 | `disabled` | `boolean` | false | No option can be chosen. |
 | `invalid` | `boolean` | false | Paints every option invalid, as the native invalid; error already does it. |
-| `required` | `boolean` | false | The asterisk on the label, and required on the options. |
+| `required` | `boolean` | false | The asterisk on the label, and required on the options. On React Native it is the asterisk only. |
 | `variant` | `"list" \| "card"` | "list" | card makes each option a whole card (the card skin: radius 22, the card padding and fill), 12 apart; the chosen card rises 4 with a large shadow and the selected-tab fill. The same name as the native RadioGroup. Still for people who ask for less motion; the focus ring goes around the whole card. The selected card lifts with the firm spring, on the web and on native. |
 | `indicatorPlacement` | `"start" \| "end" \| "none"` | "start" | Where the dot sits: start (the default) or end, at the end of the row with the name at the start — the native package's value. none removes it, only with variant="card", where the card itself shows the choice; the option is still a native radio inside. Native too. |
 | `RadioGroup.Item` | `component` | — | The option: the Radio (value, label, description, disabled), and icon — a picture before the name that switches to the filled form when the option is chosen, the same as the native package. |
@@ -15384,7 +15437,7 @@ export function Example() {
 | `placeholder` | `string` | — | What can be searched, e.g. "Search components…". |
 | `value / defaultValue` | `string` | — | Controlled or uncontrolled. |
 | `size` | `Responsive<FieldSize>` | md | The system's size step. The glyph shrinks with it. |
-| `width` | `string` | — | The field width: "20rem" or "auto". Without it, 100% of the line as always. `size` changes height and type, never width. |
+| `width` | `string` | — | The field width: "20rem" or "auto". Without it, 100% of the line as always. `size` changes height and type, never width. On native: rem, % or px, and "auto" for the size of its content in a row. |
 | `onSearchChange` | `(query: string) => void` | — | Called with the text once the typing pauses for searchDelay — the place to run a search that costs something. Clearing (the X or Escape) calls it with "". onChange still runs on every key. The same name as the native SearchField. |
 | `searchDelay` | `number` | 250 | How long the typing must pause before onSearchChange, in ms; 0 calls on every key. The same default as the native SearchField and Combobox. |
 | `clearable` | `boolean` | true | The Aurea clear button, shown while there is text. false removes it; Escape still clears. The same name as the native SearchField. When it appears, it grows in from half its size with a spring and out of a slight blur (on native, it grows in); when the field empties, it shrinks out, faster. |
@@ -15952,13 +16005,13 @@ export function Example() {
 | Prop | Type | Default | Description |
 |---|---|---|---|
 | `children` | `ReactNode` | — | <option> and <optgroup> elements, read the way the browser reads them: an option without value uses its text. Kept so code written for the native <select> keeps working; the list itself is drawn by the Aurea. |
-| `value / defaultValue` | `string` | — | The chosen value, as a string. Without value, defaultValue or placeholder the first enabled option is chosen, which is what the native <select> did. |
+| `value / defaultValue` | `string` | — | The chosen value, as a string. Without value, defaultValue or placeholder the first enabled option is chosen, which is what the native <select> did. On React Native, without value or defaultValue the trigger shows the placeholder, and the control keeps the choice only when you pass defaultValue. |
 | `items` | `SelectOption[] \| SelectOptGroup[]` | — | The list as data: { value, label, disabled? } or groups { label, items }. Use it instead of <option> children when the list comes from data. |
 | `onChange` | `(e: { target: { value, name } }) => void` | — | Called with an event-shaped object, so handlers written for the native <select> (reading e.target.value) keep working. |
 | `onValueChange` | `(value: string) => void` | — | Called with the chosen value directly. |
 | `placeholder` | `ReactNode` | — | Shown in the trigger while nothing is chosen. Giving one also stops the first option from being chosen by default. |
-| `name` | `string` | — | Form field name. The value is submitted through a hidden input, as the native element did. |
-| `required` | `boolean` | false | The form will not submit without a value. |
+| `name` | `string` | — | Form field name. The value is submitted through a hidden input, as the native element did. Web only: nothing submits a form on React Native. |
+| `required` | `boolean` | false | The form will not submit without a value. Web only. |
 | `disabled` | `boolean` | false | Native disabled. |
 | `className` | `string` | — | Extra classes. Choosing a VALUE is Select; executing an ACTION is a Menu. |
 | `size` | `Responsive<FieldSize>` | md | The system's size step, NOT the HTML size attribute — that one is how many options show at once, and it is deliberately shadowed here. |
@@ -17091,17 +17144,17 @@ export function Example() {
 | `onValueChange` | `(value) => void` | — | Called on every step with the number (or the list). |
 | `onValueCommitted` | `(value) => void` | — | Called when the thumb is released — the moment to save. After a quick release (a flick, not an adjustment) the thumb carries on a little with the smooth spring to the nearest step, and this is called once, at the end, with that value. |
 | `min / max / step` | `number` | 0 / 100 / 1 | The scale. |
-| `largeStep` | `number` | 10 | The step for Page Up/Down and Shift + arrow. |
+| `largeStep` | `number` | 10 | The step for Page Up/Down and Shift + arrow. Web only: a phone has no Page Up/Down or Shift + arrow keys, and the screen reader moves by step. |
 | `orientation` | `horizontal \| vertical` | horizontal | Vertical stacks value, track and label; its height is --range-vertical-size. |
 | `format / locale` | `Intl.NumberFormatOptions / string` | — | How the value is written (currency, percent…), by the platform's Intl. |
 | `showValue` | `boolean` | true | Shows the value next to the label. The digits roll when the value changes at once (a key, a click); while dragging they follow the finger. A value bubble also rises over the thumb while it is dragged or has keyboard focus (not on the elastic slider, which has its own tag). At either end, the key that would push past makes the thumb strain and spring back, and a click on the track carries the thumb there with the firm spring. |
 | `thumbLabels` | `string[]` | — | With two values, each thumb's name, in order ("Minimum", "Maximum"). |
 | `disabled` | `boolean` | false | Disables the slider. |
-| `name` | `string` | — | For the form: the engine renders the hidden input with the raw value. |
-| `channel` | `ColorChannel` | — | The color track, a variation of this Slider: hue, saturation, brightness, lightness, red, green, blue or alpha. The value becomes the COLOR (hex), so several tracks share one color; the track is painted with the channel, the thumb shows the color, alpha has the checkerboard, and the screen reader hears the channel and the color's name. |
+| `name` | `string` | — | For the form: the engine renders the hidden input with the raw value. Web only: on a phone nothing sends a form. |
+| `channel` | `ColorChannel` | — | The color track, a variation of this Slider: hue, saturation, brightness, lightness, red, green, blue or alpha. The value becomes the COLOR (hex), so several tracks share one color; the track is painted with the channel, the thumb shows the color, alpha has the checkerboard, and the screen reader hears the channel and the color's name. On native the track is drawn with react-native-svg and has no value bubble, as on the web. |
 | `colorSpace` | `"hsb" \| "hsl" \| "rgb"` | "hsb" | With channel: the space of hue and saturation. The other channels already say theirs (red, green and blue are rgb), so one colorSpace serves every track of a picker; with hue or saturation, rgb reads as hsb. |
-| `className` | `string` | — | Merged onto the outermost element, after the Aurea skin. |
-| `id` | `string` | — | The id of the slider root. |
+| `className` | `string` | — | Merged onto the outermost element, after the Aurea skin. Web only. |
+| `id` | `string` | — | The id of the slider root. Web only. |
 | `elastic` | `boolean` | false | The elastic slider: pulling past either end stretches the track like rubber, and it springs back with the release speed; the thumb swells under the finger; a value tag rises over the thumb and sways with the speed. One value, horizontal. With reduced motion, nothing stretches or sways. |
 </page>
 
@@ -17856,9 +17909,9 @@ export function Example() {
 | Prop | Type | Default | Description |
 |---|---|---|---|
 | `label` | `ReactNode` | — | REQUIRED. A switch with no label is a mystery toggle. |
-| `labelHidden` | `boolean` | false | Keeps the label in the DOM but out of sight, as the Checkbox does — for a switch whose name is already on screen beside it. |
+| `labelHidden` | `boolean` | false | Keeps the label in the DOM but out of sight, as the Checkbox does — for a switch whose name is already on screen beside it. On native the text is not drawn and stays as the accessibility name and hint; a non-text label needs accessibilityLabel. |
 | `description` | `ReactNode` | — | A muted line under the label, as on the Checkbox — then the label is set in bold. |
-| `indicatorPlacement` | `"start" \| "end"` | "start" | Where the switch sits: before the label (the default) or after it, with the label and description on the left — the same name as the native RadioGroup. |
+| `indicatorPlacement` | `"start" \| "end"` | "start" | Where the switch sits: before the label (the default) or after it, with the label and description on the left — the same name as the native RadioGroup. On React Native too. |
 | `checked / defaultChecked` | `boolean` | — | Controlled or uncontrolled. role="switch" is set for you. |
 | `onCheckedChange` | `(checked: boolean) => void` | — | Called with the new value, true or false — the same name as in React Native. onChange still works and still receives the input event; with both, both run, onCheckedChange first. |
 | `disabled` | `boolean` | false | Native disabled. |
@@ -17984,14 +18037,14 @@ export function Example() {
 | Prop | Type | Default | Description |
 |---|---|---|---|
 | `caption` | `ReactNode` | — | Rendered as a real <caption>, and when it is a string it also becomes the accessible name of the scroll region around the table. Without it the region falls back to "Table". |
-| `stickyHeader` | `boolean` | false | The header stays at the top of the table's box while the body scrolls inside it — the same name and mechanism as DataGrid. The box gets a ceiling, `--table-max-h` (60vh by default), set in CSS: a box with no ceiling never scrolls inside itself. It pins to the box, not to the page: the box also scrolls sideways, and a sticky element only sticks to its nearest scroll container. |
-| `stickyFirstColumn` | `boolean` | false | The first column — the name of each row — stays put while the table scrolls sideways, on an opaque background so the rest slides under it, with a hairline at its end. With stickyHeader too, the corner stays above both. |
-| `fit` | `boolean` | false | Kept for compatibility: the table already fits its box by default, and scrolls sideways only when its content does not fit. For a comparison on a narrow phone, choose which two items to show (a Select above the table). |
-| `differencesOnly` | `boolean` | false | The 'differences only' view — hides the rows the page marked as identical with <tr data-same>. The table does not compare cells itself; the page knows which rows are equal and owns the switch. |
+| `stickyHeader` | `boolean` | false | The header stays at the top of the table's box while the body scrolls inside it — the same name and mechanism as DataGrid. The box gets a ceiling, `--table-max-h` (60vh by default), set in CSS: a box with no ceiling never scrolls inside itself. It pins to the box, not to the page: the box also scrolls sideways, and a sticky element only sticks to its nearest scroll container. Web only: on native each row is a card. |
+| `stickyFirstColumn` | `boolean` | false | The first column — the name of each row — stays put while the table scrolls sideways, on an opaque background so the rest slides under it, with a hairline at its end. With stickyHeader too, the corner stays above both. Web only: on native each row is a card. |
+| `fit` | `boolean` | false | Kept for compatibility: the table already fits its box by default, and scrolls sideways only when its content does not fit. For a comparison on a narrow phone, choose which two items to show (a Select above the table). Web only: on native each row is a card. |
+| `differencesOnly` | `boolean` | false | The 'differences only' view — hides the rows the page marked as identical with <tr data-same>. The table does not compare cells itself; the page knows which rows are equal and owns the switch. On native, the app marks the row object with same: true. |
 | `dividers` | `boolean` | false | A light line between the body rows, none after the last — the frame stays. The line is the text color at 10%, the same light line as the outline card, and no measurement changes: the cell's bottom border already exists and only gains a color. A named exception to the no-line rule, drawn only when the app asks for it. No effect with variant="rows", and the Ember brand stays without it. |
 | `variant` | `"default" \| "rows"` | "default" | rows drops the frame: each row is a 54 capsule, 4 apart; --fill-1 on hover; a row with data-selected (the one the app marked) the yellow at 14%. The head in uppercase code font, muted, without fill or column dividers. It fits the width. On React Native, where each row is a card, rows drops the card fill and keeps the rows 4 apart; a pressable row darkens to the text at 6% while pressed. |
 | `striped` | `boolean` | false | Gives every other body row a fill — the 1st, the 3rd and so on — so the eye can follow a row across a wide table. Works with both variants; in rows, the striped rows take the 16 corner. It is a fill, not a line. On React Native the striped cards are the text at 6% over the card; with rows, the text at 6% with the 16 corner. |
-| `highlightColumn` | `number` | none | The highlighted column, counted from 0 in reading order: its cells get the yellow at 10% over the cell fill (group bands are left out). When it changes, the highlight glides from the old column to the new one on the firm spring. Color only: also say in text which one is chosen (a Badge in the header), because color alone does not reach someone who cannot see it (WCAG 1.4.1). Web only. |
+| `highlightColumn` | `number` | none | The highlighted column, counted from 0 in reading order: its cells get the yellow at 10% over the cell fill (group bands are left out). When it changes, the highlight glides from the old column to the new one on the firm spring. Color only: also say in text which one is chosen (a Badge in the header), because color alone does not reach someone who cannot see it (WCAG 1.4.1). On native the column is counted in the order of columns, and its cell is highlighted in every card, without the glide. |
 | `children` | `ReactNode` | — | The <thead> and <tbody>, written by you. This is the presentational table; the one that sorts, filters and pages is DataGrid. A cell marked data-roll rolls its number when the text changes (a plan's price going from monthly to yearly): the digits turn the way the number moved, the same rolling number as the KPI. The screen reader reads the cell, which already holds the new value. |
 | `className` | `string` | — | On the <table>. The wrapper around it is focusable (tabIndex 0) so a table wider than the screen can be scrolled with the keyboard, not only by dragging. |
 </page>
@@ -18173,9 +18226,9 @@ export function Example() {
 | `onValueChange` | `(id: string) => void` | — | Fires on click and on arrow keys. |
 | `onChange` | `(id: string) => void` | — | Deprecated: use `onValueChange`. Still works, as an alias; with both, both run. |
 | `label` | `string` | "Tabs" | Accessible name of the tab list. |
-| `orientation` | `Responsive<'horizontal' \| 'vertical'>` | horizontal | Resolved at runtime and handed to the engine, which publishes data-orientation/aria-orientation and adapts the arrow keys. |
-| `activateOnFocus` | `boolean` | true | Automatic activation: the arrow switches the panel along with focus. Set false for the APG's manual pattern — the arrow moves focus and Enter/Space activates. Use false when switching a tab is expensive. |
-| `loopFocus` | `boolean` | true | Whether the arrow wraps from the last tab back to the first. |
+| `orientation` | `Responsive<'horizontal' \| 'vertical'>` | horizontal | Resolved at runtime and handed to the engine, which publishes data-orientation/aria-orientation and adapts the arrow keys. On native it takes only "horizontal" or "vertical" (no responsive object). |
+| `activateOnFocus` | `boolean` | true | Automatic activation: the arrow switches the panel along with focus. Set false for the APG's manual pattern — the arrow moves focus and Enter/Space activates. Use false when switching a tab is expensive. Web only: it is about the arrow keys. |
+| `loopFocus` | `boolean` | true | Whether the arrow wraps from the last tab back to the first. Web only: it is about the arrow keys. |
 | `panel` | `'card' \| 'plain'` | card | The panel. `card` is an inset card. `plain` drops the box: the content starts on the same line as what is outside the Tabs, with only the space-2 gap above it. Both panels sit space-2 below the tabs. Use it when the content already has a frame (Table, DataGrid, a list of cards), which would otherwise be a box inside a box. The same prop on native. |
 | `variant` | `primary \| secondary` | primary | secondary has no track, a hairline under the list, the chosen tab marked by the Aurea selected line. Laid flat, the tabs fill the row and share it equally (never narrower than their label; when they do not fit, the row scrolls). |
 | `justify` | `"start" \| "center" \| "end"` | "start" | Where the row of tabs sits when it fits on the line. Only on the horizontal primary row: the secondary row fills the line, so it has nowhere to move. The same prop as the native package. |
@@ -18591,7 +18644,7 @@ export function Example() {
 | `tracking` | `"tight" \| "normal" \| "wide" \| "wider" \| "widest"` | — (the role's own) | The letter spacing, with the native names and values. It wins over the role's letter spacing. |
 | `truncate` | `boolean` | false | One line, cut with an ellipsis. Turns the element into a block so the cut has a width to measure against. |
 | `children` | `ReactNode` | — | The text. |
-| `numeric` | `boolean` | false | Value figures: on the web, the code font (IBM Plex Mono) with tabular figures (font-variant-numeric: tabular-nums) — for values and identifiers that line up in a column (price, year, contract number) or change on screen. Off by default: in running text the narrow "1" is right. Native: the same prop sets fontVariant ["tabular-nums"]; the native font change comes with the native typeface files. |
+| `numeric` | `boolean` | false | Value figures: on the web, the code font (IBM Plex Mono) with tabular figures (font-variant-numeric: tabular-nums) — for values and identifiers that line up in a column (price, year, contract number) or change on screen. Off by default: in running text the narrow "1" is right. On React Native the same: tabular figures in the code font. |
 | `shimmer` | `boolean` | false | The working shimmer: a band of light sweeps across the words while something is working ("Generating summary"), and the text is marked busy (`aria-busy`). For one short line. It stops with reduced motion and in forced colors. Outside the band the letters are the muted text color (`--muted-foreground`), which keeps 4.5:1. On native, the same text is drawn twice: in the muted text color underneath and full inside the moving band. |
 </page>
 
@@ -20050,18 +20103,18 @@ export function Example() {
 | `brand` | `ReactNode` | — | The lockup. It lives here and not in the sidebar: the top crosses the full width and the side panel starts below it. Inside a shell this is also where the drawer toggle sits, injected before what you pass. |
 | `children` | `ReactNode` | — | Everything beside the brand: sections, search, actions, account. Presentational — the bar never decides what collapses. It wraps by content, so text at 200% breaks it to a second line instead of overflowing; hide what is secondary with hide-below-md/lg. |
 | `divider` | `boolean` | false | Only on `flush`: a hairline under the bar. flush has the page's background and sticks to the top, so without a line the content scrolls under it with nothing saying where the bar ends. |
-| `items` | `SidebarItem[]` | — | The website's links — the same list the Sidebar and the BottomNav take, so the app keeps one menu. Uses id, label, href and render (the router link); sub-items, icon and onClick are ignored: the bar is flat. Below 768px they leave the bar and drop into the menu panel. |
+| `items` | `SidebarItem[]` | — | The website's links — the same list the Sidebar and the BottomNav take, so the app keeps one menu. Uses id, label, href and render (the router link); sub-items, icon and onClick are ignored: the bar is flat. Below 768px they leave the bar and drop into the menu panel. On native there is no render, href opens only https:, mailto: and tel: addresses, and the menu button needs the list and x icons in the registry. |
 | `current` | `string` | — | The id of the current page's item: it gets aria-current="page", the highlight color and the medium weight, in the bar and in the menu panel. |
 | `actions` | `ReactNode` | — | What sits on the right: search, a call to action, the account. It stays in the bar on a phone too. |
-| `maxWidth` | `"sm" \| "md" \| "lg" \| "xl" \| "2xl" \| "docs" \| "full"` | — | How far the bar's content grows, on the Container's scale, so the bar lines up with the page below it. Without it, the bar keeps its own padding. docs is the documentation block, 1400 (--docs-width), with 24 of padding from 768 up. |
+| `maxWidth` | `"sm" \| "md" \| "lg" \| "xl" \| "2xl" \| "docs" \| "full"` | — | How far the bar's content grows, on the Container's scale, so the bar lines up with the page below it. Without it, the bar keeps its own padding. docs is the documentation block, 1400 (--docs-width), with 24 of padding from 768 up. Native has no docs width. |
 | `itemsJustify` | `"start" \| "end"` | "end" | Where the links sit: end (just before the actions, at the other end from the brand) or start (right after the brand, with the actions at the other end, as on a home page). |
 | `size` | `"md" \| "sm"` | "md" | The bar's height: md is 64, sm is 56, with 6 between the actions instead of 8. |
-| `blurred` | `boolean` | false | Only on flush: a transparent background that blurs what scrolls under it. With reduced transparency asked by the system, or a browser without backdrop blur, the background is solid. |
+| `blurred` | `boolean` | false | Only on flush: a transparent background that blurs what scrolls under it. With reduced transparency asked by the system, or a browser without backdrop blur, the background is solid. Web only. |
 | `menuActions` | `ReactNode` | — | What only the phone menu carries, under the links (the GitHub link, the account). Not shown in the wide bar. |
 | `navLabel` | `string` | "Main" | The navigation's name for screen readers. Pass it in the page's language. |
 | `menuLabel` | `string` | "Menu" | The phone menu button's name for screen readers. Pass it in the page's language. In an app with client-side routing the panel does not close by itself on a page change: give the Header a key that changes with the route. |
-| `menuId` | `string` | "aurea-header-menu" | The id of the phone menu panel, which the button points at with popovertarget. Change it only when a page has two website headers: each one needs its own. |
-| `tabs` | `HeaderTab[]` | — | A second row: the site's areas, each with an optional icon. The row is 40 tall, the areas sit at its bottom, 12 apart (4 on a phone), and it scrolls sideways when they do not fit. The current one gets aria-current="page" and a 2px bar in the accent color. It comes last in the Tab order, after the actions. With tabs the bar is exactly its height and the divider line hangs just below it. |
+| `menuId` | `string` | "aurea-header-menu" | The id of the phone menu panel, which the button points at with popovertarget. Change it only when a page has two website headers: each one needs its own. Web only. |
+| `tabs` | `HeaderTab[]` | — | A second row: the site's areas, each with an optional icon. The row is 40 tall, the areas sit at its bottom, 12 apart (4 on a phone), and it scrolls sideways when they do not fit. The current one gets aria-current="page" and a 2px bar in the accent color. It comes last in the Tab order, after the actions. With tabs the bar is exactly its height and the divider line hangs just below it. On native each area also takes onPress. |
 | `currentTab` | `string` | — | The id of the current area in the second row. |
 | `tabsLabel` | `string` | "Sections" | The accessible name of the second row. |
 | `tabsEnd` | `ReactNode` | — | What sits at the END of the second row, opposite the areas: the Web \| Native switch of a documentation site, for example. Hidden below 768. Shown only with tabs. |
@@ -30540,6 +30593,66 @@ export function OnCall({incident, services, latency, events, tail}) {
     </Card>
   );
 }
+```
+</page>
+
+<page url="https://aureauds.dev/release-v0-122-0.html">
+# v0.122.0
+
+React Native gains the options only the web had, from upload queues and date ranges to site headers, and fields that fit narrow screens.
+
+## ⚠ May break compilation
+
+- `@aurea-uds/native`: `AureaStrings` gains 31 phrases, for the theme switch, the site header, date ranges, file uploads and color names. If you build the whole object with this type, add them.
+- `@aurea-uds/native`: `expo-image-picker` and `expo-document-picker` must be version 55 or newer, the Expo line that matches React Native 0.82. You need them only for `PhotoInput` and `FileInput`.
+- `@aurea-uds/native`: `DatePickerProps` is now a union, `useAureaTheme()` also returns `preference`, and some appearance, tone and side types have new values. Only code that extends those types or lists every value needs a change.
+
+## Added
+
+Options that only the web had now work in `@aurea-uds/native`, with the same names:
+
+- `Button` and `IconButton`: `variant`, `href`, `quiet`, `grow`, and the `link`, `nav` and `soft` appearances. `Button` also has `keepWidth`, and `IconButton` has `loading` and `fullWidth`.
+- `ThemeToggle mode="light-dark-system"`, and `theme="system"` on `AureaProvider`, which follows the device. `toastPlacement` chooses where toasts appear.
+- `Form errors`, and `Field` with `name`, `description` and a label beside the control.
+- `indeterminate` on `Checkbox`, `indicatorPlacement` on `Switch`, and `defaultValue`, `description`, `error` and `required` on `RadioGroup`.
+- `DatePicker` with `range` and `locale`. The range opens the Aurea calendar on the phone too.
+- `FileInput` with an upload queue: progress, pause, cancel, retry, a receipt and thumbnails.
+- `scrubbable` on `NumberField`, `groupSize` on `OTPField`, and color tracks on `Slider`.
+- `Dialog` with `size`, `icon`, `placement` and `dismissible`. `Drawer` from the top and the bottom, with `footer` and `snapPoints`.
+- `Header` with site links, a phone menu and a second row of sections. `Tabs` can be vertical.
+- `highlightColumn` and `differencesOnly` on `Table`, and choosing several pictures in `Gallery`.
+- Work states and pictures on `Badge` and `Chip`, and tones on `Heading`, `Paragraph` and `Code`.
+
+On the web, `Checkbox` and `Radio` in `@aurea-uds/react` gain `onCheckedChange`, which gives your app the value.
+
+## Changed
+
+- `@aurea-uds/native`: outline, ghost and text buttons in the brand tone, and text in the brand tone, use the same color as the web. In the colored brands they were black on light, and hard to read on dark. Aurea Gold does not change.
+
+## Fixed
+
+- `@aurea-uds/react`: a disabled `Collapsible` stays reachable with the Tab key when your app uses Base UI 1.10.
+- `@aurea-uds/core`: on narrow screens, `NumberField` with the drag handle, the file rows of `FileInput` and the date range of `DatePicker` fit their box. They were cut off.
+- `@aurea-uds/react`: "Keep both" in `FileInput` respects `max`.
+- `@aurea-uds/react`: the date range of `DatePicker` closes on the right days when your app answers late.
+
+## Site
+
+- Every new React Native option has a live example.
+- The [Quick Start](./docs-quick-start.html) page lists the browsers Aurea supports.
+
+## Update
+
+On the web:
+
+```bash
+pnpm add @aurea-uds/react@0.122.0 @aurea-uds/core@0.122.0 @aurea-uds/fonts@0.122.0 @aurea-uds/icons@0.122.0
+```
+
+On React Native:
+
+```bash
+pnpm add @aurea-uds/native@0.122.0
 ```
 </page>
 

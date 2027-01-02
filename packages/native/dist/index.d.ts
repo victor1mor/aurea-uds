@@ -1,9 +1,10 @@
 export { AureaProvider, useAureaTheme, useAureaTokens } from "./theme.js";
-export type { AureaProviderProps, AureaThemeControl } from "./theme.js";
+export type { AureaProviderProps, AureaThemeControl, AureaThemePreference, ToastPlacement } from "./theme.js";
 export { BottomNavProvider, useBottomNavSpace } from "./barranav.js";
 export { resolveTokens, resolverTokens } from "./tokens.js";
 export type { AureaBrand, AureaDensity, AureaFontFamilies, AureaFontInput, AureaFontScale, AureaShadow, AureaThemeName, AureaTokens, } from "./tokens.js";
 export { createStyles, withOpacity, criarFolha, comOpacidade } from "./estilos.js";
+export type { AureaWidth } from "./estilos.js";
 export { Text, Heading, Paragraph, Code } from "./text.js";
 export type { TextProps, AureaTextFont, AureaTextLeading, AureaTextSize, AureaTextTone, AureaTextWeight, AureaTextType, HeadingProps, ParagraphProps, CodeProps, AureaTypographyColor, AureaTypographyWeight, AureaTypographyAlign, } from "./text.js";
 export { Icon, IconRegistryProvider, createIconRegistry, createGlyph, criarRegistroDeIcones, criarGlifo, } from "./icon.js";
@@ -13,7 +14,7 @@ export type { ScreenProps, AureaScreenBackground, AureaScreenEdge } from "./scre
 export { Stack, Cluster, Grid, Card, Separator } from "./layout.js";
 export type { StackProps, ClusterProps, AureaStackAlign, AureaStackJustify, AureaClusterAlign, AureaClusterJustify, GridProps, CardProps, SeparatorProps, AureaCardVariant, AureaCardAccent, AureaGridMin, } from "./layout.js";
 export { Button, IconButton, LinkButton, ThemeToggle, CloseButton } from "./actions.js";
-export type { ButtonProps, IconButtonProps, LinkButtonProps, ThemeToggleProps, CloseButtonProps, AureaButtonAppearance, AureaButtonSize, AureaButtonTone, AureaShareData, } from "./actions.js";
+export type { ButtonProps, IconButtonProps, LinkButtonProps, ThemeToggleProps, CloseButtonProps, AureaButtonAppearance, AureaButtonSize, AureaButtonTone, AureaButtonVariant, AureaShareData, } from "./actions.js";
 export { Spinner, Skeleton, Progress, Alert, EmptyState, DataState, ALERT_ICONS, ICONE_DA_VARIANTE } from "./feedback.js";
 export type { SpinnerProps, SkeletonProps, ProgressProps, AlertProps, EmptyStateProps, DataStateProps, AureaSpinnerSize, AureaAlertVariant, AureaDataStateValue, AureaProgressTone, } from "./feedback.js";
 export { Badge, Chip, Status, Avatar, KPI, formatBadgeCount, formatarContagem } from "./display.js";
@@ -23,13 +24,13 @@ export { defaultStrings, ptBR, stateSeverity, gravidadeDoEstado, AUREA_UNIVERSAL
 export type { AureaStrings, AureaUniversalState } from "./strings.js";
 export { useReduceMotion } from "./movimento.js";
 export { BottomNav, Header, Topbar, NavList, Stepper, Tabs } from "./navigation.js";
-export type { BottomNavProps, HeaderProps, TopbarProps, NavListProps, StepperProps, AureaNavItem, AureaNavListItem, AureaNavListIndicator, AureaStepItem, AureaStepState, AureaBottomNavVariant, AureaBottomNavIndicator, AureaBottomNavWidth, AureaBottomNavCurrentStyle, AureaHeaderVariant, AureaHeaderInset, AureaTopbarVariant, AureaTopbarInset, TabsProps, AureaTabItem, AureaTabsVariant, AureaTabsPanel, } from "./navigation.js";
+export type { BottomNavProps, HeaderProps, TopbarProps, NavListProps, StepperProps, AureaNavItem, AureaNavListItem, AureaNavListIndicator, AureaStepItem, AureaStepState, AureaBottomNavVariant, AureaBottomNavIndicator, AureaBottomNavWidth, AureaBottomNavCurrentStyle, AureaHeaderVariant, AureaHeaderInset, AureaTopbarVariant, AureaTopbarInset, TabsProps, AureaTabItem, AureaTabsVariant, AureaTabsPanel, AureaHeaderItem, AureaHeaderTab, AureaHeaderSize, AureaHeaderMaxWidth, } from "./navigation.js";
 export { Field, Label, Input, Textarea, Select, Switch, Checkbox, Radio, RadioGroup, SegmentedControl, Form, KeyboardAvoiding, useField, useCampo, } from "./inputs.js";
 export type { FieldProps, LabelProps, InputProps, TextareaProps, SelectProps, SwitchProps, CheckboxProps, RadioProps, RadioGroupProps, RadioGroupItemProps, AureaRadioIndicatorPlacement, AureaRadioGroupVariant, SegmentedControlProps, AureaSegmentedControlSelectedStyle, FormProps, KeyboardAvoidingProps, AureaFieldSize, } from "./inputs.js";
 export { InputGroup, InputGroupAddon, PasswordField, useInputGroup, useGrupoDeCampo } from "./inputs.js";
 export type { InputGroupProps, InputGroupAddonProps, PasswordFieldProps } from "./inputs.js";
 export { Dialog, ConfirmDialog, Drawer, BottomSheet } from "./overlays.js";
-export type { DialogProps, ConfirmDialogProps, DrawerProps, BottomSheetProps, AureaDrawerSide, } from "./overlays.js";
+export type { DialogProps, ConfirmDialogProps, DrawerProps, BottomSheetProps, AureaDrawerSide, AureaDialogSize, AureaDialogPlacement, AureaDialogIconTone, } from "./overlays.js";
 export { ToastHost, Toast, useToast } from "./toast.js";
 export type { ToastHostProps, AureaToast, AureaToastInput, AureaToastManager, AureaToastType, } from "./toast.js";
 export { Timeline, DataList, Table } from "./data.js";
@@ -47,6 +48,8 @@ export { Accordion, ScrollShadow, SkeletonGroup, PressableFeedback } from "./exi
 export type { AccordionProps, AureaAccordionItem, AureaAccordionVariant, AureaAccordionIndicator, AureaAccordionSize, AureaAccordionOrientation, ScrollShadowProps, AureaScrollShadowOrientation, AureaScrollShadowVisibility, AureaScrollShadowVariant, SkeletonGroupProps, PressableFeedbackProps, PressableFeedbackScaleProps, PressableFeedbackHighlightProps, PressableFeedbackRippleProps, } from "./exibicao.js";
 export type { AureaSkeletonAnimation } from "./feedback.js";
 export { Slider, OTPField, TagGroup } from "./escolha.js";
+export type { SliderColorProps } from "./escolha.js";
+export type { ColorChannel, ColorSpace } from "./cor.js";
 export type { SliderProps, AureaSliderOrientation, OTPFieldProps, TagGroupProps, AureaTagItem, AureaTagSize, AureaTagVariant, AureaTagGroupSelectionMode, } from "./escolha.js";
 export { Popover, DropdownMenu } from "./menu.js";
 export type { PopoverProps, DropdownMenuProps, AureaOverlaySide, MenuEntry, MenuActionDef, MenuLinkDef, MenuCheckboxDef, MenuRadioGroupDef, MenuSubmenuDef, MenuGroupDef, } from "./menu.js";

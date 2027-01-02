@@ -206,11 +206,11 @@ export function Example() {
 | `items` | `ComboboxOption[] \| ComboboxOptGroup[]` | — | The options, as data: {value, label, description?, disabled?} (description is a second, quieter line under the label, read as the option's description; disabled shows an option that cannot be picked) — or groups of them, {label, items}. Grouping is the engine's own shape: the same `items` prop takes either, and the kind is read from the first element. Do not mix flat with grouped. On native, the sheet follows the filtered list's height with the smooth spring instead of jumping. |
 | `value` | `ComboboxOption \| null` | — | The selected option, or null. It is recognised by its value: an equal option built again (a reloaded list, a server answer, saved data, an object written inline) counts as the same one, and the field shows the label you pass here. Give each option its own value. |
 | `onValueChange` | `(v) => void` | — | Fires with the chosen option. |
-| `defaultValue` | `ComboboxOption \| null` | — | The option chosen at the start, without state in the app (uncontrolled). Use value + onValueChange to control it instead. |
-| `name` | `string` | — | Identifies the field when a form is submitted: the chosen option goes out as its value, under this name. |
-| `required` | `boolean` | false | The form cannot be submitted empty, and the field is announced as required. Inside a Field with required, it arrives on its own. |
+| `defaultValue` | `ComboboxOption \| null` | — | The option chosen at the start, without state in the app (uncontrolled). Use value + onValueChange to control it instead. On native, the field keeps the choice only with defaultValue or value. |
+| `name` | `string` | — | Identifies the field when a form is submitted: the chosen option goes out as its value, under this name. Web only: on a phone nothing sends a form. |
+| `required` | `boolean` | false | The form cannot be submitted empty, and the field is announced as required. Inside a Field with required, it arrives on its own. Web only: on a phone nothing sends a form. |
 | `placeholder` | `string` | — | Shown while nothing is selected. |
-| `label` | `string` | — | Accessible name of the field. |
+| `label` | `string` | — | Accessible name of the field. On native, a string label is written above the field and names the trigger; inside a Field, the Field's label wins. |
 | `disabled` | `boolean` | false | Turns off the field and both buttons at once. |
 | `empty` | `ReactNode` | "No results" | What the list shows when nothing matches. A fixed string cannot say 'no fruit by that name', and the engine always allowed the content to be written. |
 | `onSearchChange` | `(query: string) => void` | — | What the person typed, after searchDelay, with the native name. With it, Aurea does not filter: items is the list the app already searched (a remote catalogue), and Aurea draws what comes back. |
@@ -220,9 +220,9 @@ export function Example() {
 | `searchPlaceholder` | `string` | — | The hint in the empty field while the list is open (the field becomes the search); closed, placeholder applies. |
 | `clearable` | `boolean` | true | The clear button (x) when something is chosen. false takes it away. |
 | `size` | `Responsive<'sm' \| 'md' \| 'lg'>` | md | The system's size step, not the HTML character count — it paints the inner input with the same .input-sm/.input-lg skin as the rest of the field family. Responsive: it resolves in the CSS layer, so it costs no observer. |
-| `id` | `string` | — | Id of the INPUT, not of the container — it is what a <label htmlFor> has to point at. Without it one is generated. |
-| `className` | `string` | — | Merged onto the field wrapper, not onto the input. |
-| `aria-describedby` | `string` | — | Goes to the input, which is the focusable node. It is spelled out because this component unpacks a fixed list of props and silently drops anything else — that is what kept Field from reaching the input (AUD-0001). |
-| `aria-invalid` | `boolean \| "true" \| "false"` | — | Same route and same reason as aria-describedby: the input carries it, the wrapper would not announce it. |
-| `aria-labelledby` | `string` | — | Id of a name already written on screen. It wins over label and aria-label, and the field keeps that name while the list is open. Inside a Field it arrives on its own. |
-| `aria-label` | `string` | — | Accessible name when there is no visible label — a filter in a grid without labels. With `label`, prefer `label`. |
+| `id` | `string` | — | Id of the INPUT, not of the container — it is what a <label htmlFor> has to point at. Without it one is generated. Web only. |
+| `className` | `string` | — | Merged onto the field wrapper, not onto the input. Web only. |
+| `aria-describedby` | `string` | — | Goes to the input, which is the focusable node. It is spelled out because this component unpacks a fixed list of props and silently drops anything else — that is what kept Field from reaching the input (AUD-0001). Web only: on native, Field does it. |
+| `aria-invalid` | `boolean \| "true" \| "false"` | — | Same route and same reason as aria-describedby: the input carries it, the wrapper would not announce it. Web only. |
+| `aria-labelledby` | `string` | — | Id of a name already written on screen. It wins over label and aria-label, and the field keeps that name while the list is open. Inside a Field it arrives on its own. Web only. |
+| `aria-label` | `string` | — | Accessible name when there is no visible label — a filter in a grid without labels. With `label`, prefer `label`. Web only. |

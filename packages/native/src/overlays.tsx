@@ -64,8 +64,11 @@ import {
   Animated, Modal, PanResponder, Pressable, ScrollView, View, useWindowDimensions,
   type StyleProp, type ViewStyle,
 } from "react-native";
+import {breakpoints} from "@aurea-uds/tokens/native";
+import {SafeAreaInsetsContext, initialWindowMetrics} from "react-native-safe-area-context";
 import {Button} from "./actions.js";
-import {canto, cantosDeCima, criarFolha, dentroDaBorda} from "./estilos.js";
+import {canto, cantosDaBarra, cantosDeCima, criarFolha, dentroDaBorda, misturaOpaca} from "./estilos.js";
+import {Icon, type AureaIcon} from "./icon.js";
 import {FundoEmVolta, NaSuperficie} from "./superficie.js";
 import {CloseButton, IconButton} from "./actions.js";
 import {RecuoDaFolha} from "./screen.js";
@@ -159,6 +162,30 @@ const folha = criarFolha((t: AureaTokens) => ({
     borderTopWidth: t.size.borderWidth, borderTopColor: "transparent",
     ...(t.shadowLayers.shadowLg ? {boxShadow: [...t.shadowLayers.shadowLg]} : null),
   },
+  // A gaveta de cima e a de baixo (a 1.0: os lados que só a web tinha). A largura inteira, no máximo 85% da altura, como na
+  // web (`.drawer-top`, `.drawer-bottom`), com o canto da folha no lado de dentro e o recheio do `Dialog` (20, ADR-0066).
+  gavetaVertical: {
+    position: "absolute", left: 0, right: 0, maxHeight: "85%", paddingHorizontal: t.size.space5,
+    backgroundColor: t.color.popover,
+    ...(t.shadowLayers.shadowLg ? {boxShadow: [...t.shadowLayers.shadowLg]} : null),
+  },
+  gavetaBaixo: {
+    bottom: 0, paddingTop: t.size.space2, paddingBottom: t.size.space5,
+    ...cantosDeCima(t.size.radiusSheet), borderTopWidth: t.size.borderWidth, borderTopColor: "transparent",
+  },
+  gavetaCima: {
+    top: 0, paddingBottom: t.size.space2,
+    ...cantosDaBarra(0, t.size.radiusSheet), borderBottomWidth: t.size.borderWidth, borderBottomColor: "transparent",
+  },
+  // O ícone no alto da janela (`icon`), o círculo de 40 da web (`.dialog-icon`), à esquerda, a 12 do título.
+  selo: {
+    alignSelf: "flex-start", alignItems: "center", justifyContent: "center",
+    width: t.size.space10, height: t.size.space10, ...canto(t.size.radiusFull), marginBottom: t.size.space3,
+  },
+  // `placement` na parte de cima ou de baixo, e `size="full"`: o respiro da borda é o do meio (20), somado à área do sistema.
+  emCima: {justifyContent: "flex-start"},
+  embaixo: {justifyContent: "flex-end"},
+  inteira: {maxWidth: "100%", flex: 1, alignSelf: "stretch"},
   folhaSemPuxador: {paddingTop: t.size.space5},
   puxadorArea: {alignItems: "center", paddingVertical: t.size.space2},
   puxador: {width: t.size.space10, height: t.size.space1, ...canto(t.size.radiusFull), backgroundColor: t.color.borderStrong},
@@ -206,6 +233,47 @@ const naoAtravessa = {onStartShouldSetResponder: () => true} as const;
 // Dialog
 // ─────────────────────────────────────────────────────────────────────────────────────────────
 
+/** A largura da janela, os mesmos nomes e valores da web: xs 320 · sm 384 · md 448 · lg 512 · xl 1024 · full a tela. */
+export type AureaDialogSize = "xs" | "sm" | "md" | "lg" | "xl" | "full";
+/** Onde a janela fica na tela, como na web: `auto` é embaixo no telefone e no meio a partir de 640. */
+export type AureaDialogPlacement = "auto" | "center" | "top" | "bottom";
+/** A cor do círculo do ícone da janela, como na web. */
+export type AureaDialogIconTone = "neutral" | "brand" | "info" | "success" | "warning" | "danger";
+
+// Os `rem` da web (`--dialog-w`), a 16 por rem. O `xl` é o ponto de quebra `lg`, como lá.
+const LARGURAS: Record<Exclude<AureaDialogSize, "full">, number> =
+  {xs: 320, sm: 384, md: 448, lg: 512, xl: breakpoints.breakpointLg};
+
+const SEM_RECUO = {top: 0, right: 0, bottom: 0, left: 0};
+/** A área do sistema (entalhe, barra de botões): o mesmo caminho do menu, que não quebra sem `SafeAreaProvider`. */
+const useAreaDoSistema = () => React.useContext(SafeAreaInsetsContext) ?? initialWindowMetrics?.insets ?? SEM_RECUO;
+
+/** Onde a caixa do meio põe a janela. Sem `placement` (e em `center`), nada muda. */
+function useLugarDaJanela(t: AureaTokens, s: ReturnType<typeof folha>, placement: AureaDialogPlacement | undefined, inteira: boolean) {
+  const {width} = useWindowDimensions();
+  const area = useAreaDoSistema();
+  const lugar = placement === "auto" ? (width < breakpoints.breakpointSm ? "bottom" : "center") : placement ?? "center";
+  if (inteira) return {paddingTop: t.size.space5 + area.top, paddingBottom: t.size.space5 + area.bottom};
+  if (lugar === "top") return [s.emCima, {paddingTop: t.size.space5 + area.top}];
+  if (lugar === "bottom") return [s.embaixo, {paddingBottom: t.size.space5 + area.bottom}];
+  return null;
+}
+
+/** O ícone no alto da janela. É enfeite: quem nomeia a janela é o título. */
+function SeloDaJanela({t, s, icon, tom}: {t: AureaTokens; s: ReturnType<typeof folha>; icon: AureaIcon; tom: AureaDialogIconTone}) {
+  const [fundo, tinta] = tom === "neutral" ? [t.color.secondary, t.color.foreground]
+    : tom === "brand" ? [misturaOpaca(t.color.primary, t.color.secondary, 0.1), t.color.primaryEmphasis]
+    : [t.color[`${tom}Bg`], t.color[`${tom}400`]];
+  return (
+    <View collapsable={false} style={[s.selo, {backgroundColor: fundo}]} accessible={false}
+      importantForAccessibility="no-hide-descendants" accessibilityElementsHidden>
+      <Icon name={icon} size="md" color={tinta} />
+    </View>
+  );
+}
+
+const nada = () => {};
+
 export interface DialogProps {
   /**
    * Controlado, SEMPRE — mesmo contrato da web. A caixa nunca se fecha sozinha: ela pede, por
@@ -227,6 +295,19 @@ export interface DialogProps {
    * movimento, abre como sempre.
    */
   origin?: React.RefObject<React.ComponentRef<typeof View> | null>;
+  /** A largura, o mesmo nome e os mesmos valores da web. Sem ele, a de sempre no celular (até 560). */
+  size?: AureaDialogSize;
+  /**
+   * `false`: a janela não sai sozinha — o VOLTAR, o toque fora e o gesto do VoiceOver não fazem nada, e o X fica
+   * desligado. Quem fecha é o app (um botão no rodapé). É o mesmo nome da web.
+   */
+  dismissible?: boolean;
+  /** Um ícone no alto, num círculo — o mesmo nome da web. */
+  icon?: AureaIcon;
+  /** A cor do círculo do ícone. Sem ele, `neutral`. */
+  iconTone?: AureaDialogIconTone;
+  /** Onde a janela fica. Sem ele, no meio, como sempre (na web o padrão é `auto`). */
+  placement?: AureaDialogPlacement;
   style?: StyleProp<ViewStyle>;
   testID?: string;
 }
@@ -244,18 +325,24 @@ export interface DialogProps {
  * fica presa — o equivalente exato de um diálogo web que ignora `Escape`.
  */
 export function Dialog({
-  open, title, children, footer, onClose, scroll = true, origin, style, testID,
+  open, title, children, footer, onClose, scroll = true, origin, size, dismissible = true, icon, iconTone = "neutral",
+  placement, style, testID,
 }: DialogProps) {
   const t = useTokensDoApp();
   const s = folha(t);
   const Corpo = scroll ? ScrollView : View;
+  const inteira = size === "full";
+  const lugar = useLugarDaJanela(t, s, placement, inteira);
+  const fechar = dismissible ? onClose : undefined;
+  const oX = <CloseButton onPress={onClose} disabled={!dismissible} />;
   // O lote 153: com `origin`, a janela nasce do elemento e volta para ele (`useJanelaQueNasce`); a entrada de sempre fica
   // de fora, e o véu aparece junto com ela (o `Modal` sem o `fade` dele, que seria um segundo relógio).
   const nasce = useJanelaQueNasce(origin, open);
   const corpo = (
     <Corpo {...(scroll ? {style: s.rolagemComAnel, contentContainerStyle: [s.corpo, s.anelDaRolagem], keyboardShouldPersistTaps: "handled" as const}
       // Sem rolagem, o corpo também encolhe com a janela: é o que deixa uma `FlatList` de dentro rolar.
-      : {style: [s.corpo, s.corpoQueAparece]})}>
+      // `size="full"` sem rolagem: o corpo toma o resto da altura, e o rodapé fica embaixo.
+      : {style: [s.corpo, s.corpoQueAparece, inteira && {flexGrow: 1}]})}>
       {/* ADR-0078: a janela é superfície branca; o campo de dentro fica cinza. */}
       <NaSuperficie.Provider value><FundoEmVolta.Provider value="cartao">{children}</FundoEmVolta.Provider></NaSuperficie.Provider>
     </Corpo>
@@ -267,27 +354,30 @@ export function Dialog({
   return (
     <ForaDaMarca>
     <Modal visible={nasce.visivel} transparent animationType={nasce.ativa ? "none" : "fade"} statusBarTranslucent
-           navigationBarTranslucent onRequestClose={onClose} testID={testID}>
+           navigationBarTranslucent onRequestClose={dismissible ? onClose : nada} testID={testID}>
       {/* A janela sobe com o teclado (item 66), como a folha: o fundo cobre tudo, e o painel fica acima dele. */}
       <KeyboardAvoiding style={nasce.ativa ? undefined : s.fundo} pointerEvents={nasce.saindo ? "none" : "auto"}>
         {nasce.ativa ? <Animated.View style={[s.fundoDeToque, s.veu, nasce.estiloDoVeu]} pointerEvents="none" /> : null}
-        <Pressable style={s.fundoDeToque} onPress={onClose} accessible={false}
+        <Pressable style={s.fundoDeToque} onPress={fechar} accessible={false}
                    testID={testID ? `${testID}-fundo` : undefined} />
-        <View style={s.centro} pointerEvents="box-none">
-        <Animated.View ref={nasce.superficie} onLayout={nasce.aoMedir} onAccessibilityEscape={onClose}
-          style={[s.superficie, nasce.estiloDaJanela ?? estiloQueAssenta(entrada, {sobe: t.size.space2, escala: 0.96}), style]}>
+        <View style={[s.centro, lugar]} pointerEvents="box-none">
+        <Animated.View ref={nasce.superficie} onLayout={nasce.aoMedir} onAccessibilityEscape={fechar}
+          style={[s.superficie, size && size !== "full" && {maxWidth: LARGURAS[size]}, inteira && s.inteira,
+            nasce.estiloDaJanela ?? estiloQueAssenta(entrada, {sobe: t.size.space2, escala: 0.96}), style]}>
           {/* 0.32.0: o título 18 em peso médio (era 600), e o X no canto, fora do fluxo — o
               `CloseButton` (era um `IconButton` fantasma em linha com o título). Na árvore ele vem
               logo depois do título, como antes: o leitor de tela lê o nome da janela e a saída. */}
+          {icon ? (origin ? <Animated.View style={nasce.estiloDoConteudo}><SeloDaJanela t={t} s={s} icon={icon} tom={iconTone} /></Animated.View>
+            : <SeloDaJanela t={t} s={s} icon={icon} tom={iconTone} />) : null}
           <Animated.View style={[sobe, nasce.estiloDoConteudo]}>
             <Text size="lg" weight={500} font="heading" accessibilityRole="header"
                   style={[s.tituloDaJanela, s.tituloComFechar]}>{title}</Text>
           </Animated.View>
-          {origin ? <Animated.View style={[s.fechar, nasce.estiloDoConteudo]}><CloseButton onPress={onClose} /></Animated.View>
-            : <View style={s.fechar}><CloseButton onPress={onClose} /></View>}
+          {origin ? <Animated.View style={[s.fechar, nasce.estiloDoConteudo]}>{oX}</Animated.View>
+            : <View style={s.fechar}>{oX}</View>}
           {/* Com `origin`, o corpo aparece junto com o resto do conteúdo, numa caixa que encolhe com ele (só aí: sem
               `origin`, a árvore é a de sempre). */}
-          {origin ? <Animated.View style={[s.corpoQueAparece, nasce.estiloDoConteudo]}>{corpo}</Animated.View> : corpo}
+          {origin ? <Animated.View style={[s.corpoQueAparece, inteira && {flexGrow: 1}, nasce.estiloDoConteudo]}>{corpo}</Animated.View> : corpo}
           {footer ? (origin ? <Animated.View style={[s.rodape, nasce.estiloDoConteudo]}>{footer}</Animated.View>
             : <View style={s.rodape}>{footer}</View>) : null}
         </Animated.View>
@@ -315,6 +405,12 @@ export interface ConfirmDialogProps {
   onConfirm: () => void;
   /** Dispara no botão de cancelar e no botão VOLTAR. O toque fora **não** chega aqui. */
   onCancel: () => void;
+  /** Um ícone no alto, num círculo, como na web. */
+  icon?: AureaIcon;
+  /** A cor do círculo. Sem ele: `danger` quando `destructive`, senão `neutral` (como na web). */
+  iconTone?: AureaDialogIconTone;
+  /** Onde a janela fica. Sem ele, no meio, como sempre (na web o padrão é `auto`). */
+  placement?: AureaDialogPlacement;
   testID?: string;
 }
 
@@ -341,10 +437,11 @@ export interface ConfirmDialogProps {
  * separa esta caixa de um `Dialog` para quem não vê é o texto, não um atributo.
  */
 export function ConfirmDialog({
-  open, title, description, confirmLabel, cancelLabel, destructive, onConfirm, onCancel, testID,
+  open, title, description, confirmLabel, cancelLabel, destructive, onConfirm, onCancel, icon, iconTone, placement, testID,
 }: ConfirmDialogProps) {
   const t = useTokensDoApp();
   const s = folha(t);
+  const lugar = useLugarDaJanela(t, s, placement, false);
   const strings = useAureaStrings();
   const entrada = useEntradaQueAssenta(open);
   const sobe = useSobeQuandoMuda(typeof title === "string" || typeof title === "number" ? title : null);
@@ -355,12 +452,13 @@ export function ConfirmDialog({
       {/* Um `View`, não um `Pressable`: é aqui, e em uma palavra, que mora a diferença de
           comportamento em relação ao `Dialog`. */}
       <KeyboardAvoiding style={s.fundo}>
-        <View style={s.centro}>
+        <View style={[s.centro, lugar]}>
         {/* Item 65: o gesto de sair do VoiceOver cancela, como o VOLTAR do Android. */}
         <Animated.View {...naoAtravessa} onAccessibilityEscape={onCancel}
                        style={[s.superficie, s.confirmar, estiloQueAssenta(entrada, {sobe: t.size.space2, escala: 0.96})]}>
           {/* O título do `Dialog` (0.32.0: 18 em peso médio, 8 até a frase), sem o X: a saída
               daqui é o Cancelar. A frase continua 16 (o `md` do telefone), a descrição da referência. */}
+          {icon ? <SeloDaJanela t={t} s={s} icon={icon} tom={iconTone ?? (destructive ? "danger" : "neutral")} /> : null}
           <Animated.View style={sobe}>
             <Text size="lg" weight={500} font="heading" accessibilityRole="header" style={s.tituloDaJanela}>{title}</Text>
           </Animated.View>
@@ -391,7 +489,7 @@ export function ConfirmDialog({
 // Drawer
 // ─────────────────────────────────────────────────────────────────────────────────────────────
 
-export type AureaDrawerSide = "left" | "right";
+export type AureaDrawerSide = "left" | "right" | "top" | "bottom";
 
 export interface DrawerProps {
   open: boolean;
@@ -401,12 +499,33 @@ export interface DrawerProps {
   /**
    * De qual borda ele entra. É um lado FÍSICO, não lógico — a ficha da web decide isso e a razão
    * atravessa inteira: um painel preso à direção da escrita se mudaria de lado ao trocar o
-   * idioma, e um painel de navegação não deve andar.
+   * idioma, e um painel de navegação não deve andar. Sem ele, `right` (na web o padrão é `bottom`).
    */
   side?: AureaDrawerSide;
+  /** A linha de ações, embaixo — o mesmo nome da web. */
+  footer?: React.ReactNode;
+  /**
+   * As alturas em que a gaveta de CIMA ou de BAIXO para, como na web: até 1, a fração da tela; acima de 1, pontos. A dos
+   * lados não tem. Arrastar escolhe a altura; abaixo da menor, fecha.
+   */
+  snapPoints?: number[];
+  /** A altura em que ela abre. Sem ela, a primeira de `snapPoints`. */
+  defaultSnapPoint?: number;
   scroll?: boolean;
   style?: StyleProp<ViewStyle>;
   testID?: string;
+}
+
+/** As alturas de parada da folha de baixo e da gaveta de cima e de baixo: a peça tem a MAIOR, e cada uma é um recuo. */
+function useParadas(snapPoints: number[] | undefined, defaultSnapPoint: number | undefined, tela: number) {
+  const chave = snapPoints?.join(",") ?? "";
+  return React.useMemo(() => {
+    if (!snapPoints?.length) return null;
+    const alturas = snapPoints.map((v) => alturaDaParada(v, tela));
+    const maior = Math.max(...alturas);
+    const inicial = alturaDaParada(defaultSnapPoint ?? snapPoints[0], tela);
+    return {maior, deslocamentos: alturas.map((h) => maior - h), inicial: Math.max(0, maior - inicial)};
+  }, [chave, defaultSnapPoint, tela]);
 }
 
 /**
@@ -421,7 +540,7 @@ export interface DrawerProps {
  * cascata de `prefers-reduced-motion` que a web ganha de graça.
  */
 export function Drawer({
-  open, title, children, onClose, side = "right", scroll = true, style, testID,
+  open, title, children, onClose, side = "right", footer, snapPoints, defaultSnapPoint, scroll = true, style, testID,
 }: DrawerProps) {
   const t = useTokensDoApp();
   const s = folha(t);
@@ -429,34 +548,56 @@ export function Drawer({
   const reduzir = useReduceMotion();
   const progresso = React.useRef(new Animated.Value(0)).current;
   const Corpo = scroll ? ScrollView : View;
+  // De cima e de baixo, o gesto e a entrada são no eixo de cima para baixo; dos lados, como sempre. `sentido` é o lado para
+  // onde ela sai: +1 para a direita e para baixo, -1 para a esquerda e para cima.
+  const vertical = side === "top" || side === "bottom";
+  const sentido = side === "right" || side === "bottom" ? 1 : -1;
+  const {height: tela} = useWindowDimensions();
+  const area = useAreaDoSistema();
+  const paradas = useParadas(vertical ? snapPoints : undefined, defaultSnapPoint, tela);
+  const base = React.useRef(0);
   // O lote 150 (o 1.0-G): A GAVETA SE ARRASTA, como a da web. Para o lado da borda, ela segue o dedo; soltar além de um terço
-  // da largura (ou jogando) fecha com a velocidade do dedo; antes disso, volta com a mola suave. Para dentro, cede pouco,
-  // com resistência (no máximo `space6`). Com menos movimento, não se arrasta: o X e o fundo fecham.
+  // do tamanho (ou jogando) fecha com a velocidade do dedo; antes disso, volta com a mola suave. Para dentro, cede pouco,
+  // com resistência (no máximo `space6`). Com menos movimento, não se arrasta: o X e o fundo fecham. A de cima e a de baixo
+  // com alturas continuam se arrastando (é como se chega às outras alturas), sem a mola.
   const arrasto = React.useRef(new Animated.Value(0)).current;
-  const largura = React.useRef(0);
-  const lado = side === "right" ? 1 : -1;
+  const tamanho = React.useRef(0);
   const gestos = React.useMemo(() => PanResponder.create({
-    onMoveShouldSetPanResponder: (_e, g) => reduzir === false && Math.abs(g.dx) > 6 && Math.abs(g.dx) > Math.abs(g.dy),
-    // Pegou o arrasto de lado, não solta no meio: sem isto, a área que rola por dentro tomava o gesto no quadro seguinte
+    onMoveShouldSetPanResponder: (_e, g) => {
+      const d = (vertical ? g.dy : g.dx) * sentido, atravessado = vertical ? g.dx : g.dy;
+      if (reduzir !== false && !paradas) return false;
+      if (vertical) return d > 6 ? d > Math.abs(atravessado) : paradas != null && base.current > 0 && d < -6;
+      return Math.abs(d) > 6 && Math.abs(d) > Math.abs(atravessado);
+    },
+    // Pegou o arrasto, não solta no meio: sem isto, a área que rola por dentro tomava o gesto no quadro seguinte
     // (medido no navegador: a gaveta ganhava e perdia o gesto na hora, e não andava).
     onPanResponderTerminationRequest: () => false,
     onPanResponderMove: (_e, g) => {
-      const d = g.dx * lado;
-      arrasto.setValue(lado * (d > 0 ? d : -comResistencia(-d, t.size.space6)));
+      const d = base.current + (vertical ? g.dy : g.dx) * sentido;
+      arrasto.setValue(sentido * (d > 0 ? d : -comResistencia(-d, t.size.space6)));
     },
     onPanResponderRelease: (_e, g) => {
-      const d = g.dx * lado, v = g.vx * lado;
-      if (d > Math.max(t.size.space20, largura.current / 3) || v > 0.5) {
-        Animated.spring(arrasto, {toValue: lado * (largura.current || 480), velocity: g.vx, ...t.spring.springFirm,
-          useNativeDriver: driverNativo(), overshootClamping: true}).start(() => onClose());
+      const d = (vertical ? g.dy : g.dx) * sentido, vel = vertical ? g.vy : g.vx, v = vel * sentido;
+      const fecha = (ate: number) => Animated.spring(arrasto, {toValue: sentido * ate, velocity: vel, ...t.spring.springFirm,
+        useNativeDriver: driverNativo(), overshootClamping: true}).start(() => onClose());
+      const volta = (ate: number) => Animated.spring(arrasto, {toValue: sentido * ate, velocity: vel, ...t.spring.springSmooth,
+        useNativeDriver: driverNativo()}).start();
+      if (paradas) {
+        const alvo = escolherParada(base.current + d, v, paradas.deslocamentos, paradas.maior, t.size.durationSlow);
+        if (alvo === paradas.maior) { if (reduzir !== false) { onClose(); return; } fecha(paradas.maior); return; }
+        base.current = alvo;
+        if (reduzir !== false) { arrasto.setValue(sentido * alvo); return; }
+        volta(alvo);
         return;
       }
-      Animated.spring(arrasto, {toValue: 0, velocity: g.vx, ...t.spring.springSmooth, useNativeDriver: driverNativo()}).start();
+      if (d > Math.max(t.size.space20, tamanho.current / 3) || v > 0.5) { fecha(tamanho.current || 480); return; }
+      volta(0);
     },
-  }), [reduzir, lado, arrasto, onClose, t.size.space6, t.size.space20, t.spring.springFirm, t.spring.springSmooth]);
+  }), [reduzir, vertical, sentido, paradas, arrasto, onClose, t.size.space6, t.size.space20, t.size.durationSlow, t.spring.springFirm, t.spring.springSmooth]);
+
+  React.useLayoutEffect(() => { if (open) { base.current = paradas?.inicial ?? 0; arrasto.setValue(sentido * base.current); } }, [open, arrasto]);
 
   React.useEffect(() => {
-    if (open) arrasto.setValue(0);
     if (!open) { progresso.setValue(0); return; }
     // `reduzir !== false` e não `reduzir === true`: enquanto a leitura não voltou (`null`), o
     // silêncio é o certo. Animar no escuro é tocar um quadro na cara de quem pediu que não.
@@ -469,8 +610,14 @@ export function Drawer({
 
   const desloca = progresso.interpolate({
     inputRange: [0, 1],
-    outputRange: [side === "right" ? 480 : -480, 0],
+    outputRange: [sentido * (vertical ? tela : 480), 0],
   });
+  const posicao = Animated.add(desloca, arrasto);
+  const puxador = vertical ? (
+    <View style={s.puxadorArea} accessible={false} importantForAccessibility="no-hide-descendants">
+      <View style={s.puxador} />
+    </View>
+  ) : null;
 
   return (
     <ForaDaMarca>
@@ -483,20 +630,29 @@ export function Drawer({
         <Animated.View
           {...gestos.panHandlers}
           onAccessibilityEscape={onClose}
-          onLayout={(e) => { largura.current = e.nativeEvent.layout.width; }}
+          onLayout={(e) => { tamanho.current = vertical ? e.nativeEvent.layout.height : e.nativeEvent.layout.width; }}
           style={[
-            s.gaveta, side === "right" ? s.gavetaDireita : s.gavetaEsquerda,
-            {transform: [{translateX: Animated.add(desloca, arrasto)}]}, style,
+            vertical ? s.gavetaVertical : s.gaveta,
+            side === "right" ? s.gavetaDireita : side === "left" ? s.gavetaEsquerda : side === "bottom" ? s.gavetaBaixo
+              : [s.gavetaCima, {paddingTop: t.size.space5 + area.top}],
+            paradas && {height: paradas.maior, maxHeight: paradas.maior},
+            {transform: [vertical ? {translateY: posicao} : {translateX: posicao}]}, style,
           ]}>
+          {side === "bottom" ? puxador : null}
           {/* 0.32.0: a anatomia do `Dialog` (a da referência, como a gaveta da web desta versão): o
               título 18 em peso médio, 8 até o corpo, e o X no canto, solto do fluxo — o `CloseButton`. */}
           <Text size="lg" weight={500} font="heading" accessibilityRole="header"
                 style={[s.tituloDaJanela, s.tituloComFechar]}>{title}</Text>
-          <View style={[s.fechar, s.fecharDaGaveta]}><CloseButton label={strings.close} onPress={onClose} /></View>
-          <Corpo {...(scroll ? {style: s.rolagemComAnel, contentContainerStyle: [s.corpo, s.anelDaRolagem], keyboardShouldPersistTaps: "handled" as const} : {style: s.corpo})}>
+          <View style={[s.fechar, s.fecharDaGaveta, side === "top" && {top: t.size.space4 + area.top}]}>
+            <CloseButton label={strings.close} onPress={onClose} />
+          </View>
+          <Corpo {...(scroll ? {style: s.rolagemComAnel, contentContainerStyle: [s.corpo, s.anelDaRolagem], keyboardShouldPersistTaps: "handled" as const}
+            : {style: [s.corpo, footer != null && !vertical && {flexGrow: 1}]})}>
             {/* ADR-0078: a janela é superfície branca; o campo de dentro fica cinza. */}
             <NaSuperficie.Provider value><FundoEmVolta.Provider value="cartao">{children}</FundoEmVolta.Provider></NaSuperficie.Provider>
           </Corpo>
+          {footer ? <View style={s.rodape}>{footer}</View> : null}
+          {side === "bottom" ? <RecuoDaFolha /> : side === "top" ? puxador : null}
         </Animated.View>
         </View>
       </KeyboardAvoiding>
@@ -566,14 +722,7 @@ export function BottomSheet({
   const Corpo = scroll ? ScrollView : View;
   // O lote 150: as alturas de parada. A folha tem a MAIOR delas; cada parada é um deslocamento para baixo (a maior, 0).
   const {height: tela} = useWindowDimensions();
-  const chaveDasParadas = snapPoints?.join(",") ?? "";
-  const paradas = React.useMemo(() => {
-    if (!snapPoints?.length) return null;
-    const alturas = snapPoints.map((v) => alturaDaParada(v, tela));
-    const maior = Math.max(...alturas);
-    const inicial = alturaDaParada(defaultSnapPoint ?? snapPoints[0], tela);
-    return {maior, deslocamentos: alturas.map((h) => maior - h), inicial: Math.max(0, maior - inicial)};
-  }, [chaveDasParadas, defaultSnapPoint, tela]);
+  const paradas = useParadas(snapPoints, defaultSnapPoint, tela);
   const base = React.useRef(0);
 
   // O lote 137: a folha volta ao lugar quando ABRE (era quando fechava — e, no fechar por arrasto, ela pulava de volta

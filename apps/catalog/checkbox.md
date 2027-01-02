@@ -152,15 +152,36 @@ export function Example() {
 }
 ```
 
+### The value, not the event
+
+onCheckedChange receives true or false — the same name as Switch and React Native. onChange still receives the input event.
+
+```tsx
+import {useState} from "react";
+import {Checkbox} from "@aurea-uds/react";
+
+export function Example() {
+  const [digest, setDigest] = useState(true);
+
+  return (
+    <>
+      <Checkbox label="Weekly digest" checked={digest} onCheckedChange={setDigest} />
+      <p className="muted">{digest ? "We send it on Mondays." : "No digest."}</p>
+    </>
+  );
+}
+```
+
 ## API Reference
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
 | `label` | `ReactNode` | — | REQUIRED, and inside the <label>: the whole row is the target, not just the 16px box. |
-| `labelHidden` | `boolean` | false | Keeps the label in the DOM but out of sight — for a table selection column. |
+| `labelHidden` | `boolean` | false | Keeps the label in the DOM but out of sight — for a table selection column. On native the text is not drawn and stays as the accessibility name and hint; a non-text label needs accessibilityLabel. |
 | `description` | `ReactNode` | — | Second line under the label, for the consequence of ticking it. |
 | `checked / defaultChecked` | `boolean` | — | Controlled or uncontrolled. For the third state, the one between, use indeterminate. On native, when it becomes checked, the fill grows in from 60% of its size with a spring while the check draws itself. |
-| `indeterminate` | `boolean` | false | Some, not all — the "select all" of a list with part of it selected. The box shows a dash in the checked color, and a screen reader hears "mixed" (the input's indeterminate property, set by the component). The app controls it: a click checks or clears the box, and the app says whether it stays indeterminate. Web only. |
+| `indeterminate` | `boolean` | false | Some, not all — the "select all" of a list with part of it selected. The box shows a dash in the checked color, and a screen reader hears "mixed" (the input's indeterminate property, set by the component). The app controls it: a click checks or clears the box, and the app says whether it stays indeterminate. On React Native too: the same dash, and the screen reader hears "mixed"; a press calls onChange with the opposite of checked. |
+| `onCheckedChange` | `(checked: boolean) => void` | — | Called with the new value, true or false — the same name as on Switch, on web and on React Native. onChange still works; with both, both run, onCheckedChange first. |
 | `size` | `Responsive<FieldSize>` | md | The system's size step. It is not the HTML size attribute, which does not exist on a checkbox anyway. |
 | `variant` | `"default" \| "pill"` | "default" | pill puts a capsule around the box and the label (the --fill-2 fill, weight 600): the whole capsule is the target, 44 tall (--target-min, box 24), or 36 with size="sm" or "md" (--control-h-md, box 20). The focus ring goes around the capsule. Native too. |
 | `tone` | `"success"` | — | With variant="pill", a checked capsule turns to done: the capsule on --success-bg (the soft success badge fill), the label and the box in --success-400. Native too. |

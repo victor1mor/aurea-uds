@@ -4,6 +4,7 @@ import { Pressable, ScrollView, View } from "react-native";
 import { criarFolha, canto } from "./estilos.js";
 import { Text } from "./text.js";
 import { useAureaTokens } from "./theme.js";
+import { codigoDaLingua } from "./calendario.js";
 const VISIVEIS = 6;
 const folha = criarFolha((t) => ({
     colunas: { flexDirection: "row", gap: t.size.space2 },
@@ -14,34 +15,35 @@ const folha = criarFolha((t) => ({
 }));
 const dois = (n) => String(n).padStart(2, "0");
 const maiusculaNoComeco = (s) => s.charAt(0).toLocaleUpperCase() + s.slice(1);
-const nomeDoCampo = (campo, reserva) => {
+const nomeDoCampo = (campo, reserva, lingua) => {
     try {
-        return maiusculaNoComeco(new Intl.DisplayNames(undefined, { type: "dateTimeField" }).of(campo) ?? reserva);
+        return maiusculaNoComeco(new Intl.DisplayNames(lingua, { type: "dateTimeField" }).of(campo) ?? reserva);
     }
     catch {
         return reserva;
     }
 };
-const dozeHoras = () => {
+const dozeHoras = (lingua) => {
     try {
-        return !!new Intl.DateTimeFormat(undefined, { hour: "numeric" }).resolvedOptions().hour12;
+        return !!new Intl.DateTimeFormat(lingua, { hour: "numeric" }).resolvedOptions().hour12;
     }
     catch {
         return false;
     }
 };
-const periodos = () => [9, 21].map((h) => {
-    const parte = new Intl.DateTimeFormat(undefined, { hour: "numeric", hour12: true }).formatToParts(new Date(2026, 0, 1, h))
+const periodos = (lingua) => [9, 21].map((h) => {
+    const parte = new Intl.DateTimeFormat(lingua, { hour: "numeric", hour12: true }).formatToParts(new Date(2026, 0, 1, h))
         .find((p) => p.type === "dayPeriod");
     return parte?.value ?? (h < 12 ? "AM" : "PM");
 });
-export function RelogioDoNavegador({ valor, aoEscolher, testID }) {
+export function RelogioDoNavegador({ valor, lingua, aoEscolher, testID }) {
     const t = useAureaTokens();
     const s = folha(t);
-    const doze = React.useMemo(dozeHoras, []);
+    const codigo = codigoDaLingua(lingua);
+    const doze = React.useMemo(() => dozeHoras(codigo), [codigo]);
     const base = valor ?? new Date();
     const h = base.getHours(), m = base.getMinutes();
-    const [am, pm] = React.useMemo(periodos, []);
+    const [am, pm] = React.useMemo(() => periodos(codigo), [codigo]);
     const horas = doze
         ? Array.from({ length: 12 }, (_, i) => { const v = i === 0 ? 12 : i; return { valor: i, rotulo: String(v), falado: String(v) }; })
         : Array.from({ length: 24 }, (_, i) => ({ valor: i, rotulo: dois(i), falado: String(i) }));
@@ -50,11 +52,11 @@ export function RelogioDoNavegador({ valor, aoEscolher, testID }) {
     const meio = [{ valor: 0, rotulo: am, falado: am }, { valor: 1, rotulo: pm, falado: pm }];
     const comHora = (hora) => { const d = new Date(base.getTime()); d.setHours(hora, m, 0, 0); return d; };
     const colunas = [
-        { chave: "hora", nome: nomeDoCampo("hour", "Hour"), opcoes: horas, atual: doze ? h % 12 : h,
+        { chave: "hora", nome: nomeDoCampo("hour", "Hour", codigo), opcoes: horas, atual: doze ? h % 12 : h,
             escolher: (v) => aoEscolher(comHora(doze ? v + (h >= 12 ? 12 : 0) : v), false) },
-        { chave: "minuto", nome: nomeDoCampo("minute", "Minute"), opcoes: minutos, atual: m,
+        { chave: "minuto", nome: nomeDoCampo("minute", "Minute", codigo), opcoes: minutos, atual: m,
             escolher: (v) => { const d = new Date(base.getTime()); d.setHours(h, v, 0, 0); aoEscolher(d, true); } },
-        ...(doze ? [{ chave: "periodo", nome: nomeDoCampo("dayPeriod", "AM/PM"), opcoes: meio, atual: h >= 12 ? 1 : 0,
+        ...(doze ? [{ chave: "periodo", nome: nomeDoCampo("dayPeriod", "AM/PM", codigo), opcoes: meio, atual: h >= 12 ? 1 : 0,
                 escolher: (v) => aoEscolher(comHora((h % 12) + (v ? 12 : 0)), false) }] : []),
     ];
     return (_jsx(View, { style: s.colunas, testID: testID, children: colunas.map((c, i) => _jsx(Coluna, { ...c, primeira: i === 0, testID: testID ? `${testID}-${c.chave}` : undefined }, c.chave)) }));

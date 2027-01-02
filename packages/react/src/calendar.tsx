@@ -279,6 +279,8 @@ function DataDoDatePicker(props: DatePickerProps) {
   const portal = usePortalContainer();
   const [aberta, setAberta] = React.useState(false);
   const cliques = React.useRef(0);
+  // o começo do intervalo é o dia clicado, guardado aqui: num app que responde atrasado, o valor ainda é o antigo no 2º clique
+  const comeco = React.useRef<Date | undefined>(undefined);
   const gatilho = React.useRef<HTMLButtonElement>(null);
   const [idDoRotulo, setIdDoRotulo] = React.useState<string>();
   const [interno, setInterno] = React.useState<Date | DateRange | undefined>(props.defaultValue ?? undefined);
@@ -337,9 +339,10 @@ function DataDoDatePicker(props: DatePickerProps) {
   const calendario = props.range
     ? <Calendar {...comum} mode="range" selected={valor as DateRange | undefined} onSelect={(_: DateRange | undefined, dia: Date) => {
         cliques.current += 1;
-        const inicio = (valor as DateRange | undefined)?.from;
+        const inicio = comeco.current;
         const r: DateRange = cliques.current === 1 || !inicio ? {from: dia, to: undefined}
           : dia < inicio ? {from: dia, to: inicio} : {from: inicio, to: dia};
+        comeco.current = r.from;
         if (props.value === undefined) setInterno(r);
         props.onValueChange?.(r);
         props.onChange?.(r);

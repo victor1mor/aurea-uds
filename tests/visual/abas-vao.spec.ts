@@ -67,6 +67,11 @@ for (const {tema, marca} of CASOS) {
       return filas.length > 0 && filas.every((l) => l.getBoundingClientRect().height > 0);
     }, undefined, {polling: 100, timeout: 10_000});
     const vaos = await p.evaluate(() => [...document.querySelectorAll("[role=tablist]")].map((l) => {
+      // Em pé (`orientation="vertical"`, a leva 9), o painel é o irmão da fila, ao lado: o vão é de lado a lado.
+      if (getComputedStyle(l).flexDirection === "column") {
+        const painel = l.nextElementSibling!.querySelector("[aria-label]") ?? l.nextElementSibling!;
+        return Math.round((painel.getBoundingClientRect().left - l.getBoundingClientRect().right) * 100) / 100;
+      }
       // O painel do nativo é o irmão do rolador que guarda a fila; o vão sai da borda de baixo do rolador (na secundária, o
       // fio de ponta a ponta mora nele, 1 abaixo da fila).
       let s: Element | null = l;

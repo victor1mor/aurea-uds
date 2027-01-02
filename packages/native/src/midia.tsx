@@ -37,13 +37,15 @@
 //                     e serve ao mesmo caso real: o consumidor que já usa `expo-image`.
 import * as React from "react";
 import {
-  Image as ImageRN, Platform, Pressable, View,
+  Image as ImageRN, Platform, Pressable, View, useWindowDimensions,
   type ImageSourcePropType, type ImageStyle, type StyleProp, type ViewStyle,
 } from "react-native";
 import {useFalhaDaFoto} from "./display.js";
+import {Spinner} from "./feedback.js";
 import {canto, comOpacidade, criarFolha, estadoAcessivel, dentroDaBorda, misturaNoOklab} from "./estilos.js";
 import {Icon, type AureaIcon} from "./icon.js";
 import {Grid} from "./layout.js";
+import {marcaHC, useRegraDoAltoContraste} from "./altocontraste.js";
 import {Dialog} from "./overlays.js";
 import {Text} from "./text.js";
 import {useAureaStrings, useAureaTokens} from "./theme.js";
@@ -73,6 +75,8 @@ const folha = criarFolha((t: AureaTokens) => ({
   naMoldura: {...canto(t.size.radiusSheet - t.size.space2), aspectRatio: 9 / 19.5},
 
   ladrilho: {gap: t.size.space1, padding: t.size.space1, ...canto(t.size.radiusLg)},
+  // O fim da grade (`hasMore`), o `.gallery-more` da web: a rodinha no meio enquanto carrega.
+  fimDaGaleria: {alignItems: "center", justifyContent: "center", minHeight: t.size.iconSm, paddingVertical: t.size.space3},
   ladrilhoEscolhido: {backgroundColor: t.color.secondary},
   // Item 70 (30/12/2026): o escolhido da web (`.is-selected::after`) — o fio de 2 embaixo, a 16 das bordas, no amarelo a 75%.
   fioDoEscolhido: {position: "absolute", left: t.size.space4, right: t.size.space4, bottom: 0, height: t.size.space05,
@@ -252,8 +256,43 @@ export interface GalleryProps {
    * medido, então **128**.
    */
   minTileWidth?: number;
+  /** `multiple`: tocar escolhe e desescolhe (`selectedIds`), e a foto não amplia. Como na web. */
+  selectionMode?: "single" | "multiple";
+  /** Os escolhidos do `selectionMode="multiple"`. A galeria não guarda: quem guarda é o app. */
+  selectedIds?: string[];
+  onSelectionChange?: (ids: string[]) => void;
+  /** Há mais fotos: quando o fim da grade entra na tela, sai o `onEndReached`. */
+  hasMore?: boolean;
+  /** Carregando mais: a rodinha no fim, e a grade fica ocupada para o leitor de tela. */
+  loading?: boolean;
+  /** O fim apareceu: traga mais. O mesmo nome do `Combobox` e da web. */
+  onEndReached?: () => void;
   style?: StyleProp<ViewStyle>;
   testID?: string;
+}
+
+/**
+ * O fim da grade entrou na tela? A web pergunta ao `IntersectionObserver`; aqui a peça não é quem rola (a tela é do app),
+ * então ela mede o fim a cada quarto de segundo, só enquanto há mais e nada está carregando. Avisa quando o fim ENTRA na
+ * tela, e de novo depois de cada leva (se ele continuar à vista), como o observador da web.
+ */
+function useFimNaTela(ativo: boolean, leva: number, aoChegar?: () => void) {
+  const fim = React.useRef<{measureInWindow?: (cb: (x: number, y: number, w: number, h: number) => void) => void} | null>(null);
+  const {height: tela} = useWindowDimensions();
+  const avisar = React.useRef(aoChegar);
+  avisar.current = aoChegar;
+  React.useEffect(() => {
+    if (!ativo) return;
+    let visto = false;
+    const olhar = () => fim.current?.measureInWindow?.((_x, y, _w, altura) => {
+      const aVista = y < tela && y + altura > 0;
+      if (aVista && !visto) avisar.current?.();
+      visto = aVista;
+    });
+    const relogio = setInterval(olhar, 250);
+    return () => clearInterval(relogio);
+  }, [ativo, leva, tela]);
+  return React.useCallback((no: unknown) => { fim.current = no as typeof fim.current; }, []);
 }
 
 /**
@@ -278,14 +317,22 @@ export interface GalleryProps {
  * um alvo que engana quem navega por leitor de tela — mesma decisão da web, mesma razão.
  */
 export function Gallery({
-  items, label, selectedId, selected: selectedAntigo, onSelect, zoom, ratio = 1, minTileWidth = 128, style, testID,
+  items, label, selectedId, selected: selectedAntigo, onSelect, zoom, ratio = 1, minTileWidth = 128,
+  selectionMode = "single", selectedIds, onSelectionChange, hasMore, loading, onEndReached, style, testID,
 }: GalleryProps) {
   const selected = selectedId === undefined ? selectedAntigo : selectedId ?? undefined;
   const t = useAureaTokens();
   const s = folha(t);
   const strings = useAureaStrings();
   const [ampliado, setAmpliado] = React.useState<string | null>(null);
-  const interativo = !!onSelect || !!zoom;
+  // O fio da escolhida continua à vista no alto contraste do Windows, onde todo fundo some.
+  useRegraDoAltoContraste();
+  const multipla = selectionMode === "multiple";
+  const interativo = !!onSelect || !!zoom || multipla;
+  const marcados = new Set(selectedIds);
+  const alternar = (id: string) => onSelectionChange?.(
+    marcados.has(id) ? (selectedIds ?? []).filter((x) => x !== id) : [...(selectedIds ?? []), id]);
+  const refDoFim = useFimNaTela(!!hasMore && !loading, items.length, onEndReached);
   const aberto = items.find((i) => i.id === ampliado) ?? null;
 
   return (
@@ -295,10 +342,11 @@ export function Gallery({
         minColumnWidth={minTileWidth}
         accessibilityRole="list"
         accessibilityLabel={label ?? strings.galleryLabel}
+        {...(loading ? estadoAcessivel({busy: true}) : null)}
         style={style}>
         {items.map((item) => {
           const temLegenda = item.caption != null;
-          const escolhido = item.id === selected;
+          const escolhido = multipla ? marcados.has(item.id) : item.id === selected;
           // Item 70: no ladrilho tocável a legenda segue a web — apagada, e a do escolhido na cor do destaque. No
           // ladrilho só de olhar, o texto de sempre.
           const corDaLegenda = !interativo ? undefined : escolhido ? corDaLegendaEscolhida(t) : t.color.mutedForeground;
@@ -317,7 +365,10 @@ export function Gallery({
             <View key={item.id} role="listitem">
             <Pressable
               testID={testID ? `${testID}-${item.id}` : undefined}
-              onPress={() => { onSelect?.(item.id); if (zoom) setAmpliado(item.id); }}
+              onPress={() => {
+                if (multipla) { alternar(item.id); return; }
+                onSelect?.(item.id); if (zoom) setAmpliado(item.id);
+              }}
               // `imagebutton` é o papel do aparelho (botão com imagem); o `react-native-web` não o traduz e jogava o
               // papel fora — no navegador é `button` (bloco 1, 24/10/2026).
               accessibilityRole="imagebutton"
@@ -326,20 +377,25 @@ export function Gallery({
               // `alt=""` acima). Sem legenda, o nome é o `alt`.
               accessibilityLabel={temLegenda && typeof item.caption === "string"
                 ? item.caption : item.alt}
-              {...estadoAcessivel({selected: escolhido}, "button")}
+              {...(multipla ? estadoAcessivel({pressed: escolhido}) : estadoAcessivel({selected: escolhido}, "button"))}
               style={[s.ladrilho, escolhido && s.ladrilhoEscolhido]}>
               {miolo}
-              {escolhido && <View pointerEvents="none" style={s.fioDoEscolhido} />}
+              {escolhido && <View pointerEvents="none" {...marcaHC("ligada")} style={s.fioDoEscolhido} />}
             </Pressable>
             </View>
           );
         })}
       </Grid>
+      {hasMore
+        ? <View ref={refDoFim as never} collapsable={false} style={s.fimDaGaleria}>
+            {loading ? <Spinner size="sm" /> : null}
+          </View>
+        : null}
 
       {/* O `Dialog` fica montado e fechado quando não há foto ampliada — é o contrato dele, e o
           `Modal` do RN não desenha nada nesse estado. O título é a legenda, e o texto alternativo
           quando não há legenda: uma caixa sem nome anuncia só "janela". */}
-      {zoom && (
+      {zoom && !multipla && (
         <FotoAmpliada
           source={aberto?.source}
           title={aberto ? (typeof aberto.caption === "string" ? aberto.caption : aberto.alt) : ""}

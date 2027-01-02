@@ -24,7 +24,7 @@
 // e o caminho profundo é a forma documentada (ADR-0038, cláusula 1) — importar daqui traria os
 // 2571 ao grafo do bundler.
 export {AureaProvider, useAureaTheme, useAureaTokens} from "./theme.js";
-export type {AureaProviderProps, AureaThemeControl} from "./theme.js";
+export type {AureaProviderProps, AureaThemeControl, AureaThemePreference, ToastPlacement} from "./theme.js";
 
 // A barra de abas que flutua precisa contar a própria altura para a tela reservar o fim da
 // rolagem. Ver `barranav.tsx` — e o `BottomNav`, que é quem mede.
@@ -39,6 +39,7 @@ export type {
 // A fábrica de folhas memoizada por (tema, densidade). Pública porque o consumidor tem o mesmo
 // problema que os componentes daqui — e a medição em aparelho mostrou que ele é real.
 export {createStyles, withOpacity, criarFolha, comOpacidade} from "./estilos.js";
+export type {AureaWidth} from "./estilos.js";
 
 export {Text, Heading, Paragraph, Code} from "./text.js";
 export type {
@@ -70,7 +71,7 @@ export type {
 
 export {Button, IconButton, LinkButton, ThemeToggle, CloseButton} from "./actions.js";
 export type {
-  ButtonProps, IconButtonProps, LinkButtonProps, ThemeToggleProps, CloseButtonProps, AureaButtonAppearance, AureaButtonSize, AureaButtonTone, AureaShareData,
+  ButtonProps, IconButtonProps, LinkButtonProps, ThemeToggleProps, CloseButtonProps, AureaButtonAppearance, AureaButtonSize, AureaButtonTone, AureaButtonVariant, AureaShareData,
 } from "./actions.js";
 
 // ── Lote 2 — o painel, que é só leitura ────────────────────────────────────────────────────
@@ -110,6 +111,7 @@ export type {
   AureaNavItem, AureaNavListItem, AureaNavListIndicator, AureaStepItem, AureaStepState,
   AureaBottomNavVariant, AureaBottomNavIndicator, AureaBottomNavWidth, AureaBottomNavCurrentStyle, AureaHeaderVariant, AureaHeaderInset, AureaTopbarVariant, AureaTopbarInset,
   TabsProps, AureaTabItem, AureaTabsVariant, AureaTabsPanel,
+  AureaHeaderItem, AureaHeaderTab, AureaHeaderSize, AureaHeaderMaxWidth,
 } from "./navigation.js";
 
 // ── Lote 4 — os formulários ────────────────────────────────────────────────────────────────
@@ -146,6 +148,7 @@ export type {InputGroupProps, InputGroupAddonProps, PasswordFieldProps} from "./
 export {Dialog, ConfirmDialog, Drawer, BottomSheet} from "./overlays.js";
 export type {
   DialogProps, ConfirmDialogProps, DrawerProps, BottomSheetProps, AureaDrawerSide,
+  AureaDialogSize, AureaDialogPlacement, AureaDialogIconTone,
 } from "./overlays.js";
 
 // ⚠ A pilha de avisos precisa de um `<ToastHost>` EXPLÍCITO, e isso é decisão, não esquecimento:
@@ -231,6 +234,8 @@ export type {
 export type {AureaSkeletonAnimation} from "./feedback.js";
 
 export {Slider, OTPField, TagGroup} from "./escolha.js";
+export type {SliderColorProps} from "./escolha.js";
+export type {ColorChannel, ColorSpace} from "./cor.js";
 export type {
   SliderProps, AureaSliderOrientation, OTPFieldProps, TagGroupProps, AureaTagItem, AureaTagSize, AureaTagVariant,
   AureaTagGroupSelectionMode,

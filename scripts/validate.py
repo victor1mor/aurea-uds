@@ -2524,8 +2524,7 @@ def _frase_gate_pixel(s):
                 "de 18/07/2026.")
     return (f"Com {s['baselines_linux']} baselines `-linux.png` no repositório, o **gate de pixel "
             f"está ATIVO**: o\npasso de screenshot da CI compara e bloqueia. Fechou o follow-up A4 "
-            f"da auditoria de\n18/07/2026, aberto desde então. Os `-win32.png` servem à execução "
-            f"local nesta máquina e\nnão são comparados pela CI.")
+            f"da auditoria de\n18/07/2026. As fotos do Windows saíram em 01/01/2027: só as do Linux valem.")
 
 
 state = project_state()

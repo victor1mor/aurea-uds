@@ -2,12 +2,14 @@
 import {createElement as h} from "react";
 import {View} from "react-native";
 import {Button, Separator, Stack, Text} from "../../../../packages/native/dist/index.js";
+import {cada} from "../_eixos.mjs";
 
 const largo = {width: "min(24rem, 100%)"};
 
 export default {
   install: 'import {Separator} from "@aurea-uds/native";',
   api: {
+    spacing: "none (default), tight, normal or loose, around the line.",
     orientation: "horizontal is a full-width hairline; vertical is a 1-wide column that stretches to the tallest sibling, at least 20 high.",
     label: "A text in the middle of the line — \"or continue with\" on a sign-in screen. With a label the line is always horizontal. The web Separator has the same prop.",
   },
@@ -49,5 +51,9 @@ export default {
         h(Button, {tone: "brand"}, "Sign in"), h(Separator, {label: "or continue with"}),
         h(Button, {appearance: "outline"}, "Email link"))),
     },
+    cada({titulo: "Spacing", descricao: "The room around the line: tight 8, normal 16, loose 24.", coluna: true,
+      valores: ["none", "tight", "normal", "loose"], estilo: largo,
+      codigo: v => `<Separator spacing="${v}" />`,
+      peca: v => h(View, null, h(Text, null, `spacing ${v}`), h(Separator, {spacing: v}), h(Text, null, "after"))}),
   ],
 };

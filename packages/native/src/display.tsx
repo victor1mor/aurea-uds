@@ -62,6 +62,8 @@ const folha = criarFolha((t: AureaTokens) => ({
   // 6 de recheio vertical: na referência é 1,5 vez a unidade de espaço dela, e essa unidade é o `space1`.
   selo_lg: {paddingVertical: dentroDaBorda(t, t.size.space1 * 1.5), paddingHorizontal: dentroDaBorda(t, t.size.space4)},
   ponto: {width: t.size.space2, height: t.size.space2, ...canto(t.size.radiusFull)},
+  // A miniatura do `image` (o `.badge-image` da web: 16, redonda, cortada para caber).
+  miniatura: {width: t.size.space4, height: t.size.space4, ...canto(t.size.radiusFull), resizeMode: "cover"},
   // `fit="content"` (R-01): o mesmo `alignSelf` que a âncora abaixo já usa para não esticar.
   justo: {alignSelf: "flex-start"},
   // A âncora é `position:relative` na web; aqui o filho absoluto já se posiciona por ela.
@@ -121,8 +123,12 @@ const folha = criarFolha((t: AureaTokens) => ({
  */
 export type AureaBadgeCategory = "red" | "orange" | "green" | "teal" | "cyan" | "blue" | "violet" | "pink";
 // `brand` é o amarelo, com o nome do `Button`; `primary` continua valendo, como apelido.
+// Os estados de trabalho (leva 9, os mesmos da web): `running` é o azul de informação, `paused` o de aviso, `review` o
+// violeta e `offline` o cinza apagado.
+export type AureaBadgeState = "running" | "paused" | "offline" | "review";
 export type AureaBadgeTone = TomDeCor | "brand" | AureaBadgeCategory;
-export type AureaBadgeEmphasis = "soft" | "outline" | "solid";
+/** `flat` é o `soft` sem contorno, como na web — e, sem linha em peça nenhuma, os dois são iguais. */
+export type AureaBadgeEmphasis = "soft" | "outline" | "solid" | "flat";
 export type AureaBadgeSize = "xs" | "sm" | "md" | "lg";
 export type AureaBadgeAnchor = "top-end" | "top-start" | "bottom-end" | "bottom-start";
 /** `auto` segue o recipiente (numa coluna, estica); `content` fica do tamanho do texto. */
@@ -140,7 +146,8 @@ export interface BadgeProps extends ViewProps {
    * O tom. Chama-se `tone` e não `variant`, como no `Button` do Lote 1 — o vocabulário de cor
    * com significado é `tone` em todo o alvo nativo (ADR-0044 é quem separa os dois na web).
    */
-  tone?: AureaBadgeTone;
+  /** Também os estados de trabalho: `running`, `paused`, `review` e `offline`. */
+  tone?: AureaBadgeTone | AureaBadgeState;
   emphasis?: AureaBadgeEmphasis;
   size?: AureaBadgeSize;
   /** Um ponto antes do texto. Sozinho (sem conteúdo), o selo VIRA o ponto. */
@@ -191,6 +198,10 @@ export interface BadgeProps extends ViewProps {
    * por dentro do `aroDoEstilo`, que não muda a medida. No `solid`, não desenha nada.
    */
   ring?: boolean;
+  /** A miniatura redonda antes do texto (o retrato de quem faz, o logo de um produto). Endereço ou `require()`. */
+  image?: ImageSourcePropType | string;
+  /** O que a miniatura mostra, para o leitor de tela. Vazio = decorativa (o texto do selo já diz). */
+  imageAlt?: string;
   children?: React.ReactNode;
 }
 
@@ -206,9 +217,7 @@ export interface BadgeProps extends ViewProps {
  *       <IconButton name="bell" label="Avisos, 8 não lidos" onPress={abrir} />
  *     </Badge>
  *
- * ⚠ **`image`/`imageAlt` da web NÃO atravessaram.** Nenhuma das sete telas do consumidor medido
- * usa selo com miniatura, e prop sem consumidor é superfície pública para manter de graça. Volta
- * quando houver tela que peça.
+ * `image`/`imageAlt` (leva 9): a miniatura redonda de 16 antes do texto, como na web.
  */
 /** A letra e a linha do selo, do chip da referência (ver a folha). O token direto, e não o
  *  `size` do `Text`, que no telefone sobe um degrau (ADR-0050) — a referência não sobe no chip. */
@@ -220,23 +229,28 @@ export const LETRA_DO_SELO = (t: AureaTokens, size: string) =>
 
 export function Badge({
   tone: tomPedido = "neutral", emphasis = "soft", size = "md", dot, count, max = 99, showZero,
-  leading, trailing, fit = "auto", anchor, anchorShape = "square", badgeContent, invisible, ring, children, style, ...rest
+  leading, trailing, fit = "auto", anchor, anchorShape = "square", badgeContent, invisible, ring, image, imageAlt = "", children, style, ...rest
 }: BadgeProps) {
-  const tone = tomPedido === "brand" ? "primary" : tomPedido;
+  // Os estados de trabalho pintam como os tons que já existem; o `offline` é o cinza apagado, mais abaixo.
+  const tone = tomPedido === "brand" ? "primary" : tomPedido === "running" ? "info" : tomPedido === "paused" ? "warning"
+    : tomPedido === "review" ? "violet" : tomPedido;
+  const offline = tone === "offline";
+  const suave = emphasis === "soft" || emphasis === "flat";
   const t = useAureaTokens();
   const s = folha(t);
 
   const categoria = ehCategoria(tone) ? coresDaCategoria(t)[tone] : null;
-  const acento = categoria ? categoria[0] : acentoDoTom(t, tone as TomDeCor);
-  const fundo = categoria ? categoria[1] : fundoDoTom(t, tone as TomDeCor);
+  const acento = categoria ? categoria[0] : offline ? t.color.subtleForeground : acentoDoTom(t, tone as TomDeCor);
+  const fundo = categoria ? categoria[1] : offline ? preenchimento(t, 1) : fundoDoTom(t, tone as TomDeCor);
 
   // O selo da cor do fundo sumia (item 28, o par da web): o neutro no cartão `inset`, o de erro no cartão de erro.
   const fundoEmVolta = useFundoEmVolta();
-  const erroNoErro = fundoEmVolta === "erro" && tone === "danger" && emphasis === "soft";
-  const semFundo = (fundoEmVolta === "inset" && tone === "neutral" && emphasis === "soft") || erroNoErro;
+  const erroNoErro = fundoEmVolta === "erro" && tone === "danger" && suave;
+  const semFundo = (fundoEmVolta === "inset" && tone === "neutral" && suave) || erroNoErro;
   // O selo cheio de ESTADO é o botão cheio do mesmo tom (a cor funda e a letra dele); categoria,
   // marca e neutro enchem com o acento, como antes.
-  const cheio = categoria ? undefined : preenchimentoDoTom(t, tone as TomDeCor);
+  // Cheio, o `offline` é a tinta apagada com a letra na cor do fundo (a web).
+  const cheio = categoria ? undefined : offline ? [t.color.mutedForeground, t.color.background] as const : preenchimentoDoTom(t, tone as TomDeCor);
   const pele: ViewStyle = emphasis === "solid"
     ? {backgroundColor: cheio ? cheio[0] : acento, borderColor: "transparent"}
     : emphasis === "outline"
@@ -257,7 +271,7 @@ export function Badge({
 
   // O fio (ADR-0086): o tom cheio a 30% — a categoria, que não tem tom de estado, usa a cor da letra dela.
   const fio = ring && emphasis !== "solid"
-    ? {boxShadow: [fioDoAcabamento(t, categoria ? "neutral" : tone as TomDeCor, letra)]} : null;
+    ? {boxShadow: [fioDoAcabamento(t, categoria || offline ? "neutral" : tone as TomDeCor, letra)]} : null;
   const marcaDoFio: object = ring !== undefined ? {dataSet: {ring: String(ring)}} : {};
   const numero = count != null ? formatarContagem(count, max) : undefined;
   const miolo = anchor ? (numero ?? badgeContent) : (numero ?? children);
@@ -310,6 +324,10 @@ export function Badge({
     {dot && !soPonto && <View style={[s.ponto, {backgroundColor: corDoTexto}]} />}
     {/* ⚠ Os dois slots ficam FORA do ponto e dentro do selo, na ordem da web: ponto, antes,
         texto, depois. Com `soPonto` o selo não tem miolo, então eles também não entram. */}
+    {!soPonto && image != null && image !== ""
+      ? <Image source={typeof image === "string" ? {uri: image} : image} accessible={!!imageAlt} accessibilityLabel={imageAlt || undefined}
+          style={s.miniatura} />
+      : null}
     {!soPonto && leading}
     {ehTexto
       ? (!vivo ? letraDoSelo(texto)
@@ -454,7 +472,7 @@ export function Chip(props: BadgeProps) {
 
 const CATEGORIAS: ReadonlySet<string> = new Set<AureaBadgeCategory>(
   ["red", "orange", "green", "teal", "cyan", "blue", "violet", "pink"]);
-const ehCategoria = (tom: AureaBadgeTone): tom is AureaBadgeCategory => CATEGORIAS.has(tom);
+const ehCategoria = (tom: string): tom is AureaBadgeCategory => CATEGORIAS.has(tom);
 /**
  * O acento e o fundo suave de cada categoria — os tokens `--category-*` e `--category-*-bg`, os
  * mesmos da web. Ficam AQUI, e não no `acentoDoTom`, de propósito: a moldura do ícone (R-15, R-18)
@@ -508,7 +526,7 @@ function posicaoDaAncora(anchor: AureaBadgeAnchor, folga: number, w: number, h: 
 // ─────────────────────────────────────────────────────────────────────────────────────────────
 
 export type AureaStatusVariant =
-  | "neutral" | "online" | "offline" | "busy" | "away"
+  | "neutral" | "online" | "offline" | "busy" | "away" | "running"
   | "success" | "warning" | "danger" | "info";
 
 export interface StatusProps extends ViewProps {
@@ -540,7 +558,7 @@ export function Status({variant: variantAntigo, tone, state, children, style, ..
   const cor = v === "online" || v === "success" ? (t.color.success400 ?? t.color.success)
     : v === "away" || v === "warning" ? (t.color.warning400 ?? t.color.warning)
     : v === "busy" || v === "danger" ? (t.color.danger400 ?? t.color.destructive)
-    : v === "info" ? (t.color.info400 ?? t.color.info)
+    : v === "info" || v === "running" ? (t.color.info400 ?? t.color.info)
     : v === "offline" ? t.color.subtleForeground
     : t.color.mutedForeground;
 
@@ -581,6 +599,8 @@ const LADO_DO_AVATAR = (t: AureaTokens, size: AureaAvatarSize) =>
 export interface AvatarProps {
   /** URL ou `require()` de um asset local — as duas formas do `Image` do RN. */
   source?: ImageSourcePropType | string;
+  /** O endereço da foto, o nome da web. Com os dois, vale o `source`. */
+  src?: string;
   /** Descrição para o leitor de tela. Vazio = decorativo. */
   alt?: string;
   /** O que aparece sem imagem, ou quando ela falha. Iniciais, em geral. */
@@ -652,7 +672,8 @@ export function useFalhaDaFoto(source: unknown): [boolean, () => void, number] {
  * falhar em carregar, o componente troca para o conteúdo alternativo — e volta a tentar quando o
  * endereço da `source` muda. Sem isso, uma URL quebrada deixa um buraco cinza permanente na lista.
  */
-export function Avatar({source, alt, fallback, size = "md", tone = "neutral", emphasis = "default", style, testID}: AvatarProps) {
+export function Avatar({source: fonteDoRn, src, alt, fallback, size = "md", tone = "neutral", emphasis = "default", style, testID}: AvatarProps) {
+  const source = fonteDoRn ?? src;
   const t = useAureaTokens();
   const s = folha(t);
   // O endereço novo merece uma tentativa nova — é o `useEffect([src])` do `identity-client.tsx`.

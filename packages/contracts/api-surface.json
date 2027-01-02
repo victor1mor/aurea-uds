@@ -10290,6 +10290,12 @@
               ]
             },
             {
+              "name": "onCheckedChange",
+              "optional": true,
+              "type": "(checked: boolean) => void",
+              "values": null
+            },
+            {
               "name": "align",
               "optional": true,
               "type": "ControlAlign",
@@ -11572,6 +11578,12 @@
                 "md",
                 "lg"
               ]
+            },
+            {
+              "name": "onCheckedChange",
+              "optional": true,
+              "type": "(checked: boolean) => void",
+              "values": null
             },
             {
               "name": "align",

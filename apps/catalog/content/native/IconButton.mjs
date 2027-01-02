@@ -1,5 +1,6 @@
 // O IconButton do nativo no site (bloco 1, o 5-A — 23/10/2026). Todo valor das props do tipo em exemplo.
 import {createElement as h, useState} from "react";
+import {View} from "react-native";
 import {IconButton, Switch, Text} from "../../../../packages/native/dist/index.js";
 import {cada} from "../_eixos.mjs";
 
@@ -31,9 +32,22 @@ function Acabamentos() {
     h(Text, {size: "sm", tone: "muted"}, `Sent ${enviados} ${enviados === 1 ? "time" : "times"} · ${fav ? "In favorites" : "Not in favorites"}`));
 }
 
+// loading: o anel no lugar do glifo até o envio acabar.
+function Enviar() {
+  const [busy, setBusy] = useState(false);
+  return h(IconButton, {icon: "share-network", label: "Send", appearance: "outline", loading: busy,
+    onPress: () => { setBusy(true); setTimeout(() => setBusy(false), 1800); }});
+}
+
 export default {
   install: 'import {IconButton} from "@aurea-uds/native";',
   api: {
+    variant: "The web shortcut for appearance and tone at once.",
+    loading: "The spinner takes the place of the glyph; presses are locked and the screen reader says busy.",
+    href: "Opens the address through React Native's Linking and is announced as a link.",
+    fullWidth: "The circle stretches to the full width, as a capsule.",
+    grow: "Splits a row evenly.",
+    quiet: "A muted glyph.",
     name: "The glyph: a name from the icon registry, or the drawing itself (AureaIcon).",
     appearance: "How much weight the circle carries: solid, outline, or ghost (the default).",
     size: "The touch scale: the circle is as high as the Button of the same size, and the target is never under 44.",
@@ -100,6 +114,28 @@ export default {
   share={{url: "https://example.com/report", title: "Weekly report"}} />`,
       render: () => h(IconButton, {name: "share-network", label: "Share the report",
         share: {url: "https://example.com/report", title: "Weekly report"}}),
+    },
+    cada({titulo: "Shortcuts", descricao: "variant picks appearance and tone at once, with the same names as the web.",
+      valores: ["primary", "secondary", "tertiary", "outline", "ghost", "primary-outline", "primary-ghost", "danger", "danger-outline", "danger-ghost", "link", "link-primary", "link-danger", "nav", "danger-soft"],
+      codigo: v => `<IconButton variant="${v}" icon="star" label="Favorite (${v})" />`,
+      peca: v => h(IconButton, {variant: v, icon: "star", label: `Favorite (${v})`})}),
+    cada({titulo: "Link, nav and soft", valores: ["link", "nav", "soft"],
+      codigo: v => `<IconButton appearance="${v}" tone="brand" icon="star" label="${v}" />`,
+      peca: v => h(IconButton, {appearance: v, tone: "brand", icon: "star", label: v})}),
+    {
+      title: "Loading, address and width",
+      description: "loading puts the spinner in place of the glyph. href opens an address. fullWidth and grow stretch the circle into a capsule.",
+      code: `<IconButton icon="share-network" label="Send" loading={sending} onPress={send} />
+<IconButton icon="arrow-up-right" label="Documentation" href="https://aureauds.dev" appearance="outline" />
+<IconButton icon="plus" label="Add" appearance="soft" fullWidth />
+<IconButton icon="minus" label="Less" appearance="outline" grow />
+<IconButton icon="plus" label="More" appearance="outline" grow quiet />`,
+      render: () => h(View, {style: {gap: 12, width: 280, maxWidth: "100%"}},
+        h(View, {style: {flexDirection: "row", gap: 12}}, h(Enviar),
+          h(IconButton, {icon: "arrow-up-right", label: "Documentation", href: "https://aureauds.dev", appearance: "outline"})),
+        h(IconButton, {icon: "plus", label: "Add", appearance: "soft", fullWidth: true}),
+        h(View, {style: {flexDirection: "row", gap: 12}}, h(IconButton, {icon: "minus", label: "Less", appearance: "outline", grow: true}),
+          h(IconButton, {icon: "plus", label: "More", appearance: "outline", grow: true, quiet: true}))),
     },
   ],
 };

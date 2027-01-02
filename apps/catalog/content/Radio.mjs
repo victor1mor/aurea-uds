@@ -1,4 +1,4 @@
-import {createElement as h} from "react";
+import {createElement as h, useState} from "react";
 import {Radio, Field} from "../../../packages/react/dist/index.js";
 // Auditoria Codex, lote C, grupo W3 (11/12/2026): o exemplo que funciona como num app.
 import {TabelaDeFrete} from "./_campos-vivos.mjs";
@@ -7,6 +7,15 @@ import {TabelaDeFrete} from "./_campos-vivos.mjs";
 const stack = {display: "grid", gap: "var(--space-2)", maxWidth: "min(420px, 100%)"};
 // Os três tamanhos num grupo só (o mesmo `name`), cada um com o nome próprio: o código e o desenho saem desta lista.
 const TAMANHOS = [["sm", "Small"], ["md", "Medium"], ["lg", "Large"]];
+
+// Cada rádio avisa quando passa a ser o escolhido.
+function Copo() {
+  const [copo, setCopo] = useState("small");
+  return h("div", {style: stack},
+    h(Radio, {name: "cup", label: "Small", checked: copo === "small", onCheckedChange: () => setCopo("small")}),
+    h(Radio, {name: "cup", label: "Large", checked: copo === "large", onCheckedChange: () => setCopo("large")}),
+    h("p", {className: "muted", style: {margin: 0}}, copo === "small" ? "Small cup, $3." : "Large cup, $4."));
+}
 
 export default {
   description:
@@ -111,6 +120,15 @@ export default {
   </tbody>
 </Table>`,
       render: () => h(TabelaDeFrete),
+    },
+    {
+      title: "Which one was chosen",
+      description: "onCheckedChange is called with true when a radio becomes the chosen one — the same name as Switch and React Native.",
+      code: `const [cup, setCup] = useState("small");
+
+<Radio name="cup" label="Small" checked={cup === "small"} onCheckedChange={() => setCup("small")} />
+<Radio name="cup" label="Large" checked={cup === "large"} onCheckedChange={() => setCup("large")} />`,
+      render: () => h(Copo),
     },
   ],
 };

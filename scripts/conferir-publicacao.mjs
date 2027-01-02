@@ -24,8 +24,12 @@ export function canalDoNpm(versao) {
   return m[1] ? "next" : null;
 }
 
+/** A versão que só sai com a RODADA COMPLETA dos três navegadores verde naquele commit (V27-06; o Victor, 01/01/2027: "Pode, as
+ * quatro"): a `X.0.0` e a candidata dela. As outras saem com a CI de sempre, que roda tudo no Chromium. */
+export const pedeOsTresNavegadores = (versao) => /^[1-9]\d*\.0\.0(-rc\.\d+)?$/.test(versao ?? "");
+
 /** A decisão, sem rede nem git (as provas a chamam com dados de mentira). Lista vazia = pode publicar. */
-export function decidir({ramo, sha, sujo, rodadas, erroDaApi}) {
+export function decidir({ramo, sha, sujo, rodadas, erroDaApi, versao, completas}) {
   const motivos = [];
   if (ramo !== "main") motivos.push(`A publicação só sai do main, e esta é a branch "${ramo}".`);
   if (sujo.length) {
@@ -43,16 +47,22 @@ export function decidir({ramo, sha, sujo, rodadas, erroDaApi}) {
   else if (rodada.conclusion !== "success") {
     motivos.push(`A CI do commit ${curto(sha)} não está verde: terminou em "${rodada.conclusion}"${rodada.html_url ? ` (${rodada.html_url})` : ""}.`);
   }
+  if (pedeOsTresNavegadores(versao) && !(completas || []).some((r) => r.head_sha === sha && r.head_branch === "main"
+    && r.status === "completed" && r.conclusion === "success")) {
+    motivos.push(`A ${versao} só sai com a rodada completa dos três navegadores verde no commit ${curto(sha)}: `
+      + "gh workflow run semanal.yml --ref main");
+  }
   return motivos;
 }
 
 const ESPERAS = [2000, 5000, 10000];
 const esperarDeVerdade = (ms) => new Promise((r) => setTimeout(r, ms));
 
-/** As rodadas do `ci.yml` daquele commit. Erro passageiro do GitHub (5xx, 429, rede) se tenta de novo. */
-export async function rodadasDoCommit(repo, sha, {token, buscar = fetch, esperar = esperarDeVerdade} = {}) {
+/** As rodadas daquele commit no `main`: as do `ci.yml`, do push; ou as de outro fluxo, disparadas como for. Erro passageiro do GitHub (5xx, 429, rede) se tenta de novo. */
+export async function rodadasDoCommit(repo, sha, {token, buscar = fetch, esperar = esperarDeVerdade, fluxo = "ci.yml"} = {}) {
   // SEM o filtro `status=success` da API: medido em 10/12/2026, ele deixava de fora uma rodada verde (ver `site-qual.mjs`).
-  const url = `https://api.github.com/repos/${repo}/actions/workflows/ci.yml/runs?head_sha=${sha}&branch=main&event=push&per_page=20`;
+  const url = `https://api.github.com/repos/${repo}/actions/workflows/${fluxo}/runs?head_sha=${sha}&branch=main`
+    + `${fluxo === "ci.yml" ? "&event=push" : ""}&per_page=20`;
   const headers = {Accept: "application/vnd.github+json", ...(token ? {Authorization: `Bearer ${token}`} : {})};
   for (let tentativa = 1; ; tentativa++) {
     const ultima = tentativa > ESPERAS.length;
@@ -78,15 +88,19 @@ export async function conferirPublicacao({raiz, env = process.env, buscar, esper
   const ramo = env.GITHUB_ACTIONS ? String(env.GITHUB_REF).replace(/^refs\/heads\//, "") : git("rev-parse", "--abbrev-ref", "HEAD");
   const sujo = git("status", "--porcelain").split("\n").filter(Boolean);
   // O repositório é o do `package.json`, e não o do remoto local: uma pasta já apontou para o repositório antigo.
-  const {url} = JSON.parse(readFileSync(join(raiz, "package.json"), "utf8")).repository;
+  const {repository: {url}, version: versao} = JSON.parse(readFileSync(join(raiz, "package.json"), "utf8"));
   const repo = /github\.com[/:]([^/]+\/[^/]+?)(\.git)?$/.exec(url)?.[1];
-  let rodadas, erroDaApi;
+  let rodadas, completas, erroDaApi;
   if (!repo) erroDaApi = `o repository.url do package.json não é do GitHub: ${url}`;
   else {
-    try { rodadas = await rodadasDoCommit(repo, sha, {token: env.GH_TOKEN, buscar, esperar}); }
+    const como = {token: env.GH_TOKEN, buscar, esperar};
+    try {
+      rodadas = await rodadasDoCommit(repo, sha, como);
+      if (pedeOsTresNavegadores(versao)) completas = await rodadasDoCommit(repo, sha, {...como, fluxo: "semanal.yml"});
+    }
     catch (e) { erroDaApi = e.message; }
   }
-  return {ramo, sha, motivos: decidir({ramo, sha, sujo, rodadas, erroDaApi})};
+  return {ramo, sha, motivos: decidir({ramo, sha, sujo, rodadas, erroDaApi, versao, completas})};
 }
 
 // `--canal <versão>`: o `release.yml` pergunta o canal; escreve "next" ou nada.

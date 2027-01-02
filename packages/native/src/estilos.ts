@@ -221,8 +221,9 @@ export const corDoEscolhido = (t: AureaTokens): string =>
  * escuro, o amarelo da marca, que já se lê (ADR-0083, 26/10/2026). Era, no claro, o amarelo misturado com o texto do
  * jeito da referência (80/150, decisão de 24/10/2026), que dava um marrom.
  */
-export const letraDoAmarelo = (t: AureaTokens): string =>
-  t.theme === "light" ? t.color.primaryEmphasis : t.color.primary;
+// Nos dois temas, como a `.typography-tone-primary` da web (`--primary-emphasis`): no escuro das marcas coloridas é o tom
+// claro, e não o do botão (leva 9, 01/01/2027). Na Gold, na sun e na honey os dois são o mesmo.
+export const letraDoAmarelo = (t: AureaTokens): string => t.color.primaryEmphasis;
 
 // ── AS CORES, passo B — os estilos novos (ADR-0084, 27/10/2026) ──────────────────────────────────────────────────────
 // Os mesmos estilos da web (`aurea.css`, a seção do passo B), escritos com os tokens: as cores saem do tema, e não de hex
@@ -536,4 +537,13 @@ export function estadoAcessivel(estado: EstadoAcessivel | undefined, papel?: Pap
     "aria-busy": resto.busy,
     "aria-pressed": pressed ?? (papel === "button" ? escolhido : undefined),
   };
+}
+
+/** Uma largura pedida pelo app, escrita como na web (`"20rem"`, `"50%"`, `"320px"`, `"auto"`) ou em pontos. */
+export type AureaWidth = number | `${number}rem` | `${number}%` | `${number}px` | "auto";
+/** A largura da web no telefone: `rem` e `px` viram pontos; número, `%` e `auto` ficam. */
+export function larguraPedida(t: AureaTokens, largura: AureaWidth): number | `${number}%` | "auto" {
+  if (typeof largura === "number" || largura === "auto") return largura;
+  const n = parseFloat(largura);
+  return largura.endsWith("rem") ? n * t.remInDp : largura.endsWith("px") ? n : largura as `${number}%`;
 }

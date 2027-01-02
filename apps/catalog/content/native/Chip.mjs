@@ -34,9 +34,14 @@ function NoCarrinho() {
         onPress: () => setItens((n) => Math.max(0, n - 1))}, "Remove")));
 }
 
+// A miniatura do exemplo: um retrato desenhado aqui mesmo, sem arquivo de fora.
+const MINIATURA = "data:image/svg+xml," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32"><rect width="32" height="32" fill="#7C5CC4"/><circle cx="16" cy="12" r="6" fill="#F4F1FB"/><rect x="6" y="21" width="20" height="11" rx="6" fill="#F4F1FB"/></svg>');
+
 export default {
   install: 'import {Chip} from "@aurea-uds/native";',
   api: {
+    image: "A round 16 point picture before the label, an address or a require().",
+    imageAlt: "What the picture shows, for the screen reader. Empty means decorative.",
     tone: "The color: the six state tones and the eight category colors. Yellow stays the brand's.",
     dot: "A dot before the text. Alone, with nothing to show, the chip becomes the dot.",
     leading: "Content before the text — a glyph, in practice (<Icon name=\"check\" size=\"sm\" />). It is a node, not an icon name, and the slot does not tint what it gets.",
@@ -135,6 +140,17 @@ export default {
 </Chip>`,
       // A peça não estica (alignSelf do nativo): a `div` a deixa no meio da caixa.
       render: () => h("div", null, h(Chip, {anchor: "top-end", count: 3, invisible: true}, h(IconButton, {name: "bell", label: "Notifications"}))),
+    },
+    cada({titulo: "Work states", descricao: "running is the information blue, paused the warning, review the violet and offline a dimmed grey.",
+      valores: ["running", "paused", "review", "offline"],
+      codigo: v => `<Chip tone="${v}" dot>${v}</Chip>`, peca: v => h(Chip, {tone: v, dot: true}, v)}),
+    cada({titulo: "Flat", descricao: "The same as soft: no component draws an outline.", valores: ["flat"],
+      codigo: v => `<Chip tone="success" emphasis="${v}">${v}</Chip>`, peca: v => h(Chip, {tone: "success", emphasis: v}, v)}),
+    {
+      title: "With an image",
+      description: "A 16 point round picture before the label.",
+      code: `<Chip image={photoUrl} imageAlt="Ana Souza">Ana Souza</Chip>`,
+      render: () => h(Chip, {image: MINIATURA, imageAlt: "Ana Souza"}, "Ana Souza"),
     },
   ],
 };

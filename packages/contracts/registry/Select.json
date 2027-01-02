@@ -76,7 +76,7 @@
       "name": "value / defaultValue",
       "type": "string",
       "default": "—",
-      "description": "The chosen value, as a string. Without value, defaultValue or placeholder the first enabled option is chosen, which is what the native <select> did."
+      "description": "The chosen value, as a string. Without value, defaultValue or placeholder the first enabled option is chosen, which is what the native <select> did. On React Native, without value or defaultValue the trigger shows the placeholder, and the control keeps the choice only when you pass defaultValue."
     },
     {
       "name": "items",
@@ -106,13 +106,13 @@
       "name": "name",
       "type": "string",
       "default": "—",
-      "description": "Form field name. The value is submitted through a hidden input, as the native element did."
+      "description": "Form field name. The value is submitted through a hidden input, as the native element did. Web only: nothing submits a form on React Native."
     },
     {
       "name": "required",
       "type": "boolean",
       "default": "false",
-      "description": "The form will not submit without a value."
+      "description": "The form will not submit without a value. Web only."
     },
     {
       "name": "disabled",

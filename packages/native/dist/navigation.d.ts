@@ -39,6 +39,22 @@ export type AureaHeaderInset = "bar" | "page" | "none";
 export type AureaTopbarVariant = AureaHeaderVariant;
 /** @deprecated Old name of `AureaHeaderInset`. It still works. */
 export type AureaTopbarInset = AureaHeaderInset;
+export interface AureaHeaderItem {
+    id: string;
+    label: React.ReactNode;
+    href?: string;
+    onPress?: () => void;
+    onClick?: () => void;
+}
+export interface AureaHeaderTab {
+    id: string;
+    label: React.ReactNode;
+    href?: string;
+    icon?: React.ReactNode;
+    onPress?: () => void;
+}
+export type AureaHeaderSize = "md" | "sm";
+export type AureaHeaderMaxWidth = "sm" | "md" | "lg" | "xl" | "2xl" | "full";
 export interface HeaderProps extends ViewProps {
     /** The skin. floating is a detached card; flush merges into the background so the bar frames the window; pill is a centered capsule for a site header — not for a shell, because search plus density plus theme plus command do not fit in a capsule. */
     variant?: AureaHeaderVariant;
@@ -48,11 +64,39 @@ export interface HeaderProps extends ViewProps {
     brand?: React.ReactNode;
     /** Everything beside the brand: sections, search, actions, account. Presentational — the bar never decides what collapses. It wraps by content, so text at 200% breaks it to a second line instead of overflowing; hide what is secondary with hide-below-md/lg. */
     children?: React.ReactNode;
+    /** The website's links — the same list the Sidebar and the BottomNav take, so the app keeps one menu. Uses id, label, href, render (the router link) and onPress (onClick still works, as an alias), as the Sidebar does; sub-items and icon are ignored: the bar is flat. Below 768px they leave the bar and drop into the menu panel. On native there is no render, href opens only https:, mailto: and tel: addresses, and the menu button needs the list and x icons in the registry. */
+    items?: AureaHeaderItem[];
+    /** The id of the current page's item: it gets aria-current="page", the highlight color and the medium weight, in the bar and in the menu panel. */
+    current?: string;
+    /** What sits on the right: search, a call to action, the account. It stays in the bar on a phone too. */
+    actions?: React.ReactNode;
+    /** How far the bar's content grows, on the Container's scale, so the bar lines up with the page below it. Without it, the bar keeps its own padding. docs is the documentation block, 1400 (--docs-width), with 24 of padding from 768 up. On pill, the capsule itself takes that width, instead of hugging its content. Native has no docs width. */
+    maxWidth?: AureaHeaderMaxWidth;
+    /** Where the links sit: end (just before the actions, at the other end from the brand) or start (right after the brand, with the actions at the other end, as on a home page). */
+    itemsJustify?: "start" | "end";
+    /** The bar's height: md is 64, sm is 56, with 6 between the actions instead of 8. */
+    size?: AureaHeaderSize;
+    /** Only on `flush`: a hairline under the bar. flush has the page's background and sticks to the top, so without a line the content scrolls under it with nothing saying where the bar ends. */
+    divider?: boolean;
+    /** What only the phone menu carries, under the links (the GitHub link, the account). Not shown in the wide bar. */
+    menuActions?: React.ReactNode;
+    /** The navigation's name for screen readers. Pass it in the page's language. */
+    navLabel?: string;
+    /** The phone menu button's name for screen readers. Pass it in the page's language. In an app with client-side routing the panel does not close by itself on a page change: give the Header a key that changes with the route. */
+    menuLabel?: string;
+    /** A second row: the site's areas, each with an optional icon. The row is 40 tall, the areas sit at its bottom, 12 apart (4 on a phone), and it scrolls sideways when they do not fit. The current one gets aria-current="page" and a 2px bar in the accent color. It comes last in the Tab order, after the actions. With tabs the bar is exactly its height and the divider line hangs just below it. On native each area also takes onPress. */
+    tabs?: AureaHeaderTab[];
+    /** The id of the current area in the second row. */
+    currentTab?: string;
+    /** The accessible name of the second row. */
+    tabsLabel?: string;
+    /** What sits at the END of the second row, opposite the areas: the Web | Native switch of a documentation site, for example. Hidden below 768. Shown only with tabs. */
+    tabsEnd?: React.ReactNode;
 }
 /** @deprecated Old name of `HeaderProps`. It still works. */
 export type TopbarProps = HeaderProps;
 /** The top bar of an app or a website — also called header, navbar or top bar. Brand, the site's links with the current page marked, actions, and on a phone a menu button that drops the links below the bar. */
-export declare function Header({ variant, inset, brand, children, style, ...rest }: HeaderProps): React.JSX.Element;
+export declare function Header({ variant, inset, brand, children, style, items, current, actions, maxWidth, itemsJustify, size, divider, menuActions, navLabel, menuLabel, tabs, currentTab, tabsLabel, tabsEnd, ...rest }: HeaderProps): React.JSX.Element;
 /** @deprecated Old name of `Header`. It works the same; use `Header`. */
 export declare function Topbar(props: HeaderProps): React.JSX.Element;
 export interface AureaNavListIndicator {
@@ -145,8 +189,10 @@ export interface TabsProps extends ViewProps {
     variant?: AureaTabsVariant;
     /** The panel. `card` is an inset card. `plain` drops the box: the content starts on the same line as what is outside the Tabs, with only the space-2 gap above it. Both panels sit space-2 below the tabs. Use it when the content already has a frame (Table, DataGrid, a list of cards), which would otherwise be a box inside a box. The same prop on native. */
     panel?: AureaTabsPanel;
+    /** Resolved at runtime and handed to the engine, which publishes data-orientation/aria-orientation and adapts the arrow keys. On native it takes only "horizontal" or "vertical" (no responsive object). */
+    orientation?: "horizontal" | "vertical";
 }
 export type AureaTabsVariant = "primary" | "secondary";
 export type AureaTabsPanel = "card" | "plain";
 /** Switch between peer views in the same context. */
-export declare function Tabs({ tabs, value, onValueChange, onChange: onChangeAntigo, label, justify, variant, panel, style, ...rest }: TabsProps): React.JSX.Element;
+export declare function Tabs({ tabs, value, onValueChange, onChange: onChangeAntigo, label, justify, variant, panel, orientation, style, ...rest }: TabsProps): React.JSX.Element;

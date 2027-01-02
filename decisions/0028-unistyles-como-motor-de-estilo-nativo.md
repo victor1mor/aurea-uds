@@ -19,7 +19,7 @@
 
 ## Contexto
 
-O [`ROADMAP.md`](../docs/historia/ROADMAP.md) Fase 7 deixou a ferramenta de estilo em aberto com uma instrução —
+O `ROADMAP.md` antigo (fora do repositório desde 01/01/2027) Fase 7 deixou a ferramenta de estilo em aberto com uma instrução —
 *"re-pesquisar no dia"* — e uma pista: *"Unistyles v3 é o par filosófico mais próximo"*. A Etapa 3
 do `NATIVE.md` era escolher entre ele e o `StyleSheet` puro.
 

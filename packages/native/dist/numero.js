@@ -1,11 +1,12 @@
 import { jsx as _jsx, jsxs as _jsxs } from "react/jsx-runtime";
 import * as React from "react";
-import { Animated, Platform, Text as TextoRN, TextInput, View } from "react-native";
+import { Animated, PanResponder, Platform, Text as TextoRN, TextInput, View } from "react-native";
 import { IconButton } from "./actions.js";
-import { canto, criarFolha, estadoAcessivel, fundoDeCampo, bordaDeFoco, semAnelDaWeb, contornoDeErro } from "./estilos.js";
+import { Icon } from "./icon.js";
+import { canto, criarFolha, estadoAcessivel, fundoDeCampo, bordaDeFoco, semAnelDaWeb, contornoDeErro, preenchimento } from "./estilos.js";
 import { useNaSuperficie } from "./superficie.js";
 import { useMaisContraste } from "./contraste.js";
-import { useCampo, recuoDoBotaoNaPonta } from "./inputs.js";
+import { useAvisoDeMudanca, useCampo, recuoDoBotaoNaPonta } from "./inputs.js";
 import { useReduceMotion, driverNativo } from "./movimento.js";
 import { NumeroQueRola } from "./vida.js";
 import { useAureaStrings, useAureaTokens, usePeleSobreAMarca } from "./theme.js";
@@ -28,6 +29,9 @@ const folha = criarFolha((t) => ({
     invalido: contornoDeErro(t),
     desabilitado: { opacity: t.size.opacityDisabled },
     noCampo: { position: "absolute", top: 0, bottom: 0, justifyContent: "center", zIndex: 1 },
+    alca: { width: t.size.controlHSm, height: t.size.controlHSm, ...canto(t.size.radiusControl),
+        alignItems: "center", justifyContent: "center" },
+    alcaArrastando: { backgroundColor: preenchimento(t, 2) },
 }));
 const TEM_INTL = (() => {
     try {
@@ -129,7 +133,7 @@ function picoDaMola({ stiffness: k, damping: c, mass: m }) {
     const tp = Math.atan(wd / (z * w0)) / wd;
     return Math.exp(-z * w0 * tp) * Math.sin(wd * tp) / wd;
 }
-export function NumberField({ value, defaultValue, onValueChange, min, max, step = 1, format, locale, disabled, readOnly, size, fullWidth = false, label, placeholder, keyboardType, icons = { increment: "plus", decrement: "minus" }, style, testID, }) {
+export function NumberField({ value, defaultValue, onValueChange, min, max, step = 1, format, locale, disabled, readOnly, size, fullWidth = false, label, placeholder, keyboardType, icons = { increment: "plus", decrement: "minus" }, scrubbable, scrubDirection = "horizontal", style, testID, }) {
     const t = useAureaTokens();
     const naSuperficie = useNaSuperficie();
     const maisContraste = useMaisContraste();
@@ -154,11 +158,14 @@ export function NumberField({ value, defaultValue, onValueChange, min, max, step
         const { notation: _fora, compactDisplay: _fora2, ...resto } = format;
         return resto;
     }, [format]);
+    const mexeu = useAvisoDeMudanca(value);
     const emitir = React.useCallback((n) => {
         if (value === undefined)
             setInterno(n);
+        if (n !== numero)
+            mexeu();
         onValueChange?.(n);
-    }, [value, onValueChange]);
+    }, [value, numero, mexeu, onValueChange]);
     const mostrar = emEdicao != null
         ? emEdicao
         : numero == null ? "" : formatarNumero(numero, locale, formatoSeguro);
@@ -266,12 +273,47 @@ export function NumberField({ value, defaultValue, onValueChange, min, max, step
         segurar.current.repetiu = false;
         return;
     } empurrar(lado); };
+    const comAlca = !!scrubbable && !readOnly;
+    const [arrastando, setArrastando] = React.useState(false);
+    const arraste = React.useRef({ valor: 0, antes: 0, soma: 0 });
+    const doArraste = React.useRef({ base: 0, emitir, step, min, max, inativo, vertical: false });
+    doArraste.current = { base: emEdicao != null ? (lerNumero(emEdicao, locale) ?? 0) : (numero ?? 0), emitir, step, min, max,
+        inativo: !!inativo, vertical: scrubDirection === "vertical" };
+    const gesto = React.useMemo(() => PanResponder.create({
+        onStartShouldSetPanResponder: () => !doArraste.current.inativo,
+        onPanResponderTerminationRequest: () => false,
+        onPanResponderGrant: () => {
+            arraste.current = { valor: doArraste.current.base, antes: 0, soma: 0 };
+            setEmEdicao(null);
+            setArrastando(true);
+        },
+        onPanResponderMove: (_, g) => {
+            const d = doArraste.current, a = arraste.current;
+            const ate = d.vertical ? -g.dy : g.dx;
+            const andou = ate - a.antes;
+            a.antes = ate;
+            a.soma += andou;
+            if (Math.abs(a.soma) < 2)
+                return;
+            const passos = Math.round(andou) || Math.sign(a.soma);
+            a.soma = 0;
+            const n = prender(a.valor + passos * d.step, d.min, d.max);
+            if (n === a.valor)
+                return;
+            a.valor = n;
+            d.emitir(n);
+        },
+        onPanResponderRelease: () => setArrastando(false),
+        onPanResponderTerminate: () => setArrastando(false),
+    }), []);
     const mostrarBotoes = icons !== false && !readOnly;
     const ladoDoBotao = Math.max(alturaDoTamanho(t, tamDoBotao), t.size.targetMin);
     const folgaDaPonta = recuoDoBotaoNaPonta(t, 0);
     const ponta = ladoDoBotao + folgaDaPonta;
+    const ladoDaAlca = comAlca ? t.size.controlHSm : 0;
+    const alemDaAlca = Math.max(0, (t.size.targetMin - t.size.controlHSm) / 2);
     const [focado, setFocado] = React.useState(false);
-    return (_jsxs(View, { testID: testID, style: [s.grupo, fullWidth && s.grupoLargo, inativo && s.desabilitado, style], children: [mostrarBotoes && (_jsx(View, { style: [s.noCampo, { start: folgaDaPonta }], children: _jsx(IconButton, { name: icons.decrement, label: strings.decrement, appearance: "ghost", size: tamDoBotao, disabled: inativo || noLimite(-1), onPressIn: () => comecarASegurar(-1), onPressOut: pararDeSegurar, onPress: () => tocar(-1), testID: testID ? `${testID}-menos` : undefined }) })), _jsx(TextInput, { testID: testID ? `${testID}-campo` : undefined, value: mostrar, onChangeText: digitar, onFocus: () => { setRolo(null); setFocado(true); setEmEdicao(paraEdicao(numero, locale)); }, onLayout: (e) => { caixaDoCampo.current = e.nativeEvent.layout; }, onBlur: () => { setFocado(false); confirmar(); }, editable: !inativo && !readOnly, placeholder: placeholder, placeholderTextColor: peleDaMarca?.color ?? t.color.subtleForeground, keyboardType: keyboardType ?? tecladoPadrao, 
+    return (_jsxs(View, { testID: testID, style: [s.grupo, fullWidth && s.grupoLargo, inativo && s.desabilitado, style], children: [comAlca && (_jsx(View, { style: [s.noCampo, { start: folgaDaPonta }], pointerEvents: "box-none", children: _jsx(View, { ...gesto.panHandlers, hitSlop: alemDaAlca, testID: testID ? `${testID}-alca` : undefined, accessibilityElementsHidden: true, importantForAccessibility: "no-hide-descendants", style: [s.alca, arrastando && s.alcaArrastando, inativo && s.desabilitado], children: _jsx(Icon, { name: "dots-six-vertical", size: "sm", color: peleDaMarca?.color ?? t.color.mutedForeground }) }) })), mostrarBotoes && (_jsx(View, { style: [s.noCampo, { start: folgaDaPonta + ladoDaAlca }], children: _jsx(IconButton, { name: icons.decrement, label: strings.decrement, appearance: "ghost", size: tamDoBotao, disabled: inativo || noLimite(-1), onPressIn: () => comecarASegurar(-1), onPressOut: pararDeSegurar, onPress: () => tocar(-1), testID: testID ? `${testID}-menos` : undefined }) })), _jsx(TextInput, { testID: testID ? `${testID}-campo` : undefined, value: mostrar, onChangeText: digitar, onFocus: () => { setRolo(null); setFocado(true); setEmEdicao(paraEdicao(numero, locale)); }, onLayout: (e) => { caixaDoCampo.current = e.nativeEvent.layout; }, onBlur: () => { setFocado(false); confirmar(); }, editable: !inativo && !readOnly, placeholder: placeholder, placeholderTextColor: peleDaMarca?.color ?? t.color.subtleForeground, keyboardType: keyboardType ?? tecladoPadrao, 
                 accessibilityLabel: label ?? campo?.label, accessibilityHint: campo?.hint, ...estadoAcessivel({ disabled: !!inativo }), "aria-invalid": campo?.invalido, style: [
                     s.campo,
                     fundoDeCampo(t, naSuperficie, maisContraste),
@@ -279,6 +321,7 @@ export function NumberField({ value, defaultValue, onValueChange, min, max, step
                     fullWidth && s.campoLargo,
                     mostrarBotoes && { paddingHorizontal: ponta,
                         minWidth: (tam === "display" ? t.size.space24 : t.size.space16) + 2 * ponta },
+                    comAlca && { paddingStart: (mostrarBotoes ? ponta : folgaDaPonta) + ladoDaAlca },
                     { height: alturaDoTamanho(t, tam), fontSize: fonteDoTamanho(t, tam),
                         fontFamily: t.font.ui[tam === "display" ? 600 : 400], color: t.color.foreground },
                     campo?.invalido && s.invalido,

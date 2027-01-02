@@ -2,7 +2,7 @@
 // Ele troca o tema do `AureaProvider` acima dele. O provedor do site segue o tema da PÁGINA (controlado, sem quem ouça a
 // troca), então cada exemplo tem o próprio provedor, como num app: o toque troca o tema da caixa, e só dela.
 import {createElement as h, useState} from "react";
-import {AureaProvider, Card, Cluster, Text, ThemeToggle, useAureaTheme} from "../../../../packages/native/dist/index.js";
+import {AureaProvider, Card, Cluster, Stack, Text, ThemeToggle, useAureaTheme} from "../../../../packages/native/dist/index.js";
 import {FONTES_NO_NAVEGADOR} from "../../nativo/moldura.mjs";
 
 const largura = {width: "min(28rem, 100%)"};
@@ -24,9 +24,22 @@ function Anunciado() {
   return h(ThemeToggle, {pressed: escuro});
 }
 
+// A chave de três posições num provedor que guarda a ESCOLHA ("system" incluído), e não só o tema da tela.
+function ComPreferencia({children}) {
+  const daPagina = useAureaTheme().theme;
+  const [escolha, setEscolha] = useState(null);
+  return h("div", {style: largura}, h(AureaProvider, {theme: escolha ?? daPagina, onThemePreferenceChange: setEscolha, fontFamilies: FONTES_NO_NAVEGADOR},
+    h(Card, null, h(Stack, null, children, h(Escolhida)))));
+}
+function Escolhida() {
+  const {theme, preference} = useAureaTheme();
+  return h(Text, {tone: "muted"}, `Chosen: ${preference}. On screen: ${theme}.`);
+}
+
 export default {
   install: 'import {ThemeToggle} from "@aurea-uds/native";',
   api: {
+    mode: "light-dark is the button that flips the theme. light-dark-system is the three-way switch — light, dark and system (follow the device, and change with it): a radio group of three icon options, the chosen one filled. It has one size, and also needs the monitor glyph.",
     size: "The IconButton size, on the touch scale. The button is round, like every icon-only button.",
     pressed: "Inherited from IconButton: announces a toggle state to the screen reader. The toggle's state is the provider's theme, not this prop.",
     icons: "A local icon registry, for when there is none in context. The glyphs are moon and sun, in the filled form (moon-fill, sun-fill).",
@@ -36,9 +49,18 @@ export default {
       title: "Usage",
       code: `const [theme, setTheme] = useState<AureaThemeName>("light");
 <AureaProvider theme={theme} onThemeChange={setTheme}>
-  <ThemeToggle />
+  <ThemeToggle mode="light-dark" />
 </AureaProvider>`,
-      render: () => h(ComTema, null, h(ThemeToggle)),
+      render: () => h(ComTema, null, h(ThemeToggle, {mode: "light-dark"})),
+    },
+    {
+      title: "Light, dark or system",
+      description: "The three-way switch. With system, the app follows the device and changes with it. Keep the choice with onThemePreferenceChange, not the theme on screen.",
+      code: `const [theme, setTheme] = useState<AureaThemePreference>("system");
+<AureaProvider theme={theme} onThemePreferenceChange={setTheme}>
+  <ThemeToggle mode="light-dark-system" />
+</AureaProvider>`,
+      render: () => h(ComPreferencia, null, h(ThemeToggle, {mode: "light-dark-system"})),
     },
     {
       title: "Announced as on or off",

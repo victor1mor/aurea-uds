@@ -1,7 +1,7 @@
 // O Radio do nativo no site (bloco 1, o 5-A — 23/10/2026). Todo valor das props do tipo em exemplo. Não há prop `name`: quem
 // agrupa os rádios é o estado da tela, e cada exemplo guarda o seu.
 import {createElement as h, useState} from "react";
-import {Radio, Stack} from "../../../../packages/native/dist/index.js";
+import {Radio, Stack, Text} from "../../../../packages/native/dist/index.js";
 
 const LONGO = "Deliver to the address on file, and leave the parcel at the front desk if nobody answers";
 
@@ -12,6 +12,16 @@ function Grupo({nome, opcoes, inicial = opcoes[0].id}) {
     ...opcoes.map(({id, ...props}) => h(Radio, {key: id, ...props,
       checked: escolhido === id, onChange: () => setEscolhido(id)})));
 }
+// O endereço já está escrito na linha: o rádio fica sem texto.
+const ENDERECOS = ["12 Harbour Street", "4 Mill Lane, flat 2"];
+function Enderecos() {
+  const [onde, setOnde] = useState(ENDERECOS[0]);
+  return h("div", {style: {display: "grid", gap: "var(--space-4)", width: "min(22rem, 100%)"}},
+    ...ENDERECOS.map((e) => h("div", {key: e, style: {display: "flex", justifyContent: "space-between", alignItems: "center", gap: "var(--space-3)"}},
+      h(Text, null, e),
+      h(Radio, {label: e, labelHidden: true, checked: onde === e, onCheckedChange: () => setOnde(e)}))));
+}
+
 const largo = (filho) => h("div", {style: {width: "fit-content", maxWidth: "min(26rem, 100%)"}}, filho);
 
 export default {
@@ -21,6 +31,8 @@ export default {
     description: "A muted line under the label, read by the screen reader as the hint.",
     checked: "Whether this option is the chosen one. There is no name prop: the screen's state groups the radios, and checked comes from it.",
     onChange: "Called with true when the option is tapped; the screen stores the choice.",
+    onCheckedChange: "The same as onChange, with the name Switch has on both platforms. With both, both run, this one first.",
+    labelHidden: "Keeps the text off the screen; the screen reader still says the label and reads the description as the hint.",
     style: "Style of the row.",
     testID: "Test id of the row.",
     align: "Where the circle sits against the text: center (the default) in the middle of the block; start in the middle of the first line, for a long label.",
@@ -83,6 +95,15 @@ export default {
       render: () => largo(h(Grupo, {nome: "Plan", opcoes: [
         {id: "monthly", label: "Monthly"},
         {id: "lifetime", label: "Lifetime", description: "Sold out", disabled: true}]})),
+    },
+    {
+      title: "Text off screen",
+      description: "labelHidden when the row already writes the name. onCheckedChange tells the screen which one was chosen.",
+      code: `<View style={{flexDirection: "row", justifyContent: "space-between", alignItems: "center"}}>
+  <Text>12 Harbour Street</Text>
+  <Radio label="12 Harbour Street" labelHidden checked={to === "harbour"} onCheckedChange={() => setTo("harbour")} />
+</View>`,
+      render: () => h(Enderecos),
     },
   ],
 };

@@ -122,7 +122,7 @@
       "name": "largeStep",
       "type": "number",
       "default": "10",
-      "description": "The step for Page Up/Down and Shift + arrow."
+      "description": "The step for Page Up/Down and Shift + arrow. Web only: a phone has no Page Up/Down or Shift + arrow keys, and the screen reader moves by step."
     },
     {
       "name": "orientation",
@@ -158,13 +158,13 @@
       "name": "name",
       "type": "string",
       "default": "—",
-      "description": "For the form: the engine renders the hidden input with the raw value."
+      "description": "For the form: the engine renders the hidden input with the raw value. Web only: on a phone nothing sends a form."
     },
     {
       "name": "channel",
       "type": "ColorChannel",
       "default": "—",
-      "description": "The color track, a variation of this Slider: hue, saturation, brightness, lightness, red, green, blue or alpha. The value becomes the COLOR (hex), so several tracks share one color; the track is painted with the channel, the thumb shows the color, alpha has the checkerboard, and the screen reader hears the channel and the color's name."
+      "description": "The color track, a variation of this Slider: hue, saturation, brightness, lightness, red, green, blue or alpha. The value becomes the COLOR (hex), so several tracks share one color; the track is painted with the channel, the thumb shows the color, alpha has the checkerboard, and the screen reader hears the channel and the color's name. On native the track is drawn with react-native-svg and has no value bubble, as on the web."
     },
     {
       "name": "colorSpace",
@@ -176,13 +176,13 @@
       "name": "className",
       "type": "string",
       "default": "—",
-      "description": "Merged onto the outermost element, after the Aurea skin."
+      "description": "Merged onto the outermost element, after the Aurea skin. Web only."
     },
     {
       "name": "id",
       "type": "string",
       "default": "—",
-      "description": "The id of the slider root."
+      "description": "The id of the slider root. Web only."
     },
     {
       "name": "elastic",

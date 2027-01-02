@@ -68,7 +68,7 @@ export interface GalleryProps extends Omit<HTMLAttributes<HTMLUListElement>, "on
     selectedId?: string | null;
     /** @deprecated use `selectedId`. Still works, as an alias; with both, `selectedId` wins. */
     selected?: string;
-    /** Called when the end row is on screen and nothing is loading. If the new part does not fill the screen, it is called again. */
+    /** Called when the end row is on screen and nothing is loading. If the new part does not fill the screen, it is called again. On native the grid does not scroll by itself, so the end is measured a few times a second while there is more. */
     onEndReached?: () => void;
     /** @deprecated use `onEndReached`. Still works, as an alias; with both, both run. */
     onReachEnd?: () => void;

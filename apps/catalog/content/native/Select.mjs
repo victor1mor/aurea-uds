@@ -37,6 +37,7 @@ export default {
   api: {
     items: "The list as data: {value, label, disabled?}. All of them are drawn at once, so it is for short lists — units, states, types. For thousands of rows, or to type and filter, use Combobox.",
     value: "The chosen value, as a string. Controlled.",
+    defaultValue: "The option chosen at the start, when the Select keeps the choice itself.",
     onValueChange: "Called with the chosen value itself (not an event), and the sheet closes.",
     disabled: "The trigger does not open, and the screen reader hears it as disabled. Inside a Field, the Field's disabled counts too.",
     size: "The field height on the touch scale: 40, 48 and 56.",
@@ -86,6 +87,14 @@ export default {
       render: () => h("div", {style: largura},
         h(Campo, {rotulo: "Unit", campo: {error: "Pick a unit to continue."}}),
         h(Campo, {rotulo: "Unit (disabled)", inicio: "km", props: {disabled: true}})),
+    },
+    {
+      title: "Starts chosen",
+      description: "defaultValue: the Select keeps the choice itself, with no state in the screen.",
+      code: `<Field label="Distance unit">
+  <Select items={units} defaultValue="mi" onValueChange={save} />
+</Field>`,
+      render: () => h("div", {style: largura}, h(Field, {label: "Distance unit"}, h(Select, {items: UNIDADES, defaultValue: "mi"}))),
     },
   ],
 };

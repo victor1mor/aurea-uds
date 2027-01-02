@@ -3,7 +3,7 @@
 import {createElement as h, useState} from "react";
 import {View} from "react-native";
 import {
-  AureaProvider, Button, Card, DataState, NavList, Stack, Text, ptBR, useAureaTheme,
+  AureaProvider, Button, Card, DataState, NavList, SegmentedControl, Stack, Text, ThemeToggle, ToastHost, ptBR, useAureaTheme, useToast,
 } from "../../../../packages/native/dist/index.js";
 import {FONTES_NO_NAVEGADOR} from "../../nativo/moldura.mjs";
 import {cada} from "../_eixos.mjs";
@@ -24,7 +24,7 @@ function Amostra({trocar}) {
 }
 
 // No navegador, as fontes do app são as faces do site — o `FONT_FAMILIES` do código, aqui.
-const Caixa = ({trocar, ...props}) => h(AureaProvider, {fontFamilies: FONTES_NO_NAVEGADOR, ...props}, h(Amostra, {trocar}));
+const Caixa = ({trocar, fora, ...props}) => h(AureaProvider, {fontFamilies: FONTES_NO_NAVEGADOR, ...props}, fora ?? h(Amostra, {trocar}));
 // O provedor de dentro que não repete nada: as fontes, a marca e o resto são os do provedor do site, que já o envolve.
 const Interno = (props) => h(AureaProvider, props, h(Amostra));
 // O `theme={theme}` do código: o tema do app (aqui, o do site). O de dentro já o herda; o exemplo o passa por clareza.
@@ -42,6 +42,31 @@ function Controlado() {
     h(Text, {tone: "muted", size: "xs"}, `The app holds: ${theme}, ${density}`));
 }
 
+// A preferência de tema: "system" segue o aparelho, e o app guarda o que foi escolhido, não o que está na tela.
+function EscolhaDeTema() {
+  const [escolha, setEscolha] = useState("system");
+  return h("div", {style: {width: "min(22rem, 100%)"}},
+    h(Caixa, {theme: escolha, onThemePreferenceChange: setEscolha, fora: h(Preferencia)}));
+}
+function Preferencia() {
+  const {theme, preference, setTheme} = useAureaTheme();
+  return h(Card, null, h(Stack, null,
+    h(Text, null, `preference ${preference}, theme ${theme}`),
+    h(SegmentedControl, {label: "Theme", value: preference, onValueChange: setTheme,
+      items: [{value: "light", label: "Light"}, {value: "dark", label: "Dark"}, {value: "system", label: "System"}]})));
+}
+
+// Os avisos: cada `ToastHost` empilha onde o provedor dele manda. A caixa com altura é a "tela" do exemplo.
+function BotaoDeAviso() {
+  const {add} = useToast();
+  return h(Button, {size: "sm", onPress: () => add({type: "success", title: "Saved"})}, "Save");
+}
+function Avisos({lugar}) {
+  return h("div", {style: {display: "flex", flexDirection: "column", height: "14rem", width: "min(22rem, 100%)"}},
+    h(ComOTemaDoApp, {toastPlacement: lugar, filho: h(ToastHost, null,
+      h(View, {style: {flex: 1, alignItems: "center", justifyContent: "center"}}, h(BotaoDeAviso)))}));
+}
+
 export default {
   install: 'import {AureaProvider} from "@aurea-uds/native";',
   description: "The root of every screen: the theme, the density, the fonts, the icon registry and the sentences "
@@ -49,9 +74,11 @@ export default {
     + "to read — and it throws instead of guessing.",
   api: {
     children: "Your app. Put the provider once, at the root; a second one inside scopes the theme or the density to a part of the screen, and keeps everything it does not say.",
-    theme: "Controlled theme: dark or light. When present it rules, and setTheme only asks, through onThemeChange.",
+    theme: "Controlled theme: dark, light or system (follow the device, and change with it). When present it rules, and setTheme only asks, through onThemeChange and onThemePreferenceChange.",
     density: "Controlled density: compact, comfortable or spacious. Same convention as theme.",
     brand: "The brand: ember or one of the eleven of the 1.0 palette (sun, honey, orange, magenta, violet, indigo, cobalt, cyan, turquoise, emerald, lime) — the same names as data-brand on the web. Without it, Aurea Gold. A brand changes color only.",
+    onThemePreferenceChange: "Called with the choice as it was made, system included; onThemeChange gets the resolved theme. useAureaTheme() returns both: preference and theme.",
+    toastPlacement: "Where the ToastHost under this provider stacks its toasts: top, top-start, top-end, bottom, bottom-start or bottom-end — the web's values. Without it, at the bottom, as always.",
     defaultTheme: "The starting theme, uncontrolled. Without it (and without theme), the provider follows the device until someone calls setTheme.",
     defaultDensity: "The starting density, uncontrolled. comfortable by default.",
     fontFamilies: "The role → weight → family map that puts the text in Inter, the headings in Sora and the code in IBM Plex Mono: FONT_FAMILIES from @aurea-uds/fonts/native. Without it, every weight but Regular and Bold falls to the system font on the device.",
@@ -84,7 +111,7 @@ export default function App() {
       render: () => h("div", {style: {width: "min(22rem, 100%)"}}, h(Amostra)),
     },
     cada({titulo: "Theme", descricao: "A provider inside another paints its part of the screen in its own theme. Everything it does not say — the brand, the fonts, the sentences, the density, the icons — comes from the one above.",
-      valores: ["dark", "light"], estilo: grade,
+      valores: ["dark", "light", "system"], estilo: grade,
       codigo: v => `<AureaProvider theme="${v}">\n  <Card>…</Card>\n</AureaProvider>`,
       peca: v => h(Interno, {theme: v})}),
     cada({titulo: "Density", descricao: "compact tightens the card's padding and the control heights (a md button is 44 high), comfortable is the default (48), spacious opens them (52).",
@@ -124,6 +151,45 @@ export default function App() {
 </AureaProvider>`,
       render: () => h("div", {style: grade}, h(ComOTemaDoApp, {highContrast: false}), h(ComOTemaDoApp, {highContrast: true})),
     },
+    {
+      title: "Starting theme",
+      description: "defaultTheme is where the app starts when the provider keeps the choice. system follows the device until someone chooses.",
+      code: `<AureaProvider defaultTheme="system" fontFamilies={FONT_FAMILIES}>
+  <ThemeToggle mode="light-dark-system" />
+</AureaProvider>`,
+      render: () => h("div", {style: {width: "min(22rem, 100%)"}}, h(Caixa, {defaultTheme: "system", fora: h(Card, null, h(ThemeToggle, {mode: "light-dark-system"}))})),
+    },
+    {
+      title: "Theme following the device",
+      description: "theme=\"system\" follows the device's light or dark. Keep the preference, not the theme: onThemePreferenceChange gives it.",
+      code: `const [choice, setChoice] = useState<AureaThemePreference>("system");
+
+<AureaProvider theme={choice} onThemePreferenceChange={setChoice} fontFamilies={FONT_FAMILIES}>
+  <ThemeChoice />
+</AureaProvider>
+
+function ThemeChoice() {
+  const {theme, preference, setTheme} = useAureaTheme();
+  return (
+    <Card>
+      <Text>preference {preference}, theme {theme}</Text>
+      <SegmentedControl label="Theme" value={preference}
+        onValueChange={value => setTheme(value as AureaThemePreference)} items={[
+        {value: "light", label: "Light"}, {value: "dark", label: "Dark"}, {value: "system", label: "System"},
+      ]} />
+    </Card>
+  );
+}`,
+      render: () => h(EscolhaDeTema),
+    },
+    cada({titulo: "Toast placement", descricao: "Where the toasts of the ToastHost below this provider appear. At the top they clear the status bar.",
+      valores: ["top", "top-start", "top-end", "bottom", "bottom-start", "bottom-end"], estilo: grade,
+      codigo: v => `<AureaProvider toastPlacement="${v}" fontFamilies={FONT_FAMILIES}>
+  <ToastHost>
+    <Home />
+  </ToastHost>
+</AureaProvider>`,
+      peca: v => h(Avisos, {lugar: v})}),
     {
       title: "Starting values",
       description: "Uncontrolled: defaultTheme and defaultDensity only seed the provider, and the buttons inside change it through useAureaTheme().",

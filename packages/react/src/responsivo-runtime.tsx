@@ -101,7 +101,7 @@ function pontoDaViewport(): Breakpoint | null {
 // ── ResizeObserver compartilhado ───────────────────────────────────────────────────────────────
 // UM observer para o documento inteiro, com um registro de callbacks por elemento — e não um
 // observer por componente. Não é infraestrutura especulativa: é a forma mais simples que não
-// multiplica objetos, e o custo real está medido em `audit/activity-2/20-G-AXIS-06-CUSTO.md`.
+// multiplica objetos, e o custo real foi medido em 08/2026.
 const inscritos = new Map<Element, Set<(largura: number) => void>>();
 let observer: ResizeObserver | null = null;
 

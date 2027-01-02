@@ -6,12 +6,14 @@ import { useFundoEmVolta, useNaSuperficie } from "./superficie.js";
 import { useMaisContraste } from "./contraste.js";
 import { marcaHC, useRegraDoAltoContraste } from "./altocontraste.js";
 import { Icon } from "./icon.js";
-import { Label, useCampo } from "./inputs.js";
+import { Label, useAvisoDeMudanca, useCampo } from "./inputs.js";
+import Svg, { Defs, LinearGradient, Pattern, Rect, Stop } from "react-native-svg";
+import { channelRange, colorName, corToHex, formatChannel, getChannel, hsbToRgb, parseColor, pureHue, setChannel, spaceOf, trackColors } from "./cor.js";
 import { driverNativo, useReduceMotion } from "./movimento.js";
 import { formatarNumero } from "./numero.js";
 import { animarMola, useEntradaNova, useLugarQueDesliza, useMarcaQueEntra, useForcaQueVolta, NumeroQueRola } from "./vida.js";
 import { Text } from "./text.js";
-import { useAureaStrings, useAureaTokens, usePeleSobreAMarca } from "./theme.js";
+import { useAureaStrings, useAureaTokens, usePeleSobreAMarca, useDirecaoRtl } from "./theme.js";
 const folha = criarFolha((t) => ({
     desabilitado: { opacity: t.size.opacityDisabled },
     deslizante: { gap: t.size.space2 },
@@ -29,10 +31,18 @@ const folha = criarFolha((t) => ({
         backgroundColor: t.color.controlSelected },
     alcaDeitada: { width: t.size.space7, height: t.size.space5 },
     alcaEmPe: { width: t.size.space5, height: t.size.space7 },
+    trilhoDeCor: { backgroundColor: "transparent" },
+    alcaDeCor: { width: t.size.space6, height: t.size.space5, padding: 0, backgroundColor: "transparent", alignItems: "center", justifyContent: "center" },
+    disco: { width: t.size.space4, height: t.size.space4, padding: 3 * t.size.borderWidth, ...canto(t.size.radiusFull),
+        backgroundColor: "#ffffff", boxShadow: [...t.shadowLayers.shadowMd] },
+    miolo: { flex: 1, overflow: "hidden", ...canto(t.size.radiusFull), backgroundColor: "#ffffff" },
+    quadro: { position: "absolute", width: "50%", height: "50%", backgroundColor: "#c8c8c8" },
+    miolinho: { position: "absolute", top: 0, right: 0, bottom: 0, left: 0 },
     bolinha: { flex: 1, ...canto(t.size.radiusFull), backgroundColor: t.color.controlThumb,
         boxShadow: [...t.shadowLayers.shadowSm] },
     codigo: { alignSelf: "flex-start", maxWidth: "100%" },
     casas: { flexDirection: "row", alignItems: "center", gap: t.size.space2 },
+    traco: { width: t.size.space1 + t.size.space05, height: t.size.space05, ...canto(t.size.radiusSm), backgroundColor: t.color.borderStrong },
     casa: {
         width: t.size.touchControlHMd, aspectRatio: 1, flexShrink: 1, minWidth: 0,
         alignItems: "center", justifyContent: "center",
@@ -72,7 +82,54 @@ function noPasso(v, min, max, passo) {
 const ehLista = (v) => Array.isArray(v);
 const IMPULSO_MINIMO = 900;
 const IMPULSO_TEMPO = 0.12;
-export function Slider({ label, labelHidden, value, defaultValue, onValueChange, onValueCommitted, min = 0, max = 100, step = 1, orientation = "horizontal", disabled, format, locale, showValue = true, thumbLabels, elastic, style, testID, }) {
+export function Slider(props) {
+    return props.channel
+        ? _jsx(SliderDeCor, { ...props })
+        : _jsx(SliderDeNumero, { ...props });
+}
+function corDoTexto(texto, anterior) {
+    const nova = texto ? parseColor(texto) : null;
+    if (!nova)
+        return anterior ?? { h: 0, s: 0, b: 1, a: 1 };
+    if (anterior && (nova.s === 0 || nova.b === 0) && !/^\s*hs[lb]/i.test(texto))
+        return { ...nova, h: anterior.h, s: nova.b === 0 ? anterior.s : nova.s };
+    return nova;
+}
+function SliderDeCor({ channel, colorSpace, value, defaultValue, onValueChange, onValueCommitted, ...resto }) {
+    const strings = useAureaStrings();
+    const [interno, setInterno] = React.useState(() => corDoTexto(defaultValue));
+    const ultima = React.useRef(interno);
+    let cor = interno;
+    if (value !== undefined) {
+        const chegou = parseColor(value);
+        const mesma = chegou !== null && corToHex(chegou) === corToHex(ultima.current);
+        cor = mesma ? ultima.current : corDoTexto(value, ultima.current);
+    }
+    ultima.current = cor;
+    const space = spaceOf(channel, colorSpace);
+    const { min, max, step } = channelRange(channel);
+    const mudarCor = (n) => {
+        ultima.current = setChannel(ultima.current, channel, n, space);
+        setInterno(ultima.current);
+        onValueChange?.(corToHex(ultima.current));
+    };
+    const falado = (n) => {
+        const base = `${strings.colorChannel[channel]} ${formatChannel(channel, n)}`;
+        if (channel === "alpha")
+            return base;
+        return `${base}, ${colorName(hsbToRgb(channel === "hue" ? { h: n, s: 1, b: 1 } : setChannel(cor, channel, n, space)), strings)}`;
+    };
+    const v = getChannel(cor, channel, space);
+    return (_jsx(SliderDeNumero, { ...resto, min: min, max: max, step: step, value: v, onValueChange: mudarCor, onValueCommitted: () => onValueCommitted?.(corToHex(ultima.current)), cor: {
+            doApp: value,
+            paradas: trackColors(cor, channel, space),
+            xadrez: channel === "alpha",
+            pino: channel === "hue" ? pureHue(v) : corToHex(channel === "alpha" ? cor : { ...cor, a: 1 }),
+            escrito: (n) => formatChannel(channel, n),
+            falado,
+        } }));
+}
+function SliderDeNumero({ label, labelHidden, value, defaultValue, onValueChange, onValueCommitted, min = 0, max = 100, step = 1, orientation = "horizontal", disabled, format, locale, showValue = true, thumbLabels, elastic, style, testID, cor, }) {
     const t = useAureaTokens();
     const reduzirMovimento = useReduceMotion();
     const s = folha(t);
@@ -87,7 +144,9 @@ export function Slider({ label, labelHidden, value, defaultValue, onValueChange,
     const valores = value !== undefined ? paraLista(value) : proprio;
     const [trilho, setTrilho] = React.useState(0);
     const [arrastando, setArrastando] = React.useState(null);
-    const elastico = !!elastic && !faixa && !vertical;
+    const elastico = !!elastic && !faixa && !vertical && !cor;
+    const mexeu = useAvisoDeMudanca(cor ? cor.doApp : value);
+    const rtl = useDirecaoRtl();
     const [sobra, setSobra] = React.useState(0);
     const inclinacao = React.useRef(new Animated.Value(0)).current;
     const pararVolta = React.useRef(null);
@@ -98,10 +157,10 @@ export function Slider({ label, labelHidden, value, defaultValue, onValueChange,
     const pararImpulso = React.useRef(null);
     React.useEffect(() => () => pararImpulso.current?.(), []);
     const [forca, setForca] = React.useState({ i: 0, lado: 0, vez: 0 });
-    const alca = t.size.space7;
+    const alca = cor ? t.size.space6 : t.size.space7;
     const curso = Math.max(0, trilho - alca);
     const fracao = (v) => (max === min ? 0 : (v - min) / (max - min));
-    const texto = (v) => formatarNumero(v, locale, format);
+    const texto = (v) => (cor ? cor.escrito(v) : formatarNumero(v, locale, format));
     const vivos = React.useRef(valores);
     vivos.current = valores;
     const gesto = React.useRef(null);
@@ -117,6 +176,7 @@ export function Slider({ label, labelHidden, value, defaultValue, onValueChange,
         vivos.current = lista;
         if (value === undefined)
             setProprio(lista);
+        mexeu();
         onValueChange?.(saida(lista));
     };
     const comprometer = () => onValueCommitted?.(saida(vivos.current));
@@ -244,12 +304,14 @@ export function Slider({ label, labelHidden, value, defaultValue, onValueChange,
     const trilhoDesenhado = (_jsxs(View, { ...gestoDoTrilho.panHandlers, onLayout: (e) => {
             const { width, height } = e.nativeEvent.layout;
             setTrilho(vertical ? height : width);
-        }, hitSlop: vertical ? { left: folga, right: folga } : { top: folga, bottom: folga }, testID: testID ? `${testID}-trilho` : undefined, style: [s.trilho, noInset, vertical && s.trilhoVertical, esticado], children: [_jsx(View, { pointerEvents: "none", style: [s.preenchimento, vertical ? s.preenchimentoEmPe : s.preenchimentoDeitado, preenchido] }), valores.map((v, i) => (_jsx(AlcaDoDeslizante, { indice: i, ctl: ctl, vertical: vertical, deslocamento: fracao(v) * curso, arrastando: arrastando === i, inativo: inativo, nome: thumbLabels?.[i] ?? nomeDoGrupo, valorEscrito: texto(v), porcento: Math.round(fracao(v) * 100), elastico: elastico, contraEscala: sobra !== 0 ? [1 / sx, 1 / sy] : null, inclinacao: inclinacao, forca: forca.i === i ? forca : null, rotulosDasAcoes: [strings.increment, strings.decrement], testID: testID ? `${testID}-alca-${i}` : undefined }, i)))] }));
+        }, hitSlop: vertical ? { left: folga, right: folga } : { top: folga, bottom: folga }, testID: testID ? `${testID}-trilho` : undefined, style: [s.trilho, noInset, vertical && s.trilhoVertical, esticado, cor && s.trilhoDeCor], children: [cor
+                ? _jsx(FundoDeCor, { cor: cor, comprimento: trilho, folga: alca / 2, vertical: vertical, rtl: rtl })
+                : _jsx(View, { pointerEvents: "none", style: [s.preenchimento, vertical ? s.preenchimentoEmPe : s.preenchimentoDeitado, preenchido] }), valores.map((v, i) => (_jsx(AlcaDoDeslizante, { indice: i, ctl: ctl, vertical: vertical, deslocamento: fracao(v) * curso, arrastando: arrastando === i, inativo: inativo, nome: thumbLabels?.[i] ?? nomeDoGrupo, valorEscrito: texto(v), falado: cor?.falado(v), pino: cor?.pino, porcento: Math.round(fracao(v) * 100), elastico: elastico, contraEscala: sobra !== 0 ? [1 / sx, 1 / sy] : null, inclinacao: inclinacao, forca: forca.i === i ? forca : null, rotulosDasAcoes: [strings.increment, strings.decrement], testID: testID ? `${testID}-alca-${i}` : undefined }, i)))] }));
     return (_jsx(View, { testID: testID, style: [s.deslizante, vertical && s.deslizanteVertical, inativo && s.desabilitado, style], children: vertical ? (_jsxs(_Fragment, { children: [valorEscrito, trilhoDesenhado, !labelHidden && (typeof label === "string" ? _jsx(Text, { size: "sm", weight: 500, children: label }) : label)] })) : (_jsxs(_Fragment, { children: [!labelHidden
                     ? _jsx(Label, { trailing: valorEscrito, style: s.cabeca, children: label })
                     : valorEscrito && _jsx(View, { style: s.soValor, children: valorEscrito }), trilhoDesenhado] })) }));
 }
-function AlcaDoDeslizante({ indice, ctl, vertical, deslocamento, arrastando, inativo, nome, valorEscrito, porcento, rotulosDasAcoes, testID, elastico = false, contraEscala = null, inclinacao, forca = null, }) {
+function AlcaDoDeslizante({ indice, ctl, vertical, deslocamento, arrastando, inativo, nome, valorEscrito, porcento, rotulosDasAcoes, testID, elastico = false, contraEscala = null, inclinacao, forca = null, falado, pino, }) {
     const t = useAureaTokens();
     const maisContraste = useMaisContraste();
     const s = folha(t);
@@ -281,21 +343,32 @@ function AlcaDoDeslizante({ indice, ctl, vertical, deslocamento, arrastando, ina
     const fora = (t.size.targetMin - t.size.space5) / 2;
     return (_jsxs(View, { ...gesto.panHandlers, testID: testID, hitSlop: vertical ? { top: noEixo, bottom: noEixo, left: fora, right: fora }
             : { top: fora, bottom: fora, left: noEixo, right: noEixo }, accessible: true, accessibilityRole: "adjustable", accessibilityLabel: nome, 
-        accessibilityValue: { min: 0, max: 100, now: porcento, text: valorEscrito }, "aria-valuemin": 0, "aria-valuemax": 100, "aria-valuenow": porcento, "aria-valuetext": valorEscrito, accessibilityActions: [{ name: "increment", label: rotulosDasAcoes[0] }, { name: "decrement", label: rotulosDasAcoes[1] }], onAccessibilityAction: (e) => {
+        accessibilityValue: { min: 0, max: 100, now: porcento, text: falado ?? valorEscrito }, "aria-valuemin": 0, "aria-valuemax": 100, "aria-valuenow": porcento, "aria-valuetext": falado ?? valorEscrito, accessibilityActions: [{ name: "increment", label: rotulosDasAcoes[0] }, { name: "decrement", label: rotulosDasAcoes[1] }], onAccessibilityAction: (e) => {
             const nomeDaAcao = e.nativeEvent.actionName;
             if (nomeDaAcao === "increment")
                 ctl.current.passo(indice, 1);
             else if (nomeDaAcao === "decrement")
                 ctl.current.passo(indice, -1);
-        }, ...estadoAcessivel({ disabled: inativo }), style: [s.alca, vertical ? s.alcaEmPe : s.alcaDeitada, vertical ? { bottom: deslocamento } : { left: deslocamento },
+        }, ...estadoAcessivel({ disabled: inativo }), style: [s.alca, vertical ? s.alcaEmPe : s.alcaDeitada, pino != null && s.alcaDeCor, vertical ? { bottom: deslocamento } : { left: deslocamento },
             { transform: [vertical ? { translateY: empurrao } : { translateX: empurrao },
-                    ...(contraEscala ? [{ scaleX: contraEscala[0] }, { scaleY: contraEscala[1] }] : [])] }], children: [!elastico && _jsx(BolhaDoValor, { ligado: arrastando, texto: valorEscrito, vertical: vertical }), _jsx(Animated.View, { style: [s.bolinha, maisContraste && { backgroundColor: marcaDoControle(t, t.color.controlThumb, true) },
-                    { transform: [{ scale: escala }] }] }), elastico && arrastando && inclinacao
+                    ...(contraEscala ? [{ scaleX: contraEscala[0] }, { scaleY: contraEscala[1] }] : [])] }], children: [!elastico && pino == null && _jsx(BolhaDoValor, { ligado: arrastando, texto: valorEscrito, vertical: vertical }), pino != null
+                ? (_jsx(View, { testID: testID ? `${testID}-disco` : undefined, style: s.disco, children: _jsxs(View, { style: s.miolo, children: [_jsx(View, { style: [s.quadro, { top: 0, left: 0 }] }), _jsx(View, { style: [s.quadro, { bottom: 0, right: 0 }] }), _jsx(View, { style: [s.miolinho, { backgroundColor: pino }] })] }) }))
+                : _jsx(Animated.View, { style: [s.bolinha, maisContraste && { backgroundColor: marcaDoControle(t, t.color.controlThumb, true) },
+                        { transform: [{ scale: escala }] }] }), elastico && arrastando && inclinacao
                 ? _jsx(Animated.View, { pointerEvents: "none", accessibilityElementsHidden: true, importantForAccessibility: "no-hide-descendants", style: { position: "absolute", bottom: "100%", marginBottom: t.size.space3, alignSelf: "center", minWidth: t.size.space10,
                         alignItems: "center", paddingHorizontal: t.size.space3, paddingVertical: t.size.space1, ...canto(t.size.radiusControl),
                         backgroundColor: t.color.foreground, transformOrigin: "bottom",
                         transform: [{ rotate: inclinacao.interpolate({ inputRange: [-24, 24], outputRange: ["-24deg", "24deg"] }) }] }, children: _jsx(Text, { size: "sm", weight: 600, numeric: true, style: { color: t.color.background }, children: valorEscrito }) })
                 : null] }));
+}
+function FundoDeCor({ cor, comprimento, folga, vertical, rtl }) {
+    const t = useAureaTokens();
+    const id = React.useId().replace(/[^A-Za-z0-9]/g, "");
+    const n = cor.paradas.length - 1;
+    const onde = (i) => (comprimento > 2 * folga ? (folga + (comprimento - 2 * folga) * (i / n)) / comprimento : i / n);
+    const quadro = t.size.space1;
+    const raio = t.size.space5 / 2;
+    return (_jsx(View, { pointerEvents: "none", accessibilityElementsHidden: true, importantForAccessibility: "no-hide-descendants", style: { position: "absolute", top: 0, right: 0, bottom: 0, left: 0 }, children: _jsxs(Svg, { width: "100%", height: "100%", children: [_jsxs(Defs, { children: [cor.xadrez && (_jsxs(Pattern, { id: `${id}x`, width: quadro * 2, height: quadro * 2, patternUnits: "userSpaceOnUse", children: [_jsx(Rect, { x: 0, y: 0, width: quadro * 2, height: quadro * 2, fill: "#ffffff" }), _jsx(Rect, { x: 0, y: 0, width: quadro, height: quadro, fill: "#c8c8c8" }), _jsx(Rect, { x: quadro, y: quadro, width: quadro, height: quadro, fill: "#c8c8c8" })] })), _jsx(LinearGradient, { id: `${id}g`, x1: vertical ? "0" : rtl ? "1" : "0", y1: vertical ? "1" : "0", x2: vertical ? "0" : rtl ? "0" : "1", y2: "0", children: cor.paradas.map((p, i) => _jsx(Stop, { offset: onde(i), stopColor: p.cor, stopOpacity: p.alfa }, i)) })] }), cor.xadrez && _jsx(Rect, { x: 0, y: 0, width: "100%", height: "100%", rx: raio, fill: `url(#${id}x)` }), _jsx(Rect, { x: 0, y: 0, width: "100%", height: "100%", rx: raio, fill: `url(#${id}g)` })] }) }));
 }
 function BolhaDoValor({ ligado, texto, vertical }) {
     const t = useAureaTokens();
@@ -368,7 +441,7 @@ function useCasasComVida(valor, mask, invalido) {
     }, [invalido]);
     return { subindo, terminou, balanco: balancando ? { transform: [{ translateX: balanco }] } : null };
 }
-export function OTPField({ length, value, defaultValue, onValueChange, mask, disabled, label, style, testID }) {
+export function OTPField({ length, value, defaultValue, onValueChange, mask, disabled, label, groupSize, variant, style, testID }) {
     const t = useAureaTokens();
     const naSuperficie = useNaSuperficie();
     const maisContraste = useMaisContraste();
@@ -386,10 +459,12 @@ export function OTPField({ length, value, defaultValue, onValueChange, mask, dis
     const daVez = focado && valor.length < length ? valor.length : -1;
     const lugares = React.useRef([]);
     const anel = useAnelQueDesliza(daVez);
+    const mexeu = useAvisoDeMudanca(value);
     const aoDigitar = (texto) => {
         const novo = proximoCodigo(valor, texto, length);
         if (novo === valor)
             return;
+        mexeu();
         if (value === undefined)
             setProprio(novo);
         onValueChange?.(novo);
@@ -398,21 +473,23 @@ export function OTPField({ length, value, defaultValue, onValueChange, mask, dis
                             const digito = valor[i];
                             const ativa = focado && i === valor.length;
                             const anelChegando = anel.indo != null && anel.indo.para === i;
-                            return (_jsx(View, { testID: testID ? `${testID}-casa-${i}` : undefined, onLayout: (e) => { const l = e.nativeEvent.layout; lugares.current[i] = { x: l.x, y: l.y, w: l.width, h: l.height }; }, style: [
-                                    s.casa,
-                                    fundoDeCampo(t, naSuperficie, maisContraste),
-                                    ativa && s.casaAtiva,
-                                    ativa && !anelChegando && { borderColor: focoDoCampo(t, maisContraste) },
-                                    ativa && anelChegando && { borderColor: "transparent" },
-                                    invalido && s.casaInvalida,
-                                    pele && { borderColor: "transparent", backgroundColor: pele.backgroundColor },
-                                ], children: digito != null
-                                    ? (mask
-                                        ? _jsx(View, { style: [s.ponto, pele && { backgroundColor: pele.color }] })
-                                        : vida.subindo[i]
-                                            ? _jsx(DigitoQueSobe, { ordem: vida.subindo[i].ordem, aoFim: () => vida.terminou(i, vida.subindo[i].vez), children: _jsx(Text, { style: [s.digito, pele && { color: pele.color }], children: digito }) }, vida.subindo[i].vez)
-                                            : _jsx(Text, { style: [s.digito, pele && { color: pele.color }], children: digito }))
-                                    : ativa ? _jsx(CursorDoCodigo, { cor: pele?.color }) : null }, i));
+                            const traco = !!groupSize && groupSize > 0 && (i + 1) % groupSize === 0 && i < length - 1;
+                            return (_jsxs(React.Fragment, { children: [_jsx(View, { testID: testID ? `${testID}-casa-${i}` : undefined, onLayout: (e) => { const l = e.nativeEvent.layout; lugares.current[i] = { x: l.x, y: l.y, w: l.width, h: l.height }; }, style: [
+                                            s.casa,
+                                            fundoDeCampo(t, naSuperficie, maisContraste),
+                                            variant === "secondary" && { backgroundColor: t.color.secondary, boxShadow: [] },
+                                            ativa && s.casaAtiva,
+                                            ativa && !anelChegando && { borderColor: focoDoCampo(t, maisContraste) },
+                                            ativa && anelChegando && { borderColor: "transparent" },
+                                            invalido && s.casaInvalida,
+                                            pele && { borderColor: "transparent", backgroundColor: pele.backgroundColor },
+                                        ], children: digito != null
+                                            ? (mask
+                                                ? _jsx(View, { style: [s.ponto, pele && { backgroundColor: pele.color }] })
+                                                : vida.subindo[i]
+                                                    ? _jsx(DigitoQueSobe, { ordem: vida.subindo[i].ordem, aoFim: () => vida.terminou(i, vida.subindo[i].vez), children: _jsx(Text, { style: [s.digito, pele && { color: pele.color }], children: digito }) }, vida.subindo[i].vez)
+                                                    : _jsx(Text, { style: [s.digito, pele && { color: pele.color }], children: digito }))
+                                            : ativa ? _jsx(CursorDoCodigo, { cor: pele?.color }) : null }), traco && _jsx(View, { testID: testID ? `${testID}-traco-${i}` : undefined, style: [s.traco, pele && { backgroundColor: pele.color }] })] }, i));
                         }), anel.indo && lugares.current[anel.indo.de] && lugares.current[anel.indo.para] && (() => {
                             const de = lugares.current[anel.indo.de], para = lugares.current[anel.indo.para];
                             return _jsx(Animated.View, { pointerEvents: "none", style: { position: "absolute", left: de.x, top: de.y, width: de.w, height: de.h,

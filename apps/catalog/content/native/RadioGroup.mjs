@@ -1,7 +1,7 @@
 // O RadioGroup do nativo no site (bloco 1, o grupo 1 — 23/10/2026). Todo valor das props do tipo em exemplo.
 // Cada exemplo guarda a própria escolha: tocar numa linha escolhe, como no telefone.
 import {createElement as h, useState} from "react";
-import {RadioGroup, Text} from "../../../../packages/native/dist/index.js";
+import {Button, RadioGroup, Text} from "../../../../packages/native/dist/index.js";
 import {cada} from "../_eixos.mjs";
 
 const largura = {display: "grid", gap: "var(--space-6)", width: "min(28rem, 100%)"};
@@ -18,13 +18,28 @@ const ENTREGA = () => [
 const ITENS_DO_CODIGO = `  <RadioGroup.Item value="standard" label="Standard" description="5 to 7 working days" />
   <RadioGroup.Item value="express" label="Express" description="2 to 3 working days" />`;
 
+// A escolha que o botão cobra: o erro aparece até escolher.
+function Envio() {
+  const [valor, setValor] = useState(undefined);
+  const [erro, setErro] = useState(undefined);
+  return h("div", {style: largura},
+    h(RadioGroup, {label: "How should we send it?", required: true, description: "You can change this until the parcel leaves.",
+      error: erro, value: valor, onValueChange: (v) => { setValor(v); setErro(undefined); }}, ...ENTREGA()),
+    h(Button, {onPress: () => setErro(valor ? undefined : "Pick one to continue.")}, "Continue"));
+}
+
 export default {
   install: 'import {RadioGroup} from "@aurea-uds/native";',
-  description: "A group of options where one stays chosen, and each RadioGroup.Item is the whole tappable row. On native the group's label is drawn above the options, as on the web; a description or an error go around it.",
+  description: "A group of options where one stays chosen, and each RadioGroup.Item is the whole tappable row. The group draws its name above the options, its description under the name and its error under the options, as on the web.",
   api: {
     label: "The group's name (\"Delivery\"): drawn above the options, as on the web, and said by the screen reader.",
     labelHidden: "Keeps the name off the screen; the screen reader still says it.",
     value: "The value of the chosen item. Controlled: the screen keeps it.",
+    defaultValue: "The item chosen at the start, when the group keeps the choice itself.",
+    onValueChange: "Called with the value of the item touched.",
+    description: "A sentence under the group's name, above the options.",
+    error: "A sentence under the options: the marks and the name turn danger, and the screen reader hears it on each option.",
+    required: "The asterisk after the name, as on the web. The screen still checks the choice.",
     orientation: "vertical (the default) stacks the items; horizontal puts them in a row. 12 between items either way.",
     indicatorPlacement: "Which side of the row the mark sits on, for every item: end (the default) or start; none, only with variant=\"card\", removes it — the card itself shows the choice. An item's own indicatorPlacement wins.",
     variant: "list (the default) is the row; card makes each item a whole tappable card — the choice card, with the Card's skin, and the selected card on the chosen one.",
@@ -102,6 +117,25 @@ ${ITENS_DO_CODIGO}
 ${ITENS_DO_CODIGO}
 </RadioGroup>`,
       render: () => h("div", {style: largura}, h(Grupo, {props: {labelHidden: true}})),
+    },
+    {
+      title: "Description, error and required",
+      description: "Touch Continue with nothing chosen: the error shows under the options and goes away with the choice.",
+      code: `<RadioGroup label="How should we send it?" required
+  description="You can change this until the parcel leaves."
+  error={error} value={delivery} onValueChange={(v) => { setDelivery(v); setError(undefined); }}>
+${ITENS_DO_CODIGO}
+</RadioGroup>
+<Button onPress={() => setError(delivery ? undefined : "Pick one to continue.")}>Continue</Button>`,
+      render: () => h(Envio),
+    },
+    {
+      title: "Starts chosen",
+      description: "defaultValue: the group keeps the choice itself, with no state in the screen.",
+      code: `<RadioGroup label="Delivery" defaultValue="express">
+${ITENS_DO_CODIGO}
+</RadioGroup>`,
+      render: () => h("div", {style: largura}, h(RadioGroup, {label: "Delivery", defaultValue: "express"}, ...ENTREGA())),
     },
   ],
 };

@@ -90,19 +90,19 @@
       "name": "orientation",
       "type": "Responsive<'horizontal' | 'vertical'>",
       "default": "horizontal",
-      "description": "Resolved at runtime and handed to the engine, which publishes data-orientation/aria-orientation and adapts the arrow keys."
+      "description": "Resolved at runtime and handed to the engine, which publishes data-orientation/aria-orientation and adapts the arrow keys. On native it takes only \"horizontal\" or \"vertical\" (no responsive object)."
     },
     {
       "name": "activateOnFocus",
       "type": "boolean",
       "default": "true",
-      "description": "Automatic activation: the arrow switches the panel along with focus. Set false for the APG's manual pattern — the arrow moves focus and Enter/Space activates. Use false when switching a tab is expensive."
+      "description": "Automatic activation: the arrow switches the panel along with focus. Set false for the APG's manual pattern — the arrow moves focus and Enter/Space activates. Use false when switching a tab is expensive. Web only: it is about the arrow keys."
     },
     {
       "name": "loopFocus",
       "type": "boolean",
       "default": "true",
-      "description": "Whether the arrow wraps from the last tab back to the first."
+      "description": "Whether the arrow wraps from the last tab back to the first. Web only: it is about the arrow keys."
     },
     {
       "name": "panel",

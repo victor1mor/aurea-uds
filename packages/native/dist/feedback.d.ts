@@ -2,7 +2,7 @@ import * as React from "react";
 import { Animated, type StyleProp, type ViewProps, type ViewStyle } from "react-native";
 import { type IconName, type AureaIcon } from "./icon.js";
 import { type AureaUniversalState } from "./strings.js";
-export type AureaSpinnerSize = "sm" | "md" | "lg";
+export type AureaSpinnerSize = "sm" | "md" | "lg" | "xl";
 export interface SpinnerProps {
     /** 16, 24, 32, 40. The component default is md, 24; the bare glyph inside a button stays 16. */
     size?: AureaSpinnerSize;
@@ -56,12 +56,18 @@ export interface ProgressProps {
     detail?: React.ReactNode;
     /** What the fill color means — the same closed list as Button's tone. Paused is neutral; failed is danger. Every tone keeps 3:1 against the track in both themes, except brand in the light theme (the brand gold is a fill). */
     tone?: AureaProgressTone;
+    /** shows the label above the bar, at the start. Without it, label only names the bar for screen readers. */
+    showLabel?: boolean;
+    /** shows the value ("60%") above the bar, at the end, when there is no detail. */
+    showValue?: boolean;
+    /** The track: 4, 8 or 12 thick. */
+    size?: "sm" | "md" | "lg";
     style?: StyleProp<ViewStyle>;
     testID?: string;
 }
 /** Progress bar: determinate, or indeterminate when the total is not known yet, with a supporting detail and a tone. */
-export declare function Progress({ value, label, detail, tone, style, testID }: ProgressProps): React.JSX.Element;
-export type AureaAlertVariant = "neutral" | "info" | "success" | "warning" | "danger";
+export declare function Progress({ value, label, detail, tone, showLabel, showValue, size, style, testID }: ProgressProps): React.JSX.Element;
+export type AureaAlertVariant = "neutral" | "info" | "success" | "warning" | "danger" | "brand";
 /** The icon Alert shows for each variant when you do not pass one. */
 export declare const ALERT_ICONS: Readonly<Record<AureaAlertVariant, IconName>>;
 /** @deprecated Old name of `ALERT_ICONS`. It still works; it is the same value. */

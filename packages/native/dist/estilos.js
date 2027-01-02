@@ -70,7 +70,7 @@ export const misturaNoOklab = (frente, fundo, pct) => {
     return doOklab([0, 1, 2].map((i) => a[i] * pct + b[i] * (1 - pct)));
 };
 export const corDoEscolhido = (t) => t.theme === "light" ? t.color.foreground : t.color.primaryEmphasis;
-export const letraDoAmarelo = (t) => t.theme === "light" ? t.color.primaryEmphasis : t.color.primary;
+export const letraDoAmarelo = (t) => t.color.primaryEmphasis;
 export const aroDoEstilo = (t, cor, vezes = 1.5) => ({ offsetX: 0, offsetY: 0, blurRadius: 0, spreadDistance: vezes * t.size.borderWidth, color: cor, inset: true });
 export const fioDoAcabamento = (t, tom, corDaLetra) => aroDoEstilo(t, comOpacidade(tom === "primary" || tom === "brand" ? t.color.primary : tom === "success" ? t.color.success
     : tom === "danger" ? t.color.destructive : tom === "info" ? t.color.info : tom === "warning" ? t.color.warning
@@ -188,4 +188,10 @@ export function estadoAcessivel(estado, papel) {
         "aria-busy": resto.busy,
         "aria-pressed": pressed ?? (papel === "button" ? escolhido : undefined),
     };
+}
+export function larguraPedida(t, largura) {
+    if (typeof largura === "number" || largura === "auto")
+        return largura;
+    const n = parseFloat(largura);
+    return largura.endsWith("rem") ? n * t.remInDp : largura.endsWith("px") ? n : largura;
 }

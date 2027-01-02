@@ -4,6 +4,7 @@
 // Base UI 1.6.0 o motor fazia isso sozinho (`aria-disabled="true"`, sem `disabled`). Desde a 1.9.0 — a que os apps
 // recebem pelo `^` — ele põe o `disabled` nativo no botão, que sai do Tab e não recebe foco. A prova reprova com a
 // 1.9.0 sem o conserto do `disclosure.tsx` (medido: o botão nascia com `disabled` e o foco não chegava).
+// Na 1.10.0 o `disabled` da raiz passou a vencer o do gatilho, e a prova reprovou de novo (01/01/2027).
 import {fireEvent, render} from "@testing-library/react";
 import {afterEach, describe, expect, it} from "vitest";
 import {cleanup} from "@testing-library/react";

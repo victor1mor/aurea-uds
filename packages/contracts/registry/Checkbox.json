@@ -76,7 +76,7 @@
       "name": "labelHidden",
       "type": "boolean",
       "default": "false",
-      "description": "Keeps the label in the DOM but out of sight — for a table selection column."
+      "description": "Keeps the label in the DOM but out of sight — for a table selection column. On native the text is not drawn and stays as the accessibility name and hint; a non-text label needs accessibilityLabel."
     },
     {
       "name": "description",
@@ -94,7 +94,13 @@
       "name": "indeterminate",
       "type": "boolean",
       "default": "false",
-      "description": "Some, not all — the \"select all\" of a list with part of it selected. The box shows a dash in the checked color, and a screen reader hears \"mixed\" (the input's indeterminate property, set by the component). The app controls it: a click checks or clears the box, and the app says whether it stays indeterminate. Web only."
+      "description": "Some, not all — the \"select all\" of a list with part of it selected. The box shows a dash in the checked color, and a screen reader hears \"mixed\" (the input's indeterminate property, set by the component). The app controls it: a click checks or clears the box, and the app says whether it stays indeterminate. On React Native too: the same dash, and the screen reader hears \"mixed\"; a press calls onChange with the opposite of checked."
+    },
+    {
+      "name": "onCheckedChange",
+      "type": "(checked: boolean) => void",
+      "default": "—",
+      "description": "Called with the new value, true or false — the same name as on Switch, on web and on React Native. onChange still works; with both, both run, onCheckedChange first."
     },
     {
       "name": "size",

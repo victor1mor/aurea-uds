@@ -24,8 +24,8 @@ Three peers are **optional**: install only the one for the component you use.
 | Component | Import from | Install with it |
 |---|---|---|
 | `DatePicker` | `@aurea-uds/native/system` | `@react-native-community/datetimepicker` |
-| `PhotoInput` | `@aurea-uds/native/system` | `expo-image-picker` |
-| `FileInput` | `@aurea-uds/native/system/file` | `expo-document-picker` |
+| `PhotoInput` | `@aurea-uds/native/system` | `expo-image-picker` 55 or newer |
+| `FileInput` | `@aurea-uds/native/system/file` | `expo-document-picker` 55 or newer |
 
 `DatePicker`, `PhotoInput` and `FileInput` are not on the main entry point: a module nobody imports does not enter
 the bundle.

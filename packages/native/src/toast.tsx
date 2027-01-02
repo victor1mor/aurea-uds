@@ -63,7 +63,7 @@ import {ICONE_DA_VARIANTE, type AureaAlertVariant} from "./feedback.js";
 import {useReduceMotion, driverNativo, textoDeNo, useAnuncioNoIPhone} from "./movimento.js";
 import {comResistencia} from "./vida.js";
 import {Text} from "./text.js";
-import {AvisosContext, useAureaStrings, useAureaTokens} from "./theme.js";
+import {AvisosContext, useAureaStrings, useAureaTokens, useLugarDosAvisos} from "./theme.js";
 import type {AureaTokens} from "./tokens.js";
 
 // Sem `SafeAreaProvider` nem medida da abertura: nenhum recuo.
@@ -84,6 +84,13 @@ const folha = criarFolha((t: AureaTokens) => ({
   // toque fora dela passar), e cada aviso fica preso embaixo, à direita.
   areaDaPilha: {position: "relative", width: "100%"},
   naPilha: {position: "absolute", bottom: 0, right: 0, transformOrigin: "bottom"},
+  // `toastPlacement` (o par da web): em cima, a pilha nasce no topo e desce; `start` e `center` soltam o lado direito.
+  pilhaEmCima: {position: "absolute", left: 0, right: 0, top: 0, paddingHorizontal: 22, gap: 10, zIndex: t.size.zToast},
+  naPilhaEmBaixo: {position: "absolute", bottom: 0, transformOrigin: "bottom"},
+  naPilhaEmCima: {position: "absolute", top: 0, transformOrigin: "top"},
+  noFim: {right: 0, alignSelf: "flex-end"},
+  noMeio: {alignSelf: "center"},
+  noComeco: {alignSelf: "flex-start"},
   aviso: {
     // 0.32.0: 16 de recheio, o do aviso do nativo da referência (era 14, o da web antiga).
     flexDirection: "row", alignItems: "center", gap: 11, padding: dentroDaBorda(t, t.size.space4),
@@ -192,6 +199,7 @@ export function ToastHost({
   // `useSafeAreaInsets()` LEVANTA ERRO sem `SafeAreaProvider` em cima, e o exemplo de uso desta peça nunca pediu o
   // provedor — o app sem expo-router nem react-navigation quebrava ao montar (auditoria externa, 05/11/2026).
   const inset = React.useContext(SafeAreaInsetsContext) ?? initialWindowMetrics?.insets ?? SEM_RECUO;
+  const emCima = !!useLugarDosAvisos()?.startsWith("top");
   const [avisos, setAvisos] = React.useState<AureaToast[]>([]);
   const proximo = React.useRef(0);
   // Os relógios vivem numa `ref` porque fechar um aviso à mão tem de PARAR o dele — senão o
@@ -258,7 +266,9 @@ export function ToastHost({
           // toda, e sem isto ela viraria uma faixa morta no pé da tela.
           <View
             pointerEvents="box-none"
-            style={[s.pilha, {paddingBottom: Math.max(22, inset.bottom) + offset}]}
+            style={emCima
+              ? [s.pilhaEmCima, {paddingTop: Math.max(22, inset.top) + offset}]
+              : [s.pilha, {paddingBottom: Math.max(22, inset.bottom) + offset}]}
             testID={testID ? `${testID}-pilha` : undefined}>
             <View pointerEvents="box-none" style={[s.areaDaPilha, {height: alturaDaArea}]}>
               {avisos.map((a, i) => {
@@ -309,6 +319,12 @@ export function Toast({toast, onClose, stack, pilha: pilhaAntiga}: {
   const strings = useAureaStrings();
   const reduzir = useReduceMotion();
   const entrada = React.useRef(new Animated.Value(0)).current;
+  // Onde a pilha está (`toastPlacement`). Sem a opção, o aviso fica onde sempre ficou: embaixo, encostado no fim.
+  const lugar = useLugarDosAvisos();
+  const emCima = !!lugar?.startsWith("top");
+  const lado = lugar === undefined ? undefined : lugar.endsWith("-start") ? "noComeco" : lugar.endsWith("-end") ? "noFim" : "noMeio";
+  /** Para onde a pilha cresce: para cima (−1) quando está embaixo, para baixo (+1) quando está em cima. */
+  const sentido = emCima ? 1 : -1;
   const tipo = toast.type ?? "info";
   // No iPhone a região viva não fala (item 65): o aviso que nasce é dito ao VoiceOver, o título e a descrição.
   useAnuncioNoIPhone([textoDeNo(toast.title), textoDeNo(toast.description)].filter(Boolean).join(". "),
@@ -341,19 +357,19 @@ export function Toast({toast, onClose, stack, pilha: pilhaAntiga}: {
 
   // O LUGAR NA PILHA anda com a mola suave (subir, encolher); o conteúdo do que fica atrás some no tempo de sempre.
   const deslocamento = pilha?.deslocamento ?? 0, escala = pilha?.escala ?? 1, atras = pilha?.atras ?? false;
-  const subida = React.useRef(new Animated.Value(-deslocamento)).current;
+  const subida = React.useRef(new Animated.Value(sentido * deslocamento)).current;
   const tamanho = React.useRef(new Animated.Value(escala)).current;
   const visivel = React.useRef(new Animated.Value(atras ? 0 : 1)).current;
   React.useEffect(() => {
-    if (reduzir !== false) { subida.setValue(-deslocamento); tamanho.setValue(escala); visivel.setValue(atras ? 0 : 1); return; }
+    if (reduzir !== false) { subida.setValue(sentido * deslocamento); tamanho.setValue(escala); visivel.setValue(atras ? 0 : 1); return; }
     const a = Animated.parallel([
-      Animated.spring(subida, {toValue: -deslocamento, ...t.spring.springSmooth, useNativeDriver: driverNativo()}),
+      Animated.spring(subida, {toValue: sentido * deslocamento, ...t.spring.springSmooth, useNativeDriver: driverNativo()}),
       Animated.spring(tamanho, {toValue: escala, ...t.spring.springSmooth, useNativeDriver: driverNativo()}),
       Animated.timing(visivel, {toValue: atras ? 0 : 1, duration: t.size.durationBase, easing: Easing.bezier(...t.easing.easeStandard), useNativeDriver: driverNativo()}),
     ]);
     a.start();
     return () => a.stop();
-  }, [deslocamento, escala, atras, reduzir]);
+  }, [deslocamento, escala, atras, reduzir, sentido]);
 
   // JOGAR PARA O LADO (o lote 150, o da web): o da frente segue o dedo para a direita; para a esquerda, cede pouco, com
   // resistência. Soltar depois de `space20` (80) — ou jogando — o leva para fora com a velocidade do dedo, e só então ele
@@ -389,12 +405,14 @@ export function Toast({toast, onClose, stack, pilha: pilhaAntiga}: {
       onLayout={(e) => { largura.current = e.nativeEvent.layout.width; if (pilha && pilha.alturaPresa == null) pilha.aoMedir(e.nativeEvent.layout.height); }}
       style={[
         s.aviso,
-        pilha && s.naPilha,
+        lado ? s[lado] : null,
+        // o `noFim` vem de novo depois do lugar na pilha, porque `right` é dele
+        pilha && (lado === undefined ? s.naPilha : [emCima ? s.naPilhaEmCima : s.naPilhaEmBaixo, lado === "noFim" && s.noFim]),
         pilha?.alturaPresa != null && {height: pilha.alturaPresa, overflow: "hidden"},
         // Os mesmos 12dp de baixo que o `.toast[data-starting-style]` da web usa.
         {opacity: entrada.interpolate({inputRange: [0, 1], outputRange: [0, 1], extrapolate: "clamp"}), transform: [
           {translateX: arrasto},
-          {translateY: Animated.add(subida, entrada.interpolate({inputRange: [0, 1], outputRange: [t.size.space3, 0]}))},
+          {translateY: Animated.add(subida, entrada.interpolate({inputRange: [0, 1], outputRange: [-sentido * t.size.space3, 0]}))},
           {scale: Animated.multiply(tamanho, entrada.interpolate({inputRange: [0, 1], outputRange: [0.96, 1]}))},
         ]},
       ]}

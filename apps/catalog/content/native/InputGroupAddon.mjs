@@ -12,10 +12,20 @@ function ComLimpar() {
     h(InputGroupAddon, null, h(IconButton, {name: "x", label: "Clear the name", size: "sm", onPress: () => setTexto("")}))));
 }
 
+// A nota com o contador numa linha própria, embaixo.
+function Nota() {
+  const [nota, setNota] = useState("Ring the side door.");
+  return h(Field, {label: "Note for the driver"}, h(InputGroup, null,
+    h(InputGroupAddon, {side: "end", layout: "block"}, h(Text, {size: "xs", tone: "muted"}, `${nota.length} of 140`)),
+    h(Input, {value: nota, onChangeText: setNota, maxLength: 140})));
+}
+
 export default {
   install: 'import {InputGroup, InputGroupAddon} from "@aurea-uds/native";',
   api: {
-    testID: "Test id of the slot. Where it sits is the JSX order: before the field it goes in front, after the field it goes behind. There is no side prop — in a React Native row, a prop that changed nothing would lie.",
+    side: "start or end: the end of the box it sits at, wherever it is written. Without it, the JSX order.",
+    layout: "inline (the default) sits beside the field; block takes a line of its own, above the field (start) or under it (end).",
+    testID: "Test id of the slot.",
   },
   examples: [
     {
@@ -60,6 +70,34 @@ export default {
   </InputGroup>
 </Field>`,
       render: () => h("div", {style: largo}, h(ComLimpar)),
+    },
+    {
+      title: "Which end",
+      description: "side puts the addon at that end, wherever it is written. Without side, the order of the JSX decides.",
+      code: `<Field label="Price">
+  <InputGroup>
+    <Input defaultValue="120" keyboardType="numeric" />
+    <InputGroupAddon side="start" layout="inline"><Text tone="muted">$</Text></InputGroupAddon>
+    <InputGroupAddon side="end"><Text tone="muted">a month</Text></InputGroupAddon>
+  </InputGroup>
+</Field>`,
+      render: () => h("div", {style: largo}, h(Field, {label: "Price"}, h(InputGroup, null,
+        h(Input, {defaultValue: "120", keyboardType: "numeric"}),
+        h(InputGroupAddon, {side: "start", layout: "inline"}, h(Text, {tone: "muted"}, "$")),
+        h(InputGroupAddon, {side: "end"}, h(Text, {tone: "muted"}, "a month"))))),
+    },
+    {
+      title: "A line of its own",
+      description: "layout=\"block\" with side: the count sits under the field, inside the same box.",
+      code: `<Field label="Note for the driver">
+  <InputGroup>
+    <InputGroupAddon side="end" layout="block">
+      <Text size="xs" tone="muted">{note.length} of 140</Text>
+    </InputGroupAddon>
+    <Input value={note} onChangeText={setNote} maxLength={140} />
+  </InputGroup>
+</Field>`,
+      render: () => h("div", {style: largo}, h(Nota)),
     },
   ],
 };

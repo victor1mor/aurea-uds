@@ -86,7 +86,7 @@ test("as classes emitidas têm a forma que o core pinta", async ({page}) => {
 });
 
 // ── AS TRÊS FAMÍLIAS RESTANTES (22/08/2026) ────────────────────────────────────────────────────
-// A medição que precedeu esta expansão está em `audit/activity-2/18-G-AXIS-04-FAMILIAS.md`: são
+// A medição que precedeu esta expansão (08/2026) achou
 // TRÊS escalas, não uma. Estes dois testes cobram as duas metades da conclusão.
 
 test("famílias: cada escala acompanha o contêiner pela SUA grandeza", async ({page}) => {

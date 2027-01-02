@@ -23,10 +23,27 @@ function Cadastro() {
     enviado && h(Text, {tone: "muted"}, "Account created.")));
 }
 
+// O servidor recusa: a tela só entrega os `errors`, e cada `Field name` mostra a frase dele.
+function Conta() {
+  const [email, setEmail] = useState("ana@example.com");
+  const [senha, setSenha] = useState("1234");
+  const [erros, setErros] = useState({});
+  const enviar = () => setErros({
+    ...(email === "ana@example.com" && {email: "This email already has an account."}),
+    ...(senha.length < 8 && {password: ["Use at least 8 characters.", "Add a number or a symbol."]}),
+  });
+  return h("div", {style: largura}, h(Form, {errors: erros},
+    h(Field, {label: "Email", name: "email"},
+      h(Input, {value: email, onChangeText: setEmail, keyboardType: "email-address", autoCapitalize: "none"})),
+    h(Field, {label: "Password", name: "password"}, h(Input, {value: senha, onChangeText: setSenha, secureTextEntry: true})),
+    h(Button, {tone: "brand", onPress: enviar}, "Create account")));
+}
+
 export default {
   install: 'import {Form} from "@aurea-uds/native";',
   description: "The stack of fields, with the form's breathing room. On React Native there is no form element, no submit and no platform validation: each Field shows its own error, and the button calls your handler.",
   api: {
+    errors: "Messages by Field name, as a server answers: {email: \"Already taken.\"}; a list shows one per line. The message goes away when the person changes the value, and comes back with a new errors object.",
     children: "Fields and the button, stacked with 20 between them. Aurea validates nothing: the screen decides what an error is and hands it to the Field.",
   },
   examples: [
@@ -56,6 +73,25 @@ export default {
       render: () => h("div", {style: largura}, h(Form, null,
         h(Field, {label: "Password", error: "Use at least 8 characters."}, h(Input, {defaultValue: "1234", secureTextEntry: true})),
         h(Button, {tone: "brand"}, "Save"))),
+    },
+    {
+      title: "Errors from the server",
+      description: "Form takes errors by name, and each Field with that name shows them. Touch Create account, then type in a field: its message goes away.",
+      code: `const [errors, setErrors] = useState({});
+
+<Form errors={errors}>
+  <Field label="Email" name="email">
+    <Input value={email} onChangeText={setEmail} />
+  </Field>
+  <Field label="Password" name="password">
+    <Input value={password} onChangeText={setPassword} secureTextEntry />
+  </Field>
+  <Button tone="brand" onPress={() => setErrors({
+    email: "This email already has an account.",
+    password: ["Use at least 8 characters.", "Add a number or a symbol."],
+  })}>Create account</Button>
+</Form>`,
+      render: () => h(Conta),
     },
   ],
 };

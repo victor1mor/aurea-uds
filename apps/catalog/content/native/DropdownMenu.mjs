@@ -1,7 +1,7 @@
 // O DropdownMenu do nativo no site (bloco 1, o 5-A — 23/10/2026). Todo valor das props do tipo em exemplo. O menu guarda
 // sozinho se está aberto: a página parada mostra o gatilho, e o toque abre.
-import {createElement as h} from "react";
-import {Button, DropdownMenu, IconButton} from "../../../../packages/native/dist/index.js";
+import {createElement as h, useState} from "react";
+import {Button, DropdownMenu, IconButton, Text} from "../../../../packages/native/dist/index.js";
 import {cada} from "../_eixos.mjs";
 
 const nada = () => {};
@@ -12,11 +12,29 @@ const ACOES = [
   {label: "Delete", leadingIcon: "trash", destructive: true, onClick: nada},
 ];
 
+// O `onPress` do item: a frase de baixo diz o que foi escolhido.
+function ComEscolha() {
+  const [feito, setFeito] = useState("Nothing chosen yet");
+  return h("div", {style: {display: "grid", gap: "var(--space-3)", justifyItems: "start"}},
+    h(DropdownMenu, {label: "Report actions", trigger: h(Button, {appearance: "outline"}, "Actions"),
+      items: [
+        {label: "Edit", leadingIcon: "pencil-simple", onPress: () => setFeito("Edit")},
+        {label: "Duplicate", leadingIcon: "copy", onPress: () => setFeito("Duplicate")},
+      ]}),
+    h(Text, {tone: "muted"}, feito));
+}
+
+const COM_DESCRICAO = [
+  {label: "Profile", description: "Your name and photo", leadingIcon: "user", trailingIcon: "caret-right", onPress: nada},
+  {label: "Team", description: "Who can see the reports", leadingIcon: "users", trailingIcon: "caret-right", onPress: nada},
+];
+
 export default {
   install: 'import {DropdownMenu} from "@aurea-uds/native";',
   api: {
     trigger: "The element that opens the menu — usually a Button or an IconButton. It is cloned with the tap that opens, the ref that measures it and the expanded state; its own onPress still runs.",
-    items: "The menu, as data — the web's union: actions {label, onClick?, disabled?, leadingIcon?, destructive?}, {kind: \"checkbox\"}, {kind: \"radiogroup\"}, {kind: \"submenu\"}, {kind: \"group\"}, {kind: \"link\", href} and the string \"separator\". destructive: the item that destroys data, in the danger tone — the web has the same field.",
+    items: "The menu, as data — the web's union: actions {label, onPress?, onClick?, description?, trailingIcon?, disabled?, leadingIcon?, destructive?}, {kind: \"checkbox\"}, {kind: \"radiogroup\"}, {kind: \"submenu\"}, {kind: \"group\"}, {kind: \"link\", href} and the string \"separator\". destructive: the item that destroys data, in the danger tone — the web has the same field.",
+    align: "Where the menu lines up with its trigger: start, center (default) or end. Ignored by the bottom sheet.",
     testID: "Test id of the menu's panel.",
     mobileSheet: "On a phone, the bottom sheet (the same as the web): on a narrow screen (below the breakpointMd), the menu rises from the bottom edge like the BottomSheet, near the thumb; a downward drag closes it. On a tablet or a wide screen, the menu anchored to the trigger. The label becomes the sheet title.",
   },
@@ -41,6 +59,35 @@ export default {
       codigo: v => `<DropdownMenu side="${v}" label="Actions, ${v}" items={items}\n  trigger={<Button appearance="outline">${v}</Button>} />`,
       peca: v => h(DropdownMenu, {side: v, label: `Actions, ${v}`, items: ACOES,
         trigger: h(Button, {appearance: "outline"}, v)})}),
+    cada({titulo: "Align", descricao: "Which edge of the menu lines up with the trigger.",
+      valores: ["start", "center", "end"],
+      codigo: v => `<DropdownMenu align="${v}" label="Actions, ${v}" items={items}\n  trigger={<Button appearance="outline">${v}</Button>} />`,
+      peca: v => h(DropdownMenu, {align: v, label: `Actions, ${v}`, items: ACOES,
+        trigger: h(Button, {appearance: "outline"}, v)})}),
+    {
+      title: "onPress",
+      description: "An item takes onPress, the name the whole library uses for a touch; onClick still works, and both run.",
+      code: `<DropdownMenu label="Report actions" trigger={<Button appearance="outline">Actions</Button>}
+  items={[
+    {label: "Edit", leadingIcon: "pencil-simple", onPress: () => setDone("Edit")},
+    {label: "Duplicate", leadingIcon: "copy", onPress: () => setDone("Duplicate")},
+  ]}
+/>
+<Text tone="muted">{done}</Text>`,
+      render: () => h(ComEscolha),
+    },
+    {
+      title: "Description and trailing icon",
+      description: "description adds a second line under the label; trailingIcon sits at the end of the row.",
+      code: `<DropdownMenu label="Settings" trigger={<Button appearance="outline">Settings</Button>}
+  items={[
+    {label: "Profile", description: "Your name and photo", leadingIcon: "user", trailingIcon: "caret-right", onPress: openProfile},
+    {label: "Team", description: "Who can see the reports", leadingIcon: "users", trailingIcon: "caret-right", onPress: openTeam},
+  ]}
+/>`,
+      render: () => h("div", {style: {display: "flex"}}, h(DropdownMenu, {label: "Settings",
+        trigger: h(Button, {appearance: "outline"}, "Settings"), items: COM_DESCRICAO})),
+    },
     {
       title: "A bottom sheet on a phone",
       description: "mobileSheet: on a narrow screen the menu rises from the bottom edge; drag it down to close.",

@@ -9,7 +9,7 @@ import { ICONE_DA_VARIANTE } from "./feedback.js";
 import { useReduceMotion, driverNativo, textoDeNo, useAnuncioNoIPhone } from "./movimento.js";
 import { comResistencia } from "./vida.js";
 import { Text } from "./text.js";
-import { AvisosContext, useAureaStrings, useAureaTokens } from "./theme.js";
+import { AvisosContext, useAureaStrings, useAureaTokens, useLugarDosAvisos } from "./theme.js";
 const SEM_RECUO = { top: 0, right: 0, bottom: 0, left: 0 };
 const folha = criarFolha((t) => ({
     hospedeiro: { flex: 1 },
@@ -20,6 +20,12 @@ const folha = criarFolha((t) => ({
     },
     areaDaPilha: { position: "relative", width: "100%" },
     naPilha: { position: "absolute", bottom: 0, right: 0, transformOrigin: "bottom" },
+    pilhaEmCima: { position: "absolute", left: 0, right: 0, top: 0, paddingHorizontal: 22, gap: 10, zIndex: t.size.zToast },
+    naPilhaEmBaixo: { position: "absolute", bottom: 0, transformOrigin: "bottom" },
+    naPilhaEmCima: { position: "absolute", top: 0, transformOrigin: "top" },
+    noFim: { right: 0, alignSelf: "flex-end" },
+    noMeio: { alignSelf: "center" },
+    noComeco: { alignSelf: "flex-start" },
     aviso: {
         flexDirection: "row", alignItems: "center", gap: 11, padding: dentroDaBorda(t, t.size.space4),
         maxWidth: 360, width: "100%", alignSelf: "flex-end",
@@ -45,6 +51,7 @@ export function ToastHost({ children, max = 3, duration = DURACAO_PADRAO, offset
     const t = useAureaTokens();
     const s = folha(t);
     const inset = React.useContext(SafeAreaInsetsContext) ?? initialWindowMetrics?.insets ?? SEM_RECUO;
+    const emCima = !!useLugarDosAvisos()?.startsWith("top");
     const [avisos, setAvisos] = React.useState([]);
     const proximo = React.useRef(0);
     const relogios = React.useRef(new Map()).current;
@@ -96,7 +103,9 @@ export function ToastHost({ children, max = 3, duration = DURACAO_PADRAO, offset
     let soma = 0;
     daFrente.forEach((a, k) => { deslocamentos.push(aberta ? soma + vao * k : ponta * k); soma += alturas[a.id] ?? 0; });
     const alturaDaArea = n === 0 ? 0 : aberta ? soma + vao * (n - 1) : alturaDaFrente + ponta * (n - 1);
-    return (_jsx(Ctx.Provider, { value: gerente, children: _jsxs(View, { style: [s.hospedeiro, style], testID: testID, children: [children, avisos.length > 0 ? (_jsx(View, { pointerEvents: "box-none", style: [s.pilha, { paddingBottom: Math.max(22, inset.bottom) + offset }], testID: testID ? `${testID}-pilha` : undefined, children: _jsx(View, { pointerEvents: "box-none", style: [s.areaDaPilha, { height: alturaDaArea }], children: avisos.map((a, i) => {
+    return (_jsx(Ctx.Provider, { value: gerente, children: _jsxs(View, { style: [s.hospedeiro, style], testID: testID, children: [children, avisos.length > 0 ? (_jsx(View, { pointerEvents: "box-none", style: emCima
+                        ? [s.pilhaEmCima, { paddingTop: Math.max(22, inset.top) + offset }]
+                        : [s.pilha, { paddingBottom: Math.max(22, inset.bottom) + offset }], testID: testID ? `${testID}-pilha` : undefined, children: _jsx(View, { pointerEvents: "box-none", style: [s.areaDaPilha, { height: alturaDaArea }], children: avisos.map((a, i) => {
                             const k = n - 1 - i;
                             return _jsx(Toast, { toast: a, onClose: () => close(a.id), pilha: {
                                     deslocamento: deslocamentos[k] ?? 0, escala: aberta ? 1 : 1 - 0.05 * k,
@@ -112,6 +121,10 @@ export function Toast({ toast, onClose, stack, pilha: pilhaAntiga }) {
     const strings = useAureaStrings();
     const reduzir = useReduceMotion();
     const entrada = React.useRef(new Animated.Value(0)).current;
+    const lugar = useLugarDosAvisos();
+    const emCima = !!lugar?.startsWith("top");
+    const lado = lugar === undefined ? undefined : lugar.endsWith("-start") ? "noComeco" : lugar.endsWith("-end") ? "noFim" : "noMeio";
+    const sentido = emCima ? 1 : -1;
     const tipo = toast.type ?? "info";
     useAnuncioNoIPhone([textoDeNo(toast.title), textoDeNo(toast.description)].filter(Boolean).join(". "), { urgente: tipo === "danger", aoNascer: true });
     const visto = React.useRef(new Animated.Value(0)).current;
@@ -137,24 +150,24 @@ export function Toast({ toast, onClose, stack, pilha: pilhaAntiga }) {
             : tipo === "danger" ? (t.color.danger400 ?? t.color.destructive)
                 : (t.color.info400 ?? t.color.info);
     const deslocamento = pilha?.deslocamento ?? 0, escala = pilha?.escala ?? 1, atras = pilha?.atras ?? false;
-    const subida = React.useRef(new Animated.Value(-deslocamento)).current;
+    const subida = React.useRef(new Animated.Value(sentido * deslocamento)).current;
     const tamanho = React.useRef(new Animated.Value(escala)).current;
     const visivel = React.useRef(new Animated.Value(atras ? 0 : 1)).current;
     React.useEffect(() => {
         if (reduzir !== false) {
-            subida.setValue(-deslocamento);
+            subida.setValue(sentido * deslocamento);
             tamanho.setValue(escala);
             visivel.setValue(atras ? 0 : 1);
             return;
         }
         const a = Animated.parallel([
-            Animated.spring(subida, { toValue: -deslocamento, ...t.spring.springSmooth, useNativeDriver: driverNativo() }),
+            Animated.spring(subida, { toValue: sentido * deslocamento, ...t.spring.springSmooth, useNativeDriver: driverNativo() }),
             Animated.spring(tamanho, { toValue: escala, ...t.spring.springSmooth, useNativeDriver: driverNativo() }),
             Animated.timing(visivel, { toValue: atras ? 0 : 1, duration: t.size.durationBase, easing: Easing.bezier(...t.easing.easeStandard), useNativeDriver: driverNativo() }),
         ]);
         a.start();
         return () => a.stop();
-    }, [deslocamento, escala, atras, reduzir]);
+    }, [deslocamento, escala, atras, reduzir, sentido]);
     const arrasto = React.useRef(new Animated.Value(0)).current;
     const largura = React.useRef(0);
     const fecharRef = React.useRef(onClose);
@@ -176,11 +189,12 @@ export function Toast({ toast, onClose, stack, pilha: pilhaAntiga }) {
     return (_jsx(Animated.View, { accessibilityLiveRegion: tipo === "danger" ? "assertive" : "polite", ...(pilha ? gestos.panHandlers : null), ...(atras ? { onStartShouldSetResponder: () => true, onResponderRelease: () => pilha?.aoTocarAtras() } : null), onLayout: (e) => { largura.current = e.nativeEvent.layout.width; if (pilha && pilha.alturaPresa == null)
             pilha.aoMedir(e.nativeEvent.layout.height); }, style: [
             s.aviso,
-            pilha && s.naPilha,
+            lado ? s[lado] : null,
+            pilha && (lado === undefined ? s.naPilha : [emCima ? s.naPilhaEmCima : s.naPilhaEmBaixo, lado === "noFim" && s.noFim]),
             pilha?.alturaPresa != null && { height: pilha.alturaPresa, overflow: "hidden" },
             { opacity: entrada.interpolate({ inputRange: [0, 1], outputRange: [0, 1], extrapolate: "clamp" }), transform: [
                     { translateX: arrasto },
-                    { translateY: Animated.add(subida, entrada.interpolate({ inputRange: [0, 1], outputRange: [t.size.space3, 0] })) },
+                    { translateY: Animated.add(subida, entrada.interpolate({ inputRange: [0, 1], outputRange: [-sentido * t.size.space3, 0] })) },
                     { scale: Animated.multiply(tamanho, entrada.interpolate({ inputRange: [0, 1], outputRange: [0.96, 1] })) },
                 ] },
         ], testID: `toast-${toast.id}`, children: _jsxs(Animated.View, { style: [s.grupo, { opacity: visivel }], children: [_jsxs(View, { accessible: true, ...(tipo === "danger" ? { accessibilityRole: "alert" } : null), style: s.grupo, children: [glifo ? (desenha

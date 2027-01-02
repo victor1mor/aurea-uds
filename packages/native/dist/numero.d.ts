@@ -1,6 +1,6 @@
 import * as React from "react";
 import { type StyleProp, type ViewStyle } from "react-native";
-import type { AureaIcon } from "./icon.js";
+import { type AureaIcon } from "./icon.js";
 import { type AureaFieldSize } from "./inputs.js";
 export type AureaNumberFieldSize = AureaFieldSize | "display";
 export type AureaSeparators = {
@@ -41,9 +41,9 @@ export interface NumberFieldProps {
     format?: Intl.NumberFormatOptions;
     /** Which locale formats the number. Pass it when the value's locale is a property of the data (a price in BRL) rather than of the reader. */
     locale?: string;
-    /** Standard form states, forwarded to the input and to both buttons. */
+    /** Standard form states, forwarded to the input and to both buttons. required is web only. */
     disabled?: boolean;
-    /** Standard form states, forwarded to the input and to both buttons. */
+    /** Standard form states, forwarded to the input and to both buttons. required is web only. */
     readOnly?: boolean;
     /** The field's step: the height and the letter of the field and of both buttons. The same name as on native; inside a Field with size, it arrives on its own. */
     size?: AureaNumberFieldSize;
@@ -52,6 +52,10 @@ export interface NumberFieldProps {
     label?: string;
     placeholder?: string;
     keyboardType?: "numeric" | "decimal-pad" | "number-pad" | "numbers-and-punctuation";
+    /** Opt-in drag handle: pulling it changes the value, which beats forty clicks on + over a wide range. Purely additive — the two buttons, the arrow keys and Home/End are untouched, and the handle itself is aria-hidden because dragging is a pointer gesture with no keyboard equivalent to promise. The axis is a class, not a data attribute: the engine does not publish direction. On native the handle sits before the − button and is dragged by finger; readOnly hides it. */
+    scrubbable?: boolean;
+    /** Opt-in drag handle: pulling it changes the value, which beats forty clicks on + over a wide range. Purely additive — the two buttons, the arrow keys and Home/End are untouched, and the handle itself is aria-hidden because dragging is a pointer gesture with no keyboard equivalent to promise. The axis is a class, not a data attribute: the engine does not publish direction. On native the handle sits before the − button and is dragged by finger; readOnly hides it. */
+    scrubDirection?: "horizontal" | "vertical";
     icons?: {
         increment: AureaIcon;
         decrement: AureaIcon;
@@ -60,4 +64,4 @@ export interface NumberFieldProps {
     testID?: string;
 }
 /** Numeric field with decrease and increase controls, for a quantity you nudge. */
-export declare function NumberField({ value, defaultValue, onValueChange, min, max, step, format, locale, disabled, readOnly, size, fullWidth, label, placeholder, keyboardType, icons, style, testID, }: NumberFieldProps): React.JSX.Element;
+export declare function NumberField({ value, defaultValue, onValueChange, min, max, step, format, locale, disabled, readOnly, size, fullWidth, label, placeholder, keyboardType, icons, scrubbable, scrubDirection, style, testID, }: NumberFieldProps): React.JSX.Element;

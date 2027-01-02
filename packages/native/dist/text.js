@@ -38,8 +38,11 @@ const folha = criarFolha((t) => {
     tons.primary = { color: letraDoAmarelo(t) };
     return tons;
 });
-export function Text({ type, size, weight: pesoPedido, font: fontePedida, tone: tomPedido = "default", leading, italic = false, align, tracking: trackingPedido, numeric = false, shimmer = false, style, ...rest }) {
-    const tone = tomPedido === "brand" ? "primary" : tomPedido;
+export function Text({ type, size, weight: pesoPedido, font: fontePedida, tone: tomPedido, color, leading, italic = false, align: alinhamentoPedido, tracking: trackingPedido, numeric = false, shimmer = false, truncate, style, ...resto }) {
+    const pedido = tomPedido ?? color ?? "default";
+    const tone = pedido === "brand" ? "primary" : pedido;
+    const align = alinhamentoPedido === "start" ? "left" : alinhamentoPedido === "end" ? "right" : alinhamentoPedido;
+    const rest = truncate ? { ...resto, numberOfLines: 1 } : resto;
     const t = useAureaTokens();
     const s = folha(t);
     const sobreAMarca = useSobreAMarca();
@@ -73,7 +76,7 @@ export function Text({ type, size, weight: pesoPedido, font: fontePedida, tone: 
             } : null),
         };
     }, [t, type, papel, size, weight, font, leading, italic, align, tracking, numeric, fundoEmVolta]);
-    if (tone === "link" && !sobreAMarca) {
+    if (tone === "link" && !sobreAMarca && t.brand !== "ember") {
         const { children, ...resto } = rest;
         if (t.theme === "light") {
             return (_jsx(TextRN, { style: [s[tone], proprio, sublinhadoDoAlto, style], ...resto, children: _jsx(TextRN, { style: { backgroundColor: t.color.linkMark }, children: children }) }));
@@ -88,17 +91,18 @@ export function Text({ type, size, weight: pesoPedido, font: fontePedida, tone: 
     }
     return _jsx(TextRN, { style: [s[tone], sobreAMarca && { color: sobreAMarca.tinta }, proprio, style], ...rest });
 }
-const PESO = { normal: 400, medium: 500, semibold: 600, bold: 700 };
+const PESO = { normal: 400, medium: 500, semibold: 600, bold: 700, extrabold: 800 };
 const ALINHA = { start: "left", center: "center", end: "right", justify: "justify" };
-function papelDe(type, { color, weight, align, truncate, style, ...rest }) {
-    return (_jsx(Text, { ...rest, type: type, tone: color === "muted" ? "muted" : "default", weight: weight ? PESO[weight] : undefined, numberOfLines: truncate ? 1 : rest.numberOfLines, style: [align ? { textAlign: ALINHA[align] } : null, style] }));
+function papelDe(type, { color, tone, weight, align, truncate, style, ...rest }) {
+    return (_jsx(Text, { ...rest, type: type, tone: tone ?? (color === "muted" ? "muted" : "default"), weight: weight ? PESO[weight] : undefined, numberOfLines: truncate ? 1 : rest.numberOfLines, style: [align ? { textAlign: ALINHA[align] } : null, style] }));
 }
-export function Heading({ type = "h1", accessibilityRole = "header", ...rest }) {
+export function Heading({ type: papelPedido, level = 1, accessibilityRole = "header", ...rest }) {
+    const type = papelPedido ?? `h${level}`;
     const nivel = { "aria-level": Number(type.slice(1)) };
     return papelDe(type, { accessibilityRole, ...nivel, ...rest });
 }
-export function Paragraph({ type = "body", ...rest }) {
-    return papelDe(type, rest);
+export function Paragraph({ type, size = "base", ...rest }) {
+    return papelDe(type ?? (size === "base" ? "body" : `body-${size}`), rest);
 }
 export function Code(props) {
     return papelDe("code", props);

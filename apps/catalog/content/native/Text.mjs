@@ -17,6 +17,8 @@ const FRASE = "Reports close at midnight. Anything sent after that goes into the
 export default {
   install: 'import {Text} from "@aurea-uds/native";',
   api: {
+    color: "default or muted, as on the web; tone wins over it.",
+    truncate: "One line, cut with an ellipsis.",
     type: "The role, from a closed list: heading 1 to 6, body, body-sm, body-xs and code. It sets size, weight, line height and font at once; a loose size or weight passed with it still wins.",
     size: "The token scale. On a phone the small names go up one step (sm is 16): xs 14, sm/md/base 16, lg 18, xl 20, then 24, 30, 36, 48.",
     weight: "400, 500, 600, 700 or 800. Each weight is a family of the font, never a synthesised fontWeight.",
@@ -74,6 +76,18 @@ export default {
 <Text numeric>  987.00</Text>`,
       render: () => h("div", {style: coluna}, h(Text, {italic: true}, "Draft — not sent yet"),
         h(Text, {numeric: true}, "1,234.50"), h(Text, {numeric: true}, "  987.00")),
+    },
+    {
+      title: "Color, truncate and alignment",
+      description: "color=\"muted\" is the web shortcut; tone wins over it. truncate cuts at one line.",
+      code: `<Text color="default">Default text</Text>
+<Text color="muted">Muted text</Text>
+<Text truncate>Reports close at midnight. Anything sent after that goes into the next day.</Text>
+<Text align="start">start</Text>
+<Text align="end">end</Text>
+<Text align="justify">Reports close at midnight. Anything sent after that goes into the next day.</Text>`,
+      render: () => h("div", {style: largura}, h(Text, {color: "default"}, "Default text"), h(Text, {color: "muted"}, "Muted text"), h(Text, {truncate: true}, FRASE),
+        h(Text, {align: "start"}, "start"), h(Text, {align: "end"}, "end"), h(Text, {align: "justify"}, FRASE)),
     },
   ],
 };

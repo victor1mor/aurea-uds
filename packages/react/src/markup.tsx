@@ -994,23 +994,29 @@ function refDoMeio(indeterminate:boolean|undefined,ref:React.Ref<HTMLInputElemen
 // `start`, no meio da PRIMEIRA linha, e `center`, no meio do bloco inteiro — só muda com texto de mais de uma linha. Sem ele,
 // cada peça fica como sempre foi na web: a caixa e o rádio no `start`, a chave no `center`.
 export type ControlAlign="center"|"start";
-export function Checkbox({label,labelHidden,description,size,variant="default",tone,indeterminate,align,ref,className,...props}:Omit<InputHTMLAttributes<HTMLInputElement>,"size">&RefAttributes<HTMLInputElement>&{label:ReactNode;labelHidden?:boolean;description?:ReactNode;size?:Responsive<FieldSize>;variant?:"default"|"pill";tone?:"success";
+export function Checkbox({label,labelHidden,description,size,variant="default",tone,indeterminate,align,ref,className,onChange,onCheckedChange,...props}:Omit<InputHTMLAttributes<HTMLInputElement>,"size">&RefAttributes<HTMLInputElement>&{label:ReactNode;labelHidden?:boolean;description?:ReactNode;size?:Responsive<FieldSize>;variant?:"default"|"pill";tone?:"success";
+  /** Avisa o app com verdadeiro/falso, o mesmo nome do `Switch` e do nativo. Com o `onChange`, os dois rodam, este primeiro. */
+  onCheckedChange?:(checked:boolean)=>void;
   /** Onde a marca fica na altura do texto. O mesmo nome do nativo. */
   align?:ControlAlign;
   /** O meio-marcado: o "selecionar todos" com só parte escolhida. Desenha o tracinho e o leitor de tela diz "misto".
    *  O app controla: o clique marca ou desmarca o campo, e o app decide se ele continua meio-marcado. */
   indeterminate?:boolean}){
 const campoRef=refDoMeio(indeterminate,ref);
-if(variant==="pill")return <label className={cx("checkbox","checkbox-pill",(size==="sm"||size==="md")&&"checkbox-pill-md",className)} data-tone={tone}><input type="checkbox" ref={campoRef} {...props}/><span className="control-mark"/><span className={labelHidden?"sr-only":undefined}>{label}</span></label>;
-return <label className={cx("checkbox",labelHidden&&"checkbox-bare",align==="center"&&"control-align-center",className)}><input type="checkbox" ref={campoRef} {...props}/><span className={cx("control-mark",peleDoEixo("control-mark",size))}/><span className={labelHidden?"sr-only":undefined}><strong>{label}</strong>{description&&<><br/><span className="muted">{description}</span></>}</span></label>}
+const campo={...props,onChange:juntarMarcado<ChangeEvent<HTMLInputElement>>(onCheckedChange,onChange)};
+if(variant==="pill")return <label className={cx("checkbox","checkbox-pill",(size==="sm"||size==="md")&&"checkbox-pill-md",className)} data-tone={tone}><input type="checkbox" ref={campoRef} {...campo}/><span className="control-mark"/><span className={labelHidden?"sr-only":undefined}>{label}</span></label>;
+return <label className={cx("checkbox",labelHidden&&"checkbox-bare",align==="center"&&"control-align-center",className)}><input type="checkbox" ref={campoRef} {...campo}/><span className={cx("control-mark",peleDoEixo("control-mark",size))}/><span className={labelHidden?"sr-only":undefined}><strong>{label}</strong>{description&&<><br/><span className="muted">{description}</span></>}</span></label>}
 // `description` no `Radio` e no `Switch` (15/10/2026, a referência tem nos dois): a linha apagada embaixo do nome, do
 // mesmo jeito do `Checkbox`. Sem ela, a marcação é a de sempre.
 const comDescricao=(label:ReactNode,description:ReactNode)=>description?<span><strong>{label}</strong><br/><span className="muted">{description}</span></span>:label;
 // `labelHidden` (15/10/2026) no `Radio` e no `Switch`, o mesmo do `Checkbox`: o nome sai da tela e fica para o leitor
 // de tela — a fileira de controles sem rótulo da vitrine da referência.
-export function Radio({label,labelHidden,description,size,align,className,...props}:Omit<InputHTMLAttributes<HTMLInputElement>,"size">&RefAttributes<HTMLInputElement>&{label:ReactNode;labelHidden?:boolean;description?:ReactNode;size?:Responsive<FieldSize>;
+export function Radio({label,labelHidden,description,size,align,className,onChange,onCheckedChange,...props}:Omit<InputHTMLAttributes<HTMLInputElement>,"size">&RefAttributes<HTMLInputElement>&{label:ReactNode;labelHidden?:boolean;description?:ReactNode;size?:Responsive<FieldSize>;
+  /** Avisa o app quando este rádio passa a ser o escolhido, o mesmo nome do `Switch` e do nativo. Com o `onChange`, os dois
+   *  rodam, este primeiro. */
+  onCheckedChange?:(checked:boolean)=>void;
   /** Onde a marca fica na altura do texto. O mesmo nome do nativo. */
-  align?:ControlAlign}){return <label className={cx("radio",labelHidden&&"radio-bare",align==="center"&&"control-align-center",className)}><input type="radio" {...props}/><span className={cx("control-mark",peleDoEixo("control-mark",size))}/>{labelHidden?<span className="sr-only">{comDescricao(label,description)}</span>:comDescricao(label,description)}</label>}
+  align?:ControlAlign}){const campo={...props,onChange:juntarMarcado<ChangeEvent<HTMLInputElement>>(onCheckedChange,onChange)};return <label className={cx("radio",labelHidden&&"radio-bare",align==="center"&&"control-align-center",className)}><input type="radio" {...campo}/><span className={cx("control-mark",peleDoEixo("control-mark",size))}/>{labelHidden?<span className="sr-only">{comDescricao(label,description)}</span>:comDescricao(label,description)}</label>}
 // `indicatorPlacement` (15/10/2026, o Victor: "A sim"): a chave no FIM, como o "Allow notifications" da vitrine da
 // referência — o nome e a descrição à esquerda. O mesmo nome do `RadioGroup` do nativo. Muda só a ordem do DESENHO: o
 // campo escondido continua logo antes da chave (o CSS do estado depende disso), e o rótulo é um só para o leitor.

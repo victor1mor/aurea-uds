@@ -13,7 +13,7 @@ const SEMANAL = !!process.env.AUREA_SEMANAL;
 
 export const CONHECIDOS: Conhecido[] = [
   {prova: "axe", chave: /^dependencygraph\.html( @375)?: color-contrast · <span class="graph-node-/, ancoras: ["dependencygraph.html"], menos: ["firefox"],
-    motivo: "nós apagados do mapa (caminho em destaque) abaixo do contraste; falta decidir se é exceção de propósito"},
+    motivo: "EXCEÇÃO DE PROPÓSITO (ADR-0064): com um caminho em destaque, o mapa apaga o resto; sem destaque, todo nó tem o contraste inteiro"},
   {prova: "axe", chave: /^dependencygraph\.html @375: target-size ·/, ancoras: SEMANAL ? ["dependencygraph.html"] : [],
     motivo: "no celular o mapa encolhe e o nó fica menor que 24 × 24"},
 ];

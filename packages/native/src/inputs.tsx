@@ -49,7 +49,7 @@ import {
   type ViewProps, type ViewStyle,
 } from "react-native";
 import Svg, {Path} from "react-native-svg";
-import {juntarAvisos, canto, cantosDeCima, criarFolha, estadoAcessivel, peleDoCartao, peleDoCartaoEscolhido, preenchimento, fundoDeCampo, bordaDeFoco, dentroDaBorda, semAnelDaWeb, marcaDoControle, aroDoEstilo, peleDoSegmento, marcaDoEstilo, contornoDeErro, acentoDoTom} from "./estilos.js";
+import {larguraPedida, type AureaWidth, juntarAvisos, canto, cantosDeCima, criarFolha, estadoAcessivel, peleDoCartao, peleDoCartaoEscolhido, preenchimento, fundoDeCampo, bordaDeFoco, dentroDaBorda, semAnelDaWeb, marcaDoControle, aroDoEstilo, peleDoSegmento, marcaDoEstilo, contornoDeErro, acentoDoTom} from "./estilos.js";
 import {useFundoEmVolta, useNaSuperficie} from "./superficie.js";
 import {useMaisContraste} from "./contraste.js";
 import {marcaHC, useRegraDoAltoContraste} from "./altocontraste.js";
@@ -232,6 +232,45 @@ type ContextoDeCampo = {
 };
 const CampoCtx = React.createContext<ContextoDeCampo | null>(null);
 
+// ─────────────────────────────────────────────────────────────────────────────────────────────
+// OS ERROS DO `Form` (a leva 9, 01/01/2027) — o `errors` e o `name` da web, sem o envio dela.
+//
+// O `Form errors` guarda a frase de cada `name`; o `Field name` a mostra. Como na web, a frase SOME quando a pessoa muda o
+// valor daquele campo, e volta quando o app manda um objeto `errors` novo — o motor da web também compara o objeto.
+// Nada envia o formulário no telefone: `onSubmit` ficou de fora, e o `name` dos controles também (não há envio para ele).
+// ─────────────────────────────────────────────────────────────────────────────────────────────
+type ErrosDoForm = Record<string, string | string[]>;
+const ErrosDoFormCtx = React.createContext<{frases: (nome: string) => string[]; errors?: ErrosDoForm;
+  limpar: (de: ErrosDoForm | undefined, nome: string) => void} | null>(null);
+/** O que o `Field name` entrega aos controles de dentro. Fora do tipo público do `useField`, de propósito. */
+const AvisoDoCampoCtx = React.createContext<{errors?: ErrosDoForm; temFrase: boolean;
+  limpar: (de: ErrosDoForm | undefined) => void} | null>(null);
+const SEM_FRASE: string[] = [];
+
+/**
+ * INTERNO (não sai no `index.ts`): o controle avisa o `Field name` de que o valor mudou, para a frase que veio do
+ * `Form errors` sumir. Com `value` (controlado), basta chamar o hook: a mudança se vê pelo conteúdo. Sem ele, chame o
+ * retorno onde a PESSOA muda o valor. Se `errors` mudou no mesmo desenho que o valor, a frase nova fica (é o app que
+ * conferiu o valor novo).
+ */
+export function useAvisoDeMudanca(value: unknown): () => void {
+  const aviso = React.useContext(AvisoDoCampoCtx);
+  const chave = aviso && value !== undefined ? JSON.stringify(value) : undefined;
+  const antes = React.useRef({chave, errors: aviso?.errors});
+  // o retorno é sempre a MESMA função (entra no contexto do grupo sem redesenhar os itens)
+  const atual = React.useRef({solto: value === undefined, aviso});
+  React.useLayoutEffect(() => {
+    atual.current = {solto: value === undefined, aviso};
+    const a = antes.current;
+    antes.current = {chave, errors: aviso?.errors};
+    if (a.chave !== chave) aviso?.limpar(a.errors);
+  });
+  return React.useCallback(() => {
+    const {solto, aviso: agora} = atual.current;
+    if (solto) agora?.limpar(agora.errors);
+  }, []);
+}
+
 /** O que os controles leem do `Field` acima deles. Público porque um controle novo vai precisar. */
 export function useField(): ContextoDeCampo | null {
   return React.useContext(CampoCtx);
@@ -249,10 +288,9 @@ export const useCampo = useField;
 // `.input-wrap` para o glifo da busca e o `.input-wrap-end` para o botão da senha, duas soluções
 // locais, e o `InputGroup` é a terceira virando uma (`inputs-client.tsx:206-210`).
 //
-// ⚠ **E há uma diferença de API para a web, declarada e não escondida:** lá o `InputGroupAddon`
-// tem `side="start"|"end"`, porque o CSS precisa saber de que lado aplicar o respiro. Aqui a
-// ordem é a do JSX dentro de uma linha do Yoga, e um `side` que não mudasse nada seria uma prop
-// que mente. **Quem põe o encaixe antes do campo, põe na frente; depois, atrás.**
+// A ordem é a do JSX numa linha do Yoga: quem põe o encaixe antes do campo, põe na frente; depois, atrás. `side` e
+// `layout` (os nomes da web, a leva 9) mandam quando escritos: `side` leva o encaixe para a ponta pedida, e `layout="block"`
+// dá a ele uma linha inteira, em cima (`start`) ou embaixo (`end`) do campo.
 interface ContextoDeGrupo {
   size: AureaFieldSize;
   disabled: boolean;
@@ -284,6 +322,23 @@ export interface FieldProps extends ViewProps {
    * React Native não tem o `aria-required` nem um `accessibilityState` para isso), como na referência do celular.
    */
   required?: boolean;
+  /**
+   * A chave deste campo no `Form errors` (o mesmo nome da web): a frase que o app puser nela aparece embaixo do controle,
+   * o marca como inválido e é lida pelo leitor de tela; some quando a pessoa muda o valor.
+   */
+  name?: string;
+  /** Ajuda numa frase, embaixo do controle (o mesmo nome da web); o `hint` é a nota curta do rótulo. */
+  description?: React.ReactNode;
+  /**
+   * `horizontal` (o mesmo nome da web): o rótulo e o `hint` numa coluna à esquerda, o controle à direita; a descrição e o
+   * erro embaixo do controle. Num telefone estreito, dê um `labelWidth` curto. Padrão: `vertical`.
+   */
+  orientation?: "vertical" | "horizontal";
+  /**
+   * A largura da coluna do rótulo, com `orientation="horizontal"`: pontos, `"12rem"`, `"40%"` ou `"auto"` (do tamanho do rótulo). Sem
+   * ela, 192 (os 12rem da web), que num telefone deixa pouco ao controle.
+   */
+  labelWidth?: AureaWidth;
   children?: React.ReactNode;
 }
 
@@ -360,7 +415,11 @@ const TEM_NUMERO = /\d/;
  * na primeira tela não "aparece"), FECHA com a firme quando some — o texto de antes fica desenhado durante o fechar,
  * escondido do leitor de tela —, e o vão do `Field` acima dela abre e fecha junto. Com menos movimento, na hora.
  */
-function LinhaDoCampo({children, tone}: {children: React.ReactNode; tone: "muted" | "danger"}) {
+function LinhaDoCampo({children, tone, vao, recuo}: {children: React.ReactNode; tone: "muted" | "danger";
+  /** O vão que o `Field` põe acima da linha, para fechar junto com ela. Sem ele, o do campo em pé. */
+  vao?: number;
+  /** No `Field` deitado, a linha começa na coluna do controle. A caixa só existe com a linha, sem sobrar vão. */
+  recuo?: number}) {
   const t = useAureaTokens();
   const tem = children != null && children !== false && children !== "";
   const ultimo = React.useRef<React.ReactNode>(children);
@@ -369,10 +428,11 @@ function LinhaDoCampo({children, tone}: {children: React.ReactNode; tone: "muted
   if (!a.montado) return null;
   const mostrar = tem ? children : ultimo.current;
   const f = a.conteudo ? Number(a.conteudo.opacity ?? 1) : 1;
+  const naColuna = (linha: React.ReactElement) => recuo != null ? <View style={{paddingStart: recuo}}>{linha}</View> : linha;
   // Parada, a linha é o texto de antes, sem caixa em volta (o desenho de antes do lote 135); a medida vem do próprio texto
-  if (!a.caixa && !a.conteudo && typeof mostrar === "string") return <FraseQueTroca tone={tone} onLayout={a.aoMedir}>{mostrar}</FraseQueTroca>;
-  return (
-    <View style={[a.caixa, f < 1 && {marginTop: -t.size.space2 * (1 - f)}]}
+  if (!a.caixa && !a.conteudo && typeof mostrar === "string") return naColuna(<FraseQueTroca tone={tone} onLayout={a.aoMedir}>{mostrar}</FraseQueTroca>);
+  return naColuna(
+    <View style={[a.caixa, f < 1 && {marginTop: -(vao ?? t.size.space2) * (1 - f)}]}
           accessibilityElementsHidden={!tem} importantForAccessibility={tem ? "auto" : "no-hide-descendants"}>
       <View onLayout={a.aoMedir} style={a.conteudo}>
         {typeof mostrar === "string" ? <FraseQueTroca tone={tone}>{mostrar}</FraseQueTroca> : mostrar}
@@ -394,54 +454,100 @@ function LinhaDoCampo({children, tone}: {children: React.ReactNode; tone: "muted
  * tela e vira a dica que ele anuncia. Um campo que fica vermelho e não diz nada é um campo que só
  * quem enxerga sabe que está errado.
  *
- * ⚠ **Não há `orientation="horizontal"`.** Na web ela põe rótulo e controle lado a lado numa
- * grade de `12rem`; num telefone de 360dp isso deixa o controle com menos de metade da largura.
- * Volta quando houver alvo de tela larga — tablet é outro lote.
+ * `orientation="horizontal"` (a leva 9) é a da web: a grade de rótulo e controle, com `labelWidth`.
  */
 export function Field({
-  label, hint, error, disabled, size = "md", required, children, style, ...rest
+  label, hint, error, disabled, size = "md", required, name, description, orientation = "vertical", labelWidth,
+  children, style, ...rest
 }: FieldProps) {
   const t = useAureaTokens();
   const s = folha(t);
-  const invalido = error != null && error !== false;
+  const form = React.useContext(ErrosDoFormCtx);
+  const doForm = name != null && form ? form.frases(name) : SEM_FRASE;
+  const erroDaProp = error != null && error !== false;
+  const invalido = erroDaProp || doForm.length > 0;
+  const fraseDoForm = doForm.join(". ");
+  const aviso = React.useMemo(() => name != null && form
+    ? {errors: form.errors, temFrase: fraseDoForm !== "", limpar: (de: ErrosDoForm | undefined) => form.limpar(de, name)}
+    : null, [name, form, fraseDoForm]);
   const ctx = React.useMemo<ContextoDeCampo>(() => ({
     label,
     // A dica que o leitor anuncia é o ERRO quando há erro — é a informação que importa naquele
     // momento, e é o que o `aria-describedby` da web acaba fazendo na prática.
     // Lote 131: a dica continua na tela com o erro, e o leitor ouve as duas, o erro primeiro (a web lê as duas também).
-    hint: [invalido && typeof error === "string" ? error : undefined, typeof hint === "string" ? hint : undefined]
-      .filter(Boolean).join(". ") || undefined,
+    // Na ordem da web: o erro primeiro (lote 131), a nota do rótulo e a descrição.
+    hint: [erroDaProp && typeof error === "string" ? error : undefined, fraseDoForm, typeof hint === "string" ? hint : undefined,
+      typeof description === "string" ? description : undefined].filter(Boolean).join(". ") || undefined,
     invalid: invalido, invalido, disabled, size,
-  }), [label, hint, error, invalido, disabled, size]);
+  }), [label, hint, description, error, erroDaProp, fraseDoForm, invalido, disabled, size]);
+
+  const deitado = orientation === "horizontal";
+  // A coluna do rótulo: 12rem da web (192), um número, uma porcentagem ou o tamanho do rótulo; o recuo das linhas de baixo
+  // é o dela, medido.
+  const largura = labelWidth != null ? larguraPedida(t, labelWidth) : t.size.space24 * 2;
+  const [coluna, setColuna] = React.useState(typeof largura === "number" ? largura : 0);
+  const vao = deitado ? t.size.space1 : t.size.space2;
+
+  // ADR-0094: com erro, o rótulo do campo fica vermelho (o `danger400` da frase de erro), como na web.
+  // Com a CHAVE dentro, não: ela não tem inválido, e o rótulo dela também não muda (o desenho B aprovado).
+  const rotulo = label != null && (() => {
+    const nome = invalido && typeof label === "string" && !(React.isValidElement(children) && children.type === Switch)
+      ? <Text size="sm" weight={500} tone="danger">{label}</Text> : label;
+    // Deitado, o `Label` vira coluna: numa linha, o texto longo não quebra.
+    const emColuna = deitado ? {flexDirection: "column" as const} : undefined;
+    if (!required) return <Label style={emColuna}>{nome}</Label>;
+    // o asterisco da web (`.label-required`): na cor da frase de erro, a `space05` do NOME (item 63: estava na outra
+    // ponta da linha), fora da leitura
+    return (
+      <Label style={emColuna}>
+        <View style={s.nomeObrigatorio}>
+          {typeof nome === "string" ? <Text size="sm" weight={500} style={s.nomeQueQuebra}>{nome}</Text> : nome}
+          <Text size="sm" weight={500} tone="danger"
+                accessibilityElementsHidden importantForAccessibility="no-hide-descendants">*</Text>
+        </View>
+      </Label>
+    );
+  })();
+
+  // Lote 131 (01/12/2026): com erro, a dica CONTINUA (era escondida) — como na web e em 6 de 10 referências, e na
+  // referência do celular. Lote 135: as linhas abrem e fecham a altura, e a frase que muda troca só as palavras novas.
+  const recuo = deitado ? coluna + t.size.space4 : undefined;
+  const linhas = (
+    <>
+      {!deitado && <LinhaDoCampo tone="muted">{hint}</LinhaDoCampo>}
+      <LinhaDoCampo tone="muted" vao={vao} recuo={recuo}>{description}</LinhaDoCampo>
+      <LinhaDoCampo tone="danger" vao={vao} recuo={recuo}>{erroDaProp ? error : null}</LinhaDoCampo>
+      {/* A frase do `Form errors`, depois da do `error`, como na web; várias são uma lista, uma por linha. */}
+      {aviso && (
+        <LinhaDoCampo tone="danger" vao={vao} recuo={recuo}>
+          {doForm.length > 1
+            ? <View>{doForm.map((f) => <Text key={f} size="xs" tone="danger">{`• ${f}`}</Text>)}</View>
+            : doForm[0] ?? null}
+        </LinhaDoCampo>
+      )}
+    </>
+  );
 
   return (
     <CampoCtx.Provider value={ctx}>
-      <View style={[s.campo, style]} {...rest}>
-        {/* ADR-0094: com erro, o rótulo do campo fica vermelho (o `danger400` da frase de erro), como na web. */}
-        {/* Com a CHAVE dentro, não: ela não tem inválido, e o rótulo dela também não muda (o desenho B aprovado). */}
-        {label != null && (() => {
-          const nome = invalido && typeof label === "string" && !(React.isValidElement(children) && children.type === Switch)
-            ? <Text size="sm" weight={500} tone="danger">{label}</Text> : label;
-          if (!required) return <Label>{nome}</Label>;
-          // o asterisco da web (`.label-required`): na cor da frase de erro, a `space05` do NOME (item 63: estava na outra
-          // ponta da linha), fora da leitura
-          return (
-            <Label>
-              <View style={s.nomeObrigatorio}>
-                {typeof nome === "string" ? <Text size="sm" weight={500} style={s.nomeQueQuebra}>{nome}</Text> : nome}
-                <Text size="sm" weight={500} tone="danger"
-                      accessibilityElementsHidden importantForAccessibility="no-hide-descendants">*</Text>
-              </View>
-            </Label>
-          );
-        })()}
-        {children}
-        {/* Lote 131 (01/12/2026): com erro, a dica CONTINUA (era escondida) — como na web e em 6 de 10 referências,
-            e na referência do celular. */}
-        {/* Lote 135: as duas linhas abrem e fecham a altura, e a frase que muda troca só as palavras novas. */}
-        <LinhaDoCampo tone="muted">{hint}</LinhaDoCampo>
-        <LinhaDoCampo tone="danger">{invalido ? error : null}</LinhaDoCampo>
+      <AvisoDoCampoCtx.Provider value={aviso}>
+      <View style={[s.campo, deitado && {gap: t.size.space1}, style]} {...rest}>
+        {deitado ? (
+          // A grade da web: a primeira fileira é o rótulo (com o `hint`) e o controle, no meio um do outro; as outras
+          // ficam na coluna do controle.
+          <View style={{flexDirection: "row", alignItems: "center", gap: t.size.space4}}>
+            <View onLayout={(e: LayoutChangeEvent) => setColuna(e.nativeEvent.layout.width)}
+                  style={[{gap: t.size.space05, minWidth: 0, flexShrink: 1}, largura !== "auto" && {width: largura}]}>
+              {rotulo}
+              {hint != null && hint !== false && (typeof hint === "string"
+                ? <Text size="xs" tone="muted">{hint}</Text> : hint)}
+            </View>
+            <View style={{flex: 1, minWidth: 0}}>{children}</View>
+          </View>
+        ) : <>{rotulo}{children}</>}
+        {linhas}
       </View>
+      </AvisoDoCampoCtx.Provider>
     </CampoCtx.Provider>
   );
 }
@@ -599,6 +705,7 @@ export function Input({
   const inativo = disabled ?? grupo?.disabled ?? campo?.disabled;
   const invalido = invalid ?? campo?.invalido;
   const [focado, setFocado] = React.useState(false);
+  const mexeu = useAvisoDeMudanca(value);
 
   return (
     <TextInput
@@ -609,7 +716,7 @@ export function Input({
       testID={testID}
       value={value}
       defaultValue={defaultValue}
-      onChangeText={onChangeText}
+      onChangeText={(v) => { mexeu(); onChangeText?.(v); }}
       placeholder={placeholder}
       placeholderTextColor={peleDaMarca?.color ?? t.color.subtleForeground}
       editable={!inativo}
@@ -750,11 +857,23 @@ interface ControleProps {
    * Ele vence o `label` quando os dois vêm.
    */
   accessibilityLabel?: string;
+  /**
+   * O mesmo aviso do `onChange` (verdadeiro/falso), com o nome que a web também tem (no `Switch` desde a 0.81.0, DOC-11; na
+   * caixa e no rádio desde a leva 9). Com os dois, os dois rodam, o `onCheckedChange` primeiro.
+   */
+  onCheckedChange?: (checked: boolean) => void;
+  /**
+   * O nome sai da tela e continua para o leitor de tela (o mesmo nome da web): a fileira de controles sem texto. A
+   * `description` some junto e é lida como dica. Com `label` que não é texto, passe o `accessibilityLabel`.
+   */
+  labelHidden?: boolean;
 }
 
 export interface InputGroupProps extends ViewProps {
   /** O degrau do sistema. Cai no `Field` em volta quando não vem, como no `Input`. */
   size?: AureaFieldSize;
+  /** A largura do grupo, como na web: `"20rem"` (também `%`, `px` ou pontos) ou `"auto"`. Sem ela, ocupa a linha inteira. */
+  width?: AureaWidth;
   disabled?: boolean;
   testID?: string;
 }
@@ -770,7 +889,7 @@ export interface InputGroupProps extends ViewProps {
  * ⚠ **O `Input` lá dentro para de desenhar a própria caixa** — quem desenha borda, fundo, altura,
  * foco e inválido passa a ser o grupo. Isso é automático: o campo enxerga o grupo por contexto.
  */
-export function InputGroup({size, disabled, children, style, testID, ...rest}: InputGroupProps) {
+export function InputGroup({size, width, disabled, children, style, testID, ...rest}: InputGroupProps) {
   const t = useAureaTokens();
   // ADR-0078: dentro de uma superfície branca o campo volta ao cinza.
   const naSuperficie = useNaSuperficie();
@@ -785,7 +904,21 @@ export function InputGroup({size, disabled, children, style, testID, ...rest}: I
   // do botão. O embrulho é procurado porque o olho da senha mora dentro de um provedor.
   const temBotaoRedondo = (no: React.ReactNode): boolean =>
     React.isValidElement<{children?: React.ReactNode}>(no) && (no.type === IconButton || temBotaoRedondo(no.props.children));
-  const pecas = React.Children.toArray(children);
+  // `side` e `layout` dos encaixes: sem nenhum dos dois, os filhos saem como vieram, na ordem do JSX.
+  const todas = React.Children.toArray(children);
+  const encaixe = (no: React.ReactNode) => React.isValidElement<InputGroupAddonProps>(no) && no.type === InputGroupAddon ? no.props : null;
+  const arruma = todas.some((no) => { const e = encaixe(no); return !!e && (e.side != null || e.layout === "block"); });
+  const meio = todas.findIndex((no) => !encaixe(no));
+  const lado = (no: React.ReactNode, i: number): "start" | "end" | null => {
+    const e = encaixe(no);
+    return e ? e.side ?? (meio < 0 || i < meio ? "start" : "end") : null;
+  };
+  const emBloco = (no: React.ReactNode) => encaixe(no)?.layout === "block";
+  const linhaDe = (l: "start" | "end") => todas.filter((no, i) => lado(no, i) === l && !emBloco(no));
+  const pecas = arruma ? [...linhaDe("start"), ...todas.filter((no) => !encaixe(no)), ...linhaDe("end")] : todas;
+  const emCima = todas.filter((no, i) => emBloco(no) && lado(no, i) === "start");
+  const embaixo = todas.filter((no, i) => emBloco(no) && lado(no, i) === "end");
+  const blocos = emCima.length + embaixo.length > 0;
   const botaoNoInicio = temBotaoRedondo(pecas[0]);
   const botaoNoFim = pecas.length > 1 && temBotaoRedondo(pecas[pecas.length - 1]);
   const borda = focado ? t.size.focusWidth : t.size.borderWidth;
@@ -804,7 +937,16 @@ export function InputGroup({size, disabled, children, style, testID, ...rest}: I
       style={[
         s.grupo,
         fundoDeCampo(t, naSuperficie, maisContraste),
-        {height: alturaDoTamanho(t, tam), paddingHorizontal: dentroDaBorda(t, respiroDoTamanho(t, tam))},
+        {paddingHorizontal: dentroDaBorda(t, respiroDoTamanho(t, tam))},
+        // Com encaixe em bloco a altura NÃO entra: um `height: undefined` por cima não a apaga no `react-native-web`, e o
+        // bloco saía para fora da caixa (visto na foto).
+        !blocos && {height: alturaDoTamanho(t, tam)},
+        width != null && {width: larguraPedida(t, width), flexGrow: 0, flexShrink: 0, maxWidth: "100%" as const},
+        // Com encaixe em bloco, o grupo vira coluna e cresce com ele, no canto do cartão, como na web. O recheio de cima e de
+        // baixo desconta a borda, que engrossa no foco: a altura não muda ao focar.
+        blocos && {flexDirection: "column" as const, alignItems: "stretch" as const, gap: 0,
+          ...canto(t.size.radiusCard), paddingTop: (emCima.length ? t.size.space2 : t.size.focusWidth) - borda,
+          paddingBottom: (embaixo.length ? t.size.space2 : t.size.focusWidth) - borda},
         campo?.invalido && s.invalido,
         // O foco vem do campo lá dentro, por contexto: no React Native não existe `:focus-within`,
         // e sem isto a única pista de qual campo o teclado alimenta sumiria ao entrar num grupo.
@@ -819,23 +961,38 @@ export function InputGroup({size, disabled, children, style, testID, ...rest}: I
         style,
       ]}
       {...rest}>
-      <GrupoDeCampo.Provider value={ctx}>{children}</GrupoDeCampo.Provider>
+      <GrupoDeCampo.Provider value={ctx}>
+        {blocos ? (
+          <>
+            {emCima}
+            <View style={{flexDirection: "row", alignItems: "center", gap: t.size.space3,
+              minHeight: alturaDoTamanho(t, tam) - 2 * t.size.focusWidth}}>
+              {pecas.filter((no) => !emBloco(no))}
+            </View>
+            {embaixo}
+          </>
+        ) : arruma ? pecas : children}
+      </GrupoDeCampo.Provider>
     </View>
   );
 }
 
 export interface InputGroupAddonProps extends ViewProps {
   testID?: string;
+  /** A ponta do campo (o mesmo nome da web). Sem ele, vale a ordem do JSX. */
+  side?: "start" | "end";
+  /** `block` dá ao encaixe uma linha inteira, em cima do campo (`start`) ou embaixo (`end`); o mesmo nome da web. */
+  layout?: "inline" | "block";
 }
 
 /**
- * Um encaixe dentro do `InputGroup`. **A posição é a do JSX** — antes do campo fica na frente,
- * depois fica atrás. Não há prop de lado, e o porquê está no bloco do grupo lá em cima.
+ * Um encaixe dentro do `InputGroup`. Sem `side`, **a posição é a do JSX** — antes do campo fica na frente, depois fica
+ * atrás. `side` e `layout` são lidos pelo grupo (o bloco lá em cima).
  */
-export function InputGroupAddon({children, style, testID, ...rest}: InputGroupAddonProps) {
+export function InputGroupAddon({children, style, testID, side, layout, ...rest}: InputGroupAddonProps) {
   const t = useAureaTokens();
   const s = folha(t);
-  return <View testID={testID} style={[s.encaixe, style]} {...rest}>{children}</View>;
+  return <View testID={testID} style={[s.encaixe, layout === "block" && {alignSelf: "stretch" as const}, style]} {...rest}>{children}</View>;
 }
 
 /**
@@ -1003,6 +1160,9 @@ export type CheckboxProps = ControleProps & {
   variant?: "default" | "pill";
   /** `success` (só com `pill`, como na web): a marcada é "feito" — a cápsula no fundo do selo de sucesso (`successBg`), a letra e a caixa no verde. */
   tone?: "success";
+  /** O meio-marcado (o mesmo nome da web): o "selecionar todos" com só parte escolhida. Desenha o tracinho e o leitor de tela
+   *  diz "misto". O app controla: o toque chama o `onChange`, e o app decide se ele continua meio-marcado. */
+  indeterminate?: boolean;
 };
 
 // O `hitSlop` padrão da caixa e do rádio do nativo da referência: 6, a soma de dois tokens (4 + 2).
@@ -1011,8 +1171,8 @@ export type RadioProps = ControleProps;
 
 function ControleMarcado({
   papel, label, description, checked, onChange, disabled, size, style, testID, accessibilityLabel,
-  align = "start", variant, tone,
-}: ControleProps & {papel: "checkbox" | "radio"; variant?: "default" | "pill"; tone?: "success"}) {
+  align = "start", variant, tone, indeterminate, onCheckedChange, labelHidden,
+}: ControleProps & {papel: "checkbox" | "radio"; variant?: "default" | "pill"; tone?: "success"; indeterminate?: boolean}) {
   const t = useAureaTokens();
   useRegraDoAltoContraste();
   const maisContraste = useMaisContraste();
@@ -1023,9 +1183,13 @@ function ControleMarcado({
   // ADR-0094: o erro do `Field` chega à caixa e ao rádio. Vazios, o contorno vermelho; a caixa MARCADA fica vermelha cheia
   // com o visto branco, e o rádio marcado guarda o amarelo com o contorno — o desenho da referência.
   const erro = !!campo?.invalido;
+  const mexeu = useAvisoDeMudanca(checked);
   // Mesma conta do `Switch`, pela mesma razão: sem texto, a coluna vazia com `flex: 1` tomaria a
   // largura que sobra dentro de uma fileira e apagaria o que estivesse ao lado.
-  const temTexto = label != null || description != null;
+  const temTexto = !labelHidden && (label != null || description != null);
+  // O meio-marcado é da caixa; ele manda no desenho, por cima do marcado, como o `:indeterminate` da web.
+  const misto = papel === "checkbox" && !!indeterminate;
+  const marcada = !!checked || misto;
   // A marca é METADE da altura do controle — `aurea.css:871`, e é o que faz ela crescer junto
   // com a densidade sem token próprio. 0.32.0: da altura de TOQUE, então o `md` dá os 24 da caixa
   // da referência (era 18).
@@ -1036,6 +1200,8 @@ function ControleMarcado({
   const lado = capsula ? (size === "sm" || size === "md" ? t.size.space5 : t.size.space6) : alturaDoTamanho(t, tam) / 2;
   const vaoDaCapsula = (alturaDaCapsula - lado) / 2;
   const feito = capsula && tone === "success" && !!checked;
+  // A caixa fica verde também meio-marcada; a cápsula e o nome, só marcada — como na web.
+  const caixaVerde = capsula && tone === "success" && marcada;
   const verde = t.color.success400 ?? t.color.success;
   // `start`: o meio da marca no meio da PRIMEIRA linha do rótulo. A linha é a do `Text size="sm"`
   // do rótulo (entrelinha normal), então a conta sai dos mesmos tokens que desenham o texto.
@@ -1048,13 +1214,13 @@ function ControleMarcado({
   // O lote 139 (o 1.0-G, ADR-0096): ao marcar, o ponto do rádio entra com a mola firme, e o visto da caixa se DESENHA da
   // esquerda para a direita (o recorte que abre) e cresce de 0,6 — o mesmo da web. Desmarcar some de uma vez. O recorte é
   // largura, que o motor do aparelho não move: a caixa anda pelo relógio da tela; o rádio, pelo motor.
-  const entra = useMarcaQueEntra(!!checked, {nativo: papel === "radio"});
+  const entra = useMarcaQueEntra(marcada, {nativo: papel === "radio"});
   const dentro = lado - 2 * t.size.borderWidth;
   // O lote 147 (o que o 139 previa): ao marcar a CAIXA, o fundo cresce de 0,6 com a mola firme, por trás do visto que se
   // desenha. Só durante a entrada o fundo mora numa camada que cresce (a caixa fica transparente); parada, a caixa é a de
   // sempre, pintada.
-  const fundo = useFundoQueEntra(papel === "checkbox" && !!checked);
-  const corDoFundo = erro && papel === "checkbox" ? t.color.destructive : feito ? verde : t.color.controlSelected;
+  const fundo = useFundoQueEntra(papel === "checkbox" && marcada);
+  const corDoFundo = erro && papel === "checkbox" ? t.color.destructive : caixaVerde ? verde : t.color.controlSelected;
   // O lote 148: o rádio que DEIXA de ser o escolhido não apaga de uma vez — a marca cheia encolhe até sumir, no tempo curto.
   const sai = useMarcaQueSai(papel === "radio" && !!checked);
 
@@ -1062,10 +1228,10 @@ function ControleMarcado({
     <Pressable
       testID={testID}
       // Item 66: tocar no rádio JÁ escolhido não o desmarca, como o `<input type="radio">` da web.
-      onPress={inativo ? undefined : () => { if (papel === "radio" && checked) return; onChange?.(!checked); }}
+      onPress={inativo ? undefined : () => { if (papel === "radio" && checked) return; mexeu(); onCheckedChange?.(!checked); onChange?.(!checked); }}
       disabled={inativo}
       accessibilityRole={papel}
-      {...estadoAcessivel({checked: !!checked, disabled: !!inativo})}
+      {...estadoAcessivel({checked: misto ? "mixed" : !!checked, disabled: !!inativo})}
       // ⚠ O `accessibilityLabel` de fora vence o `label` escrito, e existe para o caso em que o
       // nome JÁ está na tela ao lado — uma linha de `NavList`, por exemplo. Sem ele, ou o nome
       // aparece escrito duas vezes, ou o controle sobe MUDO para quem usa leitor de tela.
@@ -1090,12 +1256,12 @@ function ControleMarcado({
         // referência").
         {width: lado, height: lado,
          ...canto(papel === "radio" ? t.size.radiusFull : t.size.radiusSm)},
-        checked && {backgroundColor: feito ? verde : t.color.controlSelected, borderColor: "transparent"},
-        erro && (checked && papel === "checkbox"
+        marcada && {backgroundColor: caixaVerde ? verde : t.color.controlSelected, borderColor: "transparent"},
+        erro && (marcada && papel === "checkbox"
           ? {backgroundColor: t.color.destructive, borderColor: "transparent"} : contornoDeErro(t)),
-        fundo.entrando && checked && {backgroundColor: "transparent"},
+        fundo.entrando && marcada && {backgroundColor: "transparent"},
       ]}>
-        {fundo.entrando && checked && (
+        {fundo.entrando && marcada && (
           <Animated.View pointerEvents="none" style={{position: "absolute", top: -t.size.borderWidth, left: -t.size.borderWidth,
             width: lado, height: lado, ...canto(t.size.radiusSm), backgroundColor: corDoFundo,
             opacity: fundo.v.interpolate({inputRange: [0, 0.4], outputRange: [0, 1], extrapolate: "clamp"}),
@@ -1105,7 +1271,7 @@ function ControleMarcado({
           <Animated.View pointerEvents="none" style={{width: dentro, height: dentro, ...canto(t.size.radiusFull),
             backgroundColor: t.color.controlSelected, transform: [{scale: sai.v}]}} />
         )}
-        {checked && (papel === "radio"
+        {marcada && (papel === "radio"
           // O ponto do rádio é branco, sobre a marca já pintada (decisão do Victor, 17/10/2026).
           // 0.32.0: 10, o ponto da referência e o do `RadioGroup` (`space2 + space05`); era 8.
           ? <Animated.View {...marcaHC("miolo")} style={{width: t.size.space2 + t.size.space05, height: t.size.space2 + t.size.space05,
@@ -1119,7 +1285,8 @@ function ControleMarcado({
               <Animated.View style={{width: dentro, height: dentro,
                                      transform: [{scale: entra.interpolate({inputRange: [0, 1], outputRange: [0.6, 1]})}]}}>
                 <Svg width="100%" height="100%" viewBox="0 0 16 16">
-                  <Path d="M3.5 8.5l3 3 6-7" fill="none" stroke={erro ? t.color.destructiveForeground : feito ? t.color.background : marcaDoControle(t, t.color.controlSelectedForeground, maisContraste)}
+                  {/* Meio-marcada, o tracinho da web no lugar do visto. */}
+                  <Path d={misto ? "M4 8h8" : "M3.5 8.5l3 3 6-7"} fill="none" stroke={erro ? t.color.destructiveForeground : caixaVerde ? t.color.background : marcaDoControle(t, t.color.controlSelectedForeground, maisContraste)}
                         strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" />
                 </Svg>
               </Animated.View>
@@ -1207,6 +1374,8 @@ interface ContextoDoGrupo {
   onValueChange?: (value: string) => void;
   disabled?: boolean;
   invalid?: boolean;
+  /** A frase do `error` do grupo, para a dica de cada opção. */
+  erro?: string;
   indicatorPlacement?: AureaRadioIndicatorPlacement;
   variant?: AureaRadioGroupVariant;
   /** O lote 148: o item diz onde está, dentro do grupo, para o destaque ir até ele. */
@@ -1218,9 +1387,17 @@ type MedivelNoGrupo = {measureLayout?: (outro: unknown, ok: (x: number, y: numbe
 const GrupoDeRadio = React.createContext<ContextoDoGrupo | null>(null);
 
 export interface RadioGroupProps extends ViewProps {
-  /** O valor do item escolhido. Controlado: quem guarda é a tela. */
+  /** O valor do item escolhido. Controlado: quem guarda é a tela. Sem ele, use o `defaultValue`. */
   value?: string;
+  /** A opção que começa escolhida, quando quem guarda a escolha é o grupo (o mesmo nome da web). */
+  defaultValue?: string;
   onValueChange?: (value: string) => void;
+  /** A frase de ajuda embaixo do nome do grupo, em cima das opções. */
+  description?: React.ReactNode;
+  /** A frase de erro embaixo das opções: pinta o grupo de inválido e o leitor de tela a lê em cada opção. */
+  error?: React.ReactNode;
+  /** Escolha obrigatória: o asterisco no nome do grupo, como na web. Quem cobra a escolha é o app. */
+  required?: boolean;
   /** Desliga o grupo inteiro. */
   disabled?: boolean;
   /** Pinta o grupo de erro (marca e rótulo na cor de perigo), como o estado inválido da referência. */
@@ -1280,8 +1457,8 @@ export interface RadioGroupItemProps extends Omit<PressableProps, "children" | "
 }
 
 function RaizDoGrupoDeRadio({
-  value, onValueChange, disabled, invalid, label, labelHidden, orientation = "vertical", indicatorPlacement,
-  variant = "list", style, children, ...rest
+  value, defaultValue, onValueChange, description, error, required, disabled, invalid, label, labelHidden,
+  orientation = "vertical", indicatorPlacement, variant = "list", style, children, ...rest
 }: RadioGroupProps) {
   const t = useAureaTokens();
   // O DESTAQUE QUE DESLIZA (o lote 148, como a web): na lista, a linha escolhida tem o fundo suave (o texto a 6%), que sai
@@ -1297,15 +1474,42 @@ function RaizDoGrupoDeRadio({
     });
   }, []);
   const [, setPronto] = React.useState(false);
-  const caixa = lista && value != null ? caixas[value] : undefined;
+  // O grupo só guarda a escolha quando o app deu o `defaultValue`: sem ele e sem `value`, tudo como antes.
+  const [guarda] = React.useState(defaultValue !== undefined);
+  const [proprio, setProprio] = React.useState(defaultValue);
+  const escolhido = value ?? proprio;
+  const caixa = lista && escolhido != null ? caixas[escolhido] : undefined;
   // Item 63: o destaque sai 8 em cima e embaixo, como o da web (`inset: -space2 -space3`); o texto não encosta na borda.
   const alvo = caixa ? {x: caixa.x - t.size.space3, y: caixa.y - t.size.space2, width: caixa.width + 2 * t.size.space3,
     height: caixa.height + 2 * t.size.space2} : null;
-  const contexto = React.useMemo(() => ({value, onValueChange, disabled, invalid, indicatorPlacement, variant, medir: lista ? medir : undefined, grupo}),
-    [value, onValueChange, disabled, invalid, indicatorPlacement, variant, lista, medir]);
+  const mexeu = useAvisoDeMudanca(value);
+  const escolher = (v: string) => { mexeu(); if (value === undefined && guarda) setProprio(v); onValueChange?.(v); };
+  // A frase do `Form errors` no `Field name` em volta pinta as marcas de erro, como na web (o `error` do `Field`, não).
+  const comFraseDoForm = !!React.useContext(AvisoDoCampoCtx)?.temFrase;
+  const comErro = error != null && error !== false && error !== "";
+  const invalido = invalid || comErro || comFraseDoForm;
+  const frase = typeof error === "string" && error !== "" ? error : undefined;
+  const contexto = React.useMemo(() => ({value: escolhido, onValueChange: escolher, disabled, invalid: invalido, erro: frase,
+    indicatorPlacement, variant, medir: lista ? medir : undefined, grupo}),
+    [escolhido, value, onValueChange, disabled, invalido, frase, indicatorPlacement, variant, lista, medir, mexeu]);
   // O nome na tela (item 70), como na web: em cima, a 16 das opções; com erro, vermelho (ADR-0094).
   const nomeNaTela = !labelHidden && !!label;
   const deitado = orientation === "horizontal";
+  const vao = lista ? t.size.space4 : t.size.space3;
+  const comDescricao = description != null && description !== false && description !== "";
+  const s = folha(t);
+  // O nome, com o asterisco da web quando a escolha é obrigatória, na cor da frase de erro e fora da leitura.
+  const nome = nomeNaTela && (() => {
+    const texto = invalido ? <Text size="sm" weight={500} tone="danger">{label}</Text> : label;
+    if (!required) return texto;
+    return (
+      <View style={s.nomeObrigatorio}>
+        {typeof texto === "string" ? <Text size="sm" weight={500} style={s.nomeQueQuebra}>{texto}</Text> : texto}
+        <Text size="sm" weight={500} tone="danger"
+              accessibilityElementsHidden importantForAccessibility="no-hide-descendants">*</Text>
+      </View>
+    );
+  })();
   return (
     <GrupoDeRadio.Provider value={contexto}>
       <View
@@ -1314,18 +1518,30 @@ function RaizDoGrupoDeRadio({
         accessibilityLabel={label}
         {...estadoAcessivel({disabled: !!disabled})}
         // o vão da web entre os itens (16); no cartão de escolha, 12, como os cartões dela
-        style={[{gap: lista ? t.size.space4 : t.size.space3, flexDirection: deitado ? "row" : "column"},
-          nomeNaTela && deitado && {flexWrap: "wrap"}, style]}
+        style={[{gap: vao, flexDirection: deitado ? "row" : "column"},
+          (nomeNaTela || comDescricao || comErro) && deitado && {flexWrap: "wrap"}, style]}
         {...rest}>
         {lista && <IndicadorQueDesliza alvo={alvo} aoFicarPronto={setPronto}
           style={{backgroundColor: preenchimento(t, 1), ...canto(t.size.radiusCard)}} />}
-        {nomeNaTela && (
+        {(nomeNaTela || comDescricao) && (() => {
           // Deitado, o nome toma a linha inteira e as opções vão para a de baixo. No cartão, o vão do grupo é 12: mais 4.
-          <Label style={[deitado && {width: "100%"}, !lista && {marginBottom: t.size.space1}]}>
-            {invalid ? <Text size="sm" weight={500} tone="danger">{label}</Text> : label}
-          </Label>
-        )}
+          const solto = [deitado && {width: "100%" as const}, !lista && {marginBottom: t.size.space1}];
+          if (!comDescricao) return <Label style={solto}>{nome}</Label>;
+          // A descrição encosta no nome, como na web: os dois numa caixa só.
+          return (
+            <View style={solto}>
+              {nomeNaTela && <Label>{nome}</Label>}
+              {typeof description === "string" ? <Text size="xs" tone="muted">{description}</Text> : description}
+            </View>
+          );
+        })()}
         {children}
+        {comErro && (
+          // A 8 das opções, como na web.
+          <View style={[{marginTop: t.size.space2 - vao}, deitado && {width: "100%"}]}>
+            {typeof error === "string" ? <Text size="xs" tone="danger">{error}</Text> : error}
+          </View>
+        )}
       </View>
     </GrupoDeRadio.Provider>
   );
@@ -1405,7 +1621,7 @@ function ItemDoGrupoDeRadio({
       accessibilityRole="radio"
       {...estadoAcessivel({checked: escolhido, disabled: !!inativo})}
       accessibilityLabel={accessibilityLabel ?? (typeof label === "string" ? label : undefined)}
-      accessibilityHint={typeof description === "string" ? description : undefined}
+      accessibilityHint={[grupo?.erro, typeof description === "string" ? description : undefined].filter(Boolean).join(". ") || undefined}
       style={[
         {flexDirection: "row", alignItems: "center", justifyContent: "space-between",
          gap: t.size.space3, minHeight: t.size.targetMin},
@@ -1467,11 +1683,8 @@ export const RadioGroup = Object.assign(RaizDoGrupoDeRadio, {Item: ItemDoGrupoDe
  * mexer nela deve fechar a diferença em vez de reabrir esta.
  */
 export interface SwitchProps extends ControleProps {
-  /**
-   * O mesmo aviso do `onChange` (verdadeiro/falso), com o nome que o `Switch` da web também tem desde a 0.81.0 (DOC-11)
-   * — o do item de marcar do menu, nos dois alvos. Com os dois, os dois rodam, o `onCheckedChange` primeiro.
-   */
-  onCheckedChange?: (checked: boolean) => void;
+  /** `end` (o mesmo nome da web): o nome e a descrição na frente, a chave no fim da linha. Padrão: `start`. */
+  indicatorPlacement?: "start" | "end";
 }
 
 /**
@@ -1487,7 +1700,7 @@ export interface SwitchProps extends ControleProps {
  */
 export function Switch({
   label, description, checked, onChange, onCheckedChange, disabled, size, style, testID, accessibilityLabel,
-  align = "start",
+  align = "start", labelHidden, indicatorPlacement = "start",
 }: SwitchProps) {
   const t = useAureaTokens();
   useRegraDoAltoContraste();
@@ -1497,7 +1710,9 @@ export function Switch({
   const tam = size ?? campo?.size ?? "md";
   const inativo = disabled ?? campo?.disabled;
   const reduzir = useReduceMotion();
-  const temTexto = label != null || description != null;
+  const temTexto = !labelHidden && (label != null || description != null);
+  const mexeu = useAvisoDeMudanca(checked);
+  const noFim = indicatorPlacement === "end";
 
   // 0.32.0: o interruptor da referência — trilho 48 × 24 e bolinha em CÁPSULA de 28 × 20, a 2 da
   // borda de fora (era trilho 42 × 24 e bolinha redonda de 18). Na altura de toque: o trilho é a
@@ -1530,10 +1745,26 @@ export function Switch({
     return () => a.stop();
   }, [checked, pos, reduzir, t.spring.springFirm]);
 
+  // Em variável para a ordem trocar com `indicatorPlacement="end"`.
+  const trilho = (
+    <View {...marcaHC(checked ? "ligada" : "desligada")} style={[
+      s.trilho, noTopo,
+      {width: larguraDoTrilho, height: alturaDoTrilho},
+      checked && {backgroundColor: t.color.controlSelected, borderColor: "transparent"},
+    ]}>
+      <Animated.View {...marcaHC("miolo")} style={[
+        s.polegar,
+        {width: larguraDoPolegar, height: alturaDoPolegar,
+         backgroundColor: checked ? marcaDoControle(t, t.color.controlThumb, maisContraste) : t.color.mutedForeground,
+         transform: [{translateX: pos.interpolate({inputRange: [0, 1], outputRange: [0, curso]})}]},
+      ]} />
+    </View>
+  );
+
   return (
     <Pressable
       testID={testID}
-      onPress={inativo ? undefined : () => { onCheckedChange?.(!checked); onChange?.(!checked); }}
+      onPress={inativo ? undefined : () => { mexeu(); onCheckedChange?.(!checked); onChange?.(!checked); }}
       disabled={inativo}
       accessibilityRole="switch"
       {...estadoAcessivel({checked: !!checked, disabled: !!inativo})}
@@ -1560,18 +1791,7 @@ export function Switch({
         temTexto && {gap: t.size.space3},
         inativo && s.desabilitado, style,
       ]}>
-      <View {...marcaHC(checked ? "ligada" : "desligada")} style={[
-        s.trilho, noTopo,
-        {width: larguraDoTrilho, height: alturaDoTrilho},
-        checked && {backgroundColor: t.color.controlSelected, borderColor: "transparent"},
-      ]}>
-        <Animated.View {...marcaHC("miolo")} style={[
-          s.polegar,
-          {width: larguraDoPolegar, height: alturaDoPolegar,
-           backgroundColor: checked ? marcaDoControle(t, t.color.controlThumb, maisContraste) : t.color.mutedForeground,
-           transform: [{translateX: pos.interpolate({inputRange: [0, 1], outputRange: [0, curso]})}]},
-        ]} />
-      </View>
+      {noFim ? null : trilho}
       {/* O MESMO desenho do `ControleMarcado` acima — coluna com rótulo e, embaixo, a linha
           esmaecida. Copiar a forma e não inventar outra é o que faz os três controles lerem
           igual; `flex: 1` para o texto usar o que sobra da largura.
@@ -1583,6 +1803,7 @@ export function Switch({
             ? <Text size="xs" tone="muted">{description}</Text> : description)}
         </View>
       )}
+      {noFim ? trilho : null}
     </Pressable>
   );
 }
@@ -1809,6 +2030,8 @@ export const indicadorDaEscolhida = (t: AureaTokens) => (
 export interface SelectProps {
   items: Array<{value: string; label: string; disabled?: boolean}>;
   value?: string;
+  /** A opção que começa escolhida, quando quem guarda a escolha é o `Select` (o mesmo nome da web). */
+  defaultValue?: string;
   /** Chamado com o item escolhido. O mesmo nome das outras escolhas, e o da web. */
   onValueChange?: (v: string) => void;
   /** @deprecated Use `onValueChange`. Continua valendo; com os dois, rodam os dois. */
@@ -1842,7 +2065,7 @@ export interface SelectProps {
  * O `Combobox` usa `FlatList` e aceita busca remota.
  */
 export function Select({
-  items, value, onValueChange, onChange: onChangeAntigo, placeholder, disabled, size, chevron = "caret-down", style, testID,
+  items, value, defaultValue, onValueChange, onChange: onChangeAntigo, placeholder, disabled, size, chevron = "caret-down", style, testID,
 }: SelectProps) {
   const onChange = juntarAvisos(onValueChange, onChangeAntigo);
   const t = useAureaTokens();
@@ -1858,10 +2081,15 @@ export function Select({
   const tam = size ?? campo?.size ?? "md";
   const inativo = disabled ?? campo?.disabled;
   const [aberto, setAberto] = React.useState(false);
-  const escolhido = items.find((i) => i.value === value);
+  const mexeu = useAvisoDeMudanca(value);
+  // O `Select` só guarda a escolha quando o app deu o `defaultValue`: sem ele e sem `value`, tudo como antes.
+  const [guarda] = React.useState(defaultValue !== undefined);
+  const [proprio, setProprio] = React.useState(defaultValue);
+  const escolhida = value ?? proprio;
+  const escolhido = items.find((i) => i.value === escolhida);
   // O lote 140: o nome novo chega de baixo (a opção vem depois da de antes) ou de cima; as opções entram uma depois da
   // outra quando a folha abre. Com menos movimento, nada se move.
-  const chega = useNomeQueChega(value, items.map((i) => i.value));
+  const chega = useNomeQueChega(escolhida, items.map((i) => i.value));
   const entrada = useEntradaDaFolha(aberto);
 
   return (
@@ -1923,14 +2151,14 @@ export function Select({
                 <Animated.View key={it.value} style={cascataDaOpcao(entrada, i, tf.size.space1)}>
                 <Pressable
                   disabled={it.disabled}
-                  onPress={() => { onChange?.(it.value); setAberto(false); }}
+                  onPress={() => { mexeu(); if (value === undefined && guarda) setProprio(it.value); onChange?.(it.value); setAberto(false); }}
                   accessibilityRole="menuitem"
-                  {...estadoAcessivel({selected: it.value === value, disabled: !!it.disabled})}
+                  {...estadoAcessivel({selected: it.value === escolhida, disabled: !!it.disabled})}
                   style={[sf.opcao, it.disabled && sf.desabilitado]}>
                   {/* 0.32.0: o rótulo da opção da referência, 16 em peso médio em todas (a escolhida
                       era 600 e as outras 400); quem marca a escolhida é o indicador. */}
                   <Text size="md" weight={500} style={{flex: 1, minWidth: 0}}>{it.label}</Text>
-                  {it.value === value && indicadorDaEscolhida(tf)}
+                  {it.value === escolhida && indicadorDaEscolhida(tf)}
                 </Pressable>
                 </Animated.View>
               ))}
@@ -1949,22 +2177,42 @@ export function Select({
 // ─────────────────────────────────────────────────────────────────────────────────────────────
 
 export interface FormProps extends ViewProps {
+  /**
+   * As frases de erro por `name`, como na web: as que o servidor devolveu, ou as do esquema de validação do app. Cada
+   * `Field name` mostra a sua. Guarde o objeto no estado: a frase que a pessoa já respondeu (mudando o valor) volta quando
+   * chega um objeto novo.
+   */
+  errors?: Record<string, string | string[]>;
   children?: React.ReactNode;
 }
 
 /**
- * A pilha de campos, com o respiro do `--space-5`.
+ * A pilha de campos, com o respiro do `--space-5`, e os erros por nome (`errors`).
  *
- * ⚠ **Ele é MUITO menos do que o `Form` da web, e de propósito.** Lá ele é `@base-ui/react`: mapa
- * de erros por nome de campo, submissão nativa do `<form>`, validação do navegador. **Nada disso
- * existe no React Native** — não há `<form>`, não há `submit`, não há validação de plataforma. O
- * que sobra é o espaçamento, e o `Field` já leva o erro de cada campo pelo `error`.
- *
- * Fingir a API da web aqui criaria um `onSubmit` que nada dispara e um `errors` que ninguém lê.
+ * ⚠ **Não há `onSubmit`, e é de propósito.** Na web ele é o envio do `<form>`; **no React Native não há `<form>`, não há
+ * `submit` nem validação de plataforma** — o botão do app chama a função do app, que já tem os valores.
  */
-export function Form({children, style, ...rest}: FormProps) {
+export function Form({errors, children, style, ...rest}: FormProps) {
   const s = folha(useAureaTokens());
-  return <View style={[s.formulario, style]} {...rest}>{children}</View>;
+  // O que a pessoa já respondeu, preso ao objeto `errors` em que aconteceu: um objeto novo traz as frases de volta.
+  const [respondidas, setRespondidas] = React.useState<{de: ErrosDoForm; nomes: string[]} | null>(null);
+  const limpar = React.useCallback((de: ErrosDoForm | undefined, nome: string) => {
+    if (!de || !Object.prototype.hasOwnProperty.call(de, nome)) return;
+    setRespondidas((r) => r?.de !== de ? {de, nomes: [nome]} : r.nomes.includes(nome) ? r : {de, nomes: [...r.nomes, nome]});
+  }, []);
+  const valor = React.useMemo(() => ({
+    errors, limpar,
+    frases: (nome: string) => {
+      if (!errors || !Object.prototype.hasOwnProperty.call(errors, nome)) return SEM_FRASE;
+      if (respondidas?.de === errors && respondidas.nomes.includes(nome)) return SEM_FRASE;
+      return [errors[nome]].flat().filter(Boolean);
+    },
+  }), [errors, limpar, respondidas]);
+  return (
+    <ErrosDoFormCtx.Provider value={valor}>
+      <View style={[s.formulario, style]} {...rest}>{children}</View>
+    </ErrosDoFormCtx.Provider>
+  );
 }
 
 // ─────────────────────────────────────────────────────────────────────────────────────────────

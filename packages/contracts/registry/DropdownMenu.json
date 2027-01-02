@@ -96,7 +96,7 @@
       "name": "align",
       "type": "start | center | end",
       "default": "center",
-      "description": "How the menu lines up with the trigger along that side. end puts the menu's edge on the trigger's edge, as on a split button."
+      "description": "How the menu lines up with the trigger along that side. end puts the menu's edge on the trigger's edge, as on a split button. On native the default is center too; the bottom sheet of mobileSheet ignores it."
     },
     {
       "name": "label",

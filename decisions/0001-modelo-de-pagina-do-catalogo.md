@@ -5,7 +5,7 @@
   [ADR-0067](0067-o-site-segue-a-documentacao-da-referencia.md)** (o site segue a documentação da referência:
   sem trilha e sem "Installation" por página; "Uses" virou "Related Components"). O resto desta ADR vale.
 - **Decide:** a decisão **D3**, aberta em `AUREA.md` §4 desde 24/07/2026
-- **Destrava:** Fase 7 do `audit/2026-07-26-integral/03-PLANO.md` (achado I2, crítico)
+- **Destrava:** Fase 7 do `03-PLANO.md` da auditoria de 26/07/2026 (fora do repositório desde 01/01/2027) (achado I2, crítico)
 - **Autoria:** recomendação do Opus, aceita pelo Victor em 30/07/2026 ("vou seguir todas
   suas recomendações"). Se ele discordar depois, esta ADR é revisada — não contornada.
 

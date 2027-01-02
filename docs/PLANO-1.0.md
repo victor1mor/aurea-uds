@@ -1,7 +1,6 @@
 # O caminho até a 1.0
 
-> A página curta, de 30/12/2026. O plano longo, escrito a partir de agosto, virou história:
-> [`historia/PLANO-1.0.md`](historia/PLANO-1.0.md).
+> A página curta, de 30/12/2026. O plano longo, escrito a partir de agosto, saiu do repositório em 01/01/2027.
 
 **O que falta, item a item**, fica no `STATUS-1.0.md`, fora do repositório, com quem decide. Aqui ficam só as portas.
 A versão pública, em inglês, é a [Roadmap do site](https://aureauds.dev/docs-roadmap.html).

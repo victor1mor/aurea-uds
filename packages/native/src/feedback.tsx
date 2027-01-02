@@ -28,7 +28,7 @@ import {Icon, type IconName, type AureaIcon} from "./icon.js";
 import {IconeEmMoldura} from "./moldura.js";
 import {AnelQueGira} from "./giro.js";
 import {useReduceMotion, driverNativo, jaNaTela, textoDeNo, useAnuncioNoIPhone} from "./movimento.js";
-import {animarMola, useAlturaQueSegue, useCaixaQueAbre, useCaixaQueFecha, useSobeQuandoMuda} from "./vida.js";
+import {animarMola, NumeroQueRola, useAlturaQueSegue, useCaixaQueAbre, useCaixaQueFecha, useSobeQuandoMuda} from "./vida.js";
 import {gravidadeDoEstado, type AureaUniversalState} from "./strings.js";
 import {Text} from "./text.js";
 import {useAureaStrings, useAureaTokens} from "./theme.js";
@@ -54,6 +54,11 @@ const folha = criarFolha((t: AureaTokens) => ({
   // à direita em algarismos de largura igual.
   campoProgresso: {gap: t.size.space1},
   apoioProgresso: {alignSelf: "flex-end"},
+  // `showLabel` (leva 9, a grade da web): o nome no alto à esquerda e o apoio à direita, na mesma linha.
+  cabecaProgresso: {flexDirection: "row", alignItems: "flex-end", gap: t.size.space1},
+  nomeProgresso: {flex: 1, minWidth: 0},
+  apoioNaLinha: {marginLeft: "auto"},
+  trilho_sm: {height: t.size.space1}, trilho_md: {}, trilho_lg: {height: t.size.space3},
   algarismos: {fontVariant: ["tabular-nums"]},
 
   // ── Alert ──────────────────────────────────────────────────────────────────────────────────
@@ -112,11 +117,11 @@ const folha = criarFolha((t: AureaTokens) => ({
 // Spinner
 // ─────────────────────────────────────────────────────────────────────────────────────────────
 
-export type AureaSpinnerSize = "sm" | "md" | "lg";
+export type AureaSpinnerSize = "sm" | "md" | "lg" | "xl";
 
 export interface SpinnerProps {
   /**
-   * 16 · 24 · 32, e o padrão é o `md` (24) — a escala do pacote nativo da referência (0.32.0).
+   * 16 · 24 · 32 · 40 (o `xl` é o da web), e o padrão é o `md` (24) — a escala do pacote nativo da referência (0.32.0).
    * Até a 0.31.0 era 16 · 20 · 24, com o `sm` de padrão, como a web.
    */
   size?: AureaSpinnerSize;
@@ -137,7 +142,7 @@ export interface SpinnerProps {
 export function Spinner({size = "md", label, decorative, style, testID}: SpinnerProps) {
   const t = useAureaTokens();
   const strings = useAureaStrings();
-  const lado = size === "lg" ? t.size.iconXl : size === "md" ? t.size.iconLg : t.size.iconSm;
+  const lado = size === "xl" ? t.size.space10 : size === "lg" ? t.size.iconXl : size === "md" ? t.size.iconLg : t.size.iconSm;
   const acessibilidade = decorative
     ? {accessibilityElementsHidden: true, importantForAccessibility: "no-hide-descendants" as const}
     : {accessible: true, accessibilityRole: "progressbar" as const,
@@ -346,6 +351,12 @@ export interface ProgressProps {
    */
   detail?: React.ReactNode;
   tone?: AureaProgressTone;
+  /** Mostra o `label` em cima da barra, como na web. O leitor de tela continua ouvindo o nome uma vez só. */
+  showLabel?: boolean;
+  /** Mostra a porcentagem no alto à direita, quando não há `detail`. */
+  showValue?: boolean;
+  /** A altura da barra: 4 · 8 · 12, como na web. Padrão `md`. */
+  size?: "sm" | "md" | "lg";
   style?: StyleProp<ViewStyle>;
   testID?: string;
 }
@@ -366,7 +377,7 @@ const COR_DO_TOM: Readonly<Record<AureaProgressTone, string>> = {
  * barra de progresso da referência — os mesmos números da web. Quando a pessoa pede menos movimento
  * ele não corre: a barra inteira, apagada, e nunca um pedaço parado, que leria como 40% feito.
  */
-export function Progress({value, label, detail, tone = "brand", style, testID}: ProgressProps) {
+export function Progress({value, label, detail, tone = "brand", showLabel = false, showValue = false, size = "md", style, testID}: ProgressProps) {
   const t = useAureaTokens();
   const s = folha(t);
   const reduzir = useReduceMotion();
@@ -392,6 +403,10 @@ export function Progress({value, label, detail, tone = "brand", style, testID}: 
   const largo = mostrado == null ? pct : Math.round(mostrado * 100) / 100;
   const temApoio = detail != null && detail !== false && detail !== "";
   const emTexto = temApoio && (typeof detail === "string" || typeof detail === "number") ? String(detail) : undefined;
+  const nome = showLabel && !!label;
+  // Como na web: a porcentagem só sem `detail`, e só quando há total.
+  const porCento = showValue && !temApoio && pct != null ? `${Math.round(pct)}%` : undefined;
+  const trilho = [s.trilho, s[`trilho_${size}`], noInset];
 
   // A largura do trilho, para o pedaço saber quanto andar. O `translateX` do RN não aceita
   // porcentagem, e a do CSS é da própria peça — aqui ela vira conta: 2/5 do trilho.
@@ -426,15 +441,27 @@ export function Progress({value, label, detail, tone = "brand", style, testID}: 
   };
   const medir = semTotal ? (e: {nativeEvent: {layout: {width: number}}}) => setLargura(e.nativeEvent.layout.width) : undefined;
 
-  if (!temApoio) {
-    return <View {...papel} onLayout={medir} style={[s.trilho, noInset, style]}>{preenchimento}</View>;
+  if (!temApoio && !nome && porCento == null) {
+    return <View {...papel} onLayout={medir} style={[...trilho, style]}>{preenchimento}</View>;
   }
+  const letraDoApoio = (x: React.ReactNode, noLugar: object) =>
+    <Text type="body-sm" weight={500} tone="muted" style={[noLugar, s.algarismos]}>{x}</Text>;
+  const noLugar = nome ? s.apoioNaLinha : s.apoioProgresso;
+  const apoio = emTexto != null ? letraDoApoio(emTexto, noLugar)
+    : temApoio ? <View style={noLugar}>{detail}</View>
+    : porCento != null
+      // O número mostrado rola junto com a barra, como na web.
+      ? <View style={noLugar}><NumeroQueRola linha={t.size.textSm * t.size.leadingNormal} render={(x) => letraDoApoio(x, {})}>{porCento}</NumeroQueRola></View>
+      : null;
   return (
     <View {...papel} style={[s.campoProgresso, style]}>
-      {emTexto != null
-        ? <Text type="body-sm" weight={500} tone="muted" style={[s.apoioProgresso, s.algarismos]}>{emTexto}</Text>
-        : <View style={s.apoioProgresso}>{detail}</View>}
-      <View onLayout={medir} style={[s.trilho, noInset]}>{preenchimento}</View>
+      {nome
+        ? <View style={s.cabecaProgresso}>
+            <Text type="body-sm" weight={500} style={s.nomeProgresso}>{label}</Text>
+            {apoio}
+          </View>
+        : apoio}
+      <View onLayout={medir} style={trilho}>{preenchimento}</View>
     </View>
   );
 }
@@ -443,12 +470,14 @@ export function Progress({value, label, detail, tone = "brand", style, testID}: 
 // Alert
 // ─────────────────────────────────────────────────────────────────────────────────────────────
 
-/** `neutral` (0.71.0, o D3, como a web e a referência): o ícone na cor do texto. É o padrão sem `variant` nem `state`. */
-export type AureaAlertVariant = "neutral" | "info" | "success" | "warning" | "danger";
+/** `neutral` (0.71.0, o D3, como a web e a referência): o ícone na cor do texto. É o padrão sem `variant` nem `state`.
+ *  `brand` (leva 9, o nome da web): o ícone e o título na cor de link — o amarelo no escuro. */
+export type AureaAlertVariant = "neutral" | "info" | "success" | "warning" | "danger" | "brand";
 
 /** Mesmos quatro glifos do `feedback-client.tsx:43`. */
 export const ALERT_ICONS: Readonly<Record<AureaAlertVariant, IconName>> = {
   neutral: "info",
+  brand: "info",
   info: "info",
   success: "check-circle",
   warning: "warning",
@@ -510,6 +539,7 @@ export function Alert({
     : v === "warning" ? (t.color.warning400 ?? t.color.warning)
     : v === "danger" ? (t.color.danger400 ?? t.color.destructive)
     : v === "neutral" ? t.color.foreground
+    : v === "brand" ? t.color.link
     : (t.color.info400 ?? t.color.info);
   // A pele suave (a regra `.alert.alert-soft` da web): o tom a 14% no fundo; o título com 25% da cor do texto (puro, o
   // azul no claro media 4,07:1 no fundo do tom); o corpo na cor do texto, a 16. Fora da Ember.
@@ -599,7 +629,9 @@ export function Alert({
               seminegrito, na cor do texto, e a descrição também 16. */}
           {title != null && (suave
             ? <Text size="base" weight={700} style={corDoTituloSuave ? {color: corDoTituloSuave} : undefined}>{title}</Text>
-            : <Text size="base" weight={500} tone={v === "neutral" ? undefined : v}>{title}</Text>)}
+            // A marca pinta só a cor (`link`), sem a pele de link que o tom de texto teria.
+            : <Text size="base" weight={500} tone={v === "neutral" || v === "brand" ? undefined : v}
+                style={v === "brand" ? {color: corDoIcone} : undefined}>{title}</Text>)}
           {children != null
             ? (typeof children === "string" ? <Text size={suave ? "base" : "xs"} tone={suave ? undefined : "muted"}>{children}</Text> : children)
             : state ? <Text size={suave ? "base" : "xs"} tone={suave ? undefined : "muted"}>{strings.universalState[state]}</Text> : null}

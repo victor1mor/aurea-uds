@@ -10,7 +10,7 @@ import {tmpdir} from "node:os";
 import {delimiter, join} from "node:path";
 import {pathToFileURL} from "node:url";
 // @ts-expect-error — módulo .mjs sem tipos
-import {decidir, rodadasDoCommit} from "../../scripts/conferir-publicacao.mjs";
+import {conferirPublicacao, decidir, pedeOsTresNavegadores, rodadasDoCommit} from "../../scripts/conferir-publicacao.mjs";
 
 const RAIZ = process.cwd();
 const A = "a".repeat(40), B = "b".repeat(40);
@@ -38,6 +38,24 @@ describe("a decisão: só o main, limpo, com a CI do commit verde", () => {
   it("GitHub sem resposta: recusa", () => expect(caso({rodadas: undefined, erroDaApi: "HTTP 502"}).join()).toMatch(/HTTP 502.*não se publica/));
 });
 
+describe("a 1.0 só sai com a rodada completa dos três navegadores verde naquele commit (V27-06)", () => {
+  const completa = {head_sha: A, event: "workflow_dispatch", head_branch: "main", status: "completed", conclusion: "success"};
+  it("vale para a X.0.0 e a candidata dela; as outras versões seguem como eram", () => {
+    for (const v of ["1.0.0", "1.0.0-rc.1", "2.0.0"]) expect(pedeOsTresNavegadores(v), v).toBe(true);
+    for (const v of ["0.122.0", "1.0.1", "1.1.0", "0.0.0", undefined]) expect(pedeOsTresNavegadores(v), String(v)).toBe(false);
+    expect(caso({versao: "0.122.0"})).toEqual([]);
+  });
+  it("com ela verde, passa; sem rodada, vermelha, rodando, de outro commit ou de outra branch, recusa", () => {
+    expect(caso({versao: "1.0.0", completas: [completa]})).toEqual([]);
+    for (const completas of [undefined, [], [{...completa, conclusion: "failure"}], [{...completa, status: "in_progress", conclusion: null}],
+      [{...completa, head_sha: B}], [{...completa, head_branch: "claude/x"}]]) {
+      expect(caso({versao: "1.0.0", completas}).join()).toMatch(/três navegadores/);
+    }
+  });
+  it("uma vermelha e outra verde no mesmo commit: vale a verde", () =>
+    expect(caso({versao: "1.0.0", completas: [{...completa, conclusion: "failure"}, completa]})).toEqual([]));
+});
+
 describe("a pergunta ao GitHub", () => {
   const resposta = (status: number, rodadas: unknown[] = []) => ({ok: status === 200, status, json: async () => ({workflow_runs: rodadas})});
   const esperar = async () => {};
@@ -55,6 +73,29 @@ describe("a pergunta ao GitHub", () => {
     expect(pedido).toContain(`head_sha=${A}&branch=main&event=push`);
     expect(pedido).not.toContain("status=");
   });
+});
+
+describe("a pergunta inteira, com a versão do package.json", () => {
+  it("só pergunta pela rodada completa quando a versão é a X.0.0", async () => {
+    for (const [versao, fluxos] of [["0.9.0", ["ci.yml"]], ["1.0.0", ["ci.yml", "semanal.yml"]]] as const) {
+      const pasta = mkdtempSync(join(tmpdir(), "aurea-versao-"));
+      try {
+        execFileSync("git", ["init", "-q", "-b", "main", pasta]);
+        writeFileSync(join(pasta, "package.json"), JSON.stringify({version: versao, repository: {url: "https://github.com/d/r.git"}}));
+        execFileSync("git", ["-C", pasta, "add", "."]);
+        execFileSync("git", ["-C", pasta, "-c", "user.name=e", "-c", "user.email=e@example.invalid", "commit", "-q", "-m", "e"]);
+        const pedidos: string[] = [];
+        const buscar = async (u: string) => {
+          pedidos.push(/workflows\/([^/]+)\//.exec(u)![1]!);
+          const sha = new URL(u).searchParams.get("head_sha");
+          return {ok: true, status: 200, json: async () => ({workflow_runs: u.includes("ci.yml") ? [{...verde, head_sha: sha}] : []})};
+        };
+        const r = await conferirPublicacao({raiz: pasta, env: {}, buscar});
+        expect(pedidos).toEqual(fluxos);
+        expect(r.motivos).toHaveLength(versao === "1.0.0" ? 1 : 0);
+      } finally { rmSync(pasta, {recursive: true, force: true}); }
+    }
+  }, 30_000);
 });
 
 describe("o release.yml", () => {

@@ -108,7 +108,7 @@ resolveria de graça.
 `Tabs`, `Toolbar`, `Menubar`, `ToggleGroup`, `Separator` — voltaram com visual, `aria-orientation`,
 `data-orientation`, teclado e geometria dizendo a mesma coisa, provado nos três motores.
 
-**O custo, medido e não temido** (`audit/activity-2/20-G-AXIS-06-CUSTO.md`):
+**O custo, medido e não temido** (o registro saiu do repositório em 01/01/2027):
 
 ```text
 bundle do resolvedor    13.314 B cru · 5.126 B gzip · 4.621 B brotli

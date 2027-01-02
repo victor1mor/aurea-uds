@@ -154,4 +154,6 @@ export declare function estadoAcessivel(estado: EstadoAcessivel | undefined, pap
     "aria-busy": boolean | undefined;
     "aria-pressed": boolean | undefined;
 };
+export type AureaWidth = number | `${number}rem` | `${number}%` | `${number}px` | "auto";
+export declare function larguraPedida(t: AureaTokens, largura: AureaWidth): number | `${number}%` | "auto";
 export {};

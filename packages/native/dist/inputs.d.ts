@@ -1,5 +1,6 @@
 import * as React from "react";
 import { TextInput, type KeyboardTypeOptions, type PressableProps, type StyleProp, type TextInputProps, type TextStyle, type ViewProps, type ViewStyle } from "react-native";
+import { type AureaWidth } from "./estilos.js";
 import { type AureaFilaJustify } from "./rolagem.js";
 import { type AureaIconRegistry, type AureaIcon } from "./icon.js";
 import type { AureaTokens } from "./tokens.js";
@@ -16,6 +17,7 @@ type ContextoDeCampo = {
     disabled?: boolean;
     size: AureaFieldSize;
 };
+export declare function useAvisoDeMudanca(value: unknown): () => void;
 /** Reads the Field around a control: its label, hint, error and disabled state. Returns null outside a Field. Use it to build your own control. */
 export declare function useField(): ContextoDeCampo | null;
 /** @deprecated Old name of `useField`. It still works; it is the same hook. */
@@ -43,11 +45,19 @@ export interface FieldProps extends ViewProps {
     size?: AureaFieldSize;
     /** The red asterisk after the label (hidden from screen readers) and required on the control — which is what announces it. On native the asterisk is drawn only: React Native has no required state for the screen reader. */
     required?: boolean;
+    /** The field's key in the Form: its value arrives in onSubmit under this name (what each control delivers is listed on Form's onSubmit), and errors under this name show here. The control receives aria-invalid plus the message id (the ColorPicker's button gets the message only); in a date or time field each segment is marked invalid and the group of segments carries the message, and in a RadioGroup or CheckboxGroup the group is marked invalid and each option also reads the message. Changing the value clears that error. It takes exactly one control as the child (see children): with several controls, none, or a piece that is not a Field control, name wraps nothing, and the message stays until you change errors. One control inside a plain layout box is wired the same way. Without name, Field behaves exactly as before — the addition is deliberately additive, because this component's semantics were paid for with an audit (AUD-0001) and are not touched to add a feature. On native it is only the key for Form errors: nothing submits a form, so no value is delivered; a RadioGroup's marks turn invalid. */
+    name?: string;
+    /** Help text that needs a sentence: it sits under the control and does not share the label's line. `hint` stays a short note beside the label. The same `description` the Checkbox already has. Joins aria-describedby in screen order: hint, description, error. It opens, closes and changes like error. */
+    description?: React.ReactNode;
+    /** Label to the left of the control instead of above it — the settings-form row. It is a GRID and not a flex row on purpose: in a row the error message would become a third column beside the control, and it talks about the VALUE, so it has to fall under the control. On native: "vertical" or "horizontal" (no responsive object). */
+    orientation?: "vertical" | "horizontal";
+    /** Width of the label column when orientation is horizontal. "auto" sizes it to the label; any CSS length fixes it. Without it the column is the --field-label-width token (12rem), which on a 375px phone leaves a Combobox no room for its value. On native it takes points, a percentage string or "auto", and without it the column is 192. */
+    labelWidth?: AureaWidth;
     /** The control. Field owns the name for a single child that does not name itself; a child that carries its own label, aria-label or aria-labelledby (including Switch, Checkbox and Radio), or several children, turns Field into a named group instead — see a11y.apg. The Field controls, whose value and server error work with name: Input, Textarea, PasswordField, SearchField, NumberField, OTPField, Range, Slider, ColorField, ColorPicker, Combobox, MultiCombobox, Select, InputGroup, Checkbox, Switch, Radio, RadioGroup, CheckboxGroup, DateField, TimeField, DatePicker, or a native input, textarea or select. FileInput shows the server error too but delivers no value: read its files from onFilesChange. Combobox and MultiCombobox also receive the label's id, so their name stays while the list is open. Your own component may wrap one of them if it passes the props it receives on to it; a client component of yours is wired once the page loads. One control inside plain layout boxes (a <div> with no role, Stack, Cluster, Grid, Container or Card) is wired too. All of this also works when the page is a server component. SegmentedControl, Toggle, ListBox, TagGroup and ColorArea are not Field controls. */
     children?: React.ReactNode;
 }
 /** Form-field wrapper: label, control, description and error. */
-export declare function Field({ label, hint, error, disabled, size, required, children, style, ...rest }: FieldProps): React.JSX.Element;
+export declare function Field({ label, hint, error, disabled, size, required, name, description, orientation, labelWidth, children, style, ...rest }: FieldProps): React.JSX.Element;
 export interface LabelProps extends ViewProps {
     children?: React.ReactNode;
     /** What goes at the other end of the label: "Optional", a character count. The same prop as the native package. */
@@ -103,21 +113,29 @@ interface ControleProps {
     testID?: string;
     align?: "center" | "start";
     accessibilityLabel?: string;
+    onCheckedChange?: (checked: boolean) => void;
+    labelHidden?: boolean;
 }
 export interface InputGroupProps extends ViewProps {
     /** The size step of the field in the middle — the group's height follows it —, as on native. The field's own size wins. */
     size?: AureaFieldSize;
+    /** Takes the group out of 100%: "20rem" for a measure, "auto" for the content size. With it the group also stops growing in a row. On React Native it takes points or a percentage string ("50%"). */
+    width?: AureaWidth;
     /** Disables the field in the middle and the buttons in the addons (an element that is a <button> or has onClick, onPress or href), as on native. What a field or a button says itself wins. */
     disabled?: boolean;
     testID?: string;
 }
 /** The box that looks like a field and holds the control plus whatever is glued to it. */
-export declare function InputGroup({ size, disabled, children, style, testID, ...rest }: InputGroupProps): React.JSX.Element;
+export declare function InputGroup({ size, width, disabled, children, style, testID, ...rest }: InputGroupProps): React.JSX.Element;
 export interface InputGroupAddonProps extends ViewProps {
     testID?: string;
+    /** Which end of the group the addon is glued to. It is LOGICAL, not physical: in RTL "start" is the right-hand side. On React Native, without it the addon stays where it is written. */
+    side?: "start" | "end";
+    /** "block" puts the addon on its own line above or below the control instead of beside it — the shape a filter bar takes when it runs out of width. Responsive, so it can be inline on a wide screen and block on a narrow one. On React Native too: "inline" or "block" (no responsive object). */
+    layout?: "inline" | "block";
 }
 /** What sits glued to the control inside an InputGroup: a glyph, a prefix, a button. */
-export declare function InputGroupAddon({ children, style, testID, ...rest }: InputGroupAddonProps): React.JSX.Element;
+export declare function InputGroupAddon({ children, style, testID, side, layout, ...rest }: InputGroupAddonProps): React.JSX.Element;
 export interface PasswordFieldProps extends Omit<InputProps, "secureTextEntry" | "multiline" | "keyboardType" | "variant" | "invalid"> {
     /** Starts with the password showing. Uncontrolled — the component owns the state from there, because the toggle is a gesture, not application state. */
     defaultVisible?: boolean;
@@ -136,6 +154,8 @@ export type CheckboxProps = ControleProps & {
     variant?: "default" | "pill";
     /** With variant="pill", a checked capsule turns to done: the capsule on --success-bg (the soft success badge fill), the label and the box in --success-400. Native too. */
     tone?: "success";
+    /** Some, not all — the "select all" of a list with part of it selected. The box shows a dash in the checked color, and a screen reader hears "mixed" (the input's indeterminate property, set by the component). The app controls it: a click checks or clears the box, and the app says whether it stays indeterminate. On React Native too: the same dash, and the screen reader hears "mixed"; a press calls onChange with the opposite of checked. */
+    indeterminate?: boolean;
 };
 export type RadioProps = ControleProps;
 /** Binary or tri-state selection control. */
@@ -145,10 +165,18 @@ export declare function Radio(p: RadioProps): React.JSX.Element;
 export type AureaRadioIndicatorPlacement = "start" | "end" | "none";
 export type AureaRadioGroupVariant = "list" | "card";
 export interface RadioGroupProps extends ViewProps {
-    /** The chosen option's value: controlled, or where it starts. In the list, the selected option sits on a soft highlight (the text at 6%, reaching 8 above and below and 12 to the sides, with the card corner) that glides to the newly selected one with the firm spring; the old dot shrinks away. With reduced motion, it moves at once. */
+    /** The chosen option's value: controlled, or where it starts. In the list, the selected option sits on a soft highlight (the text at 6%, reaching 8 above and below and 12 to the sides, with the card corner) that glides to the newly selected one with the firm spring; the old dot shrinks away. With reduced motion, it moves at once. On React Native the group keeps the choice only when you pass defaultValue or value. */
     value?: string;
+    /** The chosen option's value: controlled, or where it starts. In the list, the selected option sits on a soft highlight (the text at 6%, reaching 8 above and below and 12 to the sides, with the card corner) that glides to the newly selected one with the firm spring; the old dot shrinks away. With reduced motion, it moves at once. On React Native the group keeps the choice only when you pass defaultValue or value. */
+    defaultValue?: string;
     /** Called with the value of the option chosen. */
     onValueChange?: (value: string) => void;
+    /** A line under the label, joined to the group by aria-describedby. On React Native too, read as its own text. */
+    description?: React.ReactNode;
+    /** The error at the end; marks every option invalid. On React Native the screen reader hears it on each option. */
+    error?: React.ReactNode;
+    /** The asterisk on the label, and required on the options. On React Native it is the asterisk only. */
+    required?: boolean;
     /** No option can be chosen. */
     disabled?: boolean;
     /** Paints every option invalid, as the native invalid; error already does it. */
@@ -176,18 +204,18 @@ export interface RadioGroupItemProps extends Omit<PressableProps, "children" | "
     children?: React.ReactNode;
     style?: StyleProp<ViewStyle>;
 }
-declare function RaizDoGrupoDeRadio({ value, onValueChange, disabled, invalid, label, labelHidden, orientation, indicatorPlacement, variant, style, children, ...rest }: RadioGroupProps): React.JSX.Element;
+declare function RaizDoGrupoDeRadio({ value, defaultValue, onValueChange, description, error, required, disabled, invalid, label, labelHidden, orientation, indicatorPlacement, variant, style, children, ...rest }: RadioGroupProps): React.JSX.Element;
 declare function ItemDoGrupoDeRadio({ value, label, description, disabled, invalid, indicatorPlacement, icon, style, accessibilityLabel, children, ...rest }: RadioGroupItemProps): React.JSX.Element;
 /** A group of radio options with a label, a description and an error, that keeps the chosen value — vertical or horizontal. RadioGroup.Item is the Radio. The options can be wrapped in any box or in a component of the app: the group still names them, marks the chosen one and reports the change. The group's own spacing, card look and sliding highlight apply to its direct children only, so lay out wrapped options yourself. */
 export declare const RadioGroup: typeof RaizDoGrupoDeRadio & {
     Item: typeof ItemDoGrupoDeRadio;
 };
 export interface SwitchProps extends ControleProps {
-    /** Called with the new value, true or false — the same name as in React Native. onChange still works and still receives the input event; with both, both run, onCheckedChange first. */
-    onCheckedChange?: (checked: boolean) => void;
+    /** Where the switch sits: before the label (the default) or after it, with the label and description on the left — the same name as the native RadioGroup. On React Native too. */
+    indicatorPlacement?: "start" | "end";
 }
 /** On/off toggle. */
-export declare function Switch({ label, description, checked, onChange, onCheckedChange, disabled, size, style, testID, accessibilityLabel, align, }: SwitchProps): React.JSX.Element;
+export declare function Switch({ label, description, checked, onChange, onCheckedChange, disabled, size, style, testID, accessibilityLabel, align, labelHidden, indicatorPlacement, }: SwitchProps): React.JSX.Element;
 export interface SegmentedControlProps extends ViewProps {
     /** The options. Two to five: past that it is a Select, not a segmented control. With href on EVERY item, the control is a <nav> of links — the current one gets aria-current="page" — instead of a choice: going to another page is navigation, and a screen reader hears "link", not "option". It is the Web | Native switch of this site. */
     items: Array<{
@@ -233,8 +261,10 @@ export interface SelectProps {
         label: string;
         disabled?: boolean;
     }>;
-    /** The chosen value, as a string. Without value, defaultValue or placeholder the first enabled option is chosen, which is what the native <select> did. */
+    /** The chosen value, as a string. Without value, defaultValue or placeholder the first enabled option is chosen, which is what the native <select> did. On React Native, without value or defaultValue the trigger shows the placeholder, and the control keeps the choice only when you pass defaultValue. */
     value?: string;
+    /** The chosen value, as a string. Without value, defaultValue or placeholder the first enabled option is chosen, which is what the native <select> did. On React Native, without value or defaultValue the trigger shows the placeholder, and the control keeps the choice only when you pass defaultValue. */
+    defaultValue?: string;
     /** Called with the chosen value directly. */
     onValueChange?: (v: string) => void;
     /** Called with an event-shaped object, so handlers written for the native <select> (reading e.target.value) keep working. */
@@ -251,13 +281,15 @@ export interface SelectProps {
     testID?: string;
 }
 /** Choose a single value from a closed list, in the Aurea skin. */
-export declare function Select({ items, value, onValueChange, onChange: onChangeAntigo, placeholder, disabled, size, chevron, style, testID, }: SelectProps): React.JSX.Element;
+export declare function Select({ items, value, defaultValue, onValueChange, onChange: onChangeAntigo, placeholder, disabled, size, chevron, style, testID, }: SelectProps): React.JSX.Element;
 export interface FormProps extends ViewProps {
+    /** Errors you already decided, keyed by the Field's name. AUREA VALIDATES NOTHING: no schema, no rules, no resolver, no field state. Validate wherever it suits you — a schema on the client, a server action, the API's answer — and hand the result over. That is why no form library is a dependency here: marrying one would force every project using Aurea to adopt it, including those that already validate another way. Aurea never compares texts to hide a message: what shows follows this object, and changing a field clears its message until you pass a new one. A message that answered a submit does not block the next one: onSubmit is called and the message, if still on screen, stays until you change errors. One that was already there when the form appeared, or that you show as the person types or picks, from your own check, blocks the submit as usual. A check that answers late, after a debounce or a server call, counts as such an answer: repeat it in onSubmit when it must block. When messages answer a submit, focus goes to the first field on screen that has one, groups, date, time, file and prefixed fields included. Native too: each Field with that name shows its messages (one line each), the control turns invalid and the screen reader reads the message; changing the value clears it until you pass a new object. Nothing submits a form there, so focus does not move. */
+    errors?: Record<string, string | string[]>;
     /** Fields and the submit button. The form only stacks them with breathing room — arranging beyond that is Stack and Grid's job, not a third way of doing layout. */
     children?: React.ReactNode;
 }
 /** Shows the error and collects the values. It does not decide what an error is. */
-export declare function Form({ children, style, ...rest }: FormProps): React.JSX.Element;
+export declare function Form({ errors, children, style, ...rest }: FormProps): React.JSX.Element;
 export interface KeyboardAvoidingProps extends ViewProps {
     /** The form that has to stay in view. */
     children?: React.ReactNode;

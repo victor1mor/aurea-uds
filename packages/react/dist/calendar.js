@@ -133,6 +133,7 @@ function DataDoDatePicker(props) {
     const portal = usePortalContainer();
     const [aberta, setAberta] = React.useState(false);
     const cliques = React.useRef(0);
+    const comeco = React.useRef(undefined);
     const gatilho = React.useRef(null);
     const [idDoRotulo, setIdDoRotulo] = React.useState();
     const [interno, setInterno] = React.useState(props.defaultValue ?? undefined);
@@ -194,9 +195,10 @@ function DataDoDatePicker(props) {
     const calendario = props.range
         ? _jsx(Calendar, { ...comum, mode: "range", selected: valor, onSelect: (_, dia) => {
                 cliques.current += 1;
-                const inicio = valor?.from;
+                const inicio = comeco.current;
                 const r = cliques.current === 1 || !inicio ? { from: dia, to: undefined }
                     : dia < inicio ? { from: dia, to: inicio } : { from: inicio, to: dia };
+                comeco.current = r.from;
                 if (props.value === undefined)
                     setInterno(r);
                 props.onValueChange?.(r);

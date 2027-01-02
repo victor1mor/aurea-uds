@@ -9,13 +9,13 @@ import { useNaSuperficie } from "./superficie.js";
 import { useMaisContraste } from "./contraste.js";
 import { Alert } from "./feedback.js";
 import { Icon } from "./icon.js";
-import { alturaDoTamanho, respiroDoTamanho, PONTA_DO_ICONE, useCampo } from "./inputs.js";
+import { alturaDoTamanho, respiroDoTamanho, PONTA_DO_ICONE, useAvisoDeMudanca, useCampo } from "./inputs.js";
 import { FotoAmpliada, Image } from "./midia.js";
 import { Text } from "./text.js";
 import { useAureaStrings, useAureaTokens } from "./theme.js";
 import { useEntradaNova, TextoQueTroca } from "./vida.js";
 import { useCamada, CamadaPresa } from "./menu.js";
-import { CalendarioDoNavegador } from "./calendario.js";
+import { CalendarioDoNavegador, codigoDaLingua } from "./calendario.js";
 import { RelogioDoNavegador } from "./relogio.js";
 const folha = criarFolha((t) => ({
     gatilho: {
@@ -40,10 +40,30 @@ const folha = criarFolha((t) => ({
     },
 }));
 const foraDoX = (t) => (t.size.touchControlHSm + Math.max(t.size.touchControlHSm, t.size.targetMin)) / 2;
-export function DatePicker({ value: doApp, onValueChange, onChange: onChangeAntigo, mode = "date", minimumDate, maximumDate, disabled, size, format, placeholder, icon: iconeDado, label, style, testID, }) {
-    const onChange = juntarAvisos(onValueChange, onChangeAntigo);
+export function DatePicker(props) {
+    const { mode = "date", range, minimumDate, maximumDate, disabled, size, locale, format, placeholder, icon: iconeDado, label, style, testID, } = props;
+    const onChange = juntarAvisos(props.onValueChange, props.onChange);
     const icon = iconeDado ?? (mode === "time" ? undefined : "calendar");
-    const value = doApp ?? undefined;
+    const doApp = props.value;
+    const guarda = !!range || "defaultValue" in props;
+    const [solto, setSolto] = React.useState(props.defaultValue ?? undefined);
+    const manda = doApp !== undefined;
+    const [mandava, setMandava] = React.useState(manda);
+    if (manda !== mandava) {
+        setMandava(manda);
+        if (!manda)
+            setSolto(undefined);
+    }
+    const valor = (doApp !== undefined ? doApp : guarda ? solto : undefined) ?? undefined;
+    const intervalo = range ? valor : undefined;
+    const value = range ? undefined : valor;
+    const mexeu = useAvisoDeMudanca(doApp);
+    const escolher = (v) => {
+        mexeu();
+        if (doApp === undefined)
+            setSolto(v);
+        onChange?.(v);
+    };
     const t = useAureaTokens();
     const naSuperficie = useNaSuperficie();
     const maisContraste = useMaisContraste();
@@ -53,17 +73,23 @@ export function DatePicker({ value: doApp, onValueChange, onChange: onChangeAnti
     const tam = size ?? campo?.size ?? "md";
     const inativo = disabled ?? campo?.disabled;
     const [abertoNoIOS, setAbertoNoIOS] = React.useState(false);
-    const vazio = placeholder ?? (mode === "time" ? strings.timePlaceholder : strings.datePlaceholder);
-    const texto = value
-        ? (format ? format(value)
-            : mode === "time" ? value.toLocaleTimeString(undefined, { hour: "2-digit", minute: "2-digit" })
-                : value.toLocaleDateString())
-        : vazio;
+    const codigo = codigoDaLingua(locale);
+    const escrever = (d) => format ? format(d)
+        : mode === "time" ? d.toLocaleTimeString(codigo, { hour: "2-digit", minute: "2-digit" })
+            : codigo ? d.toLocaleDateString(codigo, { day: "numeric", month: "short", year: "numeric" })
+                : d.toLocaleDateString();
+    const de = intervalo?.from, ate = intervalo?.to;
+    const escrito = range
+        ? de ? (ate && ate.getTime() !== de.getTime() ? `${escrever(de)} – ${escrever(ate)}` : escrever(de)) : undefined
+        : value ? escrever(value) : undefined;
+    const vazio = placeholder
+        ?? (range ? strings.dateRangePlaceholder : mode === "time" ? strings.timePlaceholder : strings.datePlaceholder);
+    const texto = escrito ?? vazio;
     const receber = React.useCallback((evento, data) => {
         setAbertoNoIOS(false);
         if (evento.type === "set" && data)
-            onChange?.(data);
-    }, [onChange]);
+            escolher(data);
+    }, [onChange, doApp]);
     const abrir = React.useCallback(() => {
         if (Platform.OS === "android") {
             DateTimePickerAndroid.open({
@@ -74,15 +100,19 @@ export function DatePicker({ value: doApp, onValueChange, onChange: onChangeAnti
         setAbertoNoIOS(true);
     }, [value, mode, minimumDate, maximumDate, receber]);
     const mostrarSeletorIOS = abertoNoIOS && Platform.OS !== "android";
-    const momento = value?.getTime();
-    const direcao = React.useRef({ t: momento, s: 1 });
-    if (momento !== direcao.current.t) {
-        if (direcao.current.t !== undefined && momento !== undefined)
-            direcao.current.s = momento < direcao.current.t ? -1 : 1;
-        direcao.current.t = momento;
+    const momento = range ? de?.getTime() : value?.getTime();
+    const fimDoIntervalo = range ? ate?.getTime() : undefined;
+    const direcao = React.useRef({ t: momento, f: fimDoIntervalo, s: 1 });
+    if (momento !== direcao.current.t || fimDoIntervalo !== direcao.current.f) {
+        const d = direcao.current;
+        const antes = d.t !== momento ? d.t : d.f, agora = d.t !== momento ? momento : fimDoIntervalo;
+        if (antes !== undefined && agora !== undefined)
+            d.s = agora < antes ? -1 : 1;
+        d.t = momento;
+        d.f = fimDoIntervalo;
     }
     const tamDaLetra = tam === "sm" ? "xs" : tam === "lg" ? "lg" : "md";
-    const conteudo = (_jsxs(_Fragment, { children: [value
+    const conteudo = (_jsxs(_Fragment, { children: [escrito !== undefined
                 ? _jsx(TextoQueTroca, { sentido: direcao.current.s, render: (x) => _jsx(Text, { size: tamDaLetra, tone: "default", numberOfLines: 1, children: x }), children: texto })
                 : _jsx(Text, { size: tamDaLetra, tone: "subtle", numberOfLines: 1, children: texto }), icon && _jsx(Icon, { name: icon, size: "sm", color: t.color.subtleForeground })] }));
     const pele = [
@@ -94,22 +124,36 @@ export function DatePicker({ value: doApp, onValueChange, onChange: onChangeAnti
         inativo && s.desabilitado,
         style,
     ];
-    if (Platform.OS === "web") {
-        return (_jsx(SeletorNoNavegador, { mode: mode, pele: pele, rotulo: label ?? campo?.label, texto: value ? texto : vazio, descricao: campo?.hint, invalido: !!campo?.invalido, inativo: !!inativo, value: value, minimumDate: minimumDate, maximumDate: maximumDate, onChange: onChange, testID: testID, children: conteudo }));
+    if (Platform.OS === "web" || range) {
+        return (_jsx(SeletorNaJanela, { mode: mode, pele: pele, rotulo: label ?? campo?.label, texto: texto, descricao: campo?.hint, invalido: !!campo?.invalido, inativo: !!inativo, value: value, intervalo: intervalo, eIntervalo: !!range, locale: locale, minimumDate: minimumDate, maximumDate: maximumDate, onChange: escolher, testID: testID, children: conteudo }));
     }
-    return (_jsxs(_Fragment, { children: [_jsx(Pressable, { testID: testID, onPress: inativo ? undefined : abrir, disabled: inativo, accessibilityRole: "button", accessibilityLabel: label ?? campo?.label, accessibilityHint: campo?.hint, accessibilityValue: { text: value ? texto : undefined }, ...estadoAcessivel({ disabled: !!inativo }), style: pele, children: conteudo }), mostrarSeletorIOS && (_jsx(RNDateTimePicker, { value: value ?? new Date(), mode: mode, minimumDate: minimumDate, maximumDate: maximumDate, onChange: receber }))] }));
+    return (_jsxs(_Fragment, { children: [_jsx(Pressable, { testID: testID, onPress: inativo ? undefined : abrir, disabled: inativo, accessibilityRole: "button", accessibilityLabel: label ?? campo?.label, accessibilityHint: campo?.hint, accessibilityValue: { text: value ? texto : undefined }, ...estadoAcessivel({ disabled: !!inativo }), style: pele, children: conteudo }), mostrarSeletorIOS && (_jsx(RNDateTimePicker, { value: value ?? new Date(), mode: mode, minimumDate: minimumDate, maximumDate: maximumDate, ...(codigo ? { locale: codigo } : null), onChange: receber }))] }));
 }
-function SeletorNoNavegador({ mode, pele, rotulo, texto, descricao, invalido, inativo, value, minimumDate, maximumDate, onChange, testID, children }) {
-    const gatilho = (_jsx(Pressable, { testID: testID, disabled: inativo, role: "button", "aria-haspopup": "dialog", accessibilityLabel: rotulo ? `${rotulo}, ${texto}` : texto, accessibilityHint: descricao, "aria-invalid": invalido || undefined, ...estadoAcessivel({ disabled: inativo }), style: pele, children: children }));
-    const c = useCamada(gatilho);
-    return (_jsxs(_Fragment, { children: [c.gatilho, _jsx(CamadaPresa, { c: c, side: "bottom", label: rotulo ?? texto, testID: testID ? `${testID}-${mode === "time" ? "relogio" : "calendario"}` : undefined, children: mode === "time"
-                    ? _jsx(RelogioDoNavegador, { valor: value, testID: testID ? `${testID}-horas` : undefined, aoEscolher: (d, fechar) => { if (fechar)
-                            c.fechar(); onChange?.(d); } })
-                    : _jsx(CalendarioDoNavegador, { valor: value, minimo: minimumDate, maximo: maximumDate, testID: testID ? `${testID}-grade` : undefined, aoEscolher: (dia) => {
+function SeletorNaJanela({ mode, pele, rotulo, texto, descricao, invalido, inativo, value, intervalo, eIntervalo, locale, minimumDate, maximumDate, onChange, testID, children }) {
+    const noNavegador = Platform.OS === "web";
+    const gatilho = noNavegador ? (_jsx(Pressable, { testID: testID, disabled: inativo, role: "button", "aria-haspopup": "dialog", accessibilityLabel: rotulo ? `${rotulo}, ${texto}` : texto, accessibilityHint: descricao, "aria-invalid": invalido || undefined, ...estadoAcessivel({ disabled: inativo }), style: pele, children: children })) : (_jsx(Pressable, { testID: testID, disabled: inativo, accessibilityRole: "button", accessibilityLabel: rotulo, accessibilityHint: descricao, accessibilityValue: { text: intervalo?.from ? texto : undefined }, ...estadoAcessivel({ disabled: inativo }), style: pele, children: children }));
+    const primeira = React.useRef(undefined);
+    const c = useCamada(gatilho, () => { primeira.current = undefined; });
+    const nomeDoIntervalo = useAureaStrings().dateRangePlaceholder;
+    return (_jsxs(_Fragment, { children: [c.gatilho, _jsx(CamadaPresa, { c: c, side: "bottom", label: rotulo ?? (eIntervalo ? nomeDoIntervalo : texto), testID: testID ? `${testID}-${mode === "time" ? "relogio" : "calendario"}` : undefined, children: mode === "time"
+                    ? _jsx(RelogioDoNavegador, { valor: value, lingua: locale, testID: testID ? `${testID}-horas` : undefined, aoEscolher: (d, fechar) => { if (fechar)
+                            c.fechar(); onChange(d); } })
+                    : _jsx(CalendarioDoNavegador, { valor: value, intervalo: intervalo, eIntervalo: eIntervalo, lingua: locale, minimo: minimumDate, maximo: maximumDate, testID: testID ? `${testID}-grade` : undefined, aoEscolher: (dia) => {
+                            if (eIntervalo) {
+                                const inicio = primeira.current;
+                                if (!inicio) {
+                                    primeira.current = dia;
+                                    onChange({ from: dia, to: undefined });
+                                    return;
+                                }
+                                c.fechar();
+                                onChange(dia < inicio ? { from: dia, to: inicio } : { from: inicio, to: dia });
+                                return;
+                            }
                             const d = new Date((value ?? new Date()).getTime());
                             d.setFullYear(dia.getFullYear(), dia.getMonth(), dia.getDate());
                             c.fechar();
-                            onChange?.(d);
+                            onChange(d);
                         } }) })] }));
 }
 function dataDaFoto(exif) {
@@ -137,8 +181,12 @@ function MiniaturaQueChega({ nova, style, children }) {
         return _jsx(View, { style: style, children: children });
     return _jsx(Animated.View, { style: [style, { opacity: v, transform: [{ scale: v.interpolate({ inputRange: [0, 1], outputRange: [0.6, 1] }) }] }], children: children });
 }
-export function PhotoInput({ value = [], onValueChange, onChange: onChangeAntigo, max = 1, source = "camera", disabled, offerSettings = true, onPermissionDenied, exif = false, addIcon = "camera", removeIcon = "x", style, testID, }) {
-    const onChange = juntarAvisos(onValueChange, onChangeAntigo);
+const SEM_FOTOS = [];
+export function PhotoInput({ value: doApp, onValueChange, onChange: onChangeAntigo, max = 1, source = "camera", disabled, offerSettings = true, onPermissionDenied, exif = false, addIcon = "camera", removeIcon = "x", style, testID, }) {
+    const avisar = juntarAvisos(onValueChange, onChangeAntigo);
+    const value = doApp ?? SEM_FOTOS;
+    const mexeu = useAvisoDeMudanca(doApp);
+    const onChange = (fotos) => { mexeu(); avisar?.(fotos); };
     const t = useAureaTokens();
     const s = folha(t);
     const strings = useAureaStrings();

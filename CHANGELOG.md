@@ -17,6 +17,12 @@ em inglês e ficam como estão: são registro.
 
 ## [Unreleased]
 
+### O registro da 0.121.1 (01/01/2027)
+
+- **A 0.121.1 publicada** (a seção dela, abaixo); o `released-surface.json` regravado da junção do pedido #227: nenhum componente e
+  nenhuma frase novos.
+- Não muda nenhum pacote publicado.
+
 ### O registro da 0.121.0 (31/12/2026)
 
 - **A 0.121.0 publicada** (a seção dela, abaixo); o `released-surface.json` regravado da junção do pedido #226: nenhum componente novo e
@@ -578,7 +584,83 @@ como deveria funcionar"*.
 
 ---
 
+## [0.122.0] — 2027-01-01
+
+**O celular ganha as opções que só a web tinha**, nas peças que existem nos dois lados (o Victor, 01/01/2027: *"Tudo antes da 1.0"*), com os
+mesmos nomes; e as últimas pendências técnicas antes da 1.0. Em quatro sessões, auditadas e juntadas. O que muda na tela foi aprovado pelo
+Victor na mostra, em 01/01/2027 (*"Aprovo tudo"*). Falta ver num celular de verdade.
+
+### ⚠ Pode quebrar a compilação
+
+- **`AureaStrings` do `@aurea-uds/native`** ganha frases. Quem monta o objeto inteiro com esse tipo precisa delas: `themeChoice`, `themeLight`,
+  `themeDark`, `themeSystem`, `headerNavLabel`, `headerMenuLabel`, `headerTabsLabel`, `dateRangePlaceholder`, `fileAdded`, `fileRemoved`,
+  `fileConflict`, `fileReplace`, `fileKeepBoth`, `fileSkip`, `uploadSending`, `uploadPause`, `uploadResume`, `uploadCancel`, `uploadRetry`,
+  `uploadPaused`, `uploadComplete`, `uploadCanceled`, `uploadError`, `uploadReceipt`, `uploadReceiptCopy`, `uploadReceiptShare`, `copied`,
+  `colorChannel`, `colorHue`, `colorTone` e `colorNameFormat`.
+- **As bibliotecas de foto e de arquivo do celular** pedem a versão 55 ou mais nova: `expo-image-picker` e `expo-document-picker` (eram 16 e
+  12). É a linha do Expo que usa o React Native pedido pelo pacote (0.82).
+- **Tipos do `@aurea-uds/native`**: `DatePickerProps` passa a ser uma união (o intervalo), `useAureaTheme()` devolve também `preference`, e os
+  tipos de aparência, de tom e de lado ganham valores. Só alcança quem estende o tipo ou lista todos os valores.
+
+### Acrescentado — no celular (`@aurea-uds/native`)
+
+- **Botões:** `variant` com os quinze nomes da web, as aparências `link`, `nav` e `soft`, `href`, `quiet`, `grow` e `keepWidth` no `Button`; no
+  `IconButton`, também `loading` e `fullWidth`. O `href` abre só `https:`, `mailto:` e `tel:`, como no menu.
+- **`ThemeToggle mode="light-dark-system"`**: a chave de três posições. O `AureaProvider` aceita `theme="system"`, com
+  `onThemePreferenceChange`, e `toastPlacement` escolhe onde os avisos aparecem.
+- **Selos, avisos e texto:** os estados de trabalho, a foto (`image`, `imageAlt`) e o `flat` no `Badge` e no `Chip`; `running` no `Status`;
+  `tone="brand"` no `Alert`; `showLabel`, `showValue` e `size` no `Progress`; `xl` no `Spinner`; `src` no `Avatar`; `tone`, `numeric`,
+  `truncate`, `level` e `size` nos textos; `columns` no `Grid` e `spacing` no `Separator`.
+- **Formulário:** `errors` no `Form` com `name` no `Field`; `description`, `orientation="horizontal"` e `labelWidth` no `Field`;
+  `indeterminate` no `Checkbox`; `labelHidden` no `Checkbox`, no `Radio` e no `Switch`; `indicatorPlacement` no `Switch`; `defaultValue`,
+  `description`, `error` e `required` no `RadioGroup`; `defaultValue` no `Select`; `width` no `InputGroup`; `side` e `layout` no
+  `InputGroupAddon`.
+- **Valores:** `range`, `defaultValue` e `locale` no `DatePicker`; a fila de envio do `FileInput` (`upload`, `multiple`, `initialQueue`,
+  `onQueueChange`, `preview`, `label`, `hint`); `scrubbable` no `NumberField`; `groupSize` e `variant` no `OTPField`; `channel` e `colorSpace`
+  no `Slider`; `defaultValue` e `label` no `Combobox`; `width` no `SearchField`.
+- **Janelas, navegação e dados:** `size`, `icon`, `iconTone`, `placement` e `dismissible` no `Dialog`; `icon`, `iconTone` e `placement` na
+  `ConfirmDialog`; a `Drawer` de cima e de baixo, com `footer` e `snapPoints`; `align`, `onPress`, `description` e `trailingIcon` no
+  `DropdownMenu`; o cabeçalho de site no `Header` (`items`, `tabs`, `actions`, `menuActions`, `size`, `maxWidth`, `divider`); `orientation` no
+  `Tabs`; `highlightColumn` e `differencesOnly` na `Table`; `selectionMode` e o carregar por partes na `Gallery`.
+- **Ficou de fora, por não existir no telefone:** o que é do navegador (`className`, `id`, `target`, `name` dos controles, o envio do `<form>`),
+  os atalhos de teclado, a coluna presa da `Table`, o `blurred` do `Header` e o `checksum` do `FileInput`. Cada motivo está no código da peça.
+
+### Acrescentado — na web
+
+- **`onCheckedChange` no `Checkbox` e no `Radio`** (`@aurea-uds/react`), com o valor, como no `Switch` e no celular. O `onChange` continua.
+
+### Mudado
+
+- **A letra na cor da marca, no celular, é a da web** (`@aurea-uds/native`): o botão de contorno, o fantasma, o de texto e o texto no tom `brand`
+  saíam pretos no claro, ou na cor cheia no escuro, nas marcas coloridas e na Ember. Na Ember, o link no texto perde o marca-texto e o
+  sublinhado, como na web. Na Gold, nada muda.
+
+### Corrigido
+
+- **O `Collapsible` desativado continua no Tab** (`@aurea-uds/react`). Na Base UI 1.10.0, que os apps já recebem pelo `^1.9.0`, o botão
+  desativado saía do Tab. As provas passam a usar a 1.10.0.
+- **Peças que não cabiam na tela estreita** (`@aurea-uds/core`): o `NumberField` com a alça cortava o botão de somar; a linha do `FileInput`
+  passava da borda, e o nome do arquivo sumia; o período do `DatePicker` saía cortado, sem o ícone.
+- **O `max` do `FileInput` vale também no nome repetido** (`@aurea-uds/react`): com a lista cheia, "Manter os dois" passava do limite.
+- **O período do `DatePicker` num app que responde atrasado** (`@aurea-uds/react`): o segundo dia fecha o período com o primeiro dia clicado.
+
+### Site
+
+- Um exemplo de cada opção nova do celular. Quatro exemplos que saíam cortados numa tela de celular agora cabem.
+- A página Quick Start diz os navegadores aceitos. O `robots.txt` do site deixa entrar os robôs de busca e os das IAs, com o mapa do site.
+
+### As travas e o repositório
+
+- **O peso das páginas** (`scripts/peso-das-paginas.mjs`): a CI reprova a página que passar de 10% a mais que a medida de 01/01/2027.
+- **A 1.0 e a candidata só saem com a rodada dos três navegadores verde** no mesmo commit (`scripts/conferir-publicacao.mjs`).
+- **A montagem do site para quando um exemplo do celular pede um ícone que o registro não tem**: o ícone saía em branco.
+- **O `CLAUDE.md` fica só com regras**; o diário das versões mora em `docs/DIARIO-DAS-VERSOES.md`. Saem do repositório 18 documentos antigos de
+  auditoria e as 24 fotos do Windows, com cópia guardada.
+
 ## [0.121.1] — 2027-01-01
+
+✅ **Publicada em 01/01/2027, entre 18:20 e 18:21 (Brasília, medido no npm: `native` e `react` às 18:20; `core`, `contracts`, `fonts`, `icons` e
+`tokens` às 18:21), pela publicação em etapa, da junção do pedido #227** (`a275928c3`).
 
 **O que a rodada completa nos três navegadores achou** (o item 05 da verificação de prontidão da 1.0). Pela primeira vez, todas as provas de
 `tests/visual/` passaram no Chromium, no Firefox e no WebKit: 24 de 24 partes, na rodada 53096045781 (01/01/2027). Só correção: nenhuma prop,

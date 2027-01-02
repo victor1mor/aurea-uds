@@ -11,6 +11,9 @@ function Interruptor({inicial = false, ...props}) {
   return h(Switch, {checked: ligado, onChange: setLigado, ...props});
 }
 
+// A lista de ajustes, com a chave no fim de cada linha.
+const linhaInteira = {display: "grid", gap: "var(--space-4)", width: "min(22rem, 100%)"};
+
 const LONGO = "Unlock with fingerprint on this phone, and ask again after five minutes away";
 
 export default {
@@ -21,6 +24,8 @@ export default {
     checked: "Whether it is on. Controlled: the screen keeps the state.",
     onChange: "Called with the new value on every touch.",
     onCheckedChange: "The same as onChange, with the name the web Switch also has: called with the new value, true or false.",
+    indicatorPlacement: "start (the default) draws the track before the text; end puts the text first and the track at the end of the row.",
+    labelHidden: "Keeps the text off the screen; the screen reader still says the label and reads the description as the hint.",
     disabled: "Dims the row; the touch does nothing and it is announced as disabled.",
     size: "The size step: the track is the control height wide and half of it tall.",
     align: "Where the track sits against the text: center (the default) on the middle of the block; start on the middle of the first line, for a long label.",
@@ -83,6 +88,28 @@ export default {
       description: "With accessibilityLabel and no label, the track stands alone and still has a name.",
       code: `<Switch accessibilityLabel="Notifications for this report" checked={on} onChange={setOn} />`,
       render: () => h(Interruptor, {accessibilityLabel: "Notifications for this report"}),
+    },
+    {
+      title: "Track at the end",
+      description: "indicatorPlacement=\"end\": the text on the left, the track at the end of the row, as in a settings list. start, the default, puts the track first.",
+      code: `<Switch label="Weekly summary" indicatorPlacement="start" checked={weekly} onChange={setWeekly} />
+<Switch label="Download on Wi-Fi only" indicatorPlacement="end" checked={wifiOnly} onChange={setWifiOnly} />
+<Switch label="Keep the screen on" description="While a recipe is open." indicatorPlacement="end"
+  checked={awake} onChange={setAwake} />`,
+      render: () => h("div", {style: linhaInteira},
+        h(Interruptor, {label: "Weekly summary", indicatorPlacement: "start"}),
+        h(Interruptor, {label: "Download on Wi-Fi only", indicatorPlacement: "end", inicial: true}),
+        h(Interruptor, {label: "Keep the screen on", description: "While a recipe is open.", indicatorPlacement: "end"})),
+    },
+    {
+      title: "Text off screen",
+      description: "labelHidden when the row already writes the name: the track stands alone and still has a name.",
+      code: `<View style={{flexDirection: "row", justifyContent: "space-between", alignItems: "center"}}>
+  <Text>Kitchen lights</Text>
+  <Switch label="Kitchen lights" labelHidden checked={kitchen} onChange={setKitchen} />
+</View>`,
+      render: () => h("div", {style: {display: "flex", justifyContent: "space-between", alignItems: "center", width: "min(22rem, 100%)"}},
+        h(Text, null, "Kitchen lights"), h(Interruptor, {label: "Kitchen lights", labelHidden: true, inicial: true})),
     },
   ],
 };

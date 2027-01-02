@@ -2,6 +2,14 @@
 
 Every update to Aurea: what is new, what changed, what was fixed and what may break.
 
+## v0.122.0
+
+January 1, 2027
+
+React Native gains the options only the web had, from upload queues and date ranges to site headers, and fields that fit narrow screens.
+
+[Read full release notes →](https://aureauds.dev/release-v0-122-0.md)
+
 ## v0.121.1
 
 January 1, 2027

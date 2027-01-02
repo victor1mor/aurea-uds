@@ -104,12 +104,12 @@ function marcarAbrindo(item:HTMLElement|null,deLado:boolean){
 // A API é a daqui: `trigger` é dado, o conteúdo são os filhos. Não é a API composta da referência
 // (Root/Trigger/Panel) — quem quiser compor esse nível usa o motor direto.
 export function Collapsible({trigger,children,open,defaultOpen,onOpenChange,disabled,className}:{trigger:ReactNode;children:ReactNode;open?:boolean;defaultOpen?:boolean;onOpenChange?:(open:boolean)=>void;disabled?:boolean;className?:string}){
-  return <BaseCollapsible.Root open={open} defaultOpen={defaultOpen} onOpenChange={soOValor(onOpenChange)} disabled={disabled} className={cx("collapsible",className)}>
+  return <BaseCollapsible.Root open={open} defaultOpen={defaultOpen} onOpenChange={soOValor(onOpenChange)} data-disabled={disabled?"":undefined} className={cx("collapsible",className)}>
     {/* DESATIVADO CONTINUA NO TAB (a ficha: "the trigger stays focusable and inert"). Desde a Base UI 1.9.0 o motor põe o
-        `disabled` nativo no botão, que sai do Tab e não recebe foco — medido no lote 112 (27/11/2026). O gatilho recebe
-        `disabled={false}` e a Aurea faz o inerte ela mesma: `aria-disabled` e o clique barrado antes do motor
-        (`preventBaseUIHandler`); o `data-disabled` continua vindo do estado da raiz. */}
-    <BaseCollapsible.Trigger className="collapsible-trigger" disabled={false} aria-disabled={disabled||undefined}
+        `disabled` nativo no botão, que sai do Tab e não recebe foco — medido no lote 112 (27/11/2026). Na 1.10.0 (01/01/2027) o
+        `disabled` da raiz passou a vencer o do gatilho. Por isso o motor não fica sabendo: a Aurea faz o inerte ela mesma, com
+        `data-disabled`, `aria-disabled` e o clique barrado antes do motor (`preventBaseUIHandler`). */}
+    <BaseCollapsible.Trigger className="collapsible-trigger" data-disabled={disabled?"":undefined} aria-disabled={disabled||undefined}
       onClick={disabled?(e:React.MouseEvent<HTMLButtonElement>&{preventBaseUIHandler?:()=>void})=>{e.preventDefault();e.preventBaseUIHandler?.()}:undefined}><Icon name="caret-down" size="sm" className="collapsible-chevron"/>{trigger}</BaseCollapsible.Trigger>
     <BaseCollapsible.Panel className="collapsible-panel">{children}</BaseCollapsible.Panel>
   </BaseCollapsible.Root>;

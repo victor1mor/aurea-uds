@@ -21,6 +21,7 @@ import {Pressable, ScrollView, View, type PressableStateCallbackType} from "reac
 import {criarFolha, canto} from "./estilos.js";
 import {Text} from "./text.js";
 import {useAureaTokens} from "./theme.js";
+import {codigoDaLingua, type LinguaDoCalendario} from "./calendario.js";
 import type {AureaTokens} from "./tokens.js";
 
 const VISIVEIS = 6;
@@ -35,16 +36,16 @@ const folha = criarFolha((t: AureaTokens) => ({
 const dois = (n: number) => String(n).padStart(2, "0");
 const maiusculaNoComeco = (s: string) => s.charAt(0).toLocaleUpperCase() + s.slice(1);
 /** O nome do campo na língua do aparelho ("Hour", "Hora"); sem a API, o nome em inglês. */
-const nomeDoCampo = (campo: "hour" | "minute" | "dayPeriod", reserva: string) => {
-  try { return maiusculaNoComeco(new Intl.DisplayNames(undefined, {type: "dateTimeField"}).of(campo) ?? reserva); } catch { return reserva; }
+const nomeDoCampo = (campo: "hour" | "minute" | "dayPeriod", reserva: string, lingua?: string) => {
+  try { return maiusculaNoComeco(new Intl.DisplayNames(lingua, {type: "dateTimeField"}).of(campo) ?? reserva); } catch { return reserva; }
 };
-/** O relógio da língua do aparelho é de 12 horas? */
-const dozeHoras = () => {
-  try { return !!new Intl.DateTimeFormat(undefined, {hour: "numeric"}).resolvedOptions().hour12; } catch { return false; }
+/** O relógio da língua é de 12 horas? */
+const dozeHoras = (lingua?: string) => {
+  try { return !!new Intl.DateTimeFormat(lingua, {hour: "numeric"}).resolvedOptions().hour12; } catch { return false; }
 };
-/** "AM" e "PM" na língua do aparelho. */
-const periodos = () => [9, 21].map((h) => {
-  const parte = new Intl.DateTimeFormat(undefined, {hour: "numeric", hour12: true}).formatToParts(new Date(2026, 0, 1, h))
+/** "AM" e "PM" na língua. */
+const periodos = (lingua?: string) => [9, 21].map((h) => {
+  const parte = new Intl.DateTimeFormat(lingua, {hour: "numeric", hour12: true}).formatToParts(new Date(2026, 0, 1, h))
     .find((p) => p.type === "dayPeriod");
   return parte?.value ?? (h < 12 ? "AM" : "PM");
 });
@@ -53,19 +54,21 @@ type Opcao = {valor: number; rotulo: string; falado: string};
 
 export interface RelogioDoNavegadorProps {
   valor?: Date;
+  lingua?: LinguaDoCalendario;
   /** A hora nova (o dia do `valor`, ou o de hoje). `fechar` diz se a escolha termina a conversa (o minuto). */
   aoEscolher: (d: Date, fechar: boolean) => void;
   testID?: string;
 }
 
 /** O seletor de hora da Aurea, só no navegador. Interno: quem o usa é o `DatePicker` (`sistema.tsx`). */
-export function RelogioDoNavegador({valor, aoEscolher, testID}: RelogioDoNavegadorProps) {
+export function RelogioDoNavegador({valor, lingua, aoEscolher, testID}: RelogioDoNavegadorProps) {
   const t = useAureaTokens();
   const s = folha(t);
-  const doze = React.useMemo(dozeHoras, []);
+  const codigo = codigoDaLingua(lingua);
+  const doze = React.useMemo(() => dozeHoras(codigo), [codigo]);
   const base = valor ?? new Date();
   const h = base.getHours(), m = base.getMinutes();
-  const [am, pm] = React.useMemo(periodos, []);
+  const [am, pm] = React.useMemo(() => periodos(codigo), [codigo]);
 
   const horas: Opcao[] = doze
     ? Array.from({length: 12}, (_, i) => { const v = i === 0 ? 12 : i; return {valor: i, rotulo: String(v), falado: String(v)}; })
@@ -76,11 +79,11 @@ export function RelogioDoNavegador({valor, aoEscolher, testID}: RelogioDoNavegad
 
   const comHora = (hora: number) => { const d = new Date(base.getTime()); d.setHours(hora, m, 0, 0); return d; };
   const colunas = [
-    {chave: "hora", nome: nomeDoCampo("hour", "Hour"), opcoes: horas, atual: doze ? h % 12 : h,
+    {chave: "hora", nome: nomeDoCampo("hour", "Hour", codigo), opcoes: horas, atual: doze ? h % 12 : h,
       escolher: (v: number) => aoEscolher(comHora(doze ? v + (h >= 12 ? 12 : 0) : v), false)},
-    {chave: "minuto", nome: nomeDoCampo("minute", "Minute"), opcoes: minutos, atual: m,
+    {chave: "minuto", nome: nomeDoCampo("minute", "Minute", codigo), opcoes: minutos, atual: m,
       escolher: (v: number) => { const d = new Date(base.getTime()); d.setHours(h, v, 0, 0); aoEscolher(d, true); }},
-    ...(doze ? [{chave: "periodo", nome: nomeDoCampo("dayPeriod", "AM/PM"), opcoes: meio, atual: h >= 12 ? 1 : 0,
+    ...(doze ? [{chave: "periodo", nome: nomeDoCampo("dayPeriod", "AM/PM", codigo), opcoes: meio, atual: h >= 12 ? 1 : 0,
       escolher: (v: number) => aoEscolher(comHora((h % 12) + (v ? 12 : 0)), false)}] : []),
   ];
 

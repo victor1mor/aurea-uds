@@ -106,7 +106,7 @@ export function Example() {
 | `onSelectionChange` | `(ids: string[]) => void` | — | The new list after a tile is toggled, in the order they were chosen. The same name as DataGrid. |
 | `hasMore` | `boolean` | false | There is more after the last tile. A row after the grid is watched, and calls onReachEnd when it enters the screen. |
 | `loading` | `boolean` | false | A part is on its way: the row shows the Spinner, the list is aria-busy, and onReachEnd is not called again until it ends. |
-| `onEndReached` | `() => void` | — | Called when the end row is on screen and nothing is loading. If the new part does not fill the screen, it is called again. |
+| `onEndReached` | `() => void` | — | Called when the end row is on screen and nothing is loading. If the new part does not fill the screen, it is called again. On native the grid does not scroll by itself, so the end is measured a few times a second while there is more. |
 | `onReachEnd` | `() => void` | — | Deprecated: use `onEndReached`. Still works, as an alias; with both, both run. |
 | `zoom` | `boolean` | false | Clicking also enlarges the picture in the Dialog this library already has — focus trap, Escape and backdrop included. No second floating surface is born for this. |
 | `ratio` | `string` | 1/1 | Aspect ratio of every tile, passed straight to Image. Square by default because a grid of mixed ratios is a ragged grid. |

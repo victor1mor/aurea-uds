@@ -66,6 +66,8 @@ export default {
   install: 'import {Combobox} from "@aurea-uds/native";',
   description: "A field to find one item by typing: the trigger opens a sheet from the bottom with a search field and the list. Aurea filters a list in hand; with onSearchChange, the app searches and Aurea draws what arrives.",
   api: {
+    defaultValue: "The choice at the start, without state in the app: the field keeps what is picked. With value, value wins.",
+    label: "A label written above the field; it names the trigger. Inside a Field, use the Field's label.",
     items: "The options, as data: {value, label, description?}. With onSearchChange, it is the list already searched — Aurea draws what arrives.",
     size: "The field height, the same steps as Select and Input: 40, 48 and 56.",
     onSearchChange: "What was typed in the sheet's search field, after searchDelay. Its presence turns off Aurea's own filter: the app searches.",
@@ -146,6 +148,12 @@ const [plan, setPlan] = useState<AureaComboboxItem | null>(plans[2]);
   <Combobox items={fruits} value={null} disabled placeholder="Pick a fruit" />
 </Field>`,
       render: () => h("div", {style: largura}, h(Campo, {rotulo: "Fruit (disabled)", props: {disabled: true}})),
+    },
+    {
+      title: "Label and default value",
+      description: "label writes the name above the field; defaultValue starts with a choice, and the field keeps what is picked without state in the app.",
+      code: `<Combobox label="Favorite fruit" items={fruits} defaultValue={{value: "mango", label: "Mango"}} />`,
+      render: () => h("div", {style: largura}, h(Combobox, {label: "Favorite fruit", items: FRUTAS, defaultValue: FRUTAS[4]})),
     },
   ],
 };

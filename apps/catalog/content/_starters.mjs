@@ -3122,7 +3122,7 @@ const [step, setStep] = useState(0);
 </ContainerScope>`,
     // Dois contêineres lado a lado, MESMA viewport: é o que a primitive existe para permitir, e
     // ver os dois juntos é o que explica a diferença para uma media query.
-    render: () => h("div", {style: {display: "flex", flexWrap: "wrap", gap: "var(--space-4)", alignItems: "flex-start", justifyContent: "center"}},
+    render: () => h("div", {style: {width: "100%", display: "flex", flexWrap: "wrap", gap: "var(--space-4)", alignItems: "flex-start", justifyContent: "center"}},
       // 520 e o degrau xs (480): com 480 e o degrau sm (640), as duas caixas saíam iguais, uma embaixo da outra.
       ...[220, 520].map((w) => h(A.ContainerScope, {key: w, style: {inlineSize: w, maxInlineSize: "100%", padding: "var(--space-3)",
         background: "var(--surface-2)", borderRadius: "var(--radius-lg)"}},
@@ -3147,7 +3147,7 @@ const orientation = useResponsiveValue<"vertical" | "horizontal">(
 </div>`,
     // O hook resolve; quem mostra o resultado é o componente que o consome. O preview mostra o
     // efeito, que é o que se pode ver — o valor em si é um string.
-    render: () => h("div", {style: {display: "flex", flexWrap: "wrap", gap: "var(--space-4)", alignItems: "flex-start", justifyContent: "center"}},
+    render: () => h("div", {style: {width: "100%", display: "flex", flexWrap: "wrap", gap: "var(--space-4)", alignItems: "flex-start", justifyContent: "center"}},
       ...[220, 520].map((w) => h(A.ContainerScope, {key: w, style: {inlineSize: w, maxInlineSize: "100%", padding: "var(--space-3)",
         background: "var(--surface-2)", borderRadius: "var(--radius-lg)"}},
         h(A.ToggleGroup, {label: `Align, ${w}`, orientation: {base: "vertical", container: {xs: "horizontal"}}},
@@ -3172,7 +3172,7 @@ const orientation = useValorResponsivo<"vertical" | "horizontal">(
 </div>`,
     // O hook resolve; quem mostra o resultado é o componente que o consome. O preview mostra o
     // efeito, que é o que se pode ver — o valor em si é um string.
-    render: () => h("div", {style: {display: "flex", flexWrap: "wrap", gap: "var(--space-4)", alignItems: "flex-start", justifyContent: "center"}},
+    render: () => h("div", {style: {width: "100%", display: "flex", flexWrap: "wrap", gap: "var(--space-4)", alignItems: "flex-start", justifyContent: "center"}},
       ...[220, 520].map((w) => h(A.ContainerScope, {key: w, style: {inlineSize: w, maxInlineSize: "100%", padding: "var(--space-3)",
         background: "var(--surface-2)", borderRadius: "var(--radius-lg)"}},
         h(A.ToggleGroup, {label: `Align, ${w}`, orientation: {base: "vertical", container: {xs: "horizontal"}}},

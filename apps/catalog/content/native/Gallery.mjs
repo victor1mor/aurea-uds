@@ -2,7 +2,7 @@
 // a escolha, a foto grande e a proporção. As fotos são SVG em data URI, como as da web (`_starters.mjs`): o site é gerado
 // e um exemplo que busca bytes na rede não sobrevive a uma máquina sem rede.
 import {createElement as h, useState} from "react";
-import {Gallery} from "../../../../packages/native/dist/index.js";
+import {Gallery, Text} from "../../../../packages/native/dist/index.js";
 
 const foto = (fundo, forma) => "data:image/svg+xml," + encodeURIComponent(
   '<svg xmlns="http://www.w3.org/2000/svg" width="300" height="200">'
@@ -16,9 +16,26 @@ const FOTOS = [
 const COM_LEGENDA = FOTOS.map((f) => ({...f, caption: f.alt}));
 const largura = {width: "min(100%, 36rem)"};
 
-function Escolher({zoom, items = COM_LEGENDA}) {
+function Escolher({zoom, selectionMode, items = COM_LEGENDA}) {
   const [selected, setSelected] = useState("back");
-  return h("div", {style: largura}, h(Gallery, {label: "Product photos", items, selected, onSelect: setSelected, zoom}));
+  return h("div", {style: largura}, h(Gallery, {label: "Product photos", items, selected, onSelect: setSelected, zoom, selectionMode}));
+}
+
+// Escolher várias: o app guarda a lista.
+function Varias() {
+  const [ids, setIds] = useState(["back"]);
+  return h("div", {style: {...largura, display: "grid", gap: "var(--space-3)"}},
+    h(Gallery, {label: "Photos to share", items: COM_LEGENDA, selectionMode: "multiple", selectedIds: ids, onSelectionChange: setIds}),
+    h(Text, {size: "sm", tone: "muted"}, `${ids.length} selected`));
+}
+
+// Carregar por partes: quando o fim aparece na tela, mais uma leva, até doze.
+const levas = (n) => Array.from({length: n}, (_, i) => ({...COM_LEGENDA[i % 4], id: `p${i}`, caption: `Photo ${i + 1}`}));
+function Levas() {
+  const [quantas, setQuantas] = useState(4);
+  const [carregando, setCarregando] = useState(false);
+  return h("div", {style: largura}, h(Gallery, {label: "All photos", items: levas(quantas), hasMore: quantas < 12, loading: carregando,
+    onEndReached: () => { setCarregando(true); setTimeout(() => { setQuantas((q) => q + 4); setCarregando(false); }, 900); }}));
 }
 
 export default {
@@ -30,6 +47,12 @@ export default {
     zoom: "A tap also enlarges the picture in the Dialog, uncropped, with the caption (or the alt) as its title.",
     ratio: "Aspect ratio of every tile, passed to Image: a number or text like \"16/9\". 1, square, by default.",
     minTileWidth: "Minimum width of a tile, in dp: the grid fits as many columns as it can. 128 by default — the web's 8rem.",
+    selectionMode: "single (default) or multiple. multiple: a tap adds or removes the picture from selectedIds, and zoom is off.",
+    selectedIds: "The chosen ids with selectionMode=\"multiple\". The app keeps them.",
+    onSelectionChange: "Called with the new list of ids.",
+    hasMore: "There are more pictures: when the end of the grid comes onto the screen, onEndReached fires.",
+    loading: "Loading more: a spinner at the end, and the grid is announced as busy.",
+    onEndReached: "Bring more. Fires when the end comes into view, and again after each batch if it is still in view.",
     style: "Style of the grid.",
     testID: "Test id of the grid; each tile gets -<id>.",
   },
@@ -42,11 +65,29 @@ export default {
 <Gallery
   label="Product photos"
   items={photos}
+  selectionMode="single"
   selectedId={chosen}
   onSelect={setChosen}
   zoom
 />`,
-      render: () => h(Escolher, {zoom: true}),
+      render: () => h(Escolher, {zoom: true, selectionMode: "single"}),
+    },
+    {
+      title: "Several at once",
+      description: "selectionMode=\"multiple\": each tap adds or removes a picture.",
+      code: `const [ids, setIds] = useState(["back"]);
+
+<Gallery label="Photos to share" items={photos}
+  selectionMode="multiple" selectedIds={ids} onSelectionChange={setIds} />
+<Text size="sm" tone="muted">{ids.length} selected</Text>`,
+      render: () => h(Varias),
+    },
+    {
+      title: "Loading in batches",
+      description: "Scroll to the end: the next photos arrive, up to twelve.",
+      code: `<Gallery label="All photos" items={photos} hasMore={hasMore} loading={loading}
+  onEndReached={loadMore} />`,
+      render: () => h(Levas),
     },
     {
       title: "Only to look at",

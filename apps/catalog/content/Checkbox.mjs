@@ -20,6 +20,14 @@ function SelecionarTodos() {
         onChange: () => setMarcadas((m) => (m.includes(l) ? m.filter((x) => x !== l) : [...m, l]))}))));
 }
 
+// O valor, e não o evento: a frase acompanha a caixa.
+function Resumo() {
+  const [liga, setLiga] = useState(true);
+  return h("div", {style: stack},
+    h(Checkbox, {label: "Weekly digest", checked: liga, onCheckedChange: setLiga}),
+    h("p", {className: "muted", style: {margin: 0}}, liga ? "We send it on Mondays." : "No digest."));
+}
+
 export default {
   description:
     "Checkbox is a yes-or-no that waits: it changes a value the form will submit later. A Switch " +
@@ -124,6 +132,15 @@ const all = selected.length === rows.length;
       render: () => h("div", {style: {...stack, maxWidth: "min(20rem, 100%)"}},
         h(Checkbox, {label: "Send me the weekly summary of what changed in every project I follow, including the ones I only read."}),
         h(Checkbox, {align: "center", label: "Send me the weekly summary of what changed in every project I follow, including the ones I only read."})),
+    },
+    {
+      title: "The value, not the event",
+      description: "onCheckedChange receives true or false — the same name as Switch and React Native. onChange still receives the input event.",
+      code: `const [digest, setDigest] = useState(true);
+
+<Checkbox label="Weekly digest" checked={digest} onCheckedChange={setDigest} />
+<p className="muted">{digest ? "We send it on Mondays." : "No digest."}</p>`,
+      render: () => h(Resumo),
     },
   ],
 };

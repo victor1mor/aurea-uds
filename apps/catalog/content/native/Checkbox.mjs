@@ -1,7 +1,7 @@
 // O Checkbox do nativo no site (bloco 1, o 5-A — 23/10/2026): a caixa que marca, controlada, rodando pelo
 // `react-native-web` — cada exemplo guarda o próprio estado e responde ao toque. Todo valor das props do tipo em exemplo.
 import {createElement as h, useState} from "react";
-import {Checkbox} from "../../../../packages/native/dist/index.js";
+import {Checkbox, Text} from "../../../../packages/native/dist/index.js";
 import {cada} from "../_eixos.mjs";
 
 const coluna = {display: "grid", gap: "var(--space-3)", width: "fit-content", maxWidth: "min(26rem, 100%)"};
@@ -10,6 +10,25 @@ const coluna = {display: "grid", gap: "var(--space-3)", width: "fit-content", ma
 function Caixa({inicial = false, ...props}) {
   const [marcado, setMarcado] = useState(inicial);
   return h(Checkbox, {checked: marcado, onChange: setMarcado, ...props});
+}
+
+const ARQUIVOS = ["march.pdf", "april.pdf", "may.pdf"];
+// "Selecionar todos": com parte escolhida, o tracinho.
+function Todos() {
+  const [escolhidos, setEscolhidos] = useState(["april.pdf"]);
+  const todos = escolhidos.length === ARQUIVOS.length;
+  return h("div", {style: coluna},
+    h(Checkbox, {label: "All statements", checked: todos, indeterminate: !todos && escolhidos.length > 0,
+      onCheckedChange: (on) => setEscolhidos(on ? ARQUIVOS : [])}),
+    h("div", {style: {display: "grid", gap: "var(--space-3)", paddingInlineStart: "var(--space-6)"}},
+      ...ARQUIVOS.map((a) => h(Checkbox, {key: a, label: a, checked: escolhidos.includes(a),
+        onCheckedChange: (on) => setEscolhidos(on ? [...escolhidos, a] : escolhidos.filter((x) => x !== a))}))));
+}
+
+// A linha já diz o nome: a caixa fica só, e o leitor de tela continua a ouvi-lo.
+function Linha({arquivo}) {
+  return h("div", {style: {display: "flex", gap: "var(--space-3)", alignItems: "center"}},
+    h(Caixa, {label: `Select ${arquivo}`, labelHidden: true}), h(Text, null, arquivo));
 }
 
 const LONGO = "Send me a copy of every invoice, including the ones paid by another person on the account";
@@ -22,6 +41,9 @@ export default {
     description: "A muted line under the label, for the consequence of ticking it. As text it is also the hint the screen reader reads.",
     checked: "Whether it is ticked. Controlled: the screen keeps the state.",
     onChange: "Called with the new value on every touch.",
+    onCheckedChange: "The same as onChange, with the name Switch has on both platforms. With both, both run, this one first.",
+    indeterminate: "Some, not all: a dash instead of the tick, and the screen reader says mixed. A touch calls onChange with the opposite of checked; the screen decides what stays.",
+    labelHidden: "Keeps the text off the screen; the screen reader still says the label and reads the description as the hint.",
     disabled: "Dims the row; the touch does nothing and it is announced as disabled.",
     size: "The size step; the box is half the control height. Inside a Field it follows the Field's size.",
     align: "Where the box sits against the text: start (the default since 0.103.0, as on the web) on the middle of the first line, or center on the whole block. It only changes with text of more than one line.",
@@ -79,6 +101,29 @@ export default {
       description: "With accessibilityLabel and no label, the box stands alone and still has a name.",
       code: `<Checkbox accessibilityLabel="Select the October invoice" checked={picked} onChange={setPicked} />`,
       render: () => h(Caixa, {accessibilityLabel: "Select the October invoice"}),
+    },
+    {
+      title: "Some, not all",
+      description: "indeterminate draws a dash while only part of the list is ticked. onCheckedChange gives the new value.",
+      code: `const [picked, setPicked] = useState(["april.pdf"]);
+const all = picked.length === files.length;
+
+<Checkbox label="All statements" checked={all} indeterminate={!all && picked.length > 0}
+  onCheckedChange={(on) => setPicked(on ? files : [])} />
+{files.map((file) => (
+  <Checkbox key={file} label={file} checked={picked.includes(file)}
+    onCheckedChange={(on) => setPicked(on ? [...picked, file] : picked.filter((f) => f !== file))} />
+))}`,
+      render: () => h(Todos),
+    },
+    {
+      title: "Text off screen",
+      description: "labelHidden when the row already writes the name: the box stands alone, and the screen reader still hears it.",
+      code: `<View style={{flexDirection: "row", gap: 12, alignItems: "center"}}>
+  <Checkbox label="Select march.pdf" labelHidden checked={picked} onChange={setPicked} />
+  <Text>march.pdf</Text>
+</View>`,
+      render: () => h("div", {style: coluna}, h(Linha, {arquivo: "march.pdf"}), h(Linha, {arquivo: "april.pdf"})),
     },
   ],
 };
