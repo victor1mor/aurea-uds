@@ -12,6 +12,8 @@ async function exemplo(page: Page, peca: string, titulo: string) {
   expect(indice, `o exemplo com "${titulo}" existe`).toBeGreaterThanOrEqual(0);
   const caixa = page.locator(`[data-vivo-nativo^="${peca}:"]`).nth(indice).locator("xpath=..");
   await caixa.evaluate((c) => { const d = c.closest("details"); if (d) d.open = true; });
+  // A Aurea rola suave; a rolagem da prova é instantânea, para a medida não sair no meio do caminho.
+  await page.addStyleTag({content: "*{scroll-behavior:auto!important}"});
   await caixa.scrollIntoViewIfNeeded();
   await page.waitForFunction((el) => !(el as HTMLElement).querySelector("[data-nativo-tema]"), await caixa.elementHandle());
   return caixa;

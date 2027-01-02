@@ -6,6 +6,8 @@ const exemplo = async (page: Page, pagina: string, nome: string) => {
   await page.goto(`/apps/catalog/native-${pagina}.html`);
   const caixa = page.locator(`[data-vivo-nativo="${nome}"]`).locator("xpath=..");
   await caixa.evaluate((c) => { const d = c.closest("details"); if (d) d.open = true; });
+  // A Aurea rola suave; a rolagem da prova é instantânea, para a medida não sair no meio do caminho.
+  await page.addStyleTag({content: "*{scroll-behavior:auto!important}"});
   await caixa.scrollIntoViewIfNeeded();
   await page.waitForFunction((el) => !(el as HTMLElement).querySelector("[data-nativo-tema]"), await caixa.elementHandle());
   return caixa;
@@ -60,6 +62,8 @@ test("Slider: a trilha de cor muda a cor, e as três acompanham", async ({page})
   const alcas = caixa.getByRole("slider");
   await expect(alcas).toHaveCount(3);
   await expect(alcas.first()).toHaveAttribute("aria-valuetext", /^Hue \d+°, /);
+  // A peça mede o trilho logo depois de montar (até 0,3 s no WebKit), e o toque de antes não vale: a alça sai do 0 quando mediu.
+  await expect.poll(() => alcas.first().evaluate((e) => parseFloat(getComputedStyle(e).left))).toBeGreaterThan(0);
   const trilho = caixa.locator('[data-testid$="-trilho"]').first();
   const alvo = (await trilho.count()) ? trilho : alcas.first().locator("xpath=..");
   const r = (await alvo.boundingBox())!;
