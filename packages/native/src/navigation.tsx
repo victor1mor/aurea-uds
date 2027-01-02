@@ -1020,7 +1020,7 @@ function LinkDoTopo({item, atual, noMenu = false, fechar}: {item: AureaHeaderIte
     <Pressable
       onPress={() => { juntarAvisos(item.onPress, item.onClick)?.(); abrirEndereco(item.href); fechar?.(); }}
       accessibilityRole={item.href ? "link" : "button"}
-      {...estadoAcessivel({selected: atual}, item.href ? "link" : undefined)}
+      {...estadoAcessivel({selected: atual}, item.href ? "link" : "button")}
       style={[s.linkDoTopo, noMenu && s.linkDoMenu]}>
       {typeof item.label === "string"
         ? <Text size="sm" weight={atual ? 500 : 400} style={{color: atual ? t.color.primaryEmphasis : t.color.mutedForeground}}>
@@ -1038,7 +1038,7 @@ function AreaDoTopo({aba, atual}: {aba: AureaHeaderTab; atual: boolean}) {
     <Pressable
       onPress={() => { aba.onPress?.(); abrirEndereco(aba.href); }}
       accessibilityRole={aba.href ? "link" : "button"}
-      {...estadoAcessivel({selected: atual}, aba.href ? "link" : undefined)}
+      {...estadoAcessivel({selected: atual}, aba.href ? "link" : "button")}
       style={s.area}>
       {aba.icon != null ? <View accessible={false} importantForAccessibility="no-hide-descendants">{aba.icon}</View> : null}
       {typeof aba.label === "string"

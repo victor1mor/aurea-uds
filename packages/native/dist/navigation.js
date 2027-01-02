@@ -368,14 +368,14 @@ const LARGURAS_DA_BARRA = {
 function LinkDoTopo({ item, atual, noMenu = false, fechar }) {
     const t = useAureaTokens();
     const s = folha(t);
-    return (_jsx(Pressable, { onPress: () => { juntarAvisos(item.onPress, item.onClick)?.(); abrirEndereco(item.href); fechar?.(); }, accessibilityRole: item.href ? "link" : "button", ...estadoAcessivel({ selected: atual }, item.href ? "link" : undefined), style: [s.linkDoTopo, noMenu && s.linkDoMenu], children: typeof item.label === "string"
+    return (_jsx(Pressable, { onPress: () => { juntarAvisos(item.onPress, item.onClick)?.(); abrirEndereco(item.href); fechar?.(); }, accessibilityRole: item.href ? "link" : "button", ...estadoAcessivel({ selected: atual }, item.href ? "link" : "button"), style: [s.linkDoTopo, noMenu && s.linkDoMenu], children: typeof item.label === "string"
             ? _jsx(Text, { size: "sm", weight: atual ? 500 : 400, style: { color: atual ? t.color.primaryEmphasis : t.color.mutedForeground }, children: item.label })
             : item.label }));
 }
 function AreaDoTopo({ aba, atual }) {
     const t = useAureaTokens();
     const s = folha(t);
-    return (_jsxs(Pressable, { onPress: () => { aba.onPress?.(); abrirEndereco(aba.href); }, accessibilityRole: aba.href ? "link" : "button", ...estadoAcessivel({ selected: atual }, aba.href ? "link" : undefined), style: s.area, children: [aba.icon != null ? _jsx(View, { accessible: false, importantForAccessibility: "no-hide-descendants", children: aba.icon }) : null, typeof aba.label === "string"
+    return (_jsxs(Pressable, { onPress: () => { aba.onPress?.(); abrirEndereco(aba.href); }, accessibilityRole: aba.href ? "link" : "button", ...estadoAcessivel({ selected: atual }, aba.href ? "link" : "button"), style: s.area, children: [aba.icon != null ? _jsx(View, { accessible: false, importantForAccessibility: "no-hide-descendants", children: aba.icon }) : null, typeof aba.label === "string"
                 ? _jsx(Text, { size: "sm", weight: 500, style: { color: atual ? t.color.foreground : t.color.mutedForeground }, children: aba.label })
                 : aba.label, atual ? _jsx(View, { style: s.fioDaArea }) : null] }));
 }

@@ -45,6 +45,7 @@ import {Spinner} from "./feedback.js";
 import {canto, comOpacidade, criarFolha, estadoAcessivel, dentroDaBorda, misturaNoOklab} from "./estilos.js";
 import {Icon, type AureaIcon} from "./icon.js";
 import {Grid} from "./layout.js";
+import {marcaHC, useRegraDoAltoContraste} from "./altocontraste.js";
 import {Dialog} from "./overlays.js";
 import {Text} from "./text.js";
 import {useAureaStrings, useAureaTokens} from "./theme.js";
@@ -324,6 +325,8 @@ export function Gallery({
   const s = folha(t);
   const strings = useAureaStrings();
   const [ampliado, setAmpliado] = React.useState<string | null>(null);
+  // O fio da escolhida continua à vista no alto contraste do Windows, onde todo fundo some.
+  useRegraDoAltoContraste();
   const multipla = selectionMode === "multiple";
   const interativo = !!onSelect || !!zoom || multipla;
   const marcados = new Set(selectedIds);
@@ -377,7 +380,7 @@ export function Gallery({
               {...(multipla ? estadoAcessivel({pressed: escolhido}) : estadoAcessivel({selected: escolhido}, "button"))}
               style={[s.ladrilho, escolhido && s.ladrilhoEscolhido]}>
               {miolo}
-              {escolhido && <View pointerEvents="none" style={s.fioDoEscolhido} />}
+              {escolhido && <View pointerEvents="none" {...marcaHC("ligada")} style={s.fioDoEscolhido} />}
             </Pressable>
             </View>
           );

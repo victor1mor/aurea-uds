@@ -27,7 +27,7 @@ const folha = criarFolha((t) => ({
     desabilitado: { opacity: t.size.opacityDisabled },
     acoes: { flexDirection: "row", alignItems: "center", gap: t.size.space05 },
     gatilho: { flex: 1, minWidth: 0, height: "100%", flexDirection: "row", alignItems: "center" },
-    setaToque: { minHeight: t.size.targetMin, justifyContent: "center" },
+    setaToque: { minHeight: t.size.targetMin, minWidth: t.size.space6, marginHorizontal: -t.size.space1, alignItems: "center", justifyContent: "center" },
     fundoDaLista: { flex: 1, justifyContent: "flex-end", backgroundColor: "#00000080" },
     fundoDeToque: { position: "absolute", top: 0, right: 0, bottom: 0, left: 0 },
     lista: {

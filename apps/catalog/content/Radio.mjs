@@ -14,7 +14,7 @@ function Copo() {
   return h("div", {style: stack},
     h(Radio, {name: "cup", label: "Small", checked: copo === "small", onCheckedChange: () => setCopo("small")}),
     h(Radio, {name: "cup", label: "Large", checked: copo === "large", onCheckedChange: () => setCopo("large")}),
-    h("p", {className: "muted"}, copo === "small" ? "Small cup, $3." : "Large cup, $4."));
+    h("p", {className: "muted", style: {margin: 0}}, copo === "small" ? "Small cup, $3." : "Large cup, $4."));
 }
 
 export default {

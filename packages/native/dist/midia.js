@@ -6,6 +6,7 @@ import { Spinner } from "./feedback.js";
 import { canto, comOpacidade, criarFolha, estadoAcessivel, dentroDaBorda, misturaNoOklab } from "./estilos.js";
 import { Icon } from "./icon.js";
 import { Grid } from "./layout.js";
+import { marcaHC, useRegraDoAltoContraste } from "./altocontraste.js";
 import { Dialog } from "./overlays.js";
 import { Text } from "./text.js";
 import { useAureaStrings, useAureaTokens } from "./theme.js";
@@ -106,6 +107,7 @@ export function Gallery({ items, label, selectedId, selected: selectedAntigo, on
     const s = folha(t);
     const strings = useAureaStrings();
     const [ampliado, setAmpliado] = React.useState(null);
+    useRegraDoAltoContraste();
     const multipla = selectionMode === "multiple";
     const interativo = !!onSelect || !!zoom || multipla;
     const marcados = new Set(selectedIds);
@@ -133,7 +135,7 @@ export function Gallery({ items, label, selectedId, selected: selectedAntigo, on
                             }, 
                             accessibilityRole: "imagebutton", role: Platform.OS === "web" ? "button" : undefined, 
                             accessibilityLabel: temLegenda && typeof item.caption === "string"
-                                ? item.caption : item.alt, ...(multipla ? estadoAcessivel({ pressed: escolhido }) : estadoAcessivel({ selected: escolhido }, "button")), style: [s.ladrilho, escolhido && s.ladrilhoEscolhido], children: [miolo, escolhido && _jsx(View, { pointerEvents: "none", style: s.fioDoEscolhido })] }) }, item.id));
+                                ? item.caption : item.alt, ...(multipla ? estadoAcessivel({ pressed: escolhido }) : estadoAcessivel({ selected: escolhido }, "button")), style: [s.ladrilho, escolhido && s.ladrilhoEscolhido], children: [miolo, escolhido && _jsx(View, { pointerEvents: "none", ...marcaHC("ligada"), style: s.fioDoEscolhido })] }) }, item.id));
                 }) }), hasMore
                 ? _jsx(View, { ref: refDoFim, collapsable: false, style: s.fimDaGaleria, children: loading ? _jsx(Spinner, { size: "sm" }) : null })
                 : null, zoom && !multipla && (_jsx(FotoAmpliada, { source: aberto?.source, title: aberto ? (typeof aberto.caption === "string" ? aberto.caption : aberto.alt) : "", alt: aberto?.alt ?? "", ratio: ratio, onClose: () => setAmpliado(null), testID: testID ? `${testID}-ampliada` : undefined }))] }));

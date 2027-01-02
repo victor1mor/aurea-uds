@@ -84,7 +84,7 @@ export default {
     <Input placeholder="0,00" keyboardType="numeric" />
   </InputGroup>
 </Field>`,
-      render: () => h("div", {style: largura}, h(Field, {label: "Tip"}, h(InputGroup, {width: 160},
+      render: () => h("div", {style: {width: "fit-content"}}, h(Field, {label: "Tip"}, h(InputGroup, {width: 160},
         h(InputGroupAddon, null, h(Text, {tone: "muted"}, "R$")),
         h(Input, {placeholder: "0,00", keyboardType: "numeric"})))),
     },

@@ -149,7 +149,8 @@ const folha = criarFolha((t: AureaTokens) => ({
   // Android. Nos outros modos o defeito some. Com a caixa igual, os três centros coincidem nas 18
   // combinações medidas (3 erratas × campo de 32/36/40 × com e sem X), e o toque da seta sobe de
   // 16 para 44 de altura.
-  setaToque: {minHeight: t.size.targetMin, justifyContent: "center"},
+  // 24 de largura (WCAG 2.5.8), sem mudar o desenho: o que passa do ícone sai pela margem. Com 16, ao lado do x, era pequena.
+  setaToque: {minHeight: t.size.targetMin, minWidth: t.size.space6, marginHorizontal: -t.size.space1, alignItems: "center", justifyContent: "center"},
 
   // A folha, com a mesma anatomia da do `Select` (`inputs.tsx:98-113`) — e é de propósito que
   // sejam iguais: são o mesmo gesto, e duas folhas diferentes para o mesmo gesto é como uma

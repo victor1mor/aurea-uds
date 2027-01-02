@@ -101,7 +101,7 @@ export default {
   <SearchField width="auto" placeholder="Auto" />
   <Button>Search</Button>
 </Cluster>`,
-      render: () => h("div", {style: coluna},
+      render: () => h("div", {style: {...coluna, width: "fit-content", maxWidth: "100%"}},
         h(SearchField, {width: "12rem", placeholder: "12rem"}),
         h(Cluster, null, h(SearchField, {width: "auto", placeholder: "Auto"}), h(Button, null, "Search"))),
     },

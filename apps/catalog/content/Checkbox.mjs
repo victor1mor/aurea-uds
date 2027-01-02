@@ -25,7 +25,7 @@ function Resumo() {
   const [liga, setLiga] = useState(true);
   return h("div", {style: stack},
     h(Checkbox, {label: "Weekly digest", checked: liga, onCheckedChange: setLiga}),
-    h("p", {className: "muted"}, liga ? "We send it on Mondays." : "No digest."));
+    h("p", {className: "muted", style: {margin: 0}}, liga ? "We send it on Mondays." : "No digest."));
 }
 
 export default {
