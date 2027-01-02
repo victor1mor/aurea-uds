@@ -3453,7 +3453,7 @@ img,svg { display:block; }
 .color-swatch-picker-xl .color-swatch-option { --color-swatch-size:var(--space-10); }
 /* showLabels (14/10/2026): o nome embaixo de cada cor, como a escolha de tema da referência — a amostra, 4 abaixo o nome
    pequeno e apagado, que acende na escolhida; 12 entre os itens (a grade dela). O rótulo inteiro escolhe. O nome usa a
-   menor letra da Aurea (12), e não os 10 da referência: a Aurea é de baixa visão. */
+   menor letra da Aurea (12), e não os 10 da referência: a Aurea não desce de 12. */
 .color-swatch-picker-labels { gap:var(--space-3); }
 .color-swatch-item { display:inline-grid; justify-items:center; gap:var(--space-1); cursor:pointer; }
 .color-swatch-name { color:var(--muted-foreground); font-size:var(--text-xs); font-weight:var(--weight-medium); line-height:var(--space-4); }
